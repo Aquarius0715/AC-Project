@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.701.0 (2026-12-01): IR891: HQ Maintenance jobs fits a 1280 px screen: the stage counts and the client's preferred times no longer scroll sideways, so Use this time is not cut off.
 0.700.0 (2026-12-01): IR890: on a phone, Turn off running ACs keeps the selected count and Review & turn off in sight at the bottom of the screen while the ACs are unticked.
 0.699.0 (2026-12-01): IR889: selectable cards keep their layout on a touch screen (name, place, readings and badges stood side by side in one row on a phone, the turn-off list among them).
 0.698.0 (2026-12-01): IR888: the technician Overview keeps its three figures on one row of a phone, so today's jobs start on the first screen (they started below 590 px).

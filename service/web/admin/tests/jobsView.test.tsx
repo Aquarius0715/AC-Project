@@ -204,6 +204,8 @@ describe("booking a requested job", () => {
   it("assigns an HQ technician free at the client's time", async () => {
     actions.assignInternal.mockResolvedValue(ok);
     render(<JobsView live={await liveOf()} />);
+    // the preferred times fit the job card of a 1280 px screen, so Use this time is not cut off (IR891)
+    expect(screen.getAllByRole("button", { name: "Use this time" })[0]?.closest("table")?.className).toMatch(/min-w-\[560px\]/);
     fireEvent.click(screen.getAllByRole("button", { name: "Use this time" })[0] ?? document.body);
     expect(screen.getByText("Book job-1234")).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Technician/), { target: { value: "m-int2" } });
