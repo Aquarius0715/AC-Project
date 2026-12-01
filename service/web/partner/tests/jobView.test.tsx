@@ -162,12 +162,16 @@ describe("offer before acceptance", () => {
   it("needs a reason to decline, then declines with the trimmed reason without a reload", async () => {
     actions.declineOffer.mockResolvedValue(ok);
     render(<JobDetailView live={offer()} />);
+    // Accept comes first; Decline asks for its reason in its own dialog (IR893)
+    const answers = screen.getAllByRole("button").map((b) => b.textContent).filter((x) => ["Accept job", "Propose another time…", "Decline"].includes(x));
+    expect(answers).toStrictEqual(["Accept job", "Propose another time…", "Decline"]);
+    expect(screen.queryByPlaceholderText("No qualified technician available in this window.")).toBeNull();
     click("Decline");
+    click("Confirm decline");
     expect(screen.getByText("A reason is required to decline (1–1000 characters)")).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(actions.declineOffer).not.toHaveBeenCalled();
     fireEvent.change(screen.getByPlaceholderText("No qualified technician available in this window."), { target: { value: "  no one free  " } });
     expect(screen.queryByText("A reason is required to decline (1–1000 characters)")).toBeNull();
-    click("Decline");
     expect(screen.getByText("The job returns to HQ with your reason: “no one free”. A new offer would get a new offer ID.")).toBeTruthy();
     click("Cancel");
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -188,8 +192,8 @@ describe("offer before acceptance", () => {
     actions.declineOffer.mockResolvedValue(refusal("errors.offer_expired"));
     actions.acceptOffer.mockResolvedValue(ok);
     render(<JobDetailView live={offer()} />);
-    fireEvent.change(screen.getByPlaceholderText("No qualified technician available in this window."), { target: { value: "busy" } });
     click("Decline");
+    fireEvent.change(screen.getByPlaceholderText("No qualified technician available in this window."), { target: { value: "busy" } });
     click("Confirm decline");
     await waitFor(() => { expect(screen.getByText(/This offer expired or was cancelled by HQ/)).toBeTruthy(); });
     expect(screen.queryByRole("dialog")).toBeNull();

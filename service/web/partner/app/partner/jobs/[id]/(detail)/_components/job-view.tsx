@@ -94,13 +94,15 @@ function OfferView({ live }: Readonly<{ live: Extract<JobDetailLive, { kind: "of
     return <Page narrow><Crumb text={t("{id} · declined", { id: short })} /><Banner tone="warn" action={<LinkButton size="sm" href="/partner/jobs">{t("Back to jobs")}</LinkButton>}>{t("Declined with your reason — HQ was notified and the job is no longer offered to your company.")}</Banner></Page>;
   }
   return (
-    <Page narrow>
+    <Page>
       <Crumb text={`${short} · ${j.siteAddress ?? typeLabel(j.type, t)} · ${t(j.status === "offered" ? "offer" : "accepted")}`} />
       {refused && <Banner tone="crit">{refused}</Banner>}
       {isOpen && <Banner tone="warn">{t(p.status === "sent_to_client" ? "HQ asked the client about your proposed time ({slot} · {name}) — the offer stays reserved for you; Accept is disabled until it is answered." : "Your proposed time is with HQ ({slot} · {name}) — the offer stays reserved for you; Accept is disabled until it is answered.", { slot: x.proposal ?? "", name: live.names[p.technicianMembershipId] ?? t("technician") })}</Banner>}
       {p?.status === "approved" && <Banner tone="ok">{t("The client approved your proposed time — the visit is now {slot}. Accept the offer to continue.", { slot: x.visit })}</Banner>}
       {(p?.status === "declined" || p?.status === "kept") && <Banner tone="warn">{t("Your time change was not taken — the agreed time stays {slot}. Accept or decline.", { slot: x.visit })}</Banner>}
       {j.status === "accepted" && <Banner tone="ok" action={<LinkButton size="sm" variant="primary" href={`/partner/schedule?jobId=${j.jobId}`}>{t("Assign technician")} <Icon name="arrowRight" /></LinkButton>}>{t("Accepted — the delegation period starts {time}; unit details open then. Assign your technician for exactly {slot}.", { time: x.accessFrom, slot: x.visit })}</Banner>}
+      {/* the offer beside "Can your team take it?", as in Figma 02-7: the capacity is read before the answer, not under it (IR893) */}
+      <div className="split">
       <Card title={t("{id} · Offer from HQ", { id: short })} action={j.status === "offered" ? <Badge tone="warn">{t("Expires {time}", { time: x.expires })}</Badge> : <Badge tone="primary">{t("Accepted")}</Badge>}>
         <Banner>{t("Before acceptance: job type, registered installation address and required qualifications only. No live telemetry, entry instructions or billing.")}</Banner>
         <div className="mt-3"><SummaryList items={[
@@ -113,14 +115,14 @@ function OfferView({ live }: Readonly<{ live: Extract<JobDetailLive, { kind: "of
           [t("Offer / delegation terms"), t("{id} · terms {version}", { id: j.offerId.slice(0, 8), version: j.termsVersion })],
         ]} /></div>
         {j.status === "offered" && (
+          // Accept first; declining asks for its reason in its own dialog (IR893: the reason field and Decline came before Accept)
           <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
-            <Field label={t("Decline reason (required if declining, 1–1000 characters)")} error={tried && !reason.trim() ? t("A reason is required to decline (1–1000 characters)") : undefined}>
-              <Input value={reason} maxLength={1000} onChange={(e) => { setReason(e.target.value); }} placeholder={t("No qualified technician available in this window.")} />
-            </Field>
-            <Btn variant="danger" disabled={pending} onClick={() => { setTried(true); if (reason.trim()) setModal("decline"); }}>{t("Decline")}</Btn>
-            {isOpen ? <Btn disabled={pending} onClick={() => { run(() => withdrawProposal(j.jobId, p.id, j.jobVersion), t("Proposal withdrawn"), () => { setRefused(null); }, failed); }}>{t("Withdraw my proposal")}</Btn>
-              : <Btn disabled={pending || live.technicians.length === 0} onClick={() => { setModal("propose"); }}>{t("Propose another time…")}</Btn>}
             <Btn variant="primary" disabled={pending || isOpen || Date.parse(j.offerExpiresAt) <= now} onClick={() => { run(() => acceptOffer(j.jobId, j.offerId, j.termsVersion, j.jobVersion), t("Offer accepted — assign a technician next"), () => { setRefused(null); }, failed); }}>{t("Accept job")}</Btn>
+            <div className="flex flex-wrap gap-2">
+              {isOpen ? <Btn className="flex-1" disabled={pending} onClick={() => { run(() => withdrawProposal(j.jobId, p.id, j.jobVersion), t("Proposal withdrawn"), () => { setRefused(null); }, failed); }}>{t("Withdraw my proposal")}</Btn>
+                : <Btn className="flex-1" disabled={pending || live.technicians.length === 0} onClick={() => { setModal("propose"); }}>{t("Propose another time…")}</Btn>}
+              <Btn className="flex-1" variant="danger" disabled={pending} onClick={() => { setTried(false); setModal("decline"); }}>{t("Decline")}</Btn>
+            </div>
           </div>
         )}
       </Card>
@@ -131,9 +133,13 @@ function OfferView({ live }: Readonly<{ live: Extract<JobDetailLive, { kind: "of
           <span><span className="block uppercase text-muted-foreground">{t("Offer ID")}</span>{t("{id} ({nth} offer)", { id: j.offerId.slice(0, 8), nth: x.nth })}</span>
           <span><span className="block uppercase text-muted-foreground">{t("Open offers")}</span>{t("1 of {n} · answer within {left}", { n: x.offers, left: x.left })}</span>
         </div>} />
+      </div>
       {modal === "decline" && (
-        <Modal open onClose={() => { setModal(null); }} title={t("Decline offer {id}?", { id: short })} footer={<><Btn onClick={() => { setModal(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => { run(() => declineOffer(j.jobId, j.offerId, j.jobVersion, reason.trim()), t("Offer declined"), () => { setModal(null); setDeclined(true); }, (f) => { setModal(null); failed(f); }, { reload: false }); }}>{t("Confirm decline")}</Btn></>}>
-          <p className="text-[13px]">{t("The job returns to HQ with your reason: “{reason}”. A new offer would get a new offer ID.", { reason: reason.trim() })}</p>
+        <Modal open onClose={() => { setModal(null); }} title={t("Decline offer {id}?", { id: short })} footer={<><Btn onClick={() => { setModal(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => { setTried(true); if (reason.trim()) run(() => declineOffer(j.jobId, j.offerId, j.jobVersion, reason.trim()), t("Offer declined"), () => { setModal(null); setDeclined(true); }, (f) => { setModal(null); failed(f); }, { reload: false }); }}>{t("Confirm decline")}</Btn></>}>
+          <Field label={t("Decline reason (required if declining, 1–1000 characters)")} error={tried && !reason.trim() ? t("A reason is required to decline (1–1000 characters)") : undefined}>
+            <Input value={reason} maxLength={1000} onChange={(e) => { setReason(e.target.value); }} placeholder={t("No qualified technician available in this window.")} />
+          </Field>
+          {reason.trim() && <p className="mt-2 text-[13px]">{t("The job returns to HQ with your reason: “{reason}”. A new offer would get a new offer ID.", { reason: reason.trim() })}</p>}
         </Modal>
       )}
       {modal === "propose" && <ProposeModal j={j} x={x} technicians={live.technicians} onClose={() => { setModal(null); }} onSend={(slot, tech, why) => { run(() => proposeSlot(j.jobId, j.offerId, j.jobVersion, slot, tech, why), t("Sent to HQ — waiting for the client"), () => { setModal(null); setRefused(null); }, (f) => { setModal(null); failed(f); }); }} pending={pending} />}

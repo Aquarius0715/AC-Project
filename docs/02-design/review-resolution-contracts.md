@@ -11351,3 +11351,12 @@ UI/UX loop UX-78 (criteria 6, 15, 4). HQ created a job with New job, step 1 of 2
    - After acceptance, Assign technician opens the schedule with the job, the technician and the visit time chosen.
    - The test jobs (11) were cancelled afterwards.
 
+## IR893 The contractor's offer: the team's capacity beside the offer, Accept first (UX-79) — 2026-12-01
+
+UI/UX loop UX-79 (criteria 12, 5, 6). The contractor's offer page was one 640 px column: the offer card, then the decline reason field, Decline, Propose another time… and Accept job, and only under them "Can your team take it?" with each technician's free hours and Fits. At 1280×900 the capacity started below the buttons, so a contractor scrolled down to check the team and back up to answer. The destructive answer (the reason field and Decline) also came before Accept job. The demo view (Figma 02-7) already set the two cards side by side and asked the reason in the decline dialog.
+
+1. **Layout.** The offer card and "Can your team take it?" sit side by side (`split`: from 880 px, stacked below). In the offer card, Accept job comes first and full width, then Propose another time… (or Withdraw my proposal) and Decline side by side.
+2. **Decline.** Decline opens its confirmation, which now holds the decline reason (required, 1–1000). Confirm decline asks for it when empty; once a reason is typed, the line "The job returns to HQ with your reason …" shows under it. The taps are the same as before (Decline, type the reason, Confirm decline), and no reason field stands before Accept job.
+3. **Effect.** At 1280×900 and 1920×1080 the whole offer, the capacity (Fits) and the three answers fit the first screen, with no scroll. At 390 px nothing is wider than the page; the two cards stack.
+4. **Tests.** `jobView.test.tsx`: the answers' order (Accept job, Propose another time…, Decline), no reason field on the page, the reason asked inside the dialog, and the decline and refusal paths through the dialog.
+
