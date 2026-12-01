@@ -312,6 +312,19 @@ describe("New job", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ new: null, alertId: null });
   });
 
+  it("opens step 2 when the new job's detail was already on screen before the dialog handed it over (IR892)", async () => {
+    // the create action re-renders the old URL first: the new job (first in the list) opens before onCreated runs
+    actions.createJob.mockResolvedValue({ ok: true, value: { id: "job-12345678" } });
+    render(<JobsView live={await liveOf({ jobId: "job-12345678" })} />);
+    fireEvent.click(button(/New job/));
+    fireEvent.change(dialog().getByLabelText(/^Unit/), { target: { value: "u-1" } });
+    fireEvent.change(dialog().getByLabelText(/^Symptom/), { target: { value: "The unit drips water onto the floor." } });
+    fireEvent.click(dialog().getByRole("button", { name: /Next: choose delivery/ }));
+    await flush();
+    expect(screen.getByRole("dialog", { name: "New maintenance job · step 2 of 2" })).toBeDefined();
+    expect(nav.patch).toHaveBeenCalledWith({ created: null, jobId: "job-12345678" });
+  });
+
   it("opens step 2 on the job just created, or says it was saved as requested", async () => {
     render(<JobsView live={await liveOf({ jobId: "job-12345678", created: "book" })} />);
     expect(dialog().getByText(/^Created job-1234 \(requested\)/)).toBeDefined();
