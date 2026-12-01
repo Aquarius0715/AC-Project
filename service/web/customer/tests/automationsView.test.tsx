@@ -55,6 +55,12 @@ const live = (over: Partial<AutomationsLive> = {}): AutomationsLive => {
   };
 };
 const ok = <T,>(value: T): Result<T> => ({ ok: true, value });
+/** Where the location consent card stands against the list (the empty state, or the first rule), IR896. */
+const consentOrder = () => {
+  const list = screen.queryByText("No automations yet") ?? screen.getByText("Weekday pre-cool");
+  const consent = screen.getByText(/^Location consent — for arrival/);
+  return list.compareDocumentPosition(consent) & Node.DOCUMENT_POSITION_FOLLOWING ? "create first" : "consent first";
+};
 
 beforeEach(() => {
   runs.toasts = [];
@@ -97,6 +103,21 @@ describe("AutomationsView list", () => {
     render(<AutomationsView live={live()} />);
     fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0] ?? document.body);
     expect(patch).toHaveBeenLastCalledWith({ automationId: "r-sched" });
+  });
+
+  it("puts the consent under the list until it matters: granted, withdrawn or a location rule (IR896)", () => {
+    const never = { version: 9, ...consentCard(null, 0, 0) };
+    render(<AutomationsView live={live({ rules: [], consent: never })} />);
+    expect(consentOrder()).toBe("create first");
+    cleanup();
+    render(<AutomationsView live={live({ rules: [schedule], consent: never })} />);
+    expect(consentOrder()).toBe("create first");
+    cleanup();
+    render(<AutomationsView live={live({ rules: [schedule, arrival], consent: never })} />);
+    expect(consentOrder()).toBe("consent first");
+    cleanup();
+    render(<AutomationsView live={live({ rules: [] })} />); // granted: it holds the home/away switch
+    expect(consentOrder()).toBe("consent first");
   });
 
   it("after a withdrawal the consent card warns, a rule turned off by it says Disabled, one switched off says Off", () => {

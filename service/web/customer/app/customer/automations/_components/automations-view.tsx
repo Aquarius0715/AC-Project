@@ -92,6 +92,9 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
   const [pending, run] = useAction();
   const [del, setDel] = useState<RuleCard | null>(null);
   const on = live.cards.filter((c) => c.enabled).length;
+  // the consent comes first only where it matters now: granted (it holds the home/away switch), a withdrawal that turned
+  // rules off, or a location rule; otherwise it waits under the list, so a first visit starts with Create (IR896)
+  const consentFirst = live.consent.granted || live.consent.tone === "warn" || live.cards.some((c) => c.trigger === "location");
   const toggle = (c: RuleCard) => {
     const rule = live.rules.find((r) => r.id === c.id);
     if (!rule) return;
@@ -109,7 +112,7 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
       {/* with no automation the empty state carries the one Create button, not the header as well (UI/UX loop R132) */}
       {notice && <Banner tone="ok" action={<Btn size="sm" variant="ghost" onClick={() => { setNotice(null); }}>{t("Dismiss")}</Btn>}><b>{notice.title}</b><div className="text-xs text-muted-foreground">{notice.text}</div></Banner>}
       <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />
-      <ConsentCard live={live} />
+      {consentFirst && <ConsentCard live={live} />}
       {live.cards.length === 0 ? <EmptyState title={t("No automations yet")} action={<Btn size="sm" onClick={create}><Icon name="add" /> {t(CREATE_AUTOMATION)}</Btn>}>{t("Create one to pre-cool before you arrive or to stop an empty room. Saving sends no command — the automation runs at its time or event.")}</EmptyState> : (
         <div className="flex flex-col gap-3">
           {live.cards.map((c) => (
@@ -153,6 +156,7 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
           ))}
         </div>
       )}
+      {!consentFirst && <ConsentCard live={live} />}
       <p className="text-xs text-muted-foreground">{t("Priority when rules overlap: device capabilities & active restrictions → HQ policy → your automations. List order is not run priority. Missing condition data never counts as a match.")}</p>
       <Modal open={!!del} onClose={() => { setDel(null); }} title={t("Delete automation?")} footer={<><Btn onClick={() => { setDel(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => { if (del) remove(del); }}>{t("Delete automation")}</Btn></>}>
         <p className="text-[13px]">{t("“{name}” will no longer run.", { name: del?.name ?? "" })}</p>
