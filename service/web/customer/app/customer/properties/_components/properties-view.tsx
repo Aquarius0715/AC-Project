@@ -23,6 +23,8 @@ import { unreachableFailure } from "@ac/web/lib/unreachable";
 export interface PropertiesLive {
   tree: TreeProperty[]; selection: Selection | null; owner: boolean;
   filter: { powerState: PowerState | null; connections: Connection[]; search: string; total: number } | null;
+  /** How many ACs run now (the latest observation), for the running-only filter beside the search (IR909). */
+  running: number;
   units: (RoomUnit & { place: string })[]; details: ApiUnitDetail[];
   /** the scenario's now: a group plan's “offline since” keeps its date on another day */
   now: string;
@@ -65,7 +67,14 @@ export function PropertiesView({ live }: Readonly<{ live: PropertiesLive }>) {
     <Page>
       {/* the search above both columns: on a phone the results come first and the tree after them, so a search inside the
           tree's card ended about 900 px below its own results (IR899) */}
-      <UnitSearch current={live.filter?.search ?? ""} nav={nav} />
+      {/* the running ACs one click away from here, not only from the Overview's tile: checking what was left on starts
+          on this page too (IR909) */}
+      <div className="flex flex-wrap items-center gap-2">
+        <UnitSearch current={live.filter?.search ?? ""} nav={nav} />
+        {live.running > 0 && live.filter?.powerState !== "on" && (
+          <Btn size="sm" onClick={() => { go({ powerState: "on" }); }}><Icon name="power" />{t("Show running ACs ({n})", { n: live.running })}</Btn>
+        )}
+      </div>
       <div className="split-rev">
         <Card title={t(MY_PROPERTIES)} action={<Badge tone="muted">{live.tree.length}</Badge>} className="self-start">
           <div className="flex flex-col text-[13px]">

@@ -58,6 +58,7 @@ export default async function CustomerPropertiesPage({ searchParams }: Readonly<
     selection: sel,
     owner: me.clientRole === "owner",
     filter: isFiltered ? { search, powerState: powerState ?? null, connections: conns, total: units.length } : null,
+    running: filterUnits(units, { powerState: "on", connections: [], search: "" }).length,
     units: roomUnits(details, i, now.getTime()).map((r) => ({ ...r, place: placeOf(r.id) })),
     now: now.toISOString(),
     summary: p ? {
