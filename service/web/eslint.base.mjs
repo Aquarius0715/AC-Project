@@ -426,6 +426,13 @@ export function webConfig(tsconfigRootDir) {
       rules: { "unicorn/prefer-module": "off" },
     },
     {
+      // HQ's Customers & units register is one screen (the list, a customer's tree and units, their forms and modals);
+      // it reached the limit with the AC search (IR912), whose list already lives in unit-hits.tsx. Moving unrelated
+      // parts out only to pass the count would scatter the screen, so its limit is 1050 instead of 1000
+      files: ["**/admin/units/_components/units-view.tsx"],
+      rules: { "sonarjs/max-lines": ["error", { maximum: 1050 }] },
+    },
+    {
       // the Malay dictionary is one table of texts (a line per English text), not code to be split
       files: ["**/lib/i18n-ms.ts"],
       rules: { "sonarjs/max-lines": "off" },

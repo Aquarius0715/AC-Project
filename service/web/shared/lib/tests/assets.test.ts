@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { csvShape,
   changedFields, claimCandidate, conditionText, coverageCsv, coverageKpis, coverageRows, customerRows, defaultRules, errorReportCsv, importMessage, placeOptions, policyLines,
-  registerKpis, standing as standingOf, standingMarks, unitDraft, unitErrors, unitRows, unitsMatching, type ApiCoverage, type ApiCustomerPolicy, type ApiImportRow, type ApiUnitRow, type Standing,
+  registerKpis, standing as standingOf, standingMarks, unitDraft, unitErrors, unitHits, unitIndex, unitRows, unitsMatching, type ApiCoverage, type ApiCustomerPolicy, type ApiImportRow, type ApiUnitRow, type Standing,
 } from "@ac/web/lib/assets";
 import { i18nOf } from "@ac/web/lib/i18n";
 import { without } from "@ac/web/lib/omit";
@@ -51,6 +51,22 @@ describe("HQ customers & units", () => {
       [{ id: "org-a", version: 2, name: "Customer A Sdn Bhd", kind: "customer", status: "active" }], [], [unit({}), unit({ id: "u2", effectivePowerState: "off" })], () => null);
     expect([rows[0]?.since, rows[0]?.operation, rows[0]?.billingName]).toStrictEqual(["Apr 2026", "50.0%", "Customer A Sdn Bhd"]);
     expect(registerKpis(rows, [unit({}), unit({ id: "u2", effectivePowerState: "unknown" })])).toMatchObject({ customers: 1, propertyNames: "none yet", power: "Running 1 · Stopped 0 · Unknown 1" });
+  });
+
+  it("finds an AC by its name or room across customers, for HQ's register search (IR912)", () => {
+    const rows = customerRows([{ id: "c1", version: 1, name: "Demo Customer A", status: "active", organizationId: "org-a", serviceProfile: "rto", createdAt: "2026-04-01T00:00:00Z" }],
+      [{ id: "org-a", version: 2, name: "Customer A Sdn Bhd", kind: "customer", status: "active" }], [], [], () => null);
+    const props = [{ id: "p1", version: 1, customerOrgId: "org-a", kind: "office" as const, name: "Mock fleet", address: null, accessInstructions: null, location: null, geofenceRadiusMeters: null, archived: false, updatedAt: "2026-09-01T00:00:00Z" }];
+    const spaces = [{ id: "f3", version: 1, propertyId: "p1", parentSpaceId: null, kind: "floor" as const, name: "3F", archived: false }, { id: "s1", version: 1, propertyId: "p1", parentSpaceId: "f3", kind: "room" as const, name: "Director's office", archived: false }];
+    const index = unitIndex([unit({ displayName: "Mock · tamper detected" }), unit({ id: "u2", displayName: "Lobby AC", spaceId: null }), unit({ id: "u3", archived: true }), unit({ id: "u4", customerOrgId: "org-x" })], props, spaces, rows);
+    expect(index).toStrictEqual([
+      { id: "u1", name: "Mock · tamper detected", customerId: "c1", customer: "Demo Customer A", place: "Mock fleet › 3F › Director's office" },
+      { id: "u2", name: "Lobby AC", customerId: "c1", customer: "Demo Customer A", place: "Mock fleet" },
+    ]);
+    expect(unitHits(index, "director").hits.map((h) => h.id)).toStrictEqual(["u1"]);
+    expect(unitHits(index, " AC ").hits.map((h) => h.id)).toStrictEqual(["u2"]);
+    expect(unitHits(index, "o", 1)).toStrictEqual({ hits: [], total: 0 }); // one character is not a search
+    expect(unitHits(index, "mock", 1)).toStrictEqual({ hits: [index[1]], total: 2 }); // both are in Mock fleet: by name ("Lobby AC" first), at most max
   });
 
   it("lists units and checks the unit form", () => {
