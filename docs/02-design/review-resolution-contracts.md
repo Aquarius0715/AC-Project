@@ -11406,3 +11406,15 @@ UI/UX loop UX-83 (criteria 2, 6), continuing IR896. With nothing to suggest, the
 2. **Effect.** At 390 px with no rule and no suggestion, Create automation starts at 352 px instead of 452 px (about 690 px before IR896). At 1280 px it starts at 329 px. Nothing is wider than the page.
 3. **Tests.** `automationsView.test.tsx`: with no suggestion the section stands under the rules, and with one to approve it stands above them.
 
+## IR898 The HQ Overview at 1920 px: nine figures in one row, units beside the numbers (UX-84) — 2026-12-01
+
+UI/UX loop UX-84 (criteria 13, 1, 12). HQ monitors on a 1920×1080 screen. The Overview kept the default 1280 px page, so its nine figure tiles were about 150 px wide. Eight stood in the first row and Connection alone in the second. "65.5 kWh", "120.00 MYR" and "18 online" each broke onto two lines in the 28 px figure type. The page was 1,253 px tall at 1920 px and 1,289 px at 1280 px.
+
+1. **Width.** The Overview takes up to 1600 px (`Page max-w-[1600px]`), as Maintenance jobs takes 1440 px. The figures keep their grid (140 px at least), so 1920 px fits all nine in one row and 1280 px six and three.
+2. **Units.** `kpisFrom` gives the energy figure and its unit apart (`kwh` "66.3", `kwhUnit` "kWh"), and the overdue amount and its currency apart when there is one currency (`billing` "120.00", `billingUnit` "MYR"; "0.00" MYR with none). Several currencies stay one text, never added up (IR707), and "Not permitted" stays without a unit. Connection shows the online count with "Online". `Kpi`'s `unit` sets the unit small beside the number. The demo view follows.
+3. **Effect.**
+   - At 1920 px the nine tiles stand in one row, each 164 px tall, and the whole dashboard fits the first screen: the page is 1,080 px tall instead of 1,253 px.
+   - At 1280 px the page is 1,217 px instead of 1,289 px.
+   - Nothing scrolls sideways.
+4. **Tests.** `adminSummary.test.ts`: the units apart, several currencies as one text without a unit, none as 0.00 MYR, forbidden without a unit, no energy without a unit.
+

@@ -42,7 +42,8 @@ export function AdminOverviewView({ live }: Readonly<{ live: Live }>) {
   const s = live.summary;
   const links = overviewLinks({ customerId: live.customerId, propertyId: live.propertyId, period: live.period.error ? undefined : { from: live.period.from, to: live.period.to } });
   return (
-    <Page>
+    // HQ watches everything on a 1920 px screen: up to 1600 px, where the nine figures fit one row (IR898)
+    <Page className="max-w-[1600px]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {live.customers && (
@@ -81,6 +82,7 @@ function Sections({ s, links, waiting }: Readonly<{ s: AdminSummary; links: Retu
   return (
     <>
       {s.total === 0 && <Banner tone="warn">{t("Zero units in scope — nothing to show yet.")}</Banner>}
+      {/* each figure with its unit small beside it (IR898): "65.8 kWh", "120.00 MYR" and "18 online" wrapped onto two lines */}
       <div className="grid-fluid" style={{ ["--min" as string]: "140px" }}>
         {/* what waits for HQ whatever the period: requests to book, offers declined or expired, follow-ups to classify (IR611) */}
         {waiting !== null && <Kpi label={t("Waiting for HQ")} value={waiting} tone={waiting ? "warn" : undefined} sub={t("requests to book or reassign · any requested time")} href={links.waiting} link={t("Open requests")} />}
@@ -88,10 +90,10 @@ function Sections({ s, links, waiting }: Readonly<{ s: AdminSummary; links: Retu
         <Kpi label={t("Target units")} value={k.units} sub={t("Running {on} · Stopped {off} · Unknown {unknown} · archived excluded", { on: k.on, off: k.off, unknown: k.unknown })} href={links.units} link={t(OPEN_UNITS)} />
         <Kpi label={t("Operation rate")} value={k.rate} sub={t("Running {on} / known {known} · unknown {unknown} not in denominator", { on: k.on, known: k.on + k.off, unknown: k.unknown })} href={links.power("on")} link={t("Units running")} />
         <Kpi label={t("Unresolved alerts")} value={k.alerts} tone={k.alerts ? "warn" : undefined} sub={t("open or acknowledged · critical and warning")} href={links.alerts} link={t("View alerts")} />
-        <Kpi label={t("Energy used (actual)")} value={k.kwh} sub={k.kwhSub} href={links.energy} link={t("Energy analysis")} />
-        <Kpi label={t("Overdue billing")} value={k.billing} tone={!bill.forbidden && bill.overdue ? "crit" : undefined} sub={k.billingSub} href={bill.forbidden ? undefined : links.billing} link={bill.forbidden ? undefined : t("Open overdue")} />
+        <Kpi label={t("Energy used (actual)")} value={k.kwh} unit={k.kwhUnit} sub={k.kwhSub} href={links.energy} link={t("Energy analysis")} />
+        <Kpi label={t("Overdue billing")} value={k.billing} unit={k.billingUnit} tone={!bill.forbidden && bill.overdue ? "crit" : undefined} sub={k.billingSub} href={bill.forbidden ? undefined : links.billing} link={bill.forbidden ? undefined : t("Open overdue")} />
         <Kpi label={t("Maintenance jobs (period)")} value={k.jobs} sub={jobs.filter((j) => j.count).map((j) => `${j.label} ${String(j.count)}`).join(" · ") || t("no jobs in the period")} href={links.jobs()} link={t("Open jobs")} />
-        <Kpi label={t("Connection")} value={t("{n} online", { n: k.online })} sub={t("offline {offline} · unknown/connecting/error {unknown}", { offline: k.offline, unknown: k.connUnknown })} href={links.connection("online")} link={t(OPEN_UNITS)} />
+        <Kpi label={t("Connection")} value={k.online} unit={t("Online")} sub={t("offline {offline} · unknown/connecting/error {unknown}", { offline: k.offline, unknown: k.connUnknown })} href={links.connection("online")} link={t(OPEN_UNITS)} />
       </div>
       <Card title={<span className="flex flex-wrap items-center gap-2">{t("Energy-saving forecast")} <Badge tone="warn">{t("Forecast (prorated assumed baseline, demo)")}</Badge></span>} action={<TextLink href={links.energy}>{t("Energy analysis")} <Icon name="arrowRight" /></TextLink>}>
         {f.state === "ok" ? (

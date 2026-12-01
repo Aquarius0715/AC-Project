@@ -6,7 +6,7 @@ import { isNone } from "@ac/web/lib/isNone";
 import { byCount, EN, showClock, translator, type I18n, type T } from "@ac/web/lib/i18n";
 import { statusWord } from "@ac/web/lib/partnerJobDetail";
 import { coveragePct, warningShort } from "@ac/web/lib/energy";
-import { money as formatMoney } from "@ac/web/lib/money";
+import { amount, money as formatMoney } from "@ac/web/lib/money";
 import { lookup } from "@ac/web/lib/lookup";
 
 const en = translator("en");
@@ -23,18 +23,27 @@ export interface AdminSummary {
   energySummary: { totals: { kWh: number | null; amountMinor: number | null }; coverage: number | null } | null;
   energyForecast?: ApiForecast | null; asOf?: string;
 }
-export interface Kpis { customers: number; units: number; on: number; off: number; unknown: number; rate: string; alerts: number; kwh: string; kwhSub: string; billing: string; billingSub: string; jobs: number; online: number; offline: number; connUnknown: number }
-export const mockKpis: Kpis = { customers: 2, units: 5, on: 2, off: 2, unknown: 1, rate: "50.0%", alerts: 1, kwh: "9.0 kWh", kwhSub: "measured · coverage 40% · cost 3.29 MYR", billing: "120.00 MYR", billingSub: "1 overdue invoice · unpaid, per currency", jobs: 2, online: 5, offline: 0, connUnknown: 0 };
+export interface Kpis { customers: number; units: number; on: number; off: number; unknown: number; rate: string; alerts: number; kwh: string; kwhUnit?: string; kwhSub: string; billing: string; billingUnit?: string; billingSub: string; jobs: number; online: number; offline: number; connUnknown: number }
+export const mockKpis: Kpis = { customers: 2, units: 5, on: 2, off: 2, unknown: 1, rate: "50.0%", alerts: 1, kwh: "9.0", kwhUnit: "kWh", kwhSub: "measured · coverage 40% · cost 3.29 MYR", billing: "120.00", billingUnit: "MYR", billingSub: "1 overdue invoice · unpaid, per currency", jobs: 2, online: 5, offline: 0, connUnknown: 0 };
 const money = (m: { amountMinor: number; currency: string }) => formatMoney(m.amountMinor, m.currency);
 export function kpisFrom(a: AdminSummary, t: T = en): Kpis {
   const e = a.energySummary;
   const overdue = a.overdueInvoiceCount ?? 0;
+  // the figure and its unit apart, so the tile shows the unit small beside the number instead of wrapping it (IR898);
+  // amounts in several currencies stay one text, never added up
+  const amounts = a.amountsByCurrency ?? [];
+  const one = amounts.length === 1 ? amounts[0] : undefined;
+  const billing = (): Pick<Kpis, "billing" | "billingUnit"> => {
+    if (a.billingVisibility === "forbidden") return { billing: t("Not permitted") };
+    if (one) return { billing: amount(one.amountMinor), billingUnit: one.currency };
+    return amounts.length > 0 ? { billing: amounts.map((item) => money(item)).join(" · ") } : { billing: "0.00", billingUnit: "MYR" };
+  };
   return {
     customers: a.customerCount, units: a.total, on: a.powerOn, off: a.powerOff, unknown: a.powerUnknown,
     rate: a.operatingRate === null ? "—" : `${a.operatingRate.toFixed(1)}%`, alerts: a.alertCount,
-    kwh: isNone(e?.totals.kWh) ? "—" : `${e.totals.kWh.toFixed(1)} kWh`,
+    ...(isNone(e?.totals.kWh) ? { kwh: "—" } : { kwh: e.totals.kWh.toFixed(1), kwhUnit: "kWh" }),
     kwhSub: t("measured · coverage {coverage} · cost {cost}", { coverage: isNone(e?.coverage) ? "—" : `${coveragePct(e.coverage, 0)}%`, cost: isNone(e?.totals.amountMinor) ? "—" : formatMoney(e.totals.amountMinor, "MYR") }),
-    billing: a.billingVisibility === "forbidden" ? t("Not permitted") : (a.amountsByCurrency ?? []).map((item) => money(item)).join(" · ") || "0.00 MYR",
+    ...billing(),
     billingSub: a.billingVisibility === "forbidden" ? t("“View billing” required") : byCount(overdue, { one: t("1 overdue invoice · unpaid, per currency"), many: t("{n} overdue invoices · unpaid, per currency", { n: overdue }) }),
     jobs: Object.values(a.jobCounts).reduce((x, y) => x + y, 0), online: a.online, offline: a.offline, connUnknown: a.unknown,
   };
