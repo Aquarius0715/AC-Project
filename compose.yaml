@@ -550,7 +550,7 @@ services:
     profiles: [infra, backend, full]
 
   stripe-cli:
-    image: stripe/stripe-cli:v1.55.14@sha256:fec288f8c3e32a1a2425461f7d52cd6a35723358e87899617fd6a53ca555c3dc   # pinned (IR373)
+    image: stripe/stripe-cli:v1.55.15@sha256:2f6ee3ee0c32ca496a92f3afef355d33db6424440c3929ad231baf715ec53cd6   # pinned (IR373)
     # through the gateway, as Stripe reaches it: the gateway passes /stripe to the billing service unchanged (IR827)
     # the events billing acts on (billing/stripe_events.go); this CLI version asks for them by name
     command: ["listen", "--forward-to", "http://gateway:8080/stripe", "--events", "checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.succeeded,payment_intent.payment_failed", "--api-key", "${STRIPE_TEST_SECRET_KEY:-${STRIPE_SECRET_KEY:-}}"]
