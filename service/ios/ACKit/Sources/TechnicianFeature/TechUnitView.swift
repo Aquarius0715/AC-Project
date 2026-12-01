@@ -43,19 +43,15 @@ struct TechUnitView: View {
     @ViewBuilder private var unitCards: some View {
         if let stopped = model.stopped {
             Card {
-                Label {
-                    Text(verbatim: stopped)
-                } icon: {
-                    Image(systemName: "wifi.slash").foregroundStyle(.red)
-                }
+                StatusLabel(stopped, tone: .critical, symbol: .offline)
             }
         }
-        Card {
-            HStack {
-                choice(.register, tr("Register"), id: "unit.tab.register")
-                choice(.monitoring, tr("Monitoring"), id: "unit.tab.monitoring")
-            }
+        Picker(tr("Unit"), selection: $tab) {
+            Text(verbatim: tr("Register")).tag(Tab.register)
+            Text(verbatim: tr("Monitoring")).tag(Tab.monitoring)
         }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("unit.tabs")
         if tab == .register {
             Card(tr("Unit register")) {
                 Facts(rows: model.register)
@@ -78,7 +74,7 @@ struct TechUnitView: View {
                 NavigationLink {
                     ControlView(model: ControlModel(unitId: model.unitId, jobId: job, client: model.client))
                 } label: {
-                    Label(tr("Diagnostics"), systemImage: "stethoscope")
+                    Label(tr("Diagnostics"), symbol: .diagnostics)
                 }
                 .linkAction()
                 .accessibilityIdentifier("unit.diagnostics")
@@ -92,14 +88,7 @@ struct TechUnitView: View {
                 NavigationLink {
                     AlertsView(model: AlertsModel(unitId: model.unitId, jobId: model.jobId, alertId: row.id, client: model.client))
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: row.title).font(.headline)
-                        Text(verbatim: row.badge).font(.subheadline.weight(.semibold))
-                        Text(verbatim: row.sub).font(.subheadline)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .foregroundStyle(.primary)
+                    DisclosureRow(title: row.title, status: row.badge, details: [row.sub])
                 }
                 .accessibilityIdentifier("unit.alerts.\(row.id)")
             }
@@ -110,23 +99,11 @@ struct TechUnitView: View {
         }
     }
 
-    private func choice(_ value: Tab, _ title: String, id: String) -> some View {
-        Group {
-            if tab == value {
-                Button(title) { tab = value }.buttonStyle(.borderedProminent)
-            } else {
-                Button(title) { tab = value }.secondaryAction()
-            }
-        }
-        .accessibilityIdentifier(id)
-        .accessibilityAddTraits(tab == value ? .isSelected : [])
-    }
-
     @ViewBuilder private var tilesCard: some View {
         Card(tr("Time-series monitoring")) {
             ForEach(Array(model.tiles.enumerated()), id: \.offset) { _, tile in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: tile.label).font(.subheadline.weight(.semibold))
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: tile.label).font(.factLabel)
                     Text(verbatim: tile.value).font(.title3)
                     Text(verbatim: tile.sub).font(.footnote)
                 }
@@ -138,15 +115,10 @@ struct TechUnitView: View {
 
     @ViewBuilder private var chartCard: some View {
         Card(model.chartTitle) {
-            HStack {
-                ForEach(SeriesPeriod.allCases, id: \.self) { period in
-                    if model.period == period {
-                        Button(period.label) { Task { await model.show(period) } }.buttonStyle(.borderedProminent)
-                    } else {
-                        Button(period.label) { Task { await model.show(period) } }.secondaryAction()
-                    }
-                }
+            Picker(model.chartTitle, selection: Binding(get: { model.period }, set: { period in Task { await model.show(period) } })) {
+                ForEach(SeriesPeriod.allCases, id: \.self) { Text(verbatim: $0.label).tag($0) }
             }
+            .pickerStyle(.segmented)
             .accessibilityIdentifier("unit.periods")
             if model.lines.allSatisfy(\.points.isEmpty) {
                 Text(verbatim: tr("No measurements yet")).accessibilityIdentifier("unit.chart.empty")
@@ -195,9 +167,9 @@ struct TechUnitView: View {
     private func rows(_ rows: [UnitRow], empty: String, id: String) -> some View {
         if rows.isEmpty { Text(verbatim: empty).accessibilityIdentifier("\(id).empty") }
         ForEach(rows) { row in
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: row.title).font(.headline)
-                Text(verbatim: row.badge).font(.subheadline.weight(.semibold))
+                Text(verbatim: row.badge).font(.factLabel)
                 if !row.sub.isEmpty { Text(verbatim: row.sub).font(.subheadline) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

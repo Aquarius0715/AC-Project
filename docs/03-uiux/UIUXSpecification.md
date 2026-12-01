@@ -147,6 +147,8 @@ As built, the single source for values is `service/web/shared/globals.css`: the 
 | Touch targets | 44 px controls on a coarse pointer (IR615, UX-06) | |
 | Dark mode | None: shadcn's dark styles apply only under a `.dark` ancestor, which the product never sets | An operating system in dark mode does not restyle the apps |
 
+The iOS apps (DEC-112) take the same light values in their own tokens, with dark ones beside them, and the platform's text styles and controls: see the [iOS design system](ios-design-system.md) (IR884).
+
 ## UX-05. Shared component contracts
 
 | Shared component | Input summary (component-contracts.csv is authoritative for props; IR72 rank 5, IR102) | Rules |
@@ -165,6 +167,8 @@ As built, the single source for values is `service/web/shared/globals.css`: the 
 | Timeline / NotificationPanel / NotificationPreview | actor, time, action, result, correlationId | Label previews as "Preview — not sent." Distinguish read status from business completion |
 
 As built, the `as_built` column of the [component contracts](component-contracts.csv) names the component behind each row: the badges, `Kpi`, `DataTable`, `LineChart` / `BarChart`, `Modal`, `EmptyState` and `Timeline` of `shared/components/ui.tsx`, each route's `loading.tsx` / `error.tsx` with `RouteLoading` / `RouteError` for AsyncBoundary and ErrorBoundary, and the AppShell sidebar for RoleNavigation. SessionExpiryDialog is not built: the BFF session store extends the idle lifetime on each request (IR382). UI primitives must not call business operations directly. Business components receive typed props and callbacks; in API mode the route's Server Component reads the data through the DAL and the views write through Server Actions. Express role differences through permissions and displayed data instead of maintaining four copies of the same component.
+
+The iOS apps' shared components (Card, Fact, DisclosureRow, StatusLabel and the button kinds) are listed in the [iOS design system](ios-design-system.md#4-shared-components).
 
 ## UX-06. Interaction, language, and accessibility
 
