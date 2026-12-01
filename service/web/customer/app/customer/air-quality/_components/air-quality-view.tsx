@@ -92,7 +92,7 @@ export function AirQualityView({ live }: Readonly<{ live: AirLive | null }>) {
       </div>
       <div className="grid-fluid" style={{ ["--min" as string]: "210px" }}>
         {live.cards.map((m) => (
-          <Plain key={m.metric} type="button" aria-pressed={live.metrics.includes(m.metric)} onClick={() => { press(m.metric); }}
+          <Plain card key={m.metric} type="button" aria-pressed={live.metrics.includes(m.metric)} onClick={() => { press(m.metric); }}
             className={cx("flex min-w-0 flex-col gap-1 rounded-2xl border bg-surface p-4 text-left", live.metrics.includes(m.metric) ? "border-primary ring-1 ring-primary" : "border-line hover:border-primary/50")}>
             <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">{m.label}<Badge tone={m.feed.tone} icon={m.feed.icon}>{m.feed.text}</Badge></span>
             <span className="text-[28px] font-bold leading-9">{m.value ?? "—"}{m.value !== null && <span className="ml-1 text-sm font-medium text-muted-foreground">{m.unit}</span>}</span>

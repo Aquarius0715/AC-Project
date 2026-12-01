@@ -11310,3 +11310,12 @@ UI/UX loop UX-74 (criteria 13, 6). At 390×844 the three figure tiles of the tec
 2. **Effect.** At 390 px the jobs' heading starts at 314 px instead of 594 px, and the page is 1,098 px tall instead of 1,378 px. At 320 px nothing is wider than the page (the label "Assigned units" takes two lines). At 1280 px the screen is unchanged.
 3. **Tests.** `uiPrimitives.test.tsx`: a compact tile's line under the number is `max-sm:sr-only`, and a plain tile's is not. `overviewView.test.tsx`: the tiles sit in a three-column grid.
 
+## IR889 Selectable cards keep their layout on a touch screen (UX-75) — 2026-12-01
+
+UI/UX loop UX-75 (criteria 13, 1, 8). A customer at 390×844 with touch opened the Running list and "Turn off running ACs…" (IR798). Each AC's card showed its name, place, readings and badges side by side in one row, so the name was broken into four lines and the place into three. With a mouse, on any width, the same cards stood in lines as designed.
+
+1. **Cause.** `Plain` makes a button with `aria-pressed` a chip on a touch screen: 44 px tall and `inline-flex items-center` (IR617). A selectable card is a button with `aria-pressed` too, so on a phone or a tablet its lines became items of one centred row.
+2. **Fix.** `Plain` takes `card`: such a button keeps its parent's layout on a touch screen. It is taller than 44 px already, so IR617's height is not lost. The cards marked `card` are the bulk-control and turn-off cards on Units & locations, the payment method cards of an invoice (live and demo), the alert policy's metric groups, Air quality's metric cards, and HQ's alert status cards and restriction-exception action cards (live and demo). Chips, tabs and actions marked `touch` are unchanged.
+3. **Effect.** At 390 px with touch, every card of the turn-off list reads in lines (name, place, readings, badges). Each card is about 100 px tall, as before; the list is 3,007 px tall instead of 2,880 px. Nothing is wider than the page.
+4. **Tests.** `touch.test.tsx`: a `card` has only `pointer-coarse:min-h-0` (no chip classes), and chips and tabs keep theirs.
+

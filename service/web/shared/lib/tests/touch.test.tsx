@@ -46,4 +46,8 @@ describe("touch-sized controls", () => {
       expect(coarse(el)).not.toContain("pointer-coarse:min-h-0");
     }
   });
+  it("keeps a selectable card's own layout: not a centred chip on a touch screen (IR889)", () => {
+    render(<Plain card aria-pressed><b>Bedroom AC</b><span>Home A › 1F</span></Plain>);
+    expect(coarse(screen.getByRole("button", { name: /Bedroom AC/ }))).toStrictEqual(["pointer-coarse:min-h-0"]);
+  });
 });

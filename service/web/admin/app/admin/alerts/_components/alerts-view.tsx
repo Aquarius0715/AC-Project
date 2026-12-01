@@ -181,7 +181,7 @@ export function AdminAlertsView({ live }: Readonly<{ live?: Live }>) {
           {live && <ScopeBar scope={live.scope} q={live.q} text={t(al.length === 1 ? "1 alert in scope" : "{n} alerts in scope", { n: al.length })} clear="alertId" />}
           <div className="flex flex-wrap items-stretch gap-3">
             {counts.map(([s, n]) => (
-              <Plain key={s} type="button" aria-pressed={status === s} onClick={() => { pickStatus(s); }} className={cx("min-w-[140px] flex-1 rounded-2xl border bg-surface p-4 text-left", status === s ? "border-primary ring-1 ring-primary" : "border-line hover:bg-surface2")}>
+              <Plain card key={s} type="button" aria-pressed={status === s} onClick={() => { pickStatus(s); }} className={cx("min-w-[140px] flex-1 rounded-2xl border bg-surface p-4 text-left", status === s ? "border-primary ring-1 ring-primary" : "border-line hover:bg-surface2")}>
                 <div className="text-xs text-muted-foreground">{t(entryOf(ST, s))}</div><div className="text-2xl font-bold">{n}</div>
               </Plain>
             ))}

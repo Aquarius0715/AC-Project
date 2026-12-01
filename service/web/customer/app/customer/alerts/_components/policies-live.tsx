@@ -184,7 +184,7 @@ function PolicyEditor({ p, editor, onDone, onFail }: Props & { editor: NonNullab
         <h3 className="mt-4 text-[13px] font-bold">{t("1 · When …")} <span className="font-normal text-muted-foreground">{t("What to watch")}</span></h3>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {metricGroups.map((g) => (
-            <Plain key={g.id} type="button" aria-pressed={f.group === g.id} onClick={() => { set({ group: g.id, metric: metricOfGroup(g.id) }); }} className={cx("rounded-xl border p-3 text-left", f.group === g.id ? "border-primary bg-primary-soft text-primary" : "border-line hover:bg-surface2")}>
+            <Plain card key={g.id} type="button" aria-pressed={f.group === g.id} onClick={() => { set({ group: g.id, metric: metricOfGroup(g.id) }); }} className={cx("rounded-xl border p-3 text-left", f.group === g.id ? "border-primary bg-primary-soft text-primary" : "border-line hover:bg-surface2")}>
               <b className="block text-[13px]">{t(g.label)}</b><span className="text-[11px] text-muted-foreground">{g.sub}</span>
             </Plain>
           ))}

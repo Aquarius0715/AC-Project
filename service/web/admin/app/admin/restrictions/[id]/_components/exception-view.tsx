@@ -77,7 +77,7 @@ export function ExceptionView({ live }: Readonly<{ live: Live }>) {
               const o = actionOutcome(k, r.state, t);
               const isPermitted = allowedFor(k);
               return (
-                <Plain key={k} disabled={!isPermitted || !o.allowed} onClick={() => { setAct(k); }} aria-pressed={act === k} className={`rounded-xl border p-3 text-left disabled:opacity-50 ${act === k ? "border-primary bg-primary-soft/60" : "border-line hover:bg-surface2"}`}>
+                <Plain card key={k} disabled={!isPermitted || !o.allowed} onClick={() => { setAct(k); }} aria-pressed={act === k} className={`rounded-xl border p-3 text-left disabled:opacity-50 ${act === k ? "border-primary bg-primary-soft/60" : "border-line hover:bg-surface2"}`}>
                   <b className="text-[13px]">{label[k]}</b><div className="font-mono text-[10px] text-muted-foreground">{ops[k]}</div><div className="mt-1 text-xs text-muted-foreground">{isPermitted ? o.result : needs(k)}</div>
                 </Plain>
               );

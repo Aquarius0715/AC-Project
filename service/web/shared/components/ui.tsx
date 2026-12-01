@@ -370,10 +370,12 @@ export const Textarea = ({ className, ...p }: React.TextareaHTMLAttributes<HTMLT
 /** A button with no look of its own, like the browser's button under Tailwind's reset: the text, size and layout come from
 its parent and its classes (the 44 px touch height of IR615 too), except that a chip or a tab is touch-sized (IR617). A screen uses it for a selectable card, a chip or a text action, so the shadcn Button's
 height, padding, radius and weight are reset here rather than in each screen. */
-export const Plain = ({ className, touch, ...p }: React.ComponentProps<typeof Button> & { touch?: boolean }) => {
+export const Plain = ({ className, touch, card = false, ...p }: React.ComponentProps<typeof Button> & { touch?: boolean; card?: boolean }) => {
   // a chip (aria-pressed) or a tab (role tab) is a control of its own: on a touch screen it is 44 px tall like the
-  // shared ones, its label centred (IR617); so is an action marked `touch` — an icon or a text action — 44×44 (IR618)
-  const isControl = touch === true || p["aria-pressed"] !== undefined || p.role === "tab";
+  // shared ones, its label centred (IR617); so is an action marked `touch` — an icon or a text action — 44×44 (IR618).
+  // A selectable `card` (several lines: a name, a place, readings, badges) is taller than 44 px already and keeps its
+  // own layout: centred as a chip, its lines stood side by side on a phone (IR889)
+  const isControl = !card && (touch === true || p["aria-pressed"] !== undefined || p.role === "tab");
   return <Button {...p} data-plain="" variant="ghost" className={cn("inline-block h-auto min-w-0 pointer-coarse:min-h-0 shrink gap-0 rounded-none p-0 font-[inherit] whitespace-normal justify-start leading-[inherit] [font-size:inherit] [letter-spacing:inherit] active:translate-y-0 disabled:opacity-100 [&_svg:not([class*='size-'])]:size-auto",
     isControl && "pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center", touch && "pointer-coarse:min-w-11 pointer-coarse:justify-center", className)} />;
 };
