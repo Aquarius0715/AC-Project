@@ -13,6 +13,11 @@
 # seed only when a migration the deployed tag had was edited or removed, or compose.live.yaml changed. A deployment
 # that fails brings back the tag before it (a migration it applied stays: they only add).
 #
+# PostgreSQL 19 (IR886): the first deployment of a tag whose postgres service keeps its data in pgdata19 stops the
+# stack and moves the data of pgdata18 into it with scripts/pg-upgrade.sh (dump and restore, row counts compared), then
+# starts the whole stack. pgdata18 stays as it was: when the deployment fails, the tag before starts on it again and the
+# new volume goes, so the next deployment moves the data again.
+#
 # Without downtime (DEC-111, IR855): after a tag with deploy/test/compose.rolling.yaml, a deployment starts the
 # services that are not replaced one by one (the stores, Keycloak, migrate, the workers, the IoT bridge), then replaces
 # the API services and the apps one container at a time in ROLLING's order: the new container starts next to the old
@@ -61,6 +66,9 @@ WEB_APPS=(customer-web-api partner-web-api technician-web-api admin-web-api port
 # the services web-edge sends requests to: the apps, and the gateway for the iOS apps (/v1/ only, DEC-112)
 EDGE_SERVICES=("${WEB_APPS[@]}" gateway)
 BREAKING_MARKER='-- migrate:breaking' # a migration the code before it cannot run on (internal/migrate, IR855)
+PG_FROM=${PROJECT}_pgdata18 # the PostgreSQL 18 data, and the volume of 19 that scripts/pg-upgrade.sh fills (IR886)
+PG_TO=pgdata19
+PG_MOVED=0
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
@@ -238,6 +246,13 @@ leave_out() {
   fi
 }
 
+# whether the tag $1 keeps its data in PostgreSQL 19's volume while only 18's has data (IR886)
+pg_moves() {
+  docker volume inspect "$PG_FROM" >/dev/null 2>&1 || return 1
+  ! docker volume inspect "${PROJECT}_$PG_TO" >/dev/null 2>&1 || return 1
+  compose "$1" config --volumes | grep -qxF "$PG_TO"
+}
+
 # checks out the tag $1, builds and starts it; $2 is 1 when the data is built again from the seed, $3 is 1 when the
 # services are replaced one container at a time
 deploy() {
@@ -250,6 +265,13 @@ deploy() {
   build "$tag" || return 1
   step "removing the services this environment leaves out"
   leave_out "$tag" || return 1
+  if [ "$fresh" != 1 ] && pg_moves "$tag"; then
+    step "moving the data to PostgreSQL 19 (the whole stack stops)"
+    compose "$tag" stop || return 1
+    PG_MOVED=1
+    bash "$REPO/scripts/pg-upgrade.sh" "$PROJECT" "$(compose "$tag" config --images | grep '^postgres:')" || return 1
+    rolling=0
+  fi
   if [ "$fresh" = 1 ]; then
     step "removing the data"
     compose "$tag" down --volumes --remove-orphans || return 1
@@ -484,10 +506,18 @@ release() {
   if [ -n "$previous" ]; then
     # one container at a time again when the failed tag ran with web-edge and the tag before it has it too
     [ -f "$REPO/$ROLLING_FILE" ] && git -C "$REPO" rev-parse --quiet --verify "refs/tags/$previous:$ROLLING_FILE" \
-      >/dev/null && back=1
+      >/dev/null && [ "$PG_MOVED" = 0 ] && back=1
     log "back to $previous"
     { checkout "$previous" && prepare && start "$previous" "$back" && broker_logins "$previous"; } ||
       log "$previous did not start again"
+    if [ "$PG_MOVED" = 1 ] && docker volume inspect "${PROJECT}_$PG_TO" >/dev/null 2>&1; then
+      # the tag before runs on PostgreSQL 18's data; the next deployment moves the data again, with what it wrote
+      if docker volume rm "${PROJECT}_$PG_TO" >/dev/null; then
+        log "removed ${PROJECT}_$PG_TO"
+      else
+        log "${PROJECT}_$PG_TO is still there: remove it by hand before the next deployment"
+      fi
+    fi
     end_step
   fi
   return 1

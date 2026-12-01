@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "e3ede40070ab725935076d4b8af386732db2d0ea8841e46213b80bf62f2e4c21",
+  "spec_baseline_id": "142d2cbf55be4054b513758f7172570621880580abf08973c83a17d18800d88b",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -110,7 +110,7 @@
     },
     {
       "path": "02-design/backend-go-design.md",
-      "sha256": "545b4f4c49a347a96afb6473a7187bd62d335fd68480f970d6604172114b083e"
+      "sha256": "bb8d85f5b77bd6d6aa3ccd6914f09221baf980b103bfdebb67e6ae6153e54488"
     },
     {
       "path": "02-design/client.md",
@@ -122,7 +122,7 @@
     },
     {
       "path": "02-design/container-design.md",
-      "sha256": "5acf7dc74c9a2532010d16329358b089f51a4a2110d3110ed997e45ed5c9aba4"
+      "sha256": "5a44e01731320320070b109a5286288bc242855133f006645aa4ddb4c724ef18"
     },
     {
       "path": "02-design/contractor.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "02-design/database-design.md",
-      "sha256": "0043da0119424fbb98a9d7bb01ca9c2d06da2a1b883ab383e3b1571ef75d2d25"
+      "sha256": "11b475ae33c70ce4882d0fffd25c2962da8cca38cd19371eafbf77f959e8a743"
     },
     {
       "path": "02-design/deterministic-contracts.md",
@@ -170,7 +170,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "cf6af17c63190400890c33bd48a814ac39a53daf2aa93a553143e4a964ad8e1a"
+      "sha256": "0a74264987903e80834da19f6372384fda0bccf3e579a6ba3b57d03f7cec3c21"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -302,7 +302,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "923d18784110a644875cabf792ff35a2df0994e8d208cfcec74506bc75843917"
+      "sha256": "feb074b2b0506c902d51893ff70d48f3bb1d622b1ea9ca39a67b64e06f8a0827"
     },
     {
       "path": "tools/check_review_regressions.py",
