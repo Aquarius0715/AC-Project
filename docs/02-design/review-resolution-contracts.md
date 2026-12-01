@@ -11418,3 +11418,11 @@ UI/UX loop UX-84 (criteria 13, 1, 12). HQ monitors on a 1920×1080 screen. The O
    - Nothing scrolls sideways.
 4. **Tests.** `adminSummary.test.ts`: the units apart, several currencies as one text without a unit, none as 0.00 MYR, forbidden without a unit, no energy without a unit.
 
+## IR899 Units & locations: the room and AC search above both columns (UX-85) — 2026-12-01
+
+UI/UX loop UX-85 (criteria 7, 6, 13). A customer answering a complaint ("the meeting room is hot") searches Units & locations by name (IR801). On a phone the page puts the chosen results first and the tree after them (the results column is `order-first` below 880 px). The search lived inside the tree's card, so after typing "meeting" its five ACs started at 100 px and the search box was at 989 px. Refining the search meant scrolling about 900 px down.
+
+1. **Place.** The search stands above both columns, at most 448 px wide, outside the tree's card. On a phone it is above the results; on a computer it is above the tree and the panel.
+2. **Effect.** At 390×844, after typing "meeting", the box is at 84 px and the results start at 160 px. At 1280 px the box is at 84 px and the results at 148 px. Nothing is wider than the page.
+3. **Tests.** `propertiesView.test.tsx`: the search comes before the tree and the results.
+
