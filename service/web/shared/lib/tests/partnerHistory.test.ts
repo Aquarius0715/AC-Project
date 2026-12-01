@@ -43,7 +43,7 @@ const events = [
 describe("partner job history", () => {
   it("summarises a job with its events", () => {
     const r = historyRowOf(summary({}, events), NOW, units, names);
-    expect([r.title, r.sub, r.tech, r.last, r.badge, r.tab, r.delegation, r.version, r.origin]).toEqual([
+    expect([r.title, r.sub, r.tech, r.last, r.badge, r.tab, r.delegation, r.version, r.origin]).toEqual<unknown[]>([
       "Office AC", "4 events · 3 customer-visible · 2 notes · delegation until 26 Sept 2026, 12:00 am MYT", { name: "tech-external-a", sub: "accepted the slot" },
       { title: "Work started", at: TEXT_2026_09_21T01_05_00Z, when: "today 9:05 am MYT" }, { text: "In progress", tone: "primary" }, "active", "until 26 Sept 2026, 12:00 am MYT", 7, "client_request",
     ]);
