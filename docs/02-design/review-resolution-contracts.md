@@ -11519,3 +11519,11 @@ UI/UX loop UX-96 (criteria 4, 1). contractor-a at 1920×1080 opens Jobs. A job w
 2. **Effect.** The row reads "Assigned · delegation ended, history only" with the badge Assigned, next to Cancelled; in Japanese and the other languages the badge is translated.
 3. **Tests.** `partnerJobsRows.test.ts`: assigned and in progress as badge words, and the Japanese badge and line.
 
+## IR911 The assignment form quotes the client's request (UX-97) — 2026-12-02
+
+UI/UX loop UX-97 (criteria 12, 6, 15). contractor-a at 1280×900 assigns an accepted job: Overview → Needs your action → Assign opens Schedule & assignments with the job selected, its technicians, the agreed times and Confirm assignment. Two clicks, no back and forth. The form named the job "00000000 · Bedroom AC" and the delegation period, but not what the client asked ("Water drips from the indoor unit onto the desk"). That text decides who to send, and it was only on the job's own page.
+
+1. **Form.** Under the delegation period: "Request: “…”", from the selected job's `jobs.get` detail (`symptom`, trimmed). The job page's Request row uses the same field, so the contractor sees no new data. Nothing shows without a request. The blocked form (no longer delegated) is unchanged.
+2. **Effect.** The request sits right above the technician choice. Choosing without opening the job saves a visit to the job page and back.
+3. **Tests.** `scheduleView.test.tsx`: the quote with a request, nothing without one.
+

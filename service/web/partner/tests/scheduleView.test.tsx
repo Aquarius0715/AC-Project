@@ -55,7 +55,7 @@ const assignMode: FormMode = { slot, kind: "assign", title: "Assign — job-1 ·
 const selected = (over: Partial<Selected> = {}): Selected => ({
   id: "job-1", short: "job-1", version: 3, ack: null, moved: false, times: [{ text: "21 Sep 10:00–12:00", on: true }, { text: "23 Sep 10:00–12:00", on: false }],
   window: row().window, candidates: [cand("m-1", "Aina"), cand("m-2", "Badrul")],
-  text: { window: "14 Sep – 25 Sep", slot: "21 Sep 10:00–12:00", start: "21 Sep 10:00", end: "2026-09-21T12:00", alternative: null },
+  text: { window: "14 Sep – 25 Sep", slot: "21 Sep 10:00–12:00", start: "21 Sep 10:00", end: "2026-09-21T12:00", alternative: null, request: null },
   label: "job-1 · Rooftop unit", mode: assignMode, currentId: null, required: [], ...over,
 });
 // the loader returns a selected job with its week, or neither
@@ -99,6 +99,14 @@ describe("ScheduleView list", () => {
 });
 
 describe("ScheduleView assign", () => {
+  it("quotes the client's request above the technicians, and nothing without one (IR911)", () => {
+    const base = selected();
+    const view = render(<ScheduleView live={live({ selected: selected({ text: { ...base.text, request: "Water drips onto the desk" } }) })} />);
+    expect(screen.getByText("“Water drips onto the desk”", { exact: false }).textContent).toBe("Request: “Water drips onto the desk”");
+    view.rerender(<ScheduleView live={live()} />);
+    expect(screen.queryByText(/^Request:/)).toBeNull();
+  });
+
   it("preselects the first eligible technician, picks a visit time through the URL, saves and shows the result", async () => {
     actions.assignTechnician.mockResolvedValue({ ok: true, value: { slot: "21 Sep 10:00–12:00" } });
     const { rerender } = render(<ScheduleView live={live()} />);
