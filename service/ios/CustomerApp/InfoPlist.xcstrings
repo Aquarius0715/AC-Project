@@ -1,6 +1,35 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app reaches the test server on your network to sign you in and read your data."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi menghubungi pelayan ujian pada rangkaian anda untuk mendaftar masuk dan membaca data anda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインとデータの読み込みのため、ネットワーク上のテストサーバーに接続します。"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi menghubungi server uji di jaringan Anda untuk memasukkan Anda dan membaca data Anda."
+          }
+        }
+      }
+    },
     "NSLocationAlwaysAndWhenInUseUsageDescription": {
       "extractionState": "manual",
       "localizations": {

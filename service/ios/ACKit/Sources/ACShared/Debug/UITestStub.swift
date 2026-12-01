@@ -19,9 +19,24 @@ public enum UITestStub {
     /// A session model on the stub transport and an empty in-memory store. The stubbed sign-in signs in with the role
     /// `AC_UI_TEST_ROLE` names (the app's own by default): another role shows the refusal of an account of another app.
     @MainActor
-    public static func session(configuration: AppConfiguration, environment: [String: String] = [:]) -> SessionModel {
+    public static func session(configuration: AppConfiguration, server: Server? = nil, environment: [String: String] = [:]) -> SessionModel
+    {
         let role = environment["AC_UI_TEST_ROLE"] ?? configuration.role
-        return SessionModel(configuration: configuration, store: Memory(), transport: Transport(role: role))
+        return SessionModel(configuration: configuration, server: server, store: Memory(), transport: Transport(role: role))
+    }
+
+    /// The server chosen in a stubbed UI test, kept for that launch only.
+    public final class ServerChoice: ServerSettings, @unchecked Sendable {
+        // one UI test drives one app: the lock only keeps the type honest about Sendable
+        private let lock = NSLock()
+        private var stored: String?
+
+        public init() {
+            // nothing chosen yet: the configuration's first server
+        }
+
+        public var serverId: String? { lock.withLock { stored } }
+        public func set(_ serverId: String) { lock.withLock { stored = serverId } }
     }
 
     final class Memory: SessionStore, @unchecked Sendable {

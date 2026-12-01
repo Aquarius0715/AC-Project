@@ -1,0 +1,3 @@
+// The signing team of a build for a phone (IR887). The team is a person's or the company's and is not committed:
+// put DEVELOPMENT_TEAM = <team ID> in Signing.local.xcconfig next to this file (git ignores it). The simulator needs none.
+#include? "Signing.local.xcconfig"
