@@ -253,12 +253,24 @@ function JobDetail({ d, live, fresh, onFresh }: Readonly<{ d: Detail; live: Jobs
   const j = d.job;
   const now = Date.parse(live.now);
   // Right after New job: “Next: choose delivery” opens step 2 on the 1st preferred time still ahead; “Save as requested” says so.
-  const [modal, setModal] = useState<ModalState>(() => {
+  const stepTwo = (): ModalState => {
     const row = fresh?.book ? d.preferred.find((r) => Date.parse(r.slot.startAt) > now) : undefined;
     return row ? { kind: "book", fresh: true, row } : null;
-  });
+  };
+  const savedText = () => (fresh && !fresh.book ? { tone: "ok" as const, text: t("Job created as requested — book one of the preferred times or propose another.") } : null);
+  const [modal, setModal] = useState<ModalState>(stepTwo);
   const [pending, run] = useAction();
-  const [result, setResult] = useState<{ tone: "ok" | "crit" | "warn"; text: string } | null>(() => (fresh && !fresh.book ? { tone: "ok", text: t("Job created as requested — book one of the preferred times or propose another.") } : null));
+  const [result, setResult] = useState<{ tone: "ok" | "crit" | "warn"; text: string } | null>(savedText);
+  // the job can be handed over after this detail opened: the create action re-renders the old URL first, and the new
+  // job (first in the list) opened before the dialog said it was new, so step 2 never came (IR892)
+  const [handled, setHandled] = useState(fresh);
+  if (fresh !== handled) {
+    setHandled(fresh);
+    const next = stepTwo();
+    if (next) setModal(next);
+    const saved = savedText();
+    if (saved) setResult(saved);
+  }
   useEffect(() => {
     if (fresh) onFresh(fresh.id);
   }, [fresh, onFresh]);

@@ -11337,3 +11337,17 @@ UI/UX loop UX-77 (criteria 13, 6). HQ opened a requested job on Maintenance jobs
 2. **Effect.** At 1280 px no part of the screen scrolls sideways, and Use this time is whole (it ends at 1,232 px, inside the card). At 1920 px nothing changes.
 3. **Tests.** `jobsView.test.tsx`: the preferred times' table is 560 px at least.
 
+## IR892 HQ New job always opens step 2 after "Next: choose delivery" (UX-78) — 2026-12-01
+
+UI/UX loop UX-78 (criteria 6, 15, 4). HQ created a job with New job, step 1 of 2, and pressed "Next: choose delivery". The dialog closed and the toast said "Job created — choose who does the work", but step 2 (the booking dialog) did not open in 2 of 5 tries. HQ then had to find the preferred times on the job and press Use this time. The next 3 tries opened it after 0.8–1.8 s.
+
+1. **Cause.** The create action re-renders the old URL first. With the default sort (earliest stage first), the new requested job is first in the list, so its detail opened before the dialog's `onCreated` marked it as new. The detail decided whether to open step 2 only in `useState`'s initial value, so when the mark arrived later it was only used to clean the URL (`?jobId=…` without `created`), and step 2 never came.
+2. **Fix.** The detail also opens step 2 (or says the job was saved as requested) when the mark arrives after it opened. It uses React's "adjust state when a prop changes" pattern: the last mark handled is kept, and a new one opens the dialog once.
+3. **Effect.** Six tries in a row on the dev stack each opened step 2 after 0.8–1.8 s, and it stayed open.
+4. **Tests.** `jobsView.test.tsx`: with the new job's detail already on screen, Next: choose delivery opens "New maintenance job · step 2 of 2" and cleans the URL.
+5. **The rest of the flow, checked live with a test job.**
+   - HQ's offer dialog opens with valid defaults.
+   - The contractor's Overview lists the offer under "Needs your action".
+   - After acceptance, Assign technician opens the schedule with the job, the technician and the visit time chosen.
+   - The test jobs (11) were cancelled afterwards.
+
