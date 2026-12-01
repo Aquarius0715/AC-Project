@@ -49,7 +49,8 @@ export function AlertsLiveView({ live }: Readonly<{ live: AlertsLive }>) {
   // the next steps of an alert, in its row and again in its detail, so opening it never loses them (UI/UX loop R98)
   const renderActions = (a: InboxAlert) => (
     <>
-      <Link href={`/customer/units/${a.unitId}`} className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("View unit")}</Link>
+      {/* the AC's page leads back here (IR903) */}
+      <Link href={`/customer/units/${a.unitId}?from=alerts`} className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("View unit")}</Link>
       {a.type === "maintenance" && a.status.state !== "resolved" && <Link href={`/customer/maintenance?tab=filter-care&unitId=${a.unitId}`} className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("Book cleaning")}</Link>}
       {a.cause === "quality" && a.status.state !== "resolved" && <Link href="/customer/air-quality" className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("Air quality")}</Link>}
       {a.cause === "fault" && a.group === "attn" && <Link href={`/customer/maintenance?new=${a.unitId}`} className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("Request repair")}</Link>}

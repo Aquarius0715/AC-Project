@@ -141,7 +141,7 @@ Scope: FR-C03 / Main display pattern: **UI-DETAIL**. Service boundary: `units.ge
 
 **Steps**
 
-1. View room temperature and current confirmed settings. Edit power, temperature, mode, or fan level. Confirm the change and follow request acceptance, sending, and device acknowledgement.
+1. View room temperature and current confirmed settings. Edit power, temperature, mode, or fan level. Confirm the change and follow request acceptance, sending, and device acknowledgement. The back link goes to the room's place in Units & locations, or to the alerts when the AC was opened from one (`?from=alerts`, the only value read, IR903).
 2. Apply the following business rules to both reads and actions.
    - Each confirmed submission is one Action. Change power, temperature, mode, and fan level separately.
    - Temperature must match the model's min/max/step; choose mode and fan level from listed options.
