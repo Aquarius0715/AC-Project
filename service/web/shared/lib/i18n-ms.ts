@@ -3395,6 +3395,7 @@ export const ms: Record<string, string> = {
   "OFF": "MATI",
   "Choose the target AC first": "Pilih AC sasaran dahulu",
   "Choose a setting": "Pilih tetapan",
+  "Choose a value": "Pilih nilai",
   "{label} — setting": "{label} — tetapan",
   "{label} — value": "{label} — nilai",
   "Setting": "Tetapan",

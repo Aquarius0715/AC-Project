@@ -341,6 +341,26 @@ describe("AutomationsView editor", () => {
     expect(actions.saveAutomation.mock.calls[0]?.[0]).toMatchObject({ condition: { type: "weather", metric: "temperature", operator: "lt", value: 18.5 } });
   });
 
+  it("leaves the end's value for the customer when its setting changes, and saves only once it is chosen (IR894)", async () => {
+    actions.saveAutomation.mockResolvedValue(ok(schedule));
+    render(<AutomationsView live={live({ editing: "r-sched" })} />);
+    const endSetting = screen.getByRole("combobox", { name: /^End action .* — setting$/ });
+    fireEvent.change(endSetting, { target: { value: "temp" } });
+    const endValue = screen.getByRole("combobox", { name: /^End action .* — value$/ });
+    expect(within(endValue).getByRole("option", { name: "Choose a value" })).toBeTruthy();
+    expect(endValue instanceof HTMLSelectElement && endValue.value).toBe("temp:");
+    fireEvent.change(endSetting, { target: { value: "power" } });
+    const end = screen.getByRole("group", { name: /^End action .* — value$/ });
+    expect(within(end).getAllByRole("button").map((b) => b.getAttribute("aria-pressed"))).toStrictEqual(["false", "false"]); // neither ON nor OFF
+    fireEvent.click(screen.getByRole("button", { name: "Save automation" }));
+    expect(screen.getByText("Choose what happens at the end")).toBeTruthy();
+    expect(actions.saveAutomation).not.toHaveBeenCalled();
+    fireEvent.click(within(end).getByRole("button", { name: "OFF" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save automation" }));
+    await vi.waitFor(() => { expect(actions.saveAutomation).toHaveBeenCalledOnce(); });
+    expect(actions.saveAutomation.mock.calls[0]?.[0]).toMatchObject({ endAction: { kind: "set_power", power: false } });
+  });
+
   it("saves a rule for the AC chosen, switched off, and says it will not run until switched on", async () => {
     const study = { id: "u-2", name: "Study AC", path: "Home", property: "Home" };
     actions.saveAutomation.mockResolvedValue(ok({ ...schedule, enabled: false }));

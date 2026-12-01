@@ -11360,3 +11360,19 @@ UI/UX loop UX-79 (criteria 12, 5, 6). The contractor's offer page was one 640 px
 3. **Effect.** At 1280×900 and 1920×1080 the whole offer, the capacity (Fits) and the three answers fit the first screen, with no scroll. At 390 px nothing is wider than the page; the two cards stack.
 4. **Tests.** `jobView.test.tsx`: the answers' order (Accept job, Propose another time…, Decline), no reason field on the page, the reason asked inside the dialog, and the decline and refusal paths through the dialog.
 
+## IR894 A schedule's end action takes no value until the customer picks it (UX-80) — 2026-12-01
+
+UI/UX loop UX-80 (criteria 5, 4, 11). A customer on a phone made a weekday schedule, 18:00–22:00, on Bedroom AC, and chose Power as the end's setting. The editor filled in ON at once (the ON button pressed), under the line "Never assumed — choose explicitly." The rule saved as "End 22:00 · Power ON". A customer who meant to switch the AC off at night got a schedule that switches it on. The start action keeps its default (25 °C); only the end is never assumed (DD-C04, UI/UX loop R11).
+
+1. **Fix.**
+   - Choosing the end's setting keeps only the setting (`power:`, `temp:` …). Power shows neither ON nor OFF pressed, and temperature shows "Choose a value" first.
+   - `isChosen` tells a chosen action from a setting alone. The draft check then says "Choose what happens at the end", the summary says "(not chosen yet)", and the rule is not saved until the value is picked.
+   - An action the AC does not support is still called "(not supported)" only once a value is chosen.
+2. **Text.** "Choose a value" in all four languages.
+3. **Effect.**
+   - Live at 390×844 with touch: after Power is chosen for the end, ON and OFF are both unpressed.
+   - The test rules made in the round were deleted.
+4. **Tests.**
+   - `clientAutomations.test.ts`: a setting without its value is not chosen, the draft refuses it, and the summary says not chosen.
+   - `automationsView.test.tsx`: temperature, then power for the end leave the value empty, Save refuses, and OFF picked saves power off.
+
