@@ -296,6 +296,29 @@ export function unitsMatching(us: ApiUnitRow[], search: string, place: (u: ApiUn
   return q ? us.filter((u) => u.displayName.toLowerCase().includes(q) || place(u).toLowerCase().includes(q)) : us;
 }
 
+/** One AC in HQ's register search (IR912): its name, its customer and its place, so a call that names a room ("the
+director's office is hot") finds the AC without knowing the customer's tree. */
+export interface UnitHit { id: string; name: string; customerId: string; customer: string; place: string }
+/** Every live unit of the listed customers with its place (property › floor › room). */
+export function unitIndex(us: ApiUnitRow[], ps: ApiPropertyRow[], ss: ApiSpaceRow[], rows: CustomerRow[]): UnitHit[] {
+  const byOrg = new Map(rows.map((r) => [r.orgId, r]));
+  const hits: UnitHit[] = [];
+  for (const u of us) {
+    const owner = byOrg.get(u.customerOrgId);
+    if (u.archived || !owner) continue;
+    const place = [ps.find((p) => p.id === u.propertyId)?.name ?? "", spacePath(u.spaceId, ss)].filter(Boolean).join(" › ");
+    hits.push({ id: u.id, name: u.displayName, customerId: owner.id, customer: owner.name, place });
+  }
+  return hits;
+}
+/** The ACs whose name or place contains the search (two characters at least), ignoring case, by name; at most `max`. */
+export function unitHits(index: UnitHit[], search: string, max = 20): { hits: UnitHit[]; total: number } {
+  const q = search.trim().toLowerCase();
+  if (q.length < 2) return { hits: [], total: 0 };
+  const all = index.filter((u) => u.name.toLowerCase().includes(q) || u.place.toLowerCase().includes(q)).toSorted((a, b) => a.name.localeCompare(b.name));
+  return { hits: all.slice(0, max), total: all.length };
+}
+
 /** The unit form (DD-A02 fields, warranty end IR209). installedAt and warrantyEnd are Kuala Lumpur dates. */
 /** iotModelId is the unit's planned IoT model; empty is none (DEC-105). */
 export interface UnitDraft { displayName: string; propertyId: string; spaceId: string; modelId: string; iotModelId: string; installState: InstallState; installedAt: string; warrantyEnd: string; serviceScope: Scope[] }

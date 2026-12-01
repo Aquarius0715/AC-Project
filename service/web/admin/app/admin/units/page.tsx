@@ -19,7 +19,7 @@ import { metricLabel } from "@ac/web/lib/adminAlerts";
 import type { Currency } from "@ac/web/lib/contracts.gen";
 import type { ApiCapability, ApiIoTModel } from "@ac/web/lib/devices";
 import {
-  claimCandidate, clientUserRows, coverageKpis, coverageRows, connections, customerRows, defaultRules, filterUnits, locationTree, modelLabel, placeOptions, policyLines, powerStates, registerKpis, selection, standing, unitRows, unitsAt,
+  claimCandidate, clientUserRows, coverageKpis, unitIndex, coverageRows, connections, customerRows, defaultRules, filterUnits, locationTree, modelLabel, placeOptions, policyLines, powerStates, registerKpis, selection, standing, unitRows, unitsAt,
   conditionText, type ApiContractLite, type ApiCustomerPolicy, type ApiCustomerRow, type ApiInvoiceLite, type ApiOrgRow, type ApiPropertyRow, type ApiRestrictionLite,
   type ApiClientUser, type ApiCoverage, type ApiSpaceRow, type ApiUnitDetail, type ApiUnitRow, type ClaimCandidate, type Connection,
 } from "@ac/web/lib/assets";
@@ -83,6 +83,7 @@ export default async function AdminUnitsPage({ searchParams }: Readonly<PageProp
     activeCustomers: rows.filter((r) => r.status === "active").map((r) => ({ id: r.id, name: r.name })),
     coverageAttention: null,
     map: mapConfig(),
+    unitIndex: [],
     rows,
   };
   // a unit link without its customer (the audit's related records, IR320) goes to the unit under its customer
@@ -93,6 +94,8 @@ export default async function AdminUnitsPage({ searchParams }: Readonly<PageProp
   if (!cust) {
     const coverage = has("asset.read", "contract.read") ? await coreAll<ApiCoverage>("units.coverage") : null;
     live.coverageAttention = coverage ? coverage.filter((c) => c.status === "expiring" || c.status === "no_coverage").length : null;
+    // the register's search finds an AC by its name or room too (IR912): the places need the spaces
+    live.unitIndex = unitIndex(units, properties, await coreAll<ApiSpaceRow>("spaces.list"), rows);
     if (live.top === "warranty") live.warranty = coverage && await warrantyLive(coverage, { has, units, properties, rows, contracts, i });
     return <UnitsView live={live} />;
   }

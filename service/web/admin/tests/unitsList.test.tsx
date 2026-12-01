@@ -49,7 +49,7 @@ const claim: ClaimCandidate = { jobId: "job-12345678", version: 2, unit: "Unit u
 function liveOf(over: Partial<UnitsLive> = {}): UnitsLive {
   return {
     now: "2026-09-14T01:00:00Z", todayKL: "2026-09-14", canWrite: true, canForce: false, standingKnown: true, rows, kpis: registerKpis(rows, []), search: "", missing: false, top: "customers",
-    activeCustomers: [{ id: "a", name: "Customer a" }, { id: "b", name: "Customer b" }], coverageAttention: 2, map: { styleUrl: null, search: false }, ...over,
+    activeCustomers: [{ id: "a", name: "Customer a" }, { id: "b", name: "Customer b" }], coverageAttention: 2, unitIndex: [], map: { styleUrl: null, search: false }, ...over,
   };
 }
 const warrantyLive = (over: Partial<NonNullable<UnitsLive["warranty"]>> = {}) => liveOf({ top: "warranty", warranty: { rows: coverageRowsList, kpis: coverageKpis(coverageRowsList), customers: [{ id: "a", name: "Customer a" }, { id: "b", name: "Customer b" }], claims: [claim], canClaim: true, ...over } });
@@ -83,12 +83,23 @@ describe("the customer register", () => {
     fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "overdue" } });
     expect(bodyRows().map((r) => r.textContent)).toStrictEqual([expect.stringContaining("Customer a")]);
     fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "all" } });
-    fireEvent.change(screen.getByPlaceholderText("Search customer name, ID or property…"), { target: { value: "customer b" } });
+    fireEvent.change(screen.getByPlaceholderText("Search customer, property, AC or room…"), { target: { value: "customer b" } });
     expect(bodyRows()).toHaveLength(1);
     fireEvent.click(bodyRows()[0] ?? document.body);
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "b", tab: null, locationId: null, unitId: null, powerState: null, connections: null, search: null });
     fireEvent.click(screen.getByRole("tab", { name: /Warranty & coverage/ }));
     expect(nav.patch).toHaveBeenLastCalledWith({ tab: "warranty" });
+  });
+
+  it("finds an AC by its name or room and opens it under its customer (IR912)", () => {
+    const unitIndex = [{ id: "u-9", name: "Mock · tamper detected", customerId: "a", customer: "Customer a", place: "Mock fleet › 3F › Director's office" }];
+    render(<UnitsView live={liveOf({ unitIndex })} />);
+    expect(screen.queryByRole("region", { name: /ACs matching/ })).toBeNull();
+    fireEvent.change(screen.getByPlaceholderText("Search customer, property, AC or room…"), { target: { value: "director" } });
+    const found = screen.getByRole("region", { name: "ACs matching “director”" });
+    expect(within(found).getByText("Customer a · Mock fleet › 3F › Director's office")).toBeDefined();
+    fireEvent.click(within(found).getByRole("button", { name: /Mock · tamper detected/ }));
+    expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "a", unitId: "u-9", tab: null, locationId: null, powerState: null, connections: null, search: null });
   });
 
   it("filters the customers needing attention from their KPI, and says when one asked for is gone", () => {

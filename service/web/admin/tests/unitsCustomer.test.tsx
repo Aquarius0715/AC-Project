@@ -89,7 +89,7 @@ function customerOf(locationId: string | undefined, over: Partial<CustomerLive> 
 function liveOf(c: CustomerLive, over: Partial<UnitsLive> = {}): UnitsLive {
   return {
     now: "2026-09-14T01:00:00Z", todayKL: "2026-09-14", canWrite: true, canForce: false, standingKnown: true, rows: [c.row], kpis: registerKpis([c.row], units), search: "", missing: false, top: "customers",
-    activeCustomers: [], coverageAttention: null, map: { styleUrl: "https://tiles.example/style.json", search: true }, customer: c, ...over,
+    activeCustomers: [], coverageAttention: null, unitIndex: [], map: { styleUrl: "https://tiles.example/style.json", search: true }, customer: c, ...over,
   };
 }
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });

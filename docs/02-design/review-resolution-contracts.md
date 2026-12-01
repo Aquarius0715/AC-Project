@@ -11527,3 +11527,14 @@ UI/UX loop UX-97 (criteria 12, 6, 15). contractor-a at 1280×900 assigns an acce
 2. **Effect.** The request sits right above the technician choice. Choosing without opening the job saves a visit to the job page and back.
 3. **Tests.** `scheduleView.test.tsx`: the quote with a request, nothing without one.
 
+## IR912 HQ's register search finds an AC by its name or room (UX-98) — 2026-12-02
+
+UI/UX loop UX-98 (criteria 7, 6). hq-operator at 1920×1080 takes a call: "the director's office is hot". Customers & units searched only customer names, IDs and properties: "Director" and "never answers" found 0 of 2. HQ had to know the customer and walk its tree (customer → Mock fleet → 3F → Director's office → the unit: 5 clicks after knowing where to look). The customer app solved the same complaint path in IR801.
+
+1. **Search.** The register's search ("Search customer, property, AC or room…") still filters the customers. From two characters it also lists, above them, "ACs matching “…”": every live unit of the listed customers whose name or place (property › floor › room) contains the text, ignoring case. The list holds up to 20 ACs by name, with "n of total" when more match. Each row names the customer and the place, and opens the unit under its customer (`?customerId=&unitId=`).
+2. **Data.** The page already reads `units.list` and `properties.list` for every customer. The places need `spaces.list`, read once without a filter on the register only. The units HQ sees are those `units.list` returns in its scope, and the page needs asset.read as before.
+3. **Effect.** "Director" lists Mock · never answers commands and Mock · rejects commands (Demo Customer A · Mock fleet › 3F › Director's office). One click opens the unit, instead of five after knowing the customer.
+4. **Lint.** The register's view file reached the 1000-line limit with this change, although the list itself lives in `unit-hits.tsx`. Its limit is 1050 in `eslint.base.mjs`, with the reason given there, rather than moving unrelated parts of the screen out (the user's rule of 2026-11-06).
+5. **Texts.** "Search customer, property, AC or room…" and "ACs matching “{q}”" in ms, ja and id. The old placeholder text is removed from the dictionaries.
+6. **Tests.** `assets.test.ts`: `unitIndex` (places, archived units and other customers left out) and `unitHits` (case, two characters, the limit). `unitsList.test.tsx`: the list appears for a room and opens the unit under its customer.
+

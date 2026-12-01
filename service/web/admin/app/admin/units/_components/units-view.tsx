@@ -13,11 +13,12 @@ import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
+import { UnitHitList } from "./unit-hits";
 import { showTime, type T, textOf } from "@ac/web/lib/i18n";
 import {
   autoMapping, changedFields, connections, contractFilters, contractMatch, coverageCsv, coverageMatch, csvShape, customerDraft, customerErrors, customerMatch, errorReportCsv, flatten,
   importFields, importMessage, importPlace, importTemplate, inviteError, nameError, powerStates, profileLabel, profiles, propertyDraft, propertyErrors, propertyInput, reasonError,
-  relocates, selectionId, unitDraft, unitErrors, unitInput, coverageStatuses, withinDays,
+  relocates, selectionId, unitDraft, unitErrors, unitInput, coverageStatuses, withinDays, type UnitHit,
   type ApiImportPreview, type ApiUnitDetail, type ApiUnitImport, type ClaimCandidate, type ClientUserRow, type Connection, type ContractFilter, type CoverageFilter,
   type CoverageRow, type coverageKpis, type CustomerDraft, type CustomerRow, type PolicyLine, type PowerState, type Profile, type PropertyDraft, type RuleLine, type Scope,
   type Selection, type TreeProperty, type TreeSpace, type UnitDraft, type UnitRow, type registerKpis,
@@ -50,6 +51,8 @@ export interface CustomerLive {
 interface WarrantyLive { rows: CoverageRow[]; kpis: ReturnType<typeof coverageKpis>; customers: { id: string; name: string }[]; claims: ClaimCandidate[] | null; canClaim: boolean }
 export interface UnitsLive {
   now: string; todayKL: string; canWrite: boolean; canForce: boolean; standingKnown: boolean; rows: CustomerRow[]; kpis: ReturnType<typeof registerKpis>; search: string; missing: boolean;
+  /** every live AC with its customer and place, for the search by AC or room name (IR912) */
+  unitIndex: UnitHit[];
   top: "customers" | "warranty"; activeCustomers: { id: string; name: string }[]; coverageAttention: number | null; warranty?: WarrantyLive | null; customer?: CustomerLive;
   /** the property pin's map and address search (DEC-109) */
   map: MapConfig;
@@ -125,7 +128,7 @@ function CustomerList({ live }: Readonly<{ live: UnitsLive }>) {
       </div>
       <Card title={t("Customers")} sub={t("Select a customer to manage its properties, spaces and units")} action={live.canWrite && <Btn size="sm" variant="primary" onClick={() => { setOpen(true); }}><Icon name="add" /> {t("New customer")}</Btn>}>
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <div className="min-w-[220px] flex-1 sm:max-w-sm"><Search placeholder={t("Search customer name, ID or property…")} value={q} onChange={setQ} /></div>
+          <div className="min-w-[220px] flex-1 sm:max-w-sm"><Search placeholder={t("Search customer, property, AC or room…")} value={q} onChange={setQ} /></div>
           <Select aria-label={t("Status")} className="w-auto" value={status} onChange={(e) => { setStatus(oneOf(["active", "all"] as const, e.target.value, status)); }}><option value="active">{t("Status: Active")}</option><option value="all">{t("Status: All")}</option></Select>
           {live.standingKnown && (
             <Select aria-label={t("Contract")} className="w-auto" value={contract} onChange={(e) => { setContract(oneOf(contractFilters, e.target.value, contract)); }}>
@@ -133,6 +136,7 @@ function CustomerList({ live }: Readonly<{ live: UnitsLive }>) {
             </Select>
           )}
         </div>
+        <UnitHitList index={live.unitIndex} q={q} />
         {live.rows.length === 0 ? <EmptyState title={t("No customers yet")}>{t(live.canWrite ? "Create the first customer, then add its properties and units." : "Customers appear here once HQ registers them.")}</EmptyState> : (
           <DataTable rows={rows} rowKey={(r) => r.id} onRowClick={(r) => { nav({ customerId: r.id, tab: null, locationId: null, unitId: null, powerState: null, connections: null, search: null }); }} cols={[
             { key: "c", label: t("Customer"), render: (r) => <><b>{r.name}</b><div className="text-xs text-muted-foreground">{r.billingName && r.billingName !== r.name ? t("billed as {name} · {id}", { name: r.billingName, id: r.id.slice(0, 8) }) : r.id.slice(0, 8)}</div></> },
