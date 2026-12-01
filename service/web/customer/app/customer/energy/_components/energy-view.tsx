@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, BarChart, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, Field, Kpi, LinkButton, Modal, Page, Select, SummaryList, Tabs, Plain } from "@ac/web/components/ui";
+import { Badge, BarChart, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, Field, Kpi, LinkButton, Modal, Page, Select, SummaryList, Tabs, TextLink, Plain } from "@ac/web/components/ui";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { klLocal, one, type SummaryView } from "@ac/web/lib/energy";
@@ -164,9 +164,11 @@ function TopUsers({ live, show, add }: Readonly<{ live: EnergyLive; show: (id: s
         { key: "c", label: t("Data coverage"), render: (r) => <span className={r.coverage !== null && r.coverage < 0.8 ? "text-warn" : undefined}>{percent(r.coverage)}</span> },
         { key: "a", label: "", render: (r) => {
           const isShown = live.unitIds.includes(r.unitId);
-          return <span className="flex gap-2">
+          // the review ends where the AC is controlled: its screen, for the setting or a schedule (IR900)
+          return <span className="flex flex-wrap items-center gap-2">
             <Btn size="sm" disabled={isShown && live.unitIds.length === 1} onClick={() => { show(r.unitId); }}>{t("Show")}</Btn>
             {!isShown && !isFull && <Btn size="sm" variant="ghost" onClick={() => { add(r.unitId); }}>{t("Compare")}</Btn>}
+            <TextLink href={`/customer/units/${r.unitId}`} className="text-xs">{t("Open control")} <Icon name="arrowRight" /></TextLink>
           </span>;
         } },
       ]} />
