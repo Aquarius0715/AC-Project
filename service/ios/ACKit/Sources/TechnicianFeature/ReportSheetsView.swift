@@ -58,7 +58,7 @@ struct PartSheet: View {
                             model.edit { $0.parts.append(part) }
                             close()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .primaryAction()
                         .accessibilityIdentifier("part.save")
                         Button(tr("Cancel"), action: close).secondaryAction()
                     }
@@ -109,7 +109,7 @@ struct RefrigerantSheet: View {
                             model.edit { $0.refrigerant.append(record) }
                             close()
                         }
-                        .buttonStyle(.borderedProminent)
+                        .primaryAction()
                         .accessibilityIdentifier("refrigerant.save")
                         Button(tr("Cancel"), action: close).secondaryAction()
                     }
@@ -142,25 +142,27 @@ struct SignOffSheet: View {
                         .accessibilityIdentifier("signOff.name")
                 }
                 Card(tr("How")) {
-                    HStack {
-                        choice(false, tr("Signature"), id: "signOff.method.sign")
-                        choice(true, tr("Customer not available"), id: "signOff.method.absent")
+                    Picker(tr("Customer sign-off"), selection: $isAbsent) {
+                        Text(verbatim: tr("Signature")).tag(false)
+                        Text(verbatim: tr("Customer not available")).tag(true)
                     }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("signOff.method")
                     if isAbsent {
                         TextField(tr("Why the customer could not sign"), text: $reason, axis: .vertical)
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("signOff.reason")
                         PhotosPicker(selection: $picked, matching: .images) {
-                            Label(sitePhoto.map(\.name) ?? tr("Site photo (JPEG/PNG)"), systemImage: "photo")
+                            Label(sitePhoto.map(\.name) ?? tr("Site photo (JPEG/PNG)"), symbol: .photo)
                         }
                         .secondaryAction()
                     } else {
                         SignaturePad(drawing: $drawing)
                             .frame(height: 180)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(.secondary))
+                            .clipShape(RoundedRectangle(cornerRadius: Radius.control))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.control).stroke(.secondary))
                         HStack {
-                            Label(tr("Sign here"), systemImage: "signature").font(.footnote)
+                            Label(tr("Sign here"), symbol: .signature).font(.footnote)
                             Spacer()
                             Button(tr("Clear")) { drawing = PKDrawing() }.secondaryAction().disabled(drawing.strokes.isEmpty)
                         }
@@ -182,7 +184,7 @@ struct SignOffSheet: View {
                                 if saved { close() }
                             }
                         }
-                        .buttonStyle(.borderedProminent)
+                        .primaryAction()
                         .disabled(model.isSending)
                         .accessibilityIdentifier("signOff.save")
                         Button(tr("Cancel"), action: close).secondaryAction()
@@ -201,17 +203,5 @@ struct SignOffSheet: View {
                 }
             }
         }
-    }
-
-    private func choice(_ absent: Bool, _ title: String, id: String) -> some View {
-        Group {
-            if isAbsent == absent {
-                Button(title) { isAbsent = absent }.buttonStyle(.borderedProminent)
-            } else {
-                Button(title) { isAbsent = absent }.secondaryAction()
-            }
-        }
-        .accessibilityIdentifier(id)
-        .accessibilityAddTraits(isAbsent == absent ? .isSelected : [])
     }
 }

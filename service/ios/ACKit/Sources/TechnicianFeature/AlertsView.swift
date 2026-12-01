@@ -34,28 +34,20 @@ struct AlertsView: View {
     @ViewBuilder private var alertCards: some View {
         if let note = model.note {
             Card {
-                Label {
-                    Text(verbatim: note)
-                } icon: {
-                    Image(systemName: "checkmark.circle")
-                }.accessibilityIdentifier("alerts.note")
+                StatusLabel(note, tone: .ok).accessibilityIdentifier("alerts.note")
             }
         }
         if let refusal = model.refusal {
             Card {
-                Label {
-                    Text(verbatim: refusal)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle")
-                }
-                .accessibilityIdentifier("alerts.refusal")
+                StatusLabel(refusal, tone: .critical)
+                    .accessibilityIdentifier("alerts.refusal")
             }
         }
         if let view = model.view, let alert = model.selected {
             Card(view.title) {
                 Text(verbatim: view.subtitle).font(.subheadline)
                 if let state = view.state {
-                    Text(verbatim: state).font(.subheadline.weight(.semibold)).accessibilityIdentifier("alerts.state")
+                    Text(verbatim: state).font(.factLabel).accessibilityIdentifier("alerts.state")
                 }
                 Facts(rows: view.evidence)
             }
@@ -71,7 +63,7 @@ struct AlertsView: View {
                     Button {
                         Task { await model.select(choice.id) }
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Spacing.xxs) {
                             Text(verbatim: choice.title).font(.headline)
                             Text(verbatim: "\(choice.badge) · \(choice.sub)").font(.subheadline)
                         }
@@ -135,14 +127,14 @@ struct AlertsView: View {
         }
         if let problem = model.problem { Text(verbatim: problem).accessibilityIdentifier("alerts.problem") }
         Button(tr("Resolve alert")) { Task { await model.resolve() } }
-            .buttonStyle(.borderedProminent)
+            .primaryAction()
             .disabled(model.isSending)
             .accessibilityIdentifier("alerts.resolve")
     }
 
     private func rows(_ rows: [UnitRow]) -> some View {
         ForEach(rows) { row in
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: row.title).font(.headline)
                 Text(verbatim: row.sub).font(.subheadline)
             }

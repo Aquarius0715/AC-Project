@@ -15,7 +15,7 @@ struct UnitDetailView: View {
     var body: some View {
         Group {
             if let message = model.unit.message {
-                Text(verbatim: message).accessibilityIdentifier("unit.message")
+                Card { StatusLabel(message, tone: .critical).accessibilityIdentifier("unit.message") }
             }
             if let unit = model.unit.value {
                 overview(unit)
@@ -26,7 +26,9 @@ struct UnitDetailView: View {
         }
         .cardScreen()
         .hideTabBar()
-        .overlay { if case .loading = model.unit { ProgressView() } }
+        .loadingOverlay(model.unit.isLoading)
+        // the AC's answer to a send is felt as well as read (the system's haptics follow the user's settings)
+        .sensoryFeedback(trigger: model.outcome) { _, outcome in outcome.map { $0.isOk ? .success : .error } }
         .navigationTitle(Text(verbatim: model.unit.value?.displayName ?? ""))
         .inlineTitle()
         .refreshable { await model.load() }
@@ -49,21 +51,23 @@ struct UnitDetailView: View {
     @ViewBuilder
     private func overview(_ unit: UnitDetail) -> some View {
         Card {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: unit.location.pathLabels.joined(separator: " › "))
                 Text(verbatim: "\(Labels.power(unit.effectivePowerState)) · \(Labels.connection(unit.connection))").font(.headline)
             }
             .accessibilityElement(children: .combine)
             if unit.connection == .offline {
-                Text(
-                    verbatim: tr(
+                StatusLabel(
+                    tr(
                         "This AC is offline. Remote actions are disabled until the connection returns. Last seen {when}.",
                         ["when": unit.lastSeenAt.map { Format.dateTime($0) } ?? "—"]
-                    )
+                    ),
+                    tone: .critical,
+                    symbol: .offline
                 )
             } else {
                 reading(tr("Room temperature (measured)"), unit, .temperature)
-                Fact(label: tr("Confirmed setting"), value: confirmed(unit.observedState), note: nil)
+                Fact(label: tr("Confirmed setting"), value: confirmed(unit.observedState), isEmphasized: true)
                 reading(tr("Humidity"), unit, .humidity)
             }
         }
@@ -73,7 +77,7 @@ struct UnitDetailView: View {
         let measurement = unit.latestMeasurements.first { $0.metric == metric }
         let value = measurement.flatMap(Words.reading) ?? "—"
         let at = measurement.map { tr("observed {at}", ["at": Format.dateTime($0.observedAt)]) } ?? tr("no recent measurement")
-        return Fact(label: label, value: value, note: at)
+        return Fact(label: label, value: value, note: at, isEmphasized: true)
     }
 
     private func confirmed(_ state: ObservedState) -> String {
@@ -83,21 +87,31 @@ struct UnitDetailView: View {
 
     @ViewBuilder private var banners: some View {
         if model.isBlocked {
-            Text(verbatim: tr("Remote control is paused while HQ checks this AC’s restriction state. Try again later."))
-                .accessibilityIdentifier("banner.blocked")
+            Card {
+                StatusLabel(tr("Remote control is paused while HQ checks this AC’s restriction state. Try again later."), tone: .warn)
+                    .accessibilityIdentifier("banner.blocked")
+            }
         }
         switch model.restriction {
         case .powerOff:
-            Text(verbatim: tr("Service restriction active — payment-related: this AC is kept off until the release is confirmed."))
-                .accessibilityIdentifier("banner.restriction")
-        case .temperatureLimit:
-            Text(
-                verbatim: tr(
-                    "Cooling restriction active — payment-related: setpoints below {min} °C are unavailable until the release is confirmed.",
-                    ["min": Words.celsius(model.minimum)]
+            Card {
+                StatusLabel(
+                    tr("Service restriction active — payment-related: this AC is kept off until the release is confirmed."),
+                    tone: .critical
                 )
-            )
-            .accessibilityIdentifier("banner.restriction")
+                .accessibilityIdentifier("banner.restriction")
+            }
+        case .temperatureLimit:
+            Card {
+                StatusLabel(
+                    tr(
+                        "Cooling restriction active — payment-related: setpoints below {min} °C are unavailable until the release is confirmed.",
+                        ["min": Words.celsius(model.minimum)]
+                    ),
+                    tone: .warn
+                )
+                .accessibilityIdentifier("banner.restriction")
+            }
         case nil:
             EmptyView()
         }
@@ -138,7 +152,7 @@ struct UnitDetailView: View {
         selection: Binding<Value>,
         words: @escaping (Value) -> String
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             Text(verbatim: title)
             Picker(title, selection: selection) {
                 ForEach(options, id: \.self) { Text(verbatim: words($0)).tag($0) }
@@ -165,13 +179,13 @@ struct UnitDetailView: View {
     }
 
     private func temperature(_ range: CapabilityTemperature) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             Text(verbatim: tr("Set temperature"))
             HStack {
                 Button {
                     model.lower()
                 } label: {
-                    Image(systemName: "minus").frame(minWidth: 44, minHeight: 44)
+                    Image(symbol: .decrease).frame(minWidth: Size.minTap, minHeight: Size.minTap)
                 }
                 .buttonStyle(.bordered)
                 .disabled(!model.canLower || model.isSending)
@@ -184,7 +198,7 @@ struct UnitDetailView: View {
                 Button {
                     model.raise()
                 } label: {
-                    Image(systemName: "plus").frame(minWidth: 44, minHeight: 44)
+                    Image(symbol: .increase).frame(minWidth: Size.minTap, minHeight: Size.minTap)
                 }
                 .buttonStyle(.bordered)
                 .disabled(!model.canRaise || model.isSending)
@@ -195,11 +209,7 @@ struct UnitDetailView: View {
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
             if let hint = model.coolingHint {
-                Label {
-                    Text(verbatim: hint)
-                } icon: {
-                    Image(systemName: "info.circle")
-                }.font(.footnote)
+                StatusLabel(hint, tone: .info).font(.footnote)
             }
         }
     }
@@ -208,17 +218,13 @@ struct UnitDetailView: View {
     /// the retry of changes a send did not take.
     @ViewBuilder private var pending: some View {
         if model.isSettling, !model.changes.isEmpty, !model.isDisabled, !model.isSending {
-            Label {
-                Text(verbatim: tr("Sending: {changes}", ["changes": model.changeSummary]))
-            } icon: {
-                Image(systemName: "paperplane")
-            }
-            .font(.footnote)
-            .accessibilityIdentifier("pending")
+            StatusLabel(tr("Sending: {changes}", ["changes": model.changeSummary]), tone: .info, symbol: .sending)
+                .font(.footnote)
+                .accessibilityIdentifier("pending")
         } else if model.isLeftBehind {
             // a send that was refused leaves its changes: they go again only when asked
             Button(tr("Try again")) { Task { await model.sendChanges() } }
-                .buttonStyle(.borderedProminent)
+                .primaryAction()
                 .accessibilityIdentifier("retry")
         }
     }
@@ -228,20 +234,15 @@ struct UnitDetailView: View {
             // a new countdown for each command of the send (the web keys its wait banner by the command id)
             WaitingText(seconds: model.waiting?.seconds ?? 30).id(model.waiting?.commandId)
         } else if let outcome = model.outcome {
-            VStack(alignment: .leading, spacing: 8) {
-                Label {
-                    Text(verbatim: outcome.text)
-                } icon: {
-                    Image(systemName: outcome.isOk ? "checkmark.circle" : "exclamationmark.triangle")
-                }
-                .accessibilityIdentifier("outcome")
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                StatusLabel(outcome.text, tone: outcome.isOk ? .ok : .critical).accessibilityIdentifier("outcome")
                 if !outcome.undo.isEmpty {
                     Button(tr("Undo")) { Task { await model.undo() } }.secondaryAction().accessibilityIdentifier("outcome.undo")
                 }
             }
         }
         if model.isOffline {
-            Text(verbatim: tr("Controls disabled while offline")).font(.headline)
+            StatusLabel(tr("Controls disabled while offline"), tone: .critical, symbol: .offline).font(.headline)
         }
     }
 
@@ -258,16 +259,18 @@ struct UnitDetailView: View {
     }
 
     @ViewBuilder private var historyRows: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             if model.historyRows.isEmpty {
                 Text(verbatim: tr("No commands for this AC yet"))
             }
             ForEach(model.historyRows) { row in
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Label {
                         Text(verbatim: row.text)
                     } icon: {
-                        if row.isBad { Image(systemName: "exclamationmark.circle").accessibilityLabel(Text(verbatim: tr("Failed"))) }
+                        if row.isBad {
+                            Image(symbol: .failed).foregroundStyle(Palette.critical).accessibilityLabel(Text(verbatim: tr("Failed")))
+                        }
                     }
                     Text(verbatim: row.when).font(.footnote)
                 }
@@ -296,22 +299,5 @@ private struct WaitingText: View {
             }
         }
         .accessibilityIdentifier("waiting")
-    }
-}
-
-/// A reading or a setting: its name, its value and when it was observed, stacked so that every size of text fits
-/// (a label beside its value is cut at the largest sizes).
-private struct Fact: View {
-    let label: String
-    let value: String
-    let note: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: label).font(.subheadline)
-            Text(verbatim: value).font(.headline)
-            if let note { Text(verbatim: note).font(.footnote) }
-        }
-        .accessibilityElement(children: .combine)
     }
 }

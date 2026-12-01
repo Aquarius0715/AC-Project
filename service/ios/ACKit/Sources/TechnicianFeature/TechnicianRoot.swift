@@ -17,7 +17,7 @@ public struct TechnicianRoot: View {
 
     public var body: some View {
         // the membership's language rebuilds the screens in it once preferences.get has answered
-        content.tint(Brand.primary).id(session.language)
+        content.tint(Palette.accent).id(session.language)
     }
 
     @ViewBuilder private var content: some View {
@@ -25,11 +25,11 @@ public struct TechnicianRoot: View {
         case .signedIn:
             TabView {
                 JobsView(model: JobsModel(client: session.client), session: session, position: position)
-                    .tabItem { Label(tr("Jobs"), systemImage: "wrench.and.screwdriver") }
+                    .tabItem { Label(tr("Jobs"), symbol: .jobs) }
                 DevicesView(model: DevicesModel(client: session.client))
-                    .tabItem { Label(tr("Devices"), systemImage: "sensor") }
+                    .tabItem { Label(tr("Devices"), symbol: .devices) }
                 NotificationsView(model: NotificationsModel(client: session.client))
-                    .tabItem { Label(tr("Notifications"), systemImage: "bell") }
+                    .tabItem { Label(tr("Notifications"), symbol: .notifications) }
             }
             .task { await session.applyPreferences() }
         case .signedOut, .signingIn:
@@ -58,12 +58,8 @@ struct JobsView: View {
                 }
                 if let line = model.answerLine {
                     Card {
-                        Label {
-                            Text(verbatim: line)
-                        } icon: {
-                            Image(systemName: "envelope").foregroundStyle(.orange)
-                        }
-                        .accessibilityIdentifier("jobs.answer")
+                        StatusLabel(line, tone: .warn, symbol: .message)
+                            .accessibilityIdentifier("jobs.answer")
                     }
                 }
                 if !model.tiles.isEmpty {
@@ -73,7 +69,17 @@ struct JobsView: View {
                 }
                 let jobs = model.jobs.value ?? []
                 section(tr("Open jobs"), jobs.filter { !$0.isPast })
-                section(tr("Job history"), jobs.filter(\.isPast))
+                let past = jobs.filter(\.isPast)
+                if !past.isEmpty {
+                    // the past jobs on a screen of their own: the list is for the work to do
+                    NavigationLink {
+                        JobHistoryView(jobs: past)
+                    } label: {
+                        Label(tr("Job history") + " (\(past.count))", symbol: .history).frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .linkAction()
+                    .accessibilityIdentifier("jobs.history")
+                }
                 if case .loaded = model.jobs {
                     overviewSection(
                         tr("Alerts on my units ({n})", ["n": String(model.alerts.count)]),
@@ -107,16 +113,7 @@ struct JobsView: View {
             if rows.isEmpty { Text(verbatim: empty) }
             ForEach(rows) { row in
                 NavigationLink(value: row.jobId) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: row.title).font(.headline)
-                            Text(verbatim: "\(row.badge) · \(row.sub)").font(.subheadline)
-                        }
-                        .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").accessibilityHidden(true)
-                    }
-                    .foregroundStyle(.primary)
+                    DisclosureRow(title: row.title, details: ["\(row.badge) · \(row.sub)"])
                 }
                 .accessibilityIdentifier("overview.\(row.id)")
             }
@@ -126,25 +123,36 @@ struct JobsView: View {
 
     @ViewBuilder
     private func section(_ title: String, _ jobs: [JobsModel.Row]) -> some View {
-        if !jobs.isEmpty {
-            Card(title) {
-                ForEach(jobs) { job in
-                    NavigationLink(value: job.id) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(verbatim: job.title).font(.headline)
-                                Text(verbatim: job.badge).font(.subheadline.weight(.semibold))
-                                Text(verbatim: job.line).font(.subheadline)
-                            }
-                            .multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").accessibilityHidden(true)
-                        }
-                        .foregroundStyle(.primary)
-                    }
-                    .accessibilityIdentifier("job.\(job.id)")
+        if !jobs.isEmpty { JobRows(title: title, jobs: jobs) }
+    }
+}
+
+/// A card of job rows, each opening its job.
+struct JobRows: View {
+    let title: String
+    let jobs: [JobsModel.Row]
+
+    var body: some View {
+        Card(title) {
+            ForEach(jobs) { job in
+                NavigationLink(value: job.id) {
+                    DisclosureRow(title: job.title, status: job.badge, details: [job.line])
                 }
+                .accessibilityIdentifier("job.\(job.id)")
             }
         }
+    }
+}
+
+/// The technician's past assignments (the jobs list keeps the open ones); a row opens through the jobs list's stack.
+struct JobHistoryView: View {
+    let jobs: [JobsModel.Row]
+
+    var body: some View {
+        JobRows(title: tr("Job history"), jobs: jobs)
+            .cardScreen()
+            .navigationTitle(Text(verbatim: tr("Job history")))
+            .inlineTitle()
+            .hideTabBar()
     }
 }
