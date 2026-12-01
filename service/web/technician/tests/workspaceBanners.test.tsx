@@ -193,6 +193,12 @@ describe("WorkspaceView Job & unit card", () => {
     expect(screen.getByRole("link", { name: /^Alert evidence/ }).getAttribute("href")).toBe("/technician/units/unit-12345678/alerts?jobId=job-1");
   });
 
+  it("comes before the checklist, so a phone shows the request and the site first (IR906)", () => {
+    render(<WorkspaceView live={live({ symptom: "Not cooling" })} />);
+    const card = screen.getByText("“Not cooling”"), checklist = screen.getByText("Checklist progress");
+    expect(card.compareDocumentPosition(checklist) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("names one linked alert in the singular", () => {
     render(<WorkspaceView live={live({ alertCount: 1 })} />);
     expect(screen.getByRole("link", { name: /^1 alert$/ }).getAttribute("href")).toBe("/technician/units/unit-12345678/alerts?jobId=job-1");

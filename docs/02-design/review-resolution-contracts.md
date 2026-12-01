@@ -11477,3 +11477,11 @@ UI/UX loop UX-91 (criteria 1, 4, 12). In HQ's and the customer's alert lists, th
 3. **Effect.** HQ's open alerts read AC offline, AC offline, Dust / filter, Possible open window, Filter cleaning reminder. customer-b's Alerts and its Overview's Needs attention read the same, with no "Sensor alert" left.
 4. **Tests.** `notifications.test.ts`: a default rule in English, Japanese and Malay; a customer's name trimmed; the cause first; no rule, a blank name and other types keep their titles.
 
+## IR906 The job's request and site come before the checklist (UX-92) — 2026-12-02
+
+UI/UX loop UX-92 (criteria 6, 2, 13). A technician on a phone (390×844) opens today's client-request job, "the room does not get cool". The workspace stacked the checklist (18 rows), the checklist progress and only then the Job & unit card, about 900 px down. To read the customer's words, the site (Home A › 1F › Bedroom), the access note and the window, the technician scrolled past the whole checklist.
+
+1. **Order.** The Job & unit card is the first card under the status banner. It sits in the page's main column, so the document order and the focus order follow the new visual order, with no CSS `order`. Under it, the checklist and the side column (equipment, progress) keep their order.
+2. **Effect.** On the phone the card's heading is at y = 263 instead of about 925, and the request and the site are on the first screen with Start job. At 1280 px it spans the main column above the checklist and the progress, with the work report beside it.
+3. **Unchanged.** The card's rows and links (Unit, Alert evidence, Diagnostics) and what a technician may see (IR49, IR124).
+
