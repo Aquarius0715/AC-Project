@@ -360,11 +360,19 @@ function GroupPanel({ live, space, offOnly = false }: Readonly<{ live: Propertie
           );
         })}
       </div>
+      {offOnly && live.units.length > 0 && (
+        // a phone: the count and the turn-off stay in sight while unticking further down the list (IR890); from sm up
+        // the list is short enough on screen and the card below holds the button
+        <div className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3 shadow-lg sm:hidden">
+          <b className="text-[13px]" aria-live="polite">{t("{n} selected", { n: sel.length })}</b>
+          <Btn variant="primary" disabled={sel.length === 0 || sending} onClick={() => { setReview(plan(sel)); }}>{t("Review & turn off")}</Btn>
+        </div>
+      )}
       <Card title={cardTitle()}>
         {offOnly ? <>
           {turnedOff > 0 && <p className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-ok"><Icon name="check" />{t(turnedOff === 1 ? "{n} AC turned off — it has left the Running list" : "{n} ACs turned off — they have left the Running list", { n: turnedOff })}</p>}
           {live.units.length === 0 && <p className="mb-2 text-[13px] text-muted-foreground">{t("No AC is running any more.")}</p>}
-          <Btn variant="primary" disabled={sel.length === 0 || sending} onClick={() => { setReview(plan(sel)); }}>{t("Review & turn off")}</Btn>
+          <Btn variant="primary" className={live.units.length > 0 ? "max-sm:hidden" : undefined} disabled={sel.length === 0 || sending} onClick={() => { setReview(plan(sel)); }}>{t("Review & turn off")}</Btn>
           <p className="mt-2 text-[11px] text-muted-foreground">{t("Untick the ACs that should keep running. Each AC gets its own command and confirmation (same as single control); offline ACs are skipped. Owner role only.")}</p>
           {/* the same ACs every weekday evening, without setting it up from scratch on another screen (IR811) */}
           {sel.length > 0 && <Link className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary" href={`/customer/automations?automationId=new&preset=off&unitIds=${sel.slice(0, 50).join(",")}`}><Icon name="time" />{t("Turn these off automatically every weekday…")}</Link>}

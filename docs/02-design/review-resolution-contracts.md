@@ -11319,3 +11319,11 @@ UI/UX loop UX-75 (criteria 13, 1, 8). A customer at 390×844 with touch opened t
 3. **Effect.** At 390 px with touch, every card of the turn-off list reads in lines (name, place, readings, badges). Each card is about 100 px tall, as before; the list is 3,007 px tall instead of 2,880 px. Nothing is wider than the page.
 4. **Tests.** `touch.test.tsx`: a `card` has only `pointer-coarse:min-h-0` (no chip classes), and chips and tabs keep theirs.
 
+## IR890 Turn off running ACs on a phone: the count and the action stay in sight (UX-76) — 2026-12-01
+
+UI/UX loop UX-76 (criteria 5, 6, 8), continuing UX-75. On a phone the turn-off panel (IR798) showed "N selected" above the cards and Review & turn off below them. With nine running ACs, the button was about 1,250 px down, so a customer unticking an AC in the middle of the list saw neither the new count nor the action.
+
+1. **Bar.** Below `sm`, while the panel lists ACs, a bar sticks to the bottom of the screen (above the home indicator, `env(safe-area-inset-bottom)`) with the selected count and Review & turn off. The count is a polite live region, so a screen reader hears the new count after each tick. The card's own button is hidden below `sm`, so a phone has one such button. From `sm` up, nothing changes. When the list is empty (every AC turned off), the bar goes and the card's button shows again.
+2. **Effect.** At 390×844, after unticking the fifth AC, the count ("8 selected") and the button are on screen at 775 px; the review dialog opens from the bar with the eight ACs. At 1280 px the card's button opens it as before. Nothing is wider than the page.
+3. **Tests.** `propertiesView.test.tsx`: the bar carries the count and the button, the card's button is `max-sm:hidden`, and the review opens from the bar.
+
