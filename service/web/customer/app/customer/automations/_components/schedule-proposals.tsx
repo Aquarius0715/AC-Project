@@ -13,16 +13,21 @@ interface Props {
   rules: ApiAutomation[];
 }
 
-export function ScheduleProposals({ proposals, units, rules }: Readonly<Props>) {
-  const t = useT();
-  const [pending, run] = useAction();
-  // a proposal is shown only while its AC is listed and its rule is still at the proposal's version (an archived AC or
-  // a rule changed since hides it), so the empty text follows the cards shown, not the API's count
-  const shown = proposals.map((proposal) => {
+/** The proposals to show: a proposal is shown only while its AC is listed and its rule is still at the proposal's
+version (an archived AC or a rule changed since hides it), so the empty text follows the cards shown, not the API's
+count. The list puts the section above the rules only when one is shown (IR897). */
+export function shownProposals({ proposals, units, rules }: Readonly<Props>) {
+  return proposals.map((proposal) => {
     const unit = units.find((item) => item.id === proposal.unitId);
     const rule = rules.find((item) => item.id === proposal.automationId && item.version === proposal.version);
     return unit && rule ? { proposal, unit, rule } : null;
   }).filter((item) => item !== null);
+}
+
+export function ScheduleProposals({ proposals, units, rules }: Readonly<Props>) {
+  const t = useT();
+  const [pending, run] = useAction();
+  const shown = shownProposals({ proposals, units, rules });
 
   return (
     <section aria-labelledby="schedule-proposals-heading" className="flex flex-col gap-3">

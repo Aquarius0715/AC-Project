@@ -105,6 +105,18 @@ describe("AutomationsView list", () => {
     expect(patch).toHaveBeenLastCalledWith({ automationId: "r-sched" });
   });
 
+  it("puts the schedule suggestions above the rules only when one is shown (IR897)", () => {
+    const suggestionsFirst = () => screen.getByRole("heading", { name: "Schedule suggestions" }).compareDocumentPosition(screen.getByText("Weekday pre-cool")) & Node.DOCUMENT_POSITION_FOLLOWING;
+    render(<AutomationsView live={live({ rules: [schedule] })} />);
+    expect(screen.getByText("No schedule suggestions yet.")).toBeTruthy();
+    expect(suggestionsFirst()).toBe(0); // none yet: under the list
+    cleanup();
+    const proposal = { id: "p-1", automationId: "r-sched", unitId: UNIT, version: 3, weekday: 3, from: "18:00", to: "17:30", endLocal: "22:00", occurrences: 4, supportDates: ["2026-09-02", "2026-09-09", "2026-09-16"] };
+    render(<AutomationsView live={live({ rules: [schedule], proposals: [proposal] })} />);
+    expect(screen.getByRole("button", { name: "Approve schedule change" })).toBeTruthy();
+    expect(suggestionsFirst()).not.toBe(0); // one to approve: above the list
+  });
+
   it("puts the consent under the list until it matters: granted, withdrawn or a location rule (IR896)", () => {
     const never = { version: 9, ...consentCard(null, 0, 0) };
     render(<AutomationsView live={live({ rules: [], consent: never })} />);
