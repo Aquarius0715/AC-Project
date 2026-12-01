@@ -18,7 +18,7 @@ import { showTime, type T, textOf } from "@ac/web/lib/i18n";
 import {
   autoMapping, changedFields, connections, contractFilters, contractMatch, coverageCsv, coverageMatch, csvShape, customerDraft, customerErrors, customerMatch, errorReportCsv, flatten,
   importFields, importMessage, importPlace, importTemplate, inviteError, nameError, powerStates, profileLabel, profiles, propertyDraft, propertyErrors, propertyInput, reasonError,
-  relocates, selectionId, unitDraft, unitErrors, unitInput, coverageStatuses, withinDays, type UnitHit,
+  relocates, selectionId, unitDraft, unitErrors, unitHits, unitInput, coverageStatuses, withinDays, type UnitHit,
   type ApiImportPreview, type ApiUnitDetail, type ApiUnitImport, type ClaimCandidate, type ClientUserRow, type Connection, type ContractFilter, type CoverageFilter,
   type CoverageRow, type coverageKpis, type CustomerDraft, type CustomerRow, type PolicyLine, type PowerState, type Profile, type PropertyDraft, type RuleLine, type Scope,
   type Selection, type TreeProperty, type TreeSpace, type UnitDraft, type UnitRow, type registerKpis,
@@ -137,7 +137,10 @@ function CustomerList({ live }: Readonly<{ live: UnitsLive }>) {
           )}
         </div>
         <UnitHitList index={live.unitIndex} q={q} />
-        {live.rows.length === 0 ? <EmptyState title={t("No customers yet")}>{t(live.canWrite ? "Create the first customer, then add its properties and units." : "Customers appear here once HQ registers them.")}</EmptyState> : (
+        {live.rows.length === 0 && <EmptyState title={t("No customers yet")}>{t(live.canWrite ? "Create the first customer, then add its properties and units." : "Customers appear here once HQ registers them.")}</EmptyState>}
+        {/* a search that matches only ACs said "No data" under them, as if nothing had matched (IR914) */}
+        {live.rows.length > 0 && rows.length === 0 && <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-[13px] text-muted-foreground">{t(unitHits(live.unitIndex, q).total > 0 ? "No customer matches — the matching ACs are listed above." : "No customer matches the search and filters.")}</p>}
+        {rows.length > 0 && (
           <DataTable rows={rows} rowKey={(r) => r.id} onRowClick={(r) => { nav({ customerId: r.id, tab: null, locationId: null, unitId: null, powerState: null, connections: null, search: null }); }} cols={[
             { key: "c", label: t("Customer"), render: (r) => <><b>{r.name}</b><div className="text-xs text-muted-foreground">{r.billingName && r.billingName !== r.name ? t("billed as {name} · {id}", { name: r.billingName, id: r.id.slice(0, 8) }) : r.id.slice(0, 8)}</div></> },
             { key: "s", label: t("Status"), render: (r) => <Badge tone={r.status === "active" ? "ok" : "unknown"}>{t(r.status === "active" ? "Active" : "Inactive")}</Badge> },

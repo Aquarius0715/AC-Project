@@ -4400,6 +4400,8 @@ export const id: Record<string, string> = {
   "open alerts (billing needs “View billing”)": "peringatan terbuka (penagihan memerlukan “Lihat penagihan”)",
   "Select a customer to manage its properties, spaces and units": "Pilih pelanggan untuk mengelola properti, ruang, dan unitnya",
   "Search customer, property, AC or room…": "Cari pelanggan, properti, AC, atau ruangan…",
+  "No customer matches — the matching ACs are listed above.": "Tidak ada pelanggan yang cocok — AC yang cocok tercantum di atas.",
+  "No customer matches the search and filters.": "Tidak ada pelanggan yang cocok dengan pencarian dan filter.",
   "ACs matching “{q}”": "AC yang cocok dengan “{q}”",
   "Status: Active": "Status: Aktif",
   "Contract: All": "Kontrak: Semua",

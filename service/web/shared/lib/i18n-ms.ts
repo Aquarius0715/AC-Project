@@ -4505,6 +4505,8 @@ export const ms: Record<string, string> = {
   "open alerts (billing needs “View billing”)": "amaran terbuka (bil memerlukan “Lihat pengebilan”)",
   "Select a customer to manage its properties, spaces and units": "Pilih pelanggan untuk mengurus premis, ruang dan unitnya",
   "Search customer, property, AC or room…": "Cari pelanggan, hartanah, AC atau bilik…",
+  "No customer matches — the matching ACs are listed above.": "Tiada pelanggan yang sepadan — AC yang sepadan disenaraikan di atas.",
+  "No customer matches the search and filters.": "Tiada pelanggan yang sepadan dengan carian dan penapis.",
   "ACs matching “{q}”": "AC yang sepadan dengan “{q}”",
   "Status: Active": "Status: Aktif",
   "Contract: All": "Kontrak: Semua",

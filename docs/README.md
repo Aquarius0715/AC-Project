@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.724.0 (2026-12-02): IR914: HQ's register says why no customer is listed (and points to the matching ACs) instead of "No data".
 0.723.0 (2026-12-02): IR913: a new automation's summary names no action before the target AC is chosen, matching its empty setting fields.
 0.722.0 (2026-12-02): IR912: HQ's Customers & units search also finds an AC by its name or room, across customers.
 0.721.0 (2026-12-02): IR911: the contractor's assignment form quotes the client's request above the technicians.
