@@ -242,6 +242,13 @@ function AttachPolicyModal({ unitId, name, available, preset, onClose, onAttach 
 }
 
 const NO_PINS: string[] = [];
+/** Where the page's back link goes: the alerts when the AC was opened from one (?from=alerts, IR903), else the room's
+place in Units & locations. Any other `from` is ignored, so the link never leaves the app. */
+function backTo(from: string | null, room: string, t: (key: string, values?: Record<string, string>) => string): { href: string; text: string } {
+  const isFromAlerts = from === "alerts";
+  return { href: isFromAlerts ? "/customer/alerts" : "/customer/properties", text: t("Back to {place}", { place: isFromAlerts ? t("Alerts") : room }) };
+}
+
 export function UnitView({ id, detail, room: roomRows, policies, defaults = null, history = NO_COMMANDS, restrictionHref = null, nowMs = 0, me, pins = NO_PINS }: Readonly<{ id: string; detail?: ApiUnitDetail; room?: UnitRow[]; policies?: PolicyOption[]; defaults?: { on: number; n: number } | null; history?: ApiCommand[]; restrictionHref?: string | null; nowMs?: number; me?: string; pins?: string[] }>) {
   const t = useT();
   const display = useDisplay();
@@ -287,7 +294,8 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
   const [mockAttached, setMockAttached] = useState<string[]>(["policy-temp-a"]);
   const attached = d ? d.alertPolicyIds : mockAttached;
   // back from a policy made in the Attach dialog (?attach=<policy>): the dialog reopens with it ticked (UI/UX loop R46)
-  const attachId = useSearchParams().get("attach");
+  const params = useSearchParams();
+  const attachId = params.get("attach");
   const [attachOpen, setAttachOpen] = useState(!!attachId);
   const closeAttach = () => { setAttachOpen(false); if (attachId) router.replace(`/customer/units/${unit.id}`, { scroll: false }); };
   const [waiting, setWaiting] = useState(false);
@@ -418,9 +426,10 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
     setWaiting(true);
     setTimeout(() => { setWaiting(false); setMockHist((h) => [{ id: "cmd-0231", text: t("Set temperature {celsius}°C", { celsius: setpoint }), when: t("now") }, ...h]); toast(t("{name}: {celsius}°C acknowledged by device", { name: unit.name, celsius: setpoint })); }, 1500);
   };
+  const back = backTo(params.get("from"), d ? d.location.pathLabels.at(-1) ?? t("Units") : "Bedroom", t);
   return (
     <Page>
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground"><Link href="/customer/properties" className="font-semibold text-primary"><Icon name="arrowLeft" /> {t("Back to {place}", { place: d ? d.location.pathLabels.at(-1) ?? t("Units") : "Bedroom" })}</Link><span>{unit.loc} › <b className="text-ink">{unit.name}</b></span></div>
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground"><Link href={back.href} className="font-semibold text-primary"><Icon name="arrowLeft" /> {back.text}</Link><span>{unit.loc} › <b className="text-ink">{unit.name}</b></span></div>
       <div className="split-rev">
         <RoomDevicesCard id={id} d={d} rows={isApi ? roomUnits.data : siblings} />
 

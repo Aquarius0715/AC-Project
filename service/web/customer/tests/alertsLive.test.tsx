@@ -154,6 +154,7 @@ describe("AlertsLiveView", () => {
     expect(screen.getAllByRole("link", { name: "Air quality" }).map((a) => a.getAttribute("href"))).toStrictEqual(["/customer/air-quality"]);
     expect(screen.getAllByRole("link", { name: "Request repair" }).map((a) => a.getAttribute("href"))).toStrictEqual(["/customer/maintenance?new=u-8"]);
     expect(screen.getAllByRole("link", { name: "View unit" })).toHaveLength(6);
+    expect(screen.getAllByRole("link", { name: "View unit" })[0]?.getAttribute("href")).toMatch(/^\/customer\/units\/[\w-]+\?from=alerts$/); // back to the alerts (IR903)
     expect(screen.getByText("What to do: Open a window")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open Alert q-1" }));
     const dialog = screen.getByRole("dialog", { name: "Alert q-1" });

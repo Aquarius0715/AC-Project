@@ -176,6 +176,16 @@ describe("UnitView in API mode: locks and policies", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Lower the temperature" }).disabled).toBe(true);
   });
 
+  it("leads back to the alerts when opened from one, and to the room otherwise (IR903)", () => {
+    router.params = new URLSearchParams("from=alerts");
+    const { unmount } = render(view());
+    expect(screen.getByRole("link", { name: /^Back to Alerts/ }).getAttribute("href")).toBe("/customer/alerts");
+    unmount();
+    router.params = new URLSearchParams("from=https://evil.example");
+    render(view());
+    expect(screen.getByRole("link", { name: /^Back to / }).getAttribute("href")).toBe("/customer/properties");
+  });
+
   it("the Attach dialog opened from ?attach= sends only policies still listed, then clears the address; Detach keeps the rest", async () => {
     router.params = new URLSearchParams("attach=p-gone");
     const { rerender } = render(view());

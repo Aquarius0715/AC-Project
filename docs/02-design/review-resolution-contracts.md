@@ -11451,3 +11451,12 @@ UI/UX loop UX-88 (criteria 11, 12). At 1280×900, contractor-a's only technician
 3. **Effect.** contractor-a's Overview shows the warning with the link. Nothing is wider than the page. contractor-b sees only its own technicians' qualifications.
 4. **Tests.** `partnerOverview.test.ts`: the count, the first date, revoked, over, unbounded and off-team grants left out, one named, the Japanese text. `overviewView.test.tsx`: the warning with its link, and none without.
 
+## IR903 An AC opened from an alert leads back to the alerts (UX-89) — 2026-12-01
+
+UI/UX loop UX-89 (criteria 15, 6, 10). A customer on a phone answered "Possible open window" (Bedroom AC). The alert said what to do ("… If nobody is in the room, turn the AC off"), and View unit opened the AC. There the back link read "Back to Bedroom" and went to Units & locations. After switching the AC off, the customer had to find Alerts again in the menu to resolve or check the alert.
+
+1. **Link.** The alerts' View unit (in the row and in the alert's dialog) opens `/customer/units/<id>?from=alerts`. The AC's page reads `from` and uses only `alerts`: its back link then reads "Back to Alerts" and goes to `/customer/alerts`. Without `from`, or with any other value, the link goes to Units & locations as before, so it never leads out of the app. The words are the existing "Back to {place}" and "Alerts".
+2. **Code.** `backTo` decides the link outside `UnitView`, which was over its complexity limit with the new choice.
+3. **Effect.** Live at 390×844: alert → View unit → "Back to Alerts" → the alerts. Before, the way back went to Units & locations, and Alerts was one more menu step.
+4. **Tests.** `unitView.test.tsx`: from the alerts back to them, and a foreign `from` ignored. `alertsLive.test.tsx`: View unit carries `?from=alerts`.
+
