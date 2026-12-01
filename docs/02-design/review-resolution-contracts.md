@@ -11376,3 +11376,14 @@ UI/UX loop UX-80 (criteria 5, 4, 11). A customer on a phone made a weekday sched
    - `clientAutomations.test.ts`: a setting without its value is not chosen, the draft refuses it, and the summary says not chosen.
    - `automationsView.test.tsx`: temperature, then power for the end leave the value empty, Save refuses, and OFF picked saves power off.
 
+## IR895 The contractor Overview's Recent activity: the time above its line (UX-81) — 2026-12-01
+
+UI/UX loop UX-81 (criteria 13, 1). At 1280×900, Recent activity sits in the Overview's side column, about 280 px wide. Each entry put its time ("13 Sept 2026, 10:00 am MYT", kept on one line) beside its text. The time took most of the column, so a line such as "Technician assigned — 41de64d5 · Preventive maintenance" wrapped into four or five lines, each 93 px tall.
+
+1. **Layout.** The time stands above its line, in the small muted text it had. The line takes the column's full width.
+2. **Effect.**
+   - At 1280 px each entry is one or two lines (35–53 px instead of 37–93 px). The card is 377 px tall instead of 501 px, and the page 1,041 px instead of 1,166 px.
+   - At 1920 px and 390 px the entries are 35–53 px as well.
+   - The demo view's short times ("09:05") keep their fixed column.
+3. **Tests.** `overviewView.test.tsx`: an activity entry is a column with its time above its line.
+

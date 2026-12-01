@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.705.0 (2026-12-01): IR895: the contractor Overview's Recent activity puts each time above its line, so the side column no longer wraps each line into four or five.
 0.704.0 (2026-12-01): IR894: a schedule's end action takes no value until the customer picks it (choosing Power filled in ON, so an evening "turn off" was saved as power ON).
 0.703.0 (2026-12-01): IR893: the contractor's offer shows "Can your team take it?" beside the offer and Accept job first; Decline asks for its reason in its confirmation.
 0.702.0 (2026-12-01): IR892: HQ New job's "Next: choose delivery" always opens step 2 (it did not open when the new job's detail was on screen before the dialog handed the job over: 2 of 5 tries).
