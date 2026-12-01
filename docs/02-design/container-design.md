@@ -84,7 +84,7 @@ COPY --from=build-dev /out/ /app/
 | Profile | Starts | Use |
 |---|---|---|
 | `demo` | `customer-web`, `partner-web`, `technician-web`, `admin-web` (mock mode, ports 3000–3003) | Phase 1A clickable demo |
-| `infra` | PostgreSQL 18, Valkey, LocalStack, Mosquitto, Keycloak, the one-off `keycloak-config` (brings a realm that already exists to the sign-in settings of `realm-ac.json`, IR646, IR790), Mailpit, stripe-mock, weather mock | Stand-ins for AWS services |
+| `infra` | PostgreSQL 19, Valkey, LocalStack, Mosquitto, Keycloak, the one-off `keycloak-config` (brings a realm that already exists to the sign-in settings of `realm-ac.json`, IR646, IR790), Mailpit, stripe-mock, weather mock | Stand-ins for AWS services |
 | `schema` | one-off `migrate` (cmd/migrate): schema, local `ac_app_login` and the domain logins `ac_<domain>_login`, demo fixture | Database only, without the Go services |
 | `backend` | `migrate`, `gateway` (8080), `identity-api`, `equipment-api`, `maintenance-api`, `billing-api`, `energy-api`, `worker-scheduler-equipment`, `worker-scheduler-maintenance`, `worker-scheduler-billing`, `worker-notification` (e-mails, IR418), `worker-outbox` (table retention, IR428) and the idle `worker-*` roles, with the `infra` stand-ins | Go backend against the stand-ins (IR180, IR194, IR195, IR341) |
 | `full` | `customer-web-api`, `partner-web-api`, `technician-web-api`, `admin-web-api` (BFF mode, ports 3000–3003), `portal-web` (3004, IR791) + backend + infra | Production-like end-to-end runs and acceptance tests |
@@ -97,7 +97,7 @@ Local stand-ins for the AWS managed services:
 
 | Production (AWS) | Local container | Notes |
 |---|---|---|
-| Aurora PostgreSQL 18 (confirm that ap-southeast-5 offers the engine version before provisioning, IR441) | `postgres:18` (data in the `pgdata18` volume at `/var/lib/postgresql`) | Same schema and RLS; only DEFAULT partitions (no pg_partman) |
+| Aurora PostgreSQL 19 (confirm that ap-southeast-5 offers the engine version before provisioning, IR441, IR886) | `postgres:19` (data in the `pgdata19` volume at `/var/lib/postgresql`; `scripts/pg-upgrade.sh` moves the data of `pgdata18` into it, IR886) | Same schema and RLS; only DEFAULT partitions (no pg_partman) |
 | ElastiCache (Valkey) | `valkey/valkey:9` | The BFF session store (IR382) and the write limit's counters (IR375) |
 | SQS / SNS FIFO, Kinesis, Firehose, S3, SES, Secrets Manager, KMS, EventBridge Scheduler | `localstack/localstack:4` | Resources created by `docker/localstack/init-aws.sh`; the AWS clients will use `AWS_ENDPOINT_URL` (none is built yet, IR334) |
 | AWS IoT Core (MQTT, rules) | `eclipse-mosquitto:2` + `iot-bridge` | Same topic layout. In place of the IoT rules and the IoT gateway service, the bridge posts the readings and acknowledgements to the API over HTTP (`demo.trigger`), and it publishes the requested commands (backend architecture §9). Mutual TLS and IoT policies are verified in staging against IoT Core |

@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.696.0 (2026-12-01): IR886: PostgreSQL 19 in the stack and CI; scripts/pg-upgrade.sh moves the data of PostgreSQL 18 by dump and restore (row counts compared), which the shared test environment's first deployment on 19 runs.
 0.695.0 (2026-11-27): IR885 (DEC-112): AC Technician has one primary button per job state with the other steps in a menu, one Unit link, open jobs with a Job history link, a check-in that takes the fix by itself, an autosaved report without Save draft, one Add menu, and segmented choices.
 0.694.0 (2026-11-27): IR884 (DEC-112): the iOS apps' design system: colour, spacing, symbol and tone tokens of both appearances, shared components and button kinds, SwiftLint rules that refuse raw values, and the accessibility audit in Dark Mode too ([iOS design system](03-uiux/ios-design-system.md)).
 0.693.0 (2026-11-26): IR883 (DEC-112): the iOS apps' UI tests run every night and by hand (ios-ui.yml) instead of in each CI run, which keeps the iOS lint and unit tests.
