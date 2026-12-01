@@ -48,7 +48,13 @@ export interface JobRow {
 
 const typeText: Record<string, string> = { periodic: "Periodic inspection", reactive: "Repair", preventive: "Preventive maintenance" };
 const ack: Record<string, { sub: string; tone?: Tone }> = { pending: { sub: "awaiting the technician’s acceptance" }, accepted: { sub: "accepted" }, cant_make: { sub: "can’t make it — reassign", tone: "warn" } };
-const historyStatus: Record<string, string> = { completed: "Completed", cancelled: "Cancelled" };
+const IN_PROGRESS_WORD = "In progress";
+// every status a history row can carry, as a badge word: an ended delegation keeps the job's last status, often
+// assigned or in progress, which showed as the raw code ("assigned", untranslated) beside "Cancelled" (IR910)
+const historyStatus: Record<string, string> = {
+  requested: "Requested", offered: "Offered", accepted: "Accepted", assigned: "Assigned", in_progress: IN_PROGRESS_WORD, on_hold: "On hold",
+  submitted: "Submitted", rework_requested: "Rework requested", completed: "Completed", cancelled: "Cancelled",
+};
 
 /** An offer's candidate times (IR636) on one line: the only time, or the earliest and how many more the contractor may pick. */
 function candidatesText(slots: readonly Slot[], span: (s: Slot) => string, t: I18n["t"]): string {
@@ -133,7 +139,7 @@ export function jobRow(raw: ApiPartnerJob, now: number, units: Map<string, strin
     }
   }
   const slot = j.slot ? { main: span(j.slot), sub: due } : { main: due || "—", sub: "" };
-  if (j.status === "in_progress") return { id: j.id, href: detail, line: tech ? t("In progress · {name} on site", { name: tech }) : t("In progress"), tech: technician ?? none, badge: { text: t("In progress"), tone: "primary" }, title, origin, slot };
+  if (j.status === "in_progress") return { id: j.id, href: detail, line: tech ? t("In progress · {name} on site", { name: tech }) : t(IN_PROGRESS_WORD), tech: technician ?? none, badge: { text: t(IN_PROGRESS_WORD), tone: "primary" }, title, origin, slot };
   if (j.status === "on_hold") return { id: j.id, href: detail, line: t("On hold by HQ · saving and submitting are blocked"), tech: technician ?? none, badge: { text: t("On hold"), tone: "warn" }, title, origin, slot };
   if (j.status === "rework_requested") return { id: j.id, href: detail, line: tech ? t("Returned for rework · {name}", { name: tech }) : t("Returned for rework"), tech: technician ?? none, badge: { text: t("Rework"), tone: "warn" }, title, origin, slot };
   if (j.status === "cancelled") return { id: j.id, href: detail, line: t("Cancelled by HQ"), tech: none, slot: { main: "—", sub: "" }, badge: { text: t("Cancelled"), tone: "muted" }, title, origin };
