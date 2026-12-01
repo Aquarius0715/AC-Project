@@ -23,7 +23,7 @@ import { oneOf } from "@ac/web/lib/oneOf";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
 import { isAfter } from "@ac/web/lib/order";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
-import { ScheduleProposals } from "./schedule-proposals";
+import { ScheduleProposals, shownProposals } from "./schedule-proposals";
 import type { StartProposal } from "@ac/web/lib/contracts.gen";
 import { TimeSelect } from "@ac/web/components/TimeSelect";
 
@@ -94,6 +94,7 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
   const on = live.cards.filter((c) => c.enabled).length;
   // the consent comes first only where it matters now: granted (it holds the home/away switch), a withdrawal that turned
   // rules off, or a location rule; otherwise it waits under the list, so a first visit starts with Create (IR896)
+  const proposalsFirst = shownProposals({ proposals: live.proposals, units: live.acs, rules: live.rules }).length > 0;
   const consentFirst = live.consent.granted || live.consent.tone === "warn" || live.cards.some((c) => c.trigger === "location");
   const toggle = (c: RuleCard) => {
     const rule = live.rules.find((r) => r.id === c.id);
@@ -111,7 +112,8 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
       <PageHead title={t("Your automations")} sub={t(live.cards.length === 1 ? "{n} automation · {on} on · checked again when it runs" : "{n} automations · {on} on · checked again when it runs", { n: live.cards.length, on })} action={live.cards.length > 0 && <Btn variant="primary" onClick={create}><Icon name="add" /> {t(CREATE_AUTOMATION)}</Btn>} />
       {/* with no automation the empty state carries the one Create button, not the header as well (UI/UX loop R132) */}
       {notice && <Banner tone="ok" action={<Btn size="sm" variant="ghost" onClick={() => { setNotice(null); }}>{t("Dismiss")}</Btn>}><b>{notice.title}</b><div className="text-xs text-muted-foreground">{notice.text}</div></Banner>}
-      <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />
+      {/* suggestions come first when there is one to approve; "none yet" waits under the list (IR897) */}
+      {proposalsFirst && <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />}
       {consentFirst && <ConsentCard live={live} />}
       {live.cards.length === 0 ? <EmptyState title={t("No automations yet")} action={<Btn size="sm" onClick={create}><Icon name="add" /> {t(CREATE_AUTOMATION)}</Btn>}>{t("Create one to pre-cool before you arrive or to stop an empty room. Saving sends no command — the automation runs at its time or event.")}</EmptyState> : (
         <div className="flex flex-col gap-3">
@@ -156,6 +158,7 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
           ))}
         </div>
       )}
+      {!proposalsFirst && <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />}
       {!consentFirst && <ConsentCard live={live} />}
       <p className="text-xs text-muted-foreground">{t("Priority when rules overlap: device capabilities & active restrictions → HQ policy → your automations. List order is not run priority. Missing condition data never counts as a match.")}</p>
       <Modal open={!!del} onClose={() => { setDel(null); }} title={t("Delete automation?")} footer={<><Btn onClick={() => { setDel(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => { if (del) remove(del); }}>{t("Delete automation")}</Btn></>}>

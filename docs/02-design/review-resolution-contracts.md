@@ -11398,3 +11398,11 @@ UI/UX loop UX-82 (criteria 2, 6). A customer opening Automations for the first t
 2. **Effect.** At 390 px with no rule, Create automation starts at 452 px instead of about 690 px, and the consent card follows at 554 px. At 1280 px Create starts at 429 px. Nothing is wider than the page.
 3. **Tests.** `automationsView.test.tsx`: the card's place with no rule, with a schedule rule only, with a location rule, and with consent granted.
 
+## IR897 Automations: the schedule suggestions above the rules only when one is shown (UX-83) — 2026-12-01
+
+UI/UX loop UX-83 (criteria 2, 6), continuing IR896. With nothing to suggest, the list still began with "Schedule suggestions", "No schedule suggestions yet." and "Full automation · Coming Soon", about 100 px above "Create automation" on a phone.
+
+1. **Order.** `shownProposals` lists the suggestions the section would show: their AC is listed, and their rule is still at the suggestion's version. The list puts the section above the rules when one is shown (it has an Approve button), and under the list otherwise, before the consent card when that waits there too (IR896).
+2. **Effect.** At 390 px with no rule and no suggestion, Create automation starts at 352 px instead of 452 px (about 690 px before IR896). At 1280 px it starts at 329 px. Nothing is wider than the page.
+3. **Tests.** `automationsView.test.tsx`: with no suggestion the section stands under the rules, and with one to approve it stands above them.
+
