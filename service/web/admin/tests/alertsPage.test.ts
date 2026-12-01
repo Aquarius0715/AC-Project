@@ -190,7 +190,7 @@ describe("the HQ alerts page (Server Component)", () => {
     for (const [op, permission] of [["alerts.list", "alert.read"], ["units.list", "asset.read"], ["policies.list", "alert.policy.read"]] as const) {
       core({ refuse: op });
       const page: ReactNode = await AdminAlertsPage(props());
-      expect(isValidElement(page) && page.type === NeedsAccess && page.props).toStrictEqual({ what: "Alert policies", permission });
+      expect(isValidElement(page) && page.type === NeedsAccess && page.props).toStrictEqual({ what: "Alerts", permission });
     }
   });
 

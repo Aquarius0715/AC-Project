@@ -11460,3 +11460,11 @@ UI/UX loop UX-89 (criteria 15, 6, 10). A customer on a phone answered "Possible 
 3. **Effect.** Live at 390×844: alert → View unit → "Back to Alerts" → the alerts. Before, the way back went to Units & locations, and Alerts was one more menu step.
 4. **Tests.** `unitView.test.tsx`: from the alerts back to them, and a foreign `from` ignored. `alertsLive.test.tsx`: View unit carries `?from=alerts`.
 
+## IR904 The HQ sidebar names the alerts page "Alerts" (UX-90) — 2026-12-01
+
+UI/UX loop UX-90 (criteria 4, 7). HQ answering an anomaly at 1920×1080 looks for the alerts. The page `/admin/alerts` opens on its Alerts tab (5 open), with Policies as the second tab. Yet the sidebar item and the page heading read "Alert policies", which names the second tab. The Client sidebar names the same kind of page "Alerts".
+
+1. **Name.** The HQ sidebar item, and so the page heading, is "Alerts" (`shared/lib/nav.ts`; the text is translated already). The permission message reads "To open Alerts, your role needs the 'View alerts' permission". Inside the page the tabs stay Alerts and Policies, and the policies' card stays "Alert policies". The URL and the icon do not change.
+2. **Effect.** At 1920 px the sidebar lists Alerts (with its count), the heading reads Alerts, and no menu item says Alert policies. Nothing else on the page changes.
+3. **Tests.** `appShellNav.test.tsx` (the sidebar link "Alerts" with its count), `alertsPage.test.ts` (the permission message), and the E2E `overview.e2e.ts` permission list.
+

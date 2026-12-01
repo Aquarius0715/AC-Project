@@ -120,7 +120,8 @@ export const ROLES: Record<Role, RoleConfig> = {
       { href: "/admin/units", label: "Customers & units", icon: "customers" },
       { href: "/admin/settings/access", label: "Access & roles", icon: "access" },
       { href: "/admin/devices", label: "Devices & models", icon: "devices" },
-      { href: "/admin/alerts", label: "Alert policies", icon: "alertPolicies", badge: "1" },
+      // the alerts first (the policies are a tab of the same page), the same name as the customer app's (IR904)
+      { href: "/admin/alerts", label: "Alerts", icon: "alertPolicies", badge: "1" },
       { href: "/admin/jobs", label: "Maintenance jobs", icon: "maintenance" },
       { href: "/admin/billing/contracts", label: "Contracts", icon: "contracts" },
       { href: "/admin/billing", label: "Billing", icon: "billing" },

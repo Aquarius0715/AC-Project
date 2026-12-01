@@ -65,7 +65,7 @@ export default async function AdminAlertsPage({ searchParams }: Readonly<PagePro
     need(coreOp<Page<ApiPolicy>>("policies.list", { limit: 1, filters: { kind: "default_alert" } }), "alert.policy.read"),
   ]);
   const missing = [alertsRead, unitsRead, customersRead, propertiesRead, policiesRead, defaultsRead].find(isMissing);
-  if (missing) return <NeedsAccess what="Alert policies" permission={missing.missing} />;
+  if (missing) return <NeedsAccess what="Alerts" permission={missing.missing} />;
   const read = <T,>(r: T | { missing: string }): T => {
     if (isMissing(r)) throw new Error(`a read that is missing "${r.missing}" was shown the page`); // none is missing past the check above
     return r;

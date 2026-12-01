@@ -57,7 +57,7 @@ describe("the sidebar in API mode", () => {
     const { container } = render(<AppShell appRole="admin" live={{ display, user: "Ops One", organization: "hq tenant", badges: { "/admin/alerts": 3, "/admin/jobs": 0, "/notifications": 2 }, locked: ["/admin/audit"] }}><p>page</p></AppShell>);
     await settle();
     const side = sidebar();
-    expect(side.getByRole("link", { name: /^Alert policies/ }).textContent).toBe("Alert policies3");
+    expect(side.getByRole("link", { name: /^Alerts/ }).textContent).toBe("Alerts3"); // the same name as the customer app's (IR904)
     expect(side.getByRole("link", { name: /^Maintenance jobs/ }).textContent).toBe("Maintenance jobs");
     expect(side.getByRole("link", { name: /^Notifications/ }).textContent).toBe("Notifications2");
     expect(side.getByRole("link", { name: /^Audit/ }).textContent).toBe("Audit · Your role can’t open this");

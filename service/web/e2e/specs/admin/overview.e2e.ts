@@ -20,7 +20,7 @@ test("a page the role may not read names the permission it needs", async ({ brow
   const pages = [
     // the permission in words (IR821)
     ["/admin", "Overview", "View the dashboard"], ["/admin/units", "Customers & units", "View customers & units"], ["/admin/settings/access", "Access & roles", "View users & roles"],
-    ["/admin/devices", "Devices & models", "View devices & models"], ["/admin/alerts", "Alert policies", "View alerts"], ["/admin/jobs", "Maintenance jobs", "View maintenance jobs"],
+    ["/admin/devices", "Devices & models", "View devices & models"], ["/admin/alerts", "Alerts", "View alerts"], ["/admin/jobs", "Maintenance jobs", "View maintenance jobs"],
     ["/admin/billing/contracts", "Contracts", "View contracts"], ["/admin/billing", "Billing", "View billing"], ["/admin/settings/automation", "Automation policies", "View automation policies"],
     ["/admin/energy", "Energy analysis", "View energy"], ["/admin/mrv", "MRV", "View MRV reports"], ["/admin/offsets", "Offsets", "View offsets"], ["/admin/audit", "Audit", "View the audit log"],
   ] as const;
