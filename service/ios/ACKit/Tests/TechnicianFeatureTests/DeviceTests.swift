@@ -106,6 +106,7 @@ private func job(_ id: String, unit: String, status: JobStatus) -> JobSummary {
         requestedSlot: Slot(startAt: "2026-09-27T01:00:00Z", endAt: "2026-09-27T04:00:00Z"),
         scheduledSlot: nil,
         assignmentId: nil,
+        symptom: "Not cooling",
         preferredSlots: [],
         followUpOfJobId: nil,
         followUpClass: nil,

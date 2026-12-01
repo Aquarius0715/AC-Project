@@ -1399,18 +1399,20 @@ type listFilters struct {
 
 // Summary is JobSummary of service-contracts.ts.
 type Summary struct {
-	Projection                string     `json:"projection"`
-	ID                        uuid.UUID  `json:"id"`
-	Version                   int        `json:"version"`
-	CreatedAt                 time.Time  `json:"createdAt"`
-	UnitID                    uuid.UUID  `json:"unitId"`
-	Type                      string     `json:"type"`
-	Status                    string     `json:"status"`
-	DueAt                     time.Time  `json:"dueAt"`
-	RequestedSlot             Slot       `json:"requestedSlot"`
-	ScheduledSlot             *Slot      `json:"scheduledSlot"`
-	AssignmentID              *uuid.UUID `json:"assignmentId"`
-	Origin                    string     `json:"origin"`
+	Projection    string     `json:"projection"`
+	ID            uuid.UUID  `json:"id"`
+	Version       int        `json:"version"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	UnitID        uuid.UUID  `json:"unitId"`
+	Type          string     `json:"type"`
+	Status        string     `json:"status"`
+	DueAt         time.Time  `json:"dueAt"`
+	RequestedSlot Slot       `json:"requestedSlot"`
+	ScheduledSlot *Slot      `json:"scheduledSlot"`
+	AssignmentID  *uuid.UUID `json:"assignmentId"`
+	Origin        string     `json:"origin"`
+	// the request's own words, as jobs.get shows them in the same scope (IR907)
+	Symptom                   string     `json:"symptom"`
 	PreferredSlots            []Slot     `json:"preferredSlots"`
 	Severity                  string     `json:"severity"`
 	IsDemo                    bool       `json:"isDemo"`
@@ -1889,7 +1891,7 @@ func querySummaries(
 			`'completed') ORDER BY a.status = 'active' DESC, a.updated_at DESC LIMIT 1),
 		(SELECT a.technician_membership_id FROM maintenance.assignments a WHERE a.job_id = j.id AND a.status IN ('active', `+
 			`'completed') ORDER BY a.status = 'active' DESC, a.updated_at DESC LIMIT 1),
-		ao.access_valid_from, ao.access_valid_until, j.created_at, j.follow_up_of_job_id, j.follow_up_class
+		ao.access_valid_from, ao.access_valid_until, j.created_at, j.follow_up_of_job_id, j.follow_up_class, j.symptom
 		FROM maintenance.jobs j LEFT JOIN LATERAL (SELECT o.access_valid_from, o.access_valid_until FROM maintenance.offers o
 			WHERE o.job_id = j.id AND o.decision = 'accept' ORDER BY o.decided_at DESC LIMIT 1) ao ON true
 		WHERE `+strings.Join(
@@ -1959,6 +1961,7 @@ func scanSummary(rows pgx.Rows) (summaryRow, error) {
 		&scanned.s.CreatedAt,
 		&scanned.s.FollowUpOfJobID,
 		&scanned.s.FollowUpClass,
+		&scanned.s.Symptom,
 	)
 	if err != nil {
 		return scanned, apperr.Wrap(err, "select maintenance.jobs")

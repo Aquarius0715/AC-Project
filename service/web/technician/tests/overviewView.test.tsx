@@ -25,12 +25,12 @@ import type { OverviewLive } from "../app/technician/(overview)/_lib/load";
 type Row = OverviewLive["rows"][number];
 const SLOT = { startAt: "2026-09-21T02:00:00Z", endAt: "2026-09-21T04:00:00Z" };
 const row = (id: string, over: Partial<Row> = {}): Row => ({
-  id, short: id.slice(0, 8), title: "Bedroom AC", origin: null, line: `${id} line`, badge: { text: "Work not started", tone: "primary" }, today: true,
+  id, short: id.slice(0, 8), title: "Bedroom AC", origin: null, request: "", line: `${id} line`, badge: { text: "Work not started", tone: "primary" }, today: true,
   slot: SLOT, slotText: "10:00–12:00", ackPending: false, opensAt: null, opens: null, status: "assigned", severity: "normal", ...over,
 });
 const alert = (n: number): OverviewLive["alerts"][number] => ({ id: `al-${String(n)}`, title: `Alert ${String(n)}`, sub: `unit · open · ${String(n)}`, severity: "warning", href: `/technician/units/u${String(n)}/alerts?alertId=al-${String(n)}` });
 function live(over: Partial<OverviewLive> = {}): OverviewLive {
-  const rows = [row("job-aaaa-1111", { origin: "periodic_plan" }), row("job-bbbb-2222", { origin: "hq_request" }), row("job-cccc-3333", { origin: "client_request" }), row("job-dddd-4444")];
+  const rows = [row("job-aaaa-1111", { origin: "periodic_plan" }), row("job-bbbb-2222", { origin: "hq_request" }), row("job-cccc-3333", { origin: "client_request", request: "The room does not get cool" }), row("job-dddd-4444")];
   return {
     now: "2026-09-21T03:45:00Z",
     sorts: [{ id: "severity", text: "Sort: severity" }, { id: "dueAt", text: "Sort: deadline" }],
@@ -60,6 +60,9 @@ describe("OverviewView", () => {
     expect(badge("job-bbbb")).toBe("HQ request");
     expect(badge("job-cccc")).toBe("Client request");
     expect(badge("job-dddd")).toBeNull();
+    // the request's own words under the title, so a complaint reads without opening the job (IR907)
+    expect(within(link(/^job-cccc/)).getByText("“The room does not get cool”").className).toMatch(/line-clamp-2/);
+    expect(within(link(/^job-aaaa/)).queryByText(/“/)).toBeNull();
     expect(screen.queryByText(/new assignment/i)).toBeNull();
   });
 

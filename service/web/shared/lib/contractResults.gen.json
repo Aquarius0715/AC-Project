@@ -2389,6 +2389,7 @@
    "severity",
    "siteAddress",
    "status",
+   "symptom",
    "technicianMembershipId",
    "termsVersion",
    "type",

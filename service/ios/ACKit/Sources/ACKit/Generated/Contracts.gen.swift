@@ -5375,6 +5375,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
   public var requestedSlot: Slot
   public var scheduledSlot: Slot?
   public var assignmentId: String?
+  public var symptom: String
   public var preferredSlots: [Slot]
   public var followUpOfJobId: String?
   public var followUpClass: MaintenanceJobFollowUpClass?
@@ -5386,7 +5387,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
   public var accessValidUntil: String?
   public var eventSummary: JobEventSummary
 
-  public init(id: String, version: Double, status: JobStatus, createdAt: String, dueAt: String, type: MaintenanceJobType, origin: JobOrigin, unitId: String, requestedSlot: Slot, scheduledSlot: Slot?, assignmentId: String?, preferredSlots: [Slot], followUpOfJobId: String?, followUpClass: MaintenanceJobFollowUpClass?, severity: Severity, displayStatus: JobDisplayStatus, assignmentAcknowledgement: AssignmentAcknowledgement?, technicianMembershipId: String?, accessValidFrom: String?, accessValidUntil: String?, eventSummary: JobEventSummary) {
+  public init(id: String, version: Double, status: JobStatus, createdAt: String, dueAt: String, type: MaintenanceJobType, origin: JobOrigin, unitId: String, requestedSlot: Slot, scheduledSlot: Slot?, assignmentId: String?, symptom: String, preferredSlots: [Slot], followUpOfJobId: String?, followUpClass: MaintenanceJobFollowUpClass?, severity: Severity, displayStatus: JobDisplayStatus, assignmentAcknowledgement: AssignmentAcknowledgement?, technicianMembershipId: String?, accessValidFrom: String?, accessValidUntil: String?, eventSummary: JobEventSummary) {
     self.id = id
     self.version = version
     self.status = status
@@ -5398,6 +5399,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
     self.requestedSlot = requestedSlot
     self.scheduledSlot = scheduledSlot
     self.assignmentId = assignmentId
+    self.symptom = symptom
     self.preferredSlots = preferredSlots
     self.followUpOfJobId = followUpOfJobId
     self.followUpClass = followUpClass
@@ -5424,6 +5426,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
     case requestedSlot
     case scheduledSlot
     case assignmentId
+    case symptom
     case preferredSlots
     case followUpOfJobId
     case followUpClass
@@ -5451,6 +5454,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
     requestedSlot = try c.decode(Slot.self, forKey: .requestedSlot)
     scheduledSlot = try c.decode(Slot?.self, forKey: .scheduledSlot)
     assignmentId = try c.decode(String?.self, forKey: .assignmentId)
+    symptom = try c.decode(String.self, forKey: .symptom)
     preferredSlots = try c.decode([Slot].self, forKey: .preferredSlots)
     followUpOfJobId = try c.decode(String?.self, forKey: .followUpOfJobId)
     followUpClass = try c.decode(MaintenanceJobFollowUpClass?.self, forKey: .followUpClass)
@@ -5478,6 +5482,7 @@ public struct JobSummary: Codable, Sendable, Equatable {
     try c.encode(requestedSlot, forKey: .requestedSlot)
     try c.encode(scheduledSlot, forKey: .scheduledSlot)
     try c.encode(assignmentId, forKey: .assignmentId)
+    try c.encode(symptom, forKey: .symptom)
     try c.encode(preferredSlots, forKey: .preferredSlots)
     try c.encode(followUpOfJobId, forKey: .followUpOfJobId)
     try c.encode(followUpClass, forKey: .followUpClass)

@@ -20,7 +20,7 @@ const en = translator("en");
 
 /** A technician's jobs.list row (IR23): the summary while the viewing window is open, the history after it. */
 export type ApiTechJobRow =
-  | { projection: "summary"; id: string; version: number; unitId: string; type: string; status: string; severity: "normal" | "warning" | "critical"; dueAt: string; requestedSlot: Slot; scheduledSlot: Slot | null; origin?: string; assignmentAcknowledgement?: "pending" | "accepted" | "cant_make" | null }
+  | { projection: "summary"; id: string; version: number; unitId: string; type: string; status: string; severity: "normal" | "warning" | "critical"; dueAt: string; requestedSlot: Slot; scheduledSlot: Slot | null; origin?: string; symptom?: string; assignmentAcknowledgement?: "pending" | "accepted" | "cant_make" | null }
   | { projection: "history"; jobId: string; type: string; status: string; completedAt: string | null };
 export interface ApiTechCounts { total: number; scheduledCount: number; inProgressCount: number; overdueCount: number; assignedCount: number }
 
@@ -52,7 +52,9 @@ function windowText(s: Slot, now: number): string {
 }
 
 export interface TechJobRow {
-  id: string; short: string; title: string; origin: string | null; line: string; badge: { text: string; tone: Tone }; today: boolean;
+  id: string; short: string; title: string; origin: string | null; line: string;
+  /** The request's own words (IR907), "" for a plan's job (its text only repeats the type) or one without them. */
+  request: string; badge: { text: string; tone: Tone }; today: boolean;
   slot: Slot | null; slotText: string; ackPending: boolean; opensAt: string | null; opens: string | null; status: string; severity: string;
 }
 /** A job whose work window ended with nobody having finished it: the history snapshot still reads assigned or in progress
@@ -63,7 +65,7 @@ function endedRow(j: Extract<ApiTechJobRow, { projection: "history" }>, i: I18n)
   const { t } = i;
 
   return {
-    id: j.jobId, short: j.jobId.slice(0, 8), title: typeLabel(j.type, t), origin: null, status: "ended", severity: "normal",
+    id: j.jobId, short: j.jobId.slice(0, 8), title: typeLabel(j.type, t), origin: null, request: "", status: "ended", severity: "normal",
     line: [typeLabel(j.type, t), t("ask your contractor or HQ to extend or reassign")].join(" · "),
     today: false, slot: null, ackPending: false, opensAt: null, opens: null, slotText: "", badge: { text: t("Work window ended"), tone: "crit" },
   };
@@ -99,6 +101,7 @@ export function techRow(j: ApiTechJobRow, now: number, units: Map<string, string
     short: j.id.slice(0, 8),
     title: units.get(j.unitId) ?? t("Unit"),
     origin: j.origin ?? null,
+    request: j.origin === "periodic_plan" ? "" : j.symptom?.trim() ?? "",
     status: j.status,
     severity: j.severity,
     line: [typeLabel(j.type, t), s ? t("window {slot}", { slot: slotText }) : "", alert, note, ending].filter(Boolean).join(" · "),

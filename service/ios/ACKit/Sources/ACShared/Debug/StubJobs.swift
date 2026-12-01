@@ -159,6 +159,7 @@ final class StubJobs {
             requestedSlot: job.requestedSlot,
             scheduledSlot: job.scheduledSlot,
             assignmentId: job.assignmentId,
+            symptom: job.symptom,
             preferredSlots: [],
             followUpOfJobId: nil,
             followUpClass: nil,
