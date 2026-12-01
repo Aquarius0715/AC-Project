@@ -130,6 +130,8 @@ describe("Overview view", () => {
     expect(screen.getByText(/Red line = now \(09:30\)\. Blue = assigned work windows\./)).toBeTruthy();
     expect(screen.queryByText(/Kuala Lumpur time/)).toBeNull();
     expect(screen.getByRole("link", { name: "Tech 1 checked in — job-3" }).getAttribute("href")).toBe("/partner/history?jobId=job-3");
+    // the activity's time stands above its line, so the side column does not wrap each line into four or five (IR895)
+    expect(screen.getByRole("link", { name: "Tech 1 checked in — job-3" }).closest("li")?.className).toMatch(/flex-col/);
   });
 
   it("hides the now line outside 08:00–18:00, names the KL zone for another display zone, and says there is no work today", () => {

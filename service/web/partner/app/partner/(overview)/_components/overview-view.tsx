@@ -95,7 +95,8 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
           <Card title={t("Recent activity")} action={<TextLink href="/partner/history">{t("Job history")} <Icon name="arrowRight" /></TextLink>}>
             {live.activity.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("No job activity in this period.")}</p> : (
               <ul className="flex flex-col gap-2 text-[13px]">
-                {live.activity.map((a) => <li key={a.id} className="grid grid-cols-[auto_1fr] gap-3"><span className="whitespace-nowrap text-xs text-muted-foreground">{a.time}</span><Link href={a.href} className="hover:text-primary">{a.text}</Link></li>)}
+                {/* the time above its line: beside it, the full date took most of the side column and wrapped every line into four or five (IR895) */}
+                {live.activity.map((a) => <li key={a.id} className="flex min-w-0 flex-col"><span className="text-xs text-muted-foreground">{a.time}</span><Link href={a.href} className="hover:text-primary">{a.text}</Link></li>)}
               </ul>
             )}
           </Card>
