@@ -11387,3 +11387,14 @@ UI/UX loop UX-81 (criteria 13, 1). At 1280×900, Recent activity sits in the Ove
    - The demo view's short times ("09:05") keep their fixed column.
 3. **Tests.** `overviewView.test.tsx`: an activity entry is a column with its time above its line.
 
+## IR896 Automations: the location consent under the list until it matters (UX-82) — 2026-12-01
+
+UI/UX loop UX-82 (criteria 2, 6). A customer opening Automations for the first time on a phone (390×844, no rule, consent never granted) saw the location consent card first: its title, a Not granted badge, Grant consent and four lines of text. It is used only for arrival and departure rules. "Create automation", the page's one action, came under it at about 690 px.
+
+1. **Order.**
+   - The consent card stays above the rules when it matters now: consent granted (the card holds the home/away switch), a withdrawal that turned rules off (the warning and its remedy, IR619), or at least one location rule.
+   - Otherwise the card stands under the list or its empty state, above the priority note.
+   - The editor of a location rule still shows its compact consent card.
+2. **Effect.** At 390 px with no rule, Create automation starts at 452 px instead of about 690 px, and the consent card follows at 554 px. At 1280 px Create starts at 429 px. Nothing is wider than the page.
+3. **Tests.** `automationsView.test.tsx`: the card's place with no rule, with a schedule rule only, with a location rule, and with consent granted.
+

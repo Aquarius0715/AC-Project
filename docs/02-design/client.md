@@ -226,7 +226,7 @@ Scope: FR-C05 / Main display pattern: **UI-FORM**. Service boundary: `automation
 | condition.type | enum/required | occupancy/location/pattern/weather | Condition type |
 | condition (Condition type) | discriminated union/required | Occupancy, arrival/departure, scheduled time (pattern evaluation: IR52), weather comparison | Condition details |
 | consentPurpose | enum/required for location | location_automation | Purpose |
-| granted | boolean/required for location | Default: false | Consent |
+| granted | boolean/required for location | Default: false; on the list the consent card stands above the rules when granted (it holds the home/away switch), after a withdrawal that turned rules off, or with a location rule, and under the list otherwise (IR896) | Consent |
 | action | UnitAction/required | Within unit capabilities | Action |
 | priority | integer/required | 0–100; default: 50 | Priority within a level |
 | onlyIf | ExtraCondition array/optional | 0–3, distinct types: weekday / occupancy / weather, not the type of the condition itself (IR215) | Extra conditions, all must hold (Figma 03e “Only if …”) |
