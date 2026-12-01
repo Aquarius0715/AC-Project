@@ -162,3 +162,20 @@ describe("inbox rows and alert rows", () => {
     ]);
   });
 });
+
+describe("an alert's title by its rule (IR905)", () => {
+  const sensor = { causeCode: "unknown", type: "sensor" } as const;
+  it("names a sensor alert after its rule: a default rule in the display language, a customer's own as given", () => {
+    expect(alertTitle({ ...sensor, rule: { name: "AC offline" } })).toBe("AC offline");
+    expect(alertTitle({ ...sensor, rule: { name: "AC offline" } }, translator("ja"))).toBe("エアコンがオフライン");
+    expect(alertTitle({ ...sensor, rule: { name: "Dust / filter" } }, translator("ms"))).toBe("Habuk / penapis");
+    expect(alertTitle({ ...sensor, rule: { name: "  Bedroom too hot " } })).toBe("Bedroom too hot");
+  });
+  it("keeps the suspected cause first, the type without a rule, and the type for other kinds", () => {
+    expect(alertTitle({ causeCode: "window_open", type: "sensor", rule: { name: "AC offline" } })).toBe("Possible open window");
+    expect(alertTitle({ ...sensor, rule: null })).toBe("Sensor alert");
+    expect(alertTitle({ ...sensor, rule: { name: " " } })).toBe("Sensor alert");
+    expect(alertTitle({ ...sensor })).toBe("Sensor alert");
+    expect(alertTitle({ causeCode: "unknown", type: "maintenance", rule: { name: "Clogged filter" } })).toBe("Filter cleaning reminder");
+  });
+});

@@ -11468,3 +11468,12 @@ UI/UX loop UX-90 (criteria 4, 7). HQ answering an anomaly at 1920×1080 looks fo
 2. **Effect.** At 1920 px the sidebar lists Alerts (with its count), the heading reads Alerts, and no menu item says Alert policies. Nothing else on the page changes.
 3. **Tests.** `appShellNav.test.tsx` (the sidebar link "Alerts" with its count), `alertsPage.test.ts` (the permission message), and the E2E `overview.e2e.ts` permission list.
 
+## IR905 A sensor alert is titled by its rule (UX-91) — 2026-12-01
+
+UI/UX loop UX-91 (criteria 1, 4, 12). In HQ's and the customer's alert lists, three open alerts of Demo Customer B's live site read only "Sensor alert", with cause "not determined". Two came from the default rule AC offline (a heartbeat gap) and one from Dust / filter (PM2.5). The reader had to open each to learn what it was. The technician app already titled them by their rule (`rule?.name`), so the same alert had two titles across apps.
+
+1. **Title.** `alertTitle` (shared, used by the customer, HQ, partner and technician screens that call it) tries three things in order. First the suspected cause ("Possible open window"). Then, for a sensor alert, the rule that raised it, from the `rule` the Core API returns with the alert (IR284): a default rule's fixed name (IR120) in the display language, or a customer's own policy name as given. Last the type ("Filter cleaning reminder"), and "Sensor alert" only for a sensor alert without a rule. The technician app's own titles are unchanged.
+2. **Texts.** Five default rule names in ms, ja and id: Dust / filter, Refrigerant low pressure, Compressor short-cycling, Clogged filter, AC offline. Ventilation had them already.
+3. **Effect.** HQ's open alerts read AC offline, AC offline, Dust / filter, Possible open window, Filter cleaning reminder. customer-b's Alerts and its Overview's Needs attention read the same, with no "Sensor alert" left.
+4. **Tests.** `notifications.test.ts`: a default rule in English, Japanese and Malay; a customer's name trimmed; the cause first; no rule, a blank name and other types keep their titles.
+
