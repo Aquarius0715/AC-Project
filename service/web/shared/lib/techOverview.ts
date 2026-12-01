@@ -44,12 +44,6 @@ export function isToday(slot: Slot | null, now: number): boolean {
   const start = Date.parse(`${klDate(now)}T00:00:00Z`) - KL, end = start + DAY;
   return Date.parse(slot.startAt) < end && start < Date.parse(slot.endAt);
 }
-/** “14:00–16:00” today, “09-22 10:00–12:00” on another day, “09-14 08:00 → 09-20 08:00” across days — Kuala Lumpur clock times, for the 08:00–18:00 timeline and the screens not on the display time zone yet. */
-function windowText(s: Slot, now: number): string {
-  const d1 = klDate(Date.parse(s.startAt)), d2 = klDate(Date.parse(s.endAt));
-  if (d1 !== d2) return `${klTime(s.startAt).slice(5)} → ${klTime(s.endAt).slice(5)}`;
-  return d1 === klDate(now) ? `${hhmm(s.startAt)}–${hhmm(s.endAt)}` : `${klTime(s.startAt).slice(5, 10)} ${hhmm(s.startAt)}–${hhmm(s.endAt)}`;
-}
 
 export interface TechJobRow {
   id: string; short: string; title: string; origin: string | null; line: string;
@@ -126,7 +120,8 @@ export function kpis(c: ApiTechCounts, rows: TechJobRow[], t: T = en): KpiTile[]
   ];
 }
 
-export interface TimelineBlock { id: string; short: string; left: number; width: number; text: string; current: boolean }
+/** One slot on today's timeline; `title` is the row's (the unit's name), which the bar shows: a short ID told nothing (IR908). */
+export interface TimelineBlock { id: string; short: string; left: number; width: number; title: string; current: boolean }
 const START_H = 8, END_H = 18;
 /** Today's timeline from 08:00 to 18:00 (KL): one block per job slot and the position of now (null outside). */
 export function dayTimeline(rows: TechJobRow[], now: number): { hours: string[]; blocks: TimelineBlock[]; nowPct: number | null; now: string } {
@@ -134,7 +129,7 @@ export function dayTimeline(rows: TechJobRow[], now: number): { hours: string[];
   const pct = (ms: number) => Math.min(100, Math.max(0, ((ms - day) / 3_600_000 - START_H) / (END_H - START_H) * 100));
   const blocks = rows.filter((r): r is typeof r & { slot: NonNullable<typeof r.slot> } => r.today && !!r.slot).map((r) => {
     const left = pct(Date.parse(r.slot.startAt)), right = pct(Date.parse(r.slot.endAt));
-    return { id: r.id, short: r.short, width: Math.max(right - left, 2), text: `${windowText(r.slot, now)} · ${r.short}`, current: r.status === IN_PROGRESS, left };
+    return { id: r.id, short: r.short, width: Math.max(right - left, 2), title: r.title, current: r.status === IN_PROGRESS, left };
   });
   const n = ((now - day) / 3_600_000);
   return { hours: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00"], nowPct: n >= START_H && n <= END_H ? pct(now) : null, now: hhmm(new Date(now).toISOString()), blocks };

@@ -59,7 +59,7 @@ describe("technician overview", () => {
       { label: "Assigned units", value: 2, sub: "in your assignments" }, { label: "Not started", value: 1, sub: "job-b", tone: "warn" }, { label: "Overdue", value: 0, sub: "No overdue jobs", tone: "ok" },
     ]);
     const t = dayTimeline(rows, NOW);
-    expect(t.blocks.map((b) => [b.short, b.left, b.width, b.current])).toStrictEqual([["job-a", 20, 20, true], ["job-b", 60, 20, false]]);
+    expect(t.blocks.map((b) => [b.short, b.title, b.left, b.width, b.current])).toStrictEqual([["job-a", "Bedroom AC", 20, 20, true], ["job-b", "Bedroom AC", 60, 20, false]]);
     expect(t.nowPct).toBe(37.5);
     expect(isToday(slot("2026-09-20T15:00:00Z", "2026-09-20T16:30:00Z"), NOW)).toBe(true); // 23:00–00:30 KL touches Monday
     const alerts = [

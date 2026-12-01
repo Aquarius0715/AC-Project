@@ -11494,3 +11494,11 @@ UI/UX loop UX-93 (criteria 6, 7, 1). Continued from UX-92: on a phone, today's r
 3. **Effect.** The complaint reads on the Overview, with no job to open. The row grows by one or two lines.
 4. **Tests.** `techOverview.test.ts` (trimmed text; none for a plan's job or without one), `overviewView.test.tsx` (the quote on the client request's row, none on the plan's row).
 
+## IR908 The technician's timeline bars name the unit (UX-94) — 2026-12-02
+
+UI/UX loop UX-94 (criteria 1, 7). On the technician Overview, today's timeline (08:00–18:00) drew each job's slot as a bar labelled with the job's short ID ("00000000"). The row below names the same job "00000000 · Bedroom AC". With two or more jobs a day, the bars said which slot is when but not where.
+
+1. **Label.** A bar shows the row's title, the unit's name ("Bedroom AC"), truncated to the bar's width. `TimelineBlock` carries `title` in place of the unused `text` (window · ID). `windowText`, used only for that text, is removed.
+2. **Unchanged.** The bars' place, width and style (solid for the job in progress, dashed otherwise), the now line, and the rows under the timeline, which keep the window, ID and unit.
+3. **Tests.** `techOverview.test.ts` (each block's title), `overviewView.test.tsx` (the bars by unit name, solid and dashed).
+
