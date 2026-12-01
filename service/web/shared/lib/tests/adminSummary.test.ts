@@ -70,7 +70,14 @@ describe("HQ overview sections (DD-A01, IR244)", () => {
     expect([jobs.length, jobs[0], jobs.at(-1)]).toStrictEqual([10, { status: "requested", label: "Requested", count: 1, href: "/admin/jobs?stage=requested" }, { status: "cancelled", label: "Cancelled", count: 0, href: "/admin/jobs" }]);
     expect(billingView(summary({ amountsByCurrency: [{ amountMinor: 12_000, currency: "MYR" }, { amountMinor: 5000, currency: "USD" }] }))).toStrictEqual({ forbidden: false, overdue: 1, rows: [{ currency: "MYR", text: "120.00 MYR" }, { currency: "USD", text: "50.00 USD" }] });
     expect(billingView(summary({ billingVisibility: "forbidden", amountsByCurrency: null, overdueInvoiceCount: null }))).toStrictEqual({ forbidden: true });
-    expect(kpisFrom(s)).toMatchObject({ rate: "50.0%", kwh: "9.0 kWh", billing: "120.00 MYR", jobs: 2, kwhSub: "measured · coverage 40% · cost 3.29 MYR", billingSub: "1 overdue invoice · unpaid, per currency" });
+    expect(kpisFrom(s)).toMatchObject({ rate: "50.0%", kwh: "9.0", kwhUnit: "kWh", billing: "120.00", billingUnit: "MYR", jobs: 2, kwhSub: "measured · coverage 40% · cost 3.29 MYR", billingSub: "1 overdue invoice · unpaid, per currency" });
+    // the figure and its unit apart for the tile (IR898); several currencies stay one text, never added up
+    const pick = (k: ReturnType<typeof kpisFrom>) => [k.billing, k.billingUnit];
+    expect(pick(kpisFrom(summary({ amountsByCurrency: [{ amountMinor: 12_000, currency: "MYR" }, { amountMinor: 5000, currency: "USD" }] })))).toStrictEqual(["120.00 MYR · 50.00 USD", undefined]);
+    expect(pick(kpisFrom(summary({ amountsByCurrency: [] })))).toStrictEqual(["0.00", "MYR"]);
+    expect(pick(kpisFrom(summary({ billingVisibility: "forbidden", amountsByCurrency: null })))).toStrictEqual(["Not permitted", undefined]);
+    expect(kpisFrom(summary({ energySummary: null }))).toMatchObject({ kwh: "—" });
+    expect(kpisFrom(summary({ energySummary: null })).kwhUnit).toBeUndefined();
   });
 });
 

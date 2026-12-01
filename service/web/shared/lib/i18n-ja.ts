@@ -3546,7 +3546,6 @@ export const ja: Record<string, string> = {
   "Maintenance jobs (period)": "メンテナンス作業（期間）",
   "no jobs in the period": "この期間に作業はありません",
   "Open jobs": "未完了の作業",
-  "{n} online": "オンライン {n}",
   "offline {offline} · unknown/connecting/error {unknown}": "オフライン {offline} · 不明/接続中/エラー {unknown}",
   "Energy-saving forecast": "省エネの予測",
   "Forecast (prorated assumed baseline, demo)": "予測（按分した仮定のベースライン、デモ）",

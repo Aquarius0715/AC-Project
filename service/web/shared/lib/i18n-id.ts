@@ -3546,7 +3546,6 @@ export const id: Record<string, string> = {
   "Maintenance jobs (period)": "Pekerjaan perawatan (periode)",
   "no jobs in the period": "tidak ada pekerjaan pada periode ini",
   "Open jobs": "Pekerjaan terbuka",
-  "{n} online": "{n} online",
   "offline {offline} · unknown/connecting/error {unknown}": "offline {offline} · tidak diketahui/menghubungkan/error {unknown}",
   "Energy-saving forecast": "Perkiraan penghematan energi",
   "Forecast (prorated assumed baseline, demo)": "Perkiraan (baseline asumsi yang diprorata, demo)",
