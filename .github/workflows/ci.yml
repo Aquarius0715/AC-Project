@@ -76,7 +76,7 @@ jobs:
     container: { image: "golang:1.26-trixie" }
     services:
       postgres: # reached through socat at localhost:5432 (below), where the tests look
-        image: postgres:18
+        image: postgres:19
         env: { POSTGRES_PASSWORD: local }
         # the data directory in memory (IR725): the databases are thrown away after the job, and the image's VOLUME
         # leaves no anonymous volume behind; 2g only caps a runaway
@@ -133,7 +133,7 @@ jobs:
     container: { image: "golang:1.26-trixie" }
     services:
       postgres: # reached through socat at localhost:5432 (below), where the tests look
-        image: postgres:18
+        image: postgres:19
         env: { POSTGRES_PASSWORD: local }
         # the data directory in memory (IR725): the databases are thrown away after the job, and the image's VOLUME
         # leaves no anonymous volume behind; 2g only caps a runaway
