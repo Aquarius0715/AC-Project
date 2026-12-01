@@ -83,6 +83,8 @@ describe("the customer register", () => {
     fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "overdue" } });
     expect(bodyRows().map((r) => r.textContent)).toStrictEqual([expect.stringContaining("Customer a")]);
     fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "all" } });
+    fireEvent.change(screen.getByPlaceholderText("Search customer, property, AC or room…"), { target: { value: "nothing like it" } });
+    expect(screen.getByText("No customer matches the search and filters.")).toBeDefined();
     fireEvent.change(screen.getByPlaceholderText("Search customer, property, AC or room…"), { target: { value: "customer b" } });
     expect(bodyRows()).toHaveLength(1);
     fireEvent.click(bodyRows()[0] ?? document.body);
@@ -98,6 +100,9 @@ describe("the customer register", () => {
     fireEvent.change(screen.getByPlaceholderText("Search customer, property, AC or room…"), { target: { value: "director" } });
     const found = screen.getByRole("region", { name: "ACs matching “director”" });
     expect(within(found).getByText("Customer a · Mock fleet › 3F › Director's office")).toBeDefined();
+    // no customer is named "director": the table says so and points up, not "No data" (IR914)
+    expect(screen.getByText("No customer matches — the matching ACs are listed above.")).toBeDefined();
+    expect(screen.queryByText("No data")).toBeNull();
     fireEvent.click(within(found).getByRole("button", { name: /Mock · tamper detected/ }));
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "a", unitId: "u-9", tab: null, locationId: null, powerState: null, connections: null, search: null });
   });

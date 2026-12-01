@@ -11546,3 +11546,11 @@ UI/UX loop UX-99 (criteria 1, 5). customer-a at 1280×900 creates a schedule. Be
 2. **Effect.** Before: "→ set the AC to 25°C" beside an empty field. After: "When Weekdays at 18:00 → (not chosen yet). At 22:00 → (not chosen yet)."; with Bedroom AC: "→ set Bedroom AC to 25°C. At 22:00 → (not chosen yet)."
 3. **Tests.** `clientAutomations.test.ts`: the summary of a draft without a target.
 
+## IR914 HQ's register says why no customer is listed (UX-100) — 2026-12-02
+
+UI/UX loop UX-100 (criteria 1, 10). Continued from UX-98 (IR912). A search for a room ("Director") listed the two matching ACs, and under them the customer table read "No data", as if the search had found nothing. The same table read "No data" for a search or filter that matched no customer at all.
+
+1. **Empty result.** When customers exist but none matches the search and filters, the table gives way to one line. If ACs matched, it reads "No customer matches — the matching ACs are listed above." Otherwise: "No customer matches the search and filters." The register's own empty state (no customers yet) and the footer count are unchanged.
+2. **Texts.** Both in ms, ja and id.
+3. **Tests.** `unitsList.test.tsx`: the pointer under AC matches (and no "No data"), the plain line when nothing matches.
+

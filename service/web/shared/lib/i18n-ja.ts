@@ -4400,6 +4400,8 @@ export const ja: Record<string, string> = {
   "open alerts (billing needs “View billing”)": "未解決のアラート（請求には「請求の閲覧」が必要）",
   "Select a customer to manage its properties, spaces and units": "顧客を選ぶと、その物件、スペース、ユニットを管理できます",
   "Search customer, property, AC or room…": "顧客、物件、エアコン、部屋で検索…",
+  "No customer matches — the matching ACs are listed above.": "一致する顧客はありません。一致したエアコンは上に表示しています。",
+  "No customer matches the search and filters.": "検索と絞り込みに一致する顧客はありません。",
   "ACs matching “{q}”": "「{q}」に一致するエアコン",
   "Status: Active": "状態: 有効",
   "Contract: All": "契約: すべて",
