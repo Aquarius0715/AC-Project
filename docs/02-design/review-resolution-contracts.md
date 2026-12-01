@@ -11426,3 +11426,11 @@ UI/UX loop UX-85 (criteria 7, 6, 13). A customer answering a complaint ("the mee
 2. **Effect.** At 390×844, after typing "meeting", the box is at 84 px and the results start at 160 px. At 1280 px the box is at 84 px and the results at 148 px. Nothing is wider than the page.
 3. **Tests.** `propertiesView.test.tsx`: the search comes before the tree and the results.
 
+## IR900 Energy & cost: Highest use links each AC to its control (UX-86) — 2026-12-01
+
+UI/UX loop UX-86 (criteria 12, 15, 6). A customer reviewing excess use on Energy & cost (1280×900, 7 days) found the top ACs in "Highest use in this period" (IR803). The rows offered only Show and Compare, which change the charts. To act on an AC, the customer left for Units & locations, found the AC again and opened it: two more steps and a search.
+
+1. **Link.** Each row has Open control → `/customer/units/<id>`, the AC's screen, where its setting is changed or a schedule is started. The words are the Units & locations rows' "Open control"; no new text.
+2. **Effect.** From the ranked AC to its control is one tap. Before, it took Units & locations, a search and the row.
+3. **Tests.** `energyView.test.tsx`: the row's Open control links to the AC's screen.
+

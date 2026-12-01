@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.710.0 (2026-12-01): IR900: Energy & cost's Highest use links each AC to its control screen, so a review ends where the AC is changed.
 0.709.0 (2026-12-01): IR899: Units & locations' "Find a room or AC…" stands above both columns, so on a phone it stays above its results (it was about 900 px below them).
 0.708.0 (2026-12-01): IR898: the HQ Overview uses up to 1600 px and shows units small beside the figures, so the nine figures fit one row at 1920 px and the dashboard one screen.
 0.707.0 (2026-12-01): IR897: Automations puts its schedule suggestions above the rules only when one is shown; "No schedule suggestions yet" waits under the list.

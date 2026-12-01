@@ -206,11 +206,13 @@ describe("EnergyView", () => {
     const { rerender } = render(<EnergyView live={live({ top, isTopDefault: true })} />);
     expect(screen.getByText("Showing the AC that used the most in this period · up to 4 units")).toBeDefined();
     const list = within(screen.getByRole("table", { name: "" }).closest("[data-slot=card]") ?? document.body);
-    expect(list.getByRole("row", { name: /Bedroom AC/ }).textContent).toBe("Bedroom AC30.0 kWh75%100%Show");
+    expect(list.getByRole("row", { name: /Bedroom AC/ }).textContent).toBe("Bedroom AC30.0 kWh75%100%ShowOpen control ");
     expect(list.getByText("50%").className).toBe("text-warn");
     expect(list.getAllByText("—")).toHaveLength(1);
     const bedroom = within(list.getByRole("row", { name: /Bedroom AC/ }));
     expect(bedroom.getByRole("button", { name: "Show" }).hasAttribute("disabled")).toBe(true);
+    // the review ends on the AC's own screen (IR900)
+    expect(bedroom.getByRole("link", { name: /Open control/ }).getAttribute("href")).toBe("/customer/units/u-1");
     const kitchen = within(list.getByRole("row", { name: /Kitchen AC/ }));
     fireEvent.click(kitchen.getByRole("button", { name: "Show" }));
     expect(patch).toHaveBeenLastCalledWith({ unitIds: "u-2", baselineId: null });
