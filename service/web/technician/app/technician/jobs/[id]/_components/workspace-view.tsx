@@ -442,6 +442,8 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
       {live.reportRefused && <Banner tone="warn">{t("The report is not readable now ({reason}).", { reason: textOf(FORBIDDEN, live.reportRefused, t) ?? live.reportRefused.replace(/^errors?\./, "").replaceAll('_', " ") })}</Banner>}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
+          {/* what the job is and where, before the checklist: on a phone the request and the site were below it (IR906) */}
+          <JobUnitCard live={live} win={win} isUnitOpen={isUnitOpen} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card title={<Tabs value={tab} onChange={selectTab} tabs={groups.map((g) => ({ id: g.group, label: `${g.label} (${String(g.total)})${g.issues ? ` · ${byCount(g.issues, { one: t("1 issue"), many: t("{n} issues", { n: g.issues }) })}` : ""}` }))} />}>
               {items.length === 0 ? <EmptyState title={t("No components")}>{t("This unit’s service scope has no components in {group}.", { group: t(groupLabel[tab]) })}</EmptyState> : (
@@ -467,7 +469,6 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
             <div className="flex min-w-0 flex-col gap-4">
               <EquipmentCard draft={draft} edit={edit} isEditable={isEditable} model={live.unit?.model ?? null} photos={photos} pending={pending} addPhoto={addPhotos} />
               <ChecklistProgressCard groups={groups} issues={issues} isEditable={isEditable} emptyCount={draft.items.filter((x) => x.result === null).length} />
-              <JobUnitCard live={live} win={win} isUnitOpen={isUnitOpen} />
             </div>
           </div>
           <Card title={<Tabs value={view} onChange={selectView} tabs={[{ id: "readings", label: t("Readings"), count: draft.readings.length }, { id: "parts", label: t("Parts & refrigerant"), count: draft.parts.length + draft.refrigerant.length }, { id: "time", label: t("Time on site") }]} />}

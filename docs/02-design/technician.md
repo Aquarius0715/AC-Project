@@ -283,7 +283,7 @@ Scope: FR-T08 / Main display pattern: **UI-DETAIL**. Service boundary: `jobs.get
 **Steps**
 
 1. A new assignment (acknowledgement pending) shows **New assignment — please accept** with the Origin badge, the agreed visit time and who assigned it: **Accept assignment** (受領) or **Can't make this time…** (reason + optional alternative time, sent to the coordinator) via `jobs.acknowledgeAssignment` (IR113). The Overview shows a banner for each assignment waiting for acceptance. Check assignment and schedule. Start work, edit the report, submit, and wait for quality review. If returned, perform rework and resubmit.
-2. Work can start from `assigned`; rework can resume from `rework_requested`. After `submitted`, the submitted version is read-only. Technicians cannot approve on behalf of customers. The Job & unit card shows the site's access instructions, and inside the window it links to the unit's alert evidence and diagnostics for an assigned, in-progress or returned job (IR94, IR283, IR317).
+2. Work can start from `assigned`; rework can resume from `rework_requested`. After `submitted`, the submitted version is read-only. Technicians cannot approve on behalf of customers. The Job & unit card shows the site's access instructions, and inside the window it links to the unit's alert evidence and diagnostics for an assigned, in-progress or returned job (IR94, IR283, IR317). It is the first card under the status banner, above the checklist, so a phone shows the request, the site and the window without scrolling (IR906).
 3. Save start time, submission time, and `reportVersion`. The quality review determines completion.
 4. Queries to update: `jobs / reports / job events / notifications / audit`.
 
