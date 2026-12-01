@@ -11,6 +11,7 @@ import { useT } from "@ac/web/components/I18n";
 import type { OverviewLive } from "../_lib/load";
 import { Icon } from "@ac/web/components/Icon";
 import { usePins } from "../../_lib/usePins";
+import { FindRoom } from "./find-room";
 
 /** Customer overview (FR-C01, DD-C01, Figma Client 01a) from the Core API: the scope and period live in the URL; the
 texts and times follow the user's display language and time zone (IR260). */
@@ -71,6 +72,7 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
             <option value="">{t("Unit: All units ({n})", { n: live.units.length })}</option>{live.units.map((u) => <option key={u.id} value={u.id}>{t("Unit: {name}", { name: u.name })}</option>)}
           </Select>
           <Tabs value={live.period} onChange={(v: OverviewPeriod) => { patch({ period: v === "today" ? null : v }); }} tabs={OVERVIEW_PERIODS.map((p) => ({ ...p, label: t(p.label) }))} />
+          <FindRoom />
         </div>
         <div className="text-right text-xs">
           <div className="flex items-center justify-end gap-2 font-semibold">{t("Updated {time}", { time: showClock(live.asOf, live.display) })} <Badge tone={isStale ? "unknown" : "ok"} icon="live">{t(isStale ? "Stale" : "Live")}</Badge><Btn size="sm" onClick={() => { router.refresh(); }}><Icon name="refresh" />{t("Refresh")}</Btn></div>
