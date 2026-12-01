@@ -73,6 +73,9 @@ describe("technician overview", () => {
     ]);
     expect(alertRows(alerts, units, new Map([["u1", "job-a"], ["u2", "job-b"]])).map((r) => r.id)).toStrictEqual(["a2", "a1"]);
     const job = (id: string, unitId: string, status: string) => ({ id, unitId, status, projection: "summary", version: 1, type: "reactive", severity: "normal", dueAt: "2026-09-21T03:45:00Z", requestedSlot: slot("2026-09-21T03:45:00Z", "2026-09-21T05:45:00Z"), scheduledSlot: null }) satisfies ApiTechJobRow;
+    // the request's own words (IR907): trimmed; none for a plan's job, whose text only repeats the type
+    const asked = (origin: string, symptom?: string) => techRowOf({ ...job("j9", "u1", "assigned"), origin, ...(symptom !== undefined && { symptom }) }, NOW, units).request;
+    expect([asked("client_request", "  Water dripping "), asked("periodic_plan", "Scheduled periodic maintenance"), asked("hq_request")]).toStrictEqual(["Water dripping", "", ""]);
     expect([...currentJobOfUnit([job("j1", "u1", "completed"), job("j2", "u1", "assigned"), job("j3", "u2", "cancelled")])]).toStrictEqual([["u1", "j2"]]);
     expect(reportRows(rows).map((r) => [r.title, r.badge.text])).toStrictEqual([["job-a · Bedroom AC", "Draft"], ["job-c · Bedroom AC", "Submitted"]]);
   });

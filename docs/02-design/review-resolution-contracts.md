@@ -11485,3 +11485,12 @@ UI/UX loop UX-92 (criteria 6, 2, 13). A technician on a phone (390×844) opens t
 2. **Effect.** On the phone the card's heading is at y = 263 instead of about 925, and the request and the site are on the first screen with Start job. At 1280 px it spans the main column above the checklist and the progress, with the work report beside it.
 3. **Unchanged.** The card's rows and links (Unit, Alert evidence, Diagnostics) and what a technician may see (IR49, IR124).
 
+## IR907 The technician's job row quotes the request (UX-93) — 2026-12-02
+
+UI/UX loop UX-93 (criteria 6, 7, 1). Continued from UX-92: on a phone, today's row of a client-request job read "00000000 · Bedroom AC", the type, the window and "check in to start". What the customer said ("the room does not get cool") was only inside the job. A technician with several jobs opened each one to tell a complaint from another.
+
+1. **Contract.** `JobSummary` (the jobs.list summary row) picks `symptom` from `MaintenanceJob`. jobs.list and jobs.get read with the same scope (`jobScope`), so a caller sees in the list only the text that jobs.get already shows it. The Go summary selects `j.symptom`. The web and Swift contract types are regenerated.
+2. **Row.** The technician Overview row quotes the request under the title ("“Customer says the room does not get cool”"), trimmed and up to two lines. A periodic plan's job shows none, because its fixed text ("Scheduled periodic maintenance") only repeats the type. The timeline rows and the other apps' lists do not change.
+3. **Effect.** The complaint reads on the Overview, with no job to open. The row grows by one or two lines.
+4. **Tests.** `techOverview.test.ts` (trimmed text; none for a plan's job or without one), `overviewView.test.tsx` (the quote on the client request's row, none on the plan's row).
+

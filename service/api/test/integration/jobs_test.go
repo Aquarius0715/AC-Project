@@ -293,7 +293,8 @@ func TestJobsReadAndTransitions(t *testing.T) {
 	_, resp = post(srv, customerB(), "jobs.list", `{"filters":{"unitId":"`+unit+`"}}`)
 	if len(items(t, resp)) != 1 || items(t, resp)[0]["projection"] != projectionSummary ||
 		items(t, resp)[0]["severity"] != severityWarning ||
-		items(t, resp)[0]["displayStatus"] != statusRequested {
+		items(t, resp)[0]["displayStatus"] != statusRequested ||
+		items(t, resp)[0][fieldSymptom] != "Water dripping from the indoor unit" { // the request's words, as jobs.get (IR907)
 		t.Fatalf("list: %v", resp)
 	}
 

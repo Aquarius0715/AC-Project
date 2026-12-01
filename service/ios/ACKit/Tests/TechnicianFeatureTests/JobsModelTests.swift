@@ -50,6 +50,7 @@ import Testing
             requestedSlot: Slot(startAt: now, endAt: now),
             scheduledSlot: slot,
             assignmentId: "a1",
+            symptom: "Not cooling",
             preferredSlots: [],
             followUpOfJobId: nil,
             followUpClass: nil,
