@@ -167,6 +167,7 @@ function AssignCard({ sel, choice, zone, otherZone }: Readonly<{ sel: Selected; 
       <div className="flex flex-col gap-3">
         {m.banner && <Banner tone={m.banner.tone === "muted" ? undefined : m.banner.tone}>{m.banner.text}</Banner>}
         {window && <Banner>{window}</Banner>}
+        {sel.text.request && <p className="text-[13px]"><span className="text-muted-foreground">{t("Request")}: </span>“{sel.text.request}”</p>}
         <Field label={sel.currentId ? t("New technician (current: {name})", { name: currentName ?? "—" }) : t("Technician (own company, active, qualified)")} error={tried && !tech ? t("Choose a technician") : sameError}>
           <div role="radiogroup" aria-label={t("Technician")} className="flex flex-col gap-1.5">
             {sel.candidates.length === 0 && <p className="text-[13px] text-muted-foreground">{t("No technicians in your company yet — add them in Team & capacity.")}</p>}

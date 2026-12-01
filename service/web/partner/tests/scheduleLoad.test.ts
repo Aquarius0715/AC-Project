@@ -211,7 +211,11 @@ describe("partner schedule loader", () => {
     expect(live.rows.map((r) => r.title)).toStrictEqual(["Lobby AC", "Lobby AC"]);
     expect(live.selected?.mode.kind).toBe("blocked");
     expect([live.selected?.candidates, live.selected?.times, live.selected?.moved]).toStrictEqual([[], [], false]);
-    expect(live.selected?.text).toStrictEqual({ window: null, slot: null, start: null, end: "", alternative: null });
+    expect(live.selected?.text).toStrictEqual({ window: null, slot: null, start: null, end: "", alternative: null, request: null });
+    // the client's request, trimmed, for the form (IR911)
+    get = (id) => Promise.resolve({ ...detail(id), offer: null, symptom: "  Water drips onto the desk " });
+    const asked = await loadSchedule({});
+    expect(asked.selected?.text.request).toBe("Water drips onto the desk");
     expect(live.week?.from).toBe("2026-11-16"); // the week of now (Wednesday 18 November)
     expect(eligibleSlots).toStrictEqual([]);
   });

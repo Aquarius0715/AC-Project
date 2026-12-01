@@ -81,6 +81,8 @@ export async function loadSchedule(sp: { jobId?: string; sort?: string; slot?: s
         window: picked.window ? showSpan(picked.window.from, picked.window.until, display) : null,
         slot: slot ? showSpan(slot.startAt, slot.endAt, display) : null, start: slot ? showTime(slot.startAt, display) : null,
         end: slot ? local(slot.endAt) : "", alternative: alternative ? showSpan(alternative.startAt, alternative.endAt, display) : null,
+        // what the client asked, as the job's detail shows it: who to send depends on it (IR911)
+        request: job.projection === "detail" && job.symptom.trim() ? job.symptom.trim() : null,
       },
       label,
       mode,
