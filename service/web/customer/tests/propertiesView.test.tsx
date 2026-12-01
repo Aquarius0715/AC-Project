@@ -72,7 +72,7 @@ const created = (c: ApiCommand): Sent => ({ ok: true, value: c });
 const bedUnits = [ru("u-a", "Bedroom AC"), ru("u-b", "Bedroom AC 2", { temp: "—", watts: "—", power: "stopped" }), ru("u-c", "Bedroom AC 3", { conn: "offline", online: false, seen: "08:10", power: "unknown" })];
 const bedDetails = [detail("u-a", "Bedroom AC", "s-bed"), detail("u-b", "Bedroom AC 2", "s-bed", { observedState: { power: false, celsius: 22, mode: "dry", fanLevel: "mid", observedAt: null } }), detail("u-c", "Bedroom AC 3", "s-bed", { connection: "offline", lastSeenAt: "2026-09-15T00:10:00Z" })];
 const base = (over: Partial<PropertiesLive> = {}): PropertiesLive => ({
-  tree: [home, office], selection: { kind: "property", property: home }, owner: true, filter: null,
+  tree: [home, office], selection: { kind: "property", property: home }, owner: true, filter: null, running: 0,
   units: [...bedUnits, ru("u-p", "Porch AC", { place: "Home" })], details: [...bedDetails, detail("u-p", "Porch AC", null)], now: "2026-09-15T01:12:30Z",
   summary: { kind: "home", floors: ["1F"], rooms: 1, inRooms: 3, unassigned: 1, edited: "Sep 12 · 04:00" }, mode: "single", selectedUnits: [], ...over,
 });
@@ -452,6 +452,15 @@ describe("PropertiesView: Group control", () => {
 const running = (over: Partial<NonNullable<PropertiesLive["filter"]>> = {}): NonNullable<PropertiesLive["filter"]> => ({ powerState: "on", connections: [], search: "", total: 4, ...over });
 
 describe("PropertiesView: the KPI filter", () => {
+  it("offers the running ACs beside the search, unless none runs or they are listed already (IR909)", () => {
+    const { rerender } = render(<PropertiesView live={base({ running: 9 })} />);
+    fireEvent.click(screen.getByRole("button", { name: "Show running ACs (9)" }));
+    expect(nav.patch).toHaveBeenLastCalledWith(expect.objectContaining({ powerState: "on", propertyId: null, search: null }));
+    rerender(<PropertiesView live={base({ running: 9, filter: running(), units: bedUnits })} />);
+    expect(screen.queryByRole("button", { name: /Show running ACs/ })).toBeNull();
+    rerender(<PropertiesView live={base({ running: 0 })} />);
+    expect(screen.queryByRole("button", { name: /Show running ACs/ })).toBeNull();
+  });
 
   it("names the filter, counts the matches, says when none matches and clears", () => {
     const { rerender } = render(<PropertiesView live={base({ filter: running({ search: "bed", connections: ["offline", "error"] }), units: bedUnits })} />);

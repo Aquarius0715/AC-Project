@@ -11502,3 +11502,13 @@ UI/UX loop UX-94 (criteria 1, 7). On the technician Overview, today's timeline (
 2. **Unchanged.** The bars' place, width and style (solid for the job in progress, dashed otherwise), the now line, and the rows under the timeline, which keep the window, ID and unit.
 3. **Tests.** `techOverview.test.ts` (each block's title), `overviewView.test.tsx` (the bars by unit name, solid and dashed).
 
+## IR909 Units & locations offers the running ACs beside the search (UX-95) — 2026-12-02
+
+UI/UX loop UX-95 (criteria 6, 8, 11; principle 15). Customer-a at 1920×1080 checks what was left on at the end of the day. The list of running ACs (`/customer/properties?powerState=on`), with Turn off running ACs…, opened only from the Overview's Running tile. On Units & locations itself, no control led to it: a customer already on that page went back to the Overview and came back.
+
+1. **Button.** Beside "Find a room or AC…", **Show running ACs (n)** (secondary, power icon) opens `?powerState=on` the way the tile does, clearing a selected location and a search. *n* is the units whose latest observation is on (`filterUnits` with power on, the same rule as the list it opens). The button hides when nothing runs or that list is already shown. It only navigates, and the turn-off stays owner-only.
+2. **Effect.** From Units & locations the running list is one click away at 1920 px (beside the search) and on a phone (below it), instead of Overview → Running tile. customer-a: "Show running ACs (9)" → "Air conditioners · Power: Running", 9 of 23, Turn off running ACs….
+3. **Texts.** "Show running ACs ({n})" in ms, ja and id.
+4. **Tests.** `propertiesView.test.tsx`: the button opens the running list, and hides when it is shown or none runs.
+
+

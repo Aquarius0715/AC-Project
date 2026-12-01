@@ -1126,6 +1126,7 @@ export const ja: Record<string, string> = {
   "“{q}”": "「{q}」",
   "No room or AC name contains “{q}”. Check the spelling, or clear the filter to see every unit.": "「{q}」を含む部屋やエアコンの名前はありません。綴りを確認するか、絞り込みを解除してすべてのユニットを表示してください。",
   "Turn off running ACs…": "稼働中のエアコンを停止…",
+  "Show running ACs ({n})": "稼働中のエアコンを表示（{n}）",
   "Back to the list": "一覧に戻る",
   "Turn off {n} selected AC": "選択した {n} 台のエアコンを停止",
   "Turn off {n} selected ACs": "選択した {n} 台のエアコンを停止",

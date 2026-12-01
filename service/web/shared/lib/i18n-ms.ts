@@ -1168,6 +1168,7 @@ export const ms: Record<string, string> = {
   "“{q}”": "“{q}”",
   "No room or AC name contains “{q}”. Check the spelling, or clear the filter to see every unit.": "Tiada nama bilik atau AC yang mengandungi “{q}”. Semak ejaan, atau kosongkan penapis untuk melihat semua unit.",
   "Turn off running ACs…": "Matikan AC yang sedang berjalan…",
+  "Show running ACs ({n})": "Tunjuk AC yang sedang berjalan ({n})",
   "Back to the list": "Kembali ke senarai",
   "Turn off {n} selected AC": "Matikan {n} AC yang dipilih",
   "Turn off {n} selected ACs": "Matikan {n} AC yang dipilih",
