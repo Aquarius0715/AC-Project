@@ -11442,3 +11442,12 @@ UI/UX loop UX-87 (criteria 7, 6). A complaint ("the director's office is hot") o
 2. **Effect.** At 1280 px the box sits at 144 px and at 390 px at 259 px. Typing "director" and pressing Enter lists the Director's office ACs with Open control. The sidebar step and the second page load are gone. At 1280 px the Viewing bar gains a line (the cards below move down about 50 px). Nothing is wider than the page.
 3. **Tests.** `findRoom.test.tsx`: Enter opens the search, blanks go nowhere, and "&" or "=" stay inside the search instead of adding a URL key.
 
+## IR902 The contractor Overview warns about qualifications ending within 30 days (UX-88) — 2026-12-01
+
+UI/UX loop UX-88 (criteria 11, 12). At 1280×900, contractor-a's only technician held three qualifications, all "Expiring · 10 d". After their end, `members.eligible` lists the technician for no job and assignments fail (the dev seed's 1 Oct). Only Team & capacity said so, a page a contractor opens when planning. The Overview, opened every day, said nothing.
+
+1. **Warning.** `expiringGrants` reads the `members.list` the Overview already loads. It takes the qualifications of the active technicians (`onTeam`) that are not revoked, not over yet, and end within 30 days. A warning above the figures gives their count and the first end date: "3 qualifications end within 30 days (the first 1 Oct 2026) — upload the renewals before then: a technician without them cannot be assigned". With one, it names the technician. It links Team & capacity, where Upload renewal is. Without such a qualification, nothing is shown.
+2. **Text.** Two texts (one, several) in all four languages.
+3. **Effect.** contractor-a's Overview shows the warning with the link. Nothing is wider than the page. contractor-b sees only its own technicians' qualifications.
+4. **Tests.** `partnerOverview.test.ts`: the count, the first date, revoked, over, unbounded and off-team grants left out, one named, the Japanese text. `overviewView.test.tsx`: the warning with its link, and none without.
+

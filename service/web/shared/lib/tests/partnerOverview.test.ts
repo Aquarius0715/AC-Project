@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  onTeam, OVERVIEW_ROWS,
+  expiringGrants, onTeam, OVERVIEW_ROWS,
   actions, activity, bucket, capacity, kpis, partnerJob, period, progress, shift, timeline, timelinePct, until, weekOf,
   type ApiCapacity, type ApiMember, type ApiPartnerJob, type PartnerJob,
 } from "@ac/web/lib/partnerOverview";
@@ -167,5 +167,23 @@ describe("partner overview", () => {
     expect(capacity([today], members, i.t).map((r) => r.text)).toStrictEqual(["2 j / 8 j · 25%", "0 j / — · —"]);
     const rows = activity([{ id: "e2", jobId: "p09", actorUserId: null, action: "job.offered", occurredAt: "2026-09-20T03:00:00Z" }], new Map(fixture().map((j) => [j.id, j])), members, now, 6, i);
     expect(rows.map((r) => [r.time, r.text])).toStrictEqual([["semalam 12:00 PTG GMT+9", "Tawaran diterima daripada HQ — p09 · Jalan 1, KL"]]);
+  });
+});
+
+const soonNow = Date.parse("2026-09-21T01:00:00Z");
+const teamTech = (id: string, qualifications: { code: string; validUntil?: string | null; revokedAt?: string | null }[], over = {}) => ({ id, userId: `u-${id}`, displayName: id, role: "technician", qualifications, ...over });
+
+describe("qualifications ending soon (IR902)", () => {
+  it("counts the active technicians' grants ending within 30 days, the first one named", () => {
+    const one = expiringGrants([teamTech("tech-a", [{ code: "indoor", validUntil: "2026-10-01T00:00:00Z" }, { code: "outdoor", validUntil: "2026-12-31T00:00:00Z" }])], soonNow);
+    expect(one?.text).toBe("1 qualification ends within 30 days (tech-a, 1 Oct 2026) — upload its renewal before then: a technician without it cannot be assigned.");
+    const team = [
+      teamTech("tech-a", [{ code: "indoor", validUntil: "2026-10-05T00:00:00Z" }, { code: "electrical", validUntil: "2026-09-30T16:00:00Z" }]),
+      teamTech("tech-b", [{ code: "indoor", validUntil: "2026-10-02T00:00:00Z", revokedAt: "2026-09-01T00:00:00Z" }, { code: "outdoor", validUntil: "2026-09-20T00:00:00Z" }]), // revoked, already over
+      teamTech("tech-c", [{ code: "indoor", validUntil: "2026-10-02T00:00:00Z" }], { revokedAt: "2026-09-10T00:00:00Z" }), // no longer on the team
+    ];
+    expect(expiringGrants(team, soonNow)?.text).toBe("2 qualifications end within 30 days (the first 1 Oct 2026) — upload the renewals before then: a technician without them cannot be assigned.");
+    expect(expiringGrants([teamTech("tech-a", [{ code: "indoor", validUntil: null }, { code: "outdoor", validUntil: "2026-12-31T00:00:00Z" }])], soonNow)).toBeNull();
+    expect(expiringGrants([teamTech("tech-a", [{ code: "indoor", validUntil: "2026-10-01T00:00:00Z" }])], soonNow, i18nOf({ locale: "ja", timeZone: "Asia/Kuala_Lumpur" }))?.text).toMatch(/^30 日以内に切れる資格が 1 件あります/);
   });
 });

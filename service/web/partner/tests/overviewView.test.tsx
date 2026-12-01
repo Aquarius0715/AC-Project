@@ -34,6 +34,7 @@ const live = (over: Partial<OverviewLive> = {}): OverviewLive => ({
   capacity: [cap(1, 95), cap(2, 40), cap(3, null)],
   activity: [{ id: "e1", time: "today 09:05", text: "Tech 1 checked in — job-3", href: "/partner/history?jobId=job-3" }],
   jobCount: 8,
+  expiring: null,
   ...over,
 });
 const card = (title: string) => {
@@ -44,6 +45,15 @@ const card = (title: string) => {
 const nowLines = () => [...document.querySelectorAll<HTMLElement>(".bg-crit.w-px")];
 
 describe("Overview view", () => {
+  it("warns about qualifications ending within 30 days and links Team & capacity, and says nothing without (IR902)", () => {
+    const { rerender } = render(<OverviewView live={live({ expiring: { text: "3 qualifications end within 30 days (the first 1 Oct 2026) — upload the renewals before then: a technician without them cannot be assigned." } })} />);
+    expect(screen.getByText(/^3 qualifications end within 30 days/)).toBeTruthy();
+    const banner = screen.getByText(/^3 qualifications end within 30 days/).closest("[role=status], [role=alert]");
+    expect(banner && within(banner instanceof HTMLElement ? banner : document.body).getByRole("link", { name: /Team & capacity/ }).getAttribute("href")).toBe("/partner/team");
+    rerender(<OverviewView live={live()} />);
+    expect(screen.queryByText(/qualifications? ends? within 30 days/)).toBeNull();
+  });
+
   it("moves the period through the URL, offering the custom range only when it is the current one", () => {
     const view = render(<OverviewView live={live()} />);
     const period = () => screen.getByRole("combobox", { name: "Period" });

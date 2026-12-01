@@ -4,6 +4,7 @@
 // Texts in the display language (`t` / `i`, IR270). The periods and today's timeline are Kuala Lumpur days and hours;
 // deadlines, starts and the activity are instants in the user's display time zone (IR44).
 import { klTime } from "@ac/web/lib/devices";
+import { businessDay } from "@ac/web/lib/billing";
 import { EN, intlTag, relativeTime, showTime, translator, type I18n, type Locale, type T, textOf } from "@ac/web/lib/i18n";
 import { wrapped } from "@ac/web/lib/text";
 import { isAfter } from "@ac/web/lib/order";
@@ -245,6 +246,23 @@ export const unavailabilityLabel = (type: string, t: T = en) => (textOf(UNAVAILA
 
 /** The technicians who can still work: access neither revoked by HQ nor past its end (IR575). The overview's timeline
 and capacity list them; a former technician stays in Team & capacity and in job history. */
+/** The qualifications of the company's technicians that end within 30 days (not revoked, not over yet), for the
+Overview's warning: a technician without the unit's qualification cannot be assigned, so the renewal is uploaded first
+(IR902). Null when none ends that soon. */
+export function expiringGrants(members: ApiMember[], now: number, i: I18n = EN): { text: string } | null {
+  const { t, display: { locale } } = i;
+  const soon = onTeam(members, now).flatMap((m) => (m.qualifications ?? [])
+    .map((q) => ({ name: m.displayName, until: q.validUntil ?? "", revoked: q.revokedAt }))
+    .filter((q) => !q.revoked && q.until !== "" && Date.parse(q.until) > now && Date.parse(q.until) - now <= 30 * 86_400_000))
+    .toSorted((a, b) => Date.parse(a.until) - Date.parse(b.until));
+  const [first] = soon;
+  if (!first) return null;
+  const date = businessDay(first.until, locale);
+  return soon.length === 1
+    ? { text: t("1 qualification ends within 30 days ({name}, {date}) — upload its renewal before then: a technician without it cannot be assigned.", { name: first.name, date }) }
+    : { text: t("{n} qualifications end within 30 days (the first {date}) — upload the renewals before then: a technician without them cannot be assigned.", { n: soon.length, date }) };
+}
+
 export const onTeam = (members: ApiMember[], now: number) => members.filter((m) => m.role === TECHNICIAN && !m.revokedAt && (!m.validUntil || Date.parse(m.validUntil) > now));
 /** How many technicians each overview card shows; the rest are one link away (IR575). */
 export const OVERVIEW_ROWS = 8;

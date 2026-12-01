@@ -7,7 +7,7 @@
 import "server-only";
 import { coreAll, coreDisplay, coreNow, coreOp, orWhenRefused, coreItems } from "@ac/web/lib/dal";
 import { i18nOf, showClock } from "@ac/web/lib/i18n";
-import { actions, activity, capacity, hhmm, klDay, kpis, onTeam, partnerJob, period, periodChoice, progress, timeline, timelinePct, type ApiCapacity, type ApiCounts, type ApiJobEvent, type ApiMember, type ApiPartnerJob } from "@ac/web/lib/partnerOverview";
+import { actions, activity, capacity, expiringGrants, hhmm, klDay, kpis, onTeam, partnerJob, period, periodChoice, progress, timeline, timelinePct, type ApiCapacity, type ApiCounts, type ApiJobEvent, type ApiMember, type ApiPartnerJob } from "@ac/web/lib/partnerOverview";
 
 const KL = "Asia/Kuala_Lumpur";
 
@@ -55,6 +55,7 @@ export async function loadOverview(sp: { from?: string; to?: string }) {
     capacity: capacity(days, onTeam(members, ms), t),
     activity: activity(events, new Map(jobs.map((j) => [j.id, j])), members, ms, 6, i),
     jobCount: jobs.length,
+    expiring: expiringGrants(members, ms, i),
   };
 }
 
