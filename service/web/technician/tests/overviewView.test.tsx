@@ -38,7 +38,7 @@ function live(over: Partial<OverviewLive> = {}): OverviewLive {
     tabs: [{ id: "today", label: "Today", count: 4 }, { id: "all", label: "All assigned", count: 6 }],
     kpis: [{ label: "Assigned units", value: 3, sub: "in your assignments" }, { label: "Overdue", value: 1, sub: "past the due date", tone: "crit" }],
     pending: [], rows, readOnly: [], todayRows: rows,
-    timeline: { hours: ["08:00", "18:00"], blocks: [{ id: "b1", short: "job-aaaa", left: 20, width: 20, text: "10:00–12:00 · job-aaaa", current: true }, { id: "b2", short: "job-bbbb", left: 60, width: 10, text: "14:00–15:00 · job-bbbb", current: false }], nowPct: 37.5, now: "11:45" },
+    timeline: { hours: ["08:00", "18:00"], blocks: [{ id: "b1", short: "job-aaaa", left: 20, width: 20, title: "Bedroom AC", current: true }, { id: "b2", short: "job-bbbb", left: 60, width: 10, title: "Lobby AC", current: false }], nowPct: 37.5, now: "11:45" },
     day: "Today · Mon 21 Sep", otherZone: false, alerts: [], reports: [], tab: "today", sort: "severity",
     ...over,
   };
@@ -119,7 +119,8 @@ describe("OverviewView", () => {
 
   it("draws today's timeline with the current job solid and now as a red line, and names the time zone when it differs", () => {
     const view = render(<OverviewView live={live()} />);
-    const current = screen.getByText("job-aaaa", { selector: "div" }), later = screen.getByText("job-bbbb", { selector: "div" });
+    // the bars name the unit, as the rows do (IR908)
+    const current = screen.getByText("Bedroom AC", { selector: "div" }), later = screen.getByText("Lobby AC", { selector: "div" });
     expect(current.className).toContain("bg-primary text-white");
     expect(current.style.left).toBe("20%");
     expect(later.className).toContain("border-dashed");

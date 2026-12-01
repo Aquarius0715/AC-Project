@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.718.0 (2026-12-02): IR908: the bars of the technician's timeline name the unit instead of the job's short ID.
 0.717.0 (2026-12-02): IR907: JobSummary carries the job's symptom, and the technician Overview row quotes it under the title.
 0.716.0 (2026-12-02): IR906: the technician job workspace shows the Job & unit card (request, site, access, window) first, above the checklist.
 0.715.0 (2026-12-01): IR905: a sensor alert is titled by the rule that raised it ("AC offline", "Dust / filter") instead of "Sensor alert", in every app.
