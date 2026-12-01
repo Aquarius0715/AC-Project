@@ -163,6 +163,9 @@ describe("PropertiesView: the tree", () => {
     const { rerender } = render(<PropertiesView live={live} />);
     const box = screen.getByPlaceholderText<HTMLInputElement>("Find a room or AC…");
     expect(box.value).toBe("bed");
+    // above both columns: on a phone the results come first, and the search must not follow the tree after them (IR899)
+    const after = (other: Element) => Boolean(box.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect([after(screen.getByText("My properties")), after(screen.getByText(/^Air conditioners · /))]).toStrictEqual([true, true]);
     fireEvent.change(box, { target: { value: " bed " } });
     act(() => { vi.advanceTimersByTime(400); });
     expect(nav.patch).not.toHaveBeenCalled();

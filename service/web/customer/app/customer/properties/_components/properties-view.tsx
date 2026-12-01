@@ -63,9 +63,11 @@ export function PropertiesView({ live }: Readonly<{ live: PropertiesLive }>) {
   const go = (patch: Record<string, string | null>) => { setTarget(targetOf(patch)); nav({ propertyId: null, spaceId: null, unassignedOnly: null, mode: null, unitIds: null, powerState: null, connections: null, search: null, ...patch }); };
   return (
     <Page>
+      {/* the search above both columns: on a phone the results come first and the tree after them, so a search inside the
+          tree's card ended about 900 px below its own results (IR899) */}
+      <UnitSearch current={live.filter?.search ?? ""} nav={nav} />
       <div className="split-rev">
         <Card title={t(MY_PROPERTIES)} action={<Badge tone="muted">{live.tree.length}</Badge>} className="self-start">
-          <UnitSearch current={live.filter?.search ?? ""} nav={nav} />
           <div className="flex flex-col text-[13px]">
             {live.tree.map((p) => (
               <div key={p.id}>
@@ -104,7 +106,7 @@ function UnitSearch({ current, nav }: Readonly<{ current: string; nav: (patch: R
     const id = next === current ? null : setTimeout(() => { nav({ propertyId: null, spaceId: null, unassignedOnly: null, mode: null, unitIds: null, powerState: null, connections: null, search: next || null }); }, 300);
     return () => { if (id !== null) clearTimeout(id); };
   }, [q, current, nav]);
-  return <div className="mb-3"><Search placeholder={t("Find a room or AC…")} value={q} onChange={setQ} /></div>;
+  return <div className="w-full max-w-md"><Search placeholder={t("Find a room or AC…")} value={q} onChange={setQ} /></div>;
 }
 
 function Row({ depth, selected, onClick, icon, name, tag, meta, onRename }: Readonly<{ depth: number; selected: boolean; onClick: () => void; icon: IconName; name: string; tag?: string; meta?: string; onRename?: () => void }>) {
