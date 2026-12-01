@@ -11302,3 +11302,11 @@ User 2026-12-01: the iOS apps should reach the shared test environment on both i
 4. **A phone.** The signing team comes from `service/ios/Signing.xcconfig`, which includes the git-ignored `Signing.local.xcconfig` (`DEVELOPMENT_TEAM = <team ID>`): a team is a person's or the company's and is not committed. The simulator needs none. Both apps were built for an iPhone with a personal team (`xcodebuild -allowProvisioningUpdates`), installed with `xcrun devicectl device install app`, and launched. A personal team's profile lasts 7 days.
 5. **Tests.** Unit tests: the list read and refused, the stored server or the first, a phone leaving out this Mac, the UserDefaults choice, a new session only while signed out, no choice with one server or without a connection, and the live tests' `AC_SERVER`. Every module stays at 100 % of lines and functions. UI test: Tailscale chosen on the sign-in screen and signed in, with the accessibility audit.
 
+## IR888 The technician Overview's figures on one row of a phone (UX-74) — 2026-12-01
+
+UI/UX loop UX-74 (criteria 13, 6). At 390×844 the three figure tiles of the technician Overview (assigned units, not started, overdue) were 180 px wide at least, so they stood one under another. They took about 440 px, and the heading of today's jobs started at 594 px, at the bottom of the first screen.
+
+1. **Layout.** The three tiles are always on one row (`grid-cols-3`, 8 px apart on a phone). `Kpi` takes `compact`: below the `sm` breakpoint it uses 12 px padding and a 24 px number, and the line under the number (for example "No overdue jobs") is for screen readers only, because the list below names the same jobs. From `sm` up the tiles look as before.
+2. **Effect.** At 390 px the jobs' heading starts at 314 px instead of 594 px, and the page is 1,098 px tall instead of 1,378 px. At 320 px nothing is wider than the page (the label "Assigned units" takes two lines). At 1280 px the screen is unchanged.
+3. **Tests.** `uiPrimitives.test.tsx`: a compact tile's line under the number is `max-sm:sr-only`, and a plain tile's is not. `overviewView.test.tsx`: the tiles sit in a three-column grid.
+

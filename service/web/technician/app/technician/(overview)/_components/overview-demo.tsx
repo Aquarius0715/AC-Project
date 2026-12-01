@@ -15,8 +15,8 @@ export function OverviewDemo({ tab: initial }: Readonly<{ tab?: string }>) {
   const pending = useJobs().filter((j) => j.technician === "tech-external-a" && j.techAck?.status === "pending");
   return (
     <Page>
-      <div className="grid-fluid" style={{ ["--min"as string]: "180px" }}>
-        <Kpi label="Assigned units" value={2} sub="in your assignments" /><Kpi label="Not started" value={1} sub="job-t07" /><Kpi label="Overdue" value={0} tone="ok" sub="No overdue jobs" />
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <Kpi label="Assigned units" value={2} sub="in your assignments" compact /><Kpi label="Not started" value={1} sub="job-t07" compact /><Kpi label="Overdue" value={0} tone="ok" sub="No overdue jobs" compact />
       </div>
       {pending.map((j) => <Banner key={j.id} tone="warn" icon="mail" action={<LinkButton size="sm" variant="primary" href={`/technician/jobs/${j.id}`}>Review & accept</LinkButton>}><b>New assignment to accept — {j.id} · {j.unit} · {fmt(j.scheduled)}</b> · assigned by {j.contractor ?? "HQ"}. The visit time was agreed with the client.</Banner>)}
       <div className="split">

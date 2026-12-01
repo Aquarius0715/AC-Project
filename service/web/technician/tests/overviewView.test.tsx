@@ -51,6 +51,9 @@ describe("OverviewView", () => {
     render(<OverviewView live={live()} />);
     expect(screen.getByText("Assigned units")).toBeTruthy();
     expect(screen.getByText("past the due date")).toBeTruthy();
+    // the figures stay on one row of a phone, so today's jobs start in the first screen (IR888)
+    expect(screen.getByText("Assigned units").closest(".grid")?.className).toMatch(/grid-cols-3/);
+    expect(screen.getByText("past the due date").className).toMatch(/max-sm:sr-only/);
     const badge = (id: string) => within(link((name) => name.startsWith(id))).queryByText(/Periodic plan|HQ request|Client request/)?.textContent ?? null;
     expect(link(/^job-aaaa · Bedroom AC/).getAttribute("href")).toBe("/technician/jobs/job-aaaa-1111");
     expect(badge("job-aaaa")).toBe("Periodic plan");
