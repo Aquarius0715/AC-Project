@@ -11511,4 +11511,11 @@ UI/UX loop UX-95 (criteria 6, 8, 11; principle 15). Customer-a at 1920×1080 che
 3. **Texts.** "Show running ACs ({n})" in ms, ja and id.
 4. **Tests.** `propertiesView.test.tsx`: the button opens the running list, and hides when it is shown or none runs.
 
+## IR910 The contractor's history rows word their status (UX-96) — 2026-12-02
+
+UI/UX loop UX-96 (criteria 4, 1). contractor-a at 1920×1080 opens Jobs. A job whose delegation ended reads in the history projection, which keeps the job's last status. The row "41de64d5 · Preventive maintenance" showed the badge "assigned" and the line "assigned · delegation ended, history only": the raw code, lower-case and untranslated in every language. The row under it said "Cancelled", because only completed and cancelled had words.
+
+1. **Words.** `partnerJobs.ts` words every job status for a history row (Requested, Offered, Accepted, Assigned, In progress, On hold, Submitted, Rework requested, Completed, Cancelled), all translated already. An unknown code keeps the readable fallback. Job history (`partnerHistory.ts`) already worded them.
+2. **Effect.** The row reads "Assigned · delegation ended, history only" with the badge Assigned, next to Cancelled; in Japanese and the other languages the badge is translated.
+3. **Tests.** `partnerJobsRows.test.ts`: assigned and in progress as badge words, and the Japanese badge and line.
 

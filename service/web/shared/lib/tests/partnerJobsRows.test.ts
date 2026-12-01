@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jobRow } from "@ac/web/lib/partnerJobs";
+import { i18nOf, translate } from "@ac/web/lib/i18n";
 import type { ApiPartnerJob } from "@ac/web/lib/partnerOverview";
 
 // The service partner's job list (FR-P01, DD-P01): each row of an offer without candidate times or past its answer
@@ -31,6 +32,13 @@ describe("offers and history rows", () => {
 
   it("titles an accepted offer by its site address", () => {
     expect(row(offer({ status: "accepted", siteAddress: "Jalan Ampang 1", candidateSlots: [past] })).title).toBe("22222222 · Jalan Ampang 1");
+  });
+
+  it("words a history row's last status as a badge, in the display language (IR910)", () => {
+    const ended: ApiPartnerJob = { projection: "history", jobId: "33333333-cccc", type: "reactive", status: "assigned", completedAt: null, asOf: "2026-09-20T00:00:00Z", ownDecisionEvents: [] };
+    expect([row(ended).badge, row({ ...ended, status: "in_progress" }).badge.text]).toStrictEqual([{ text: "Assigned", tone: "muted" }, "In progress"]);
+    const ja = jobRow(ended, NOW, units, names, i18nOf({ locale: "ja", timeZone: "Asia/Kuala_Lumpur" }));
+    expect([ja.badge.text, ja.line]).toStrictEqual([translate("ja", "Assigned"), translate("ja", "{status} · delegation ended, history only", { status: translate("ja", "Assigned") })]);
   });
 
   it("words a history row of an unknown status, and one never completed", () => {
