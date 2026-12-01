@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.698.0 (2026-12-01): IR888: the technician Overview keeps its three figures on one row of a phone, so today's jobs start on the first screen (they started below 590 px).
 0.697.0 (2026-12-01): IR887 (DEC-112): the iOS apps sign in to the server chosen on the sign-in screen (this Mac's dev stack on the simulator, the test environment on the lab network or Tailscale), and build for a phone with a signing team kept out of the repository.
 0.696.0 (2026-12-01): IR886: PostgreSQL 19 in the stack and CI; scripts/pg-upgrade.sh moves the data of PostgreSQL 18 by dump and restore (row counts compared), which the shared test environment's first deployment on 19 runs.
 0.695.0 (2026-11-27): IR885 (DEC-112): AC Technician has one primary button per job state with the other steps in a menu, one Unit link, open jobs with a Job history link, a check-in that takes the fix by itself, an autosaved report without Save draft, one Add menu, and segmented choices.

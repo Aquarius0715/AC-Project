@@ -178,20 +178,22 @@ export function ScrollX({ label, className, children }: Readonly<{ label?: strin
   // of widening the page (IR501)
   return <div ref={ref} className={cx("scroll-x relative", className)} tabIndex={overflows ? 0 : undefined} role={label ? "region" : undefined} aria-label={label}>{children}</div>;
 }
-export function Kpi({ label, value, icon, unit, badge, sub, href, link, tone }: Readonly<{ label: string; value: React.ReactNode; icon?: IconName; unit?: string; badge?: React.ReactNode; sub?: React.ReactNode; href?: string; link?: string; tone?: "crit" | "warn" | "ok" }>) {
+/** A key figure. `compact` keeps three of them on one row of a phone (IR888): smaller padding and number there, and the
+line under the number only for screen readers, since the list below the row names the same jobs. */
+export function Kpi({ label, value, icon, unit, badge, sub, href, link, tone, compact = false }: Readonly<{ label: string; value: React.ReactNode; icon?: IconName; unit?: string; badge?: React.ReactNode; sub?: React.ReactNode; href?: string; link?: string; tone?: "crit" | "warn" | "ok"; compact?: boolean }>) {
   return (
-    <UICard className="min-w-0 gap-1 px-4">
+    <UICard className={cx("min-w-0 gap-1 px-4", compact && "max-sm:px-3 max-sm:py-3")}>
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{label}</span>
         {badge}
       </div>
-      <div className={cx("text-[28px] font-bold leading-9", tone === "warn" && "text-warn", tone === "crit" && "text-crit", tone === "ok" && "text-ok")}>
+      <div className={cx("text-[28px] font-bold leading-9", compact && "max-sm:text-2xl max-sm:leading-8", tone === "warn" && "text-warn", tone === "crit" && "text-crit", tone === "ok" && "text-ok")}>
         {value}
         {icon && <Icon name={icon} filled className="ml-1 text-[20px] text-warn" />}
         {unit && <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span>}
       </div>
       {/* a long word without spaces (unknown/connecting/error) breaks instead of running out of a narrow card */}
-      {hasContent(sub) && <p className="break-words text-xs text-muted-foreground">{sub}</p>}
+      {hasContent(sub) && <p className={cx("break-words text-xs text-muted-foreground", compact && "max-sm:sr-only")}>{sub}</p>}
       {href && link && <TextLink href={href} className="mt-auto pt-1">{link} <Icon name="arrowRight" /></TextLink>}
     </UICard>
   );

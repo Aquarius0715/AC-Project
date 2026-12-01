@@ -195,7 +195,7 @@ Define reusable composition rules without creating wireframes. Each role's detai
 
 | Pattern ID | Layout/dimension rules | Main use |
 |---|---|---|
-| UI-OVERVIEW | Title 24px→30px + description 14px; optional dark hero area; KPIs in 2→4 columns; cards below. Page padding x16/y24→x32/y32 at xl | Dashboards for each role |
+| UI-OVERVIEW | Title 24px→30px + description 14px; optional dark hero area; KPIs in 2→4 columns (a phone screen whose task list comes first keeps its three KPIs on one row, `Kpi compact`, IR888); cards below. Page padding x16/y24→x32/y32 at xl | Dashboards for each role |
 | UI-LIST | Shared shell with heading/actions, search/filters, list in a white card, count/pagination, and links to details | Unit, job, invoice, and device lists |
 | UI-DETAIL | Main information card and related history. At lg and above, use minmax(0,1fr)+320px with a 20px gap. Stack vertically on small screens | Unit, job, and invoice details |
 | UI-FORM | White card with 14px labels/16px inputs, grouped into meaningful sections. Use 16px field gaps, primary/cancel buttons, and an error summary | Location, report, policy, and contract forms |

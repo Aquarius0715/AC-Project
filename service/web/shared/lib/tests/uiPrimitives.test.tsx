@@ -79,6 +79,14 @@ describe("layout parts", () => {
     expect(screen.getByText("MYR").textContent).toBe("MYR");
   });
 
+  it("keeps a compact KPI's sub line for screen readers only on a phone, and a plain one visible (IR888)", () => {
+    render(<><Kpi label="Overdue" value={4} sub="past the due date" compact /><Kpi label="Units" value={5} sub="in your assignments" /></>);
+    expect(screen.getByText("past the due date").className).toMatch(/max-sm:sr-only/);
+    expect(screen.getByText("4").className).toMatch(/max-sm:text-2xl/);
+    expect(screen.getByText("in your assignments").className).not.toMatch(/sr-only/);
+    expect(screen.getByText("5").className).not.toMatch(/max-sm/);
+  });
+
   it("names a scrolling part as a region only when labelled", () => {
     render(<><ScrollX label="Jobs table"><p>wide</p></ScrollX><ScrollX><p>plain</p></ScrollX></>);
     expect(screen.getByRole("region", { name: "Jobs table" }).textContent).toBe("wide");

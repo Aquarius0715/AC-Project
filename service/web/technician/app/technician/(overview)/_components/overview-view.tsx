@@ -18,8 +18,9 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
   const first = live.pending[0]; // the next assignment to accept
   return (
     <Page>
-      <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}>
-        {live.kpis.map((k) => <Kpi key={k.label} label={k.label} value={k.value} sub={k.sub} tone={k.tone} />)}
+      {/* three figures on one row of a phone, so today's jobs start in the first screen (IR888) */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        {live.kpis.map((k) => <Kpi key={k.label} label={k.label} value={k.value} sub={k.sub} tone={k.tone} compact />)}
       </div>
       {first && live.pending.length === 1 && (
         <Banner tone="warn" icon="mail" action={<LinkButton size="sm" variant="primary" href={`/technician/jobs/${first.id}`}>{t("Review & accept")}</LinkButton>}>

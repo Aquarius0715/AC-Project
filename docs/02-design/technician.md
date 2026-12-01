@@ -69,7 +69,7 @@ Scope: FR-T01 / Main display pattern: **UI-OVERVIEW**. Service boundary: `jobs.l
 |---|---|---|---|
 | tab | enum/optional | `today` (default: today's timeline in Kuala Lumpur time) / `all` (every assigned job, Sidebar › Assigned jobs) | Schedule |
 | sort | enum/optional | `severity` (default, most severe first) / `dueAt` (soonest first) / `status` (earliest stage first), IR34 | Priority and progress |
-| summary | Read-only | Assigned unit count, not started, overdue | Assigned-scope summary |
+| summary | Read-only | Assigned unit count, not started, overdue; three on one row at every width, and on a phone the line under each number is for screen readers only (IR888) | Assigned-scope summary |
 
 **Steps**
 
