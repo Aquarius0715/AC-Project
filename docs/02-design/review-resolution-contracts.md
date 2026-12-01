@@ -11434,3 +11434,11 @@ UI/UX loop UX-86 (criteria 12, 15, 6). A customer reviewing excess use on Energy
 2. **Effect.** From the ranked AC to its control is one tap. Before, it took Units & locations, a search and the row.
 3. **Tests.** `energyView.test.tsx`: the row's Open control links to the AC's screen.
 
+## IR901 The customer Overview finds a room or AC (UX-87) — 2026-12-01
+
+UI/UX loop UX-87 (criteria 7, 6). A complaint ("the director's office is hot") often starts on the Overview, the customer's first page. Its Viewing selects scope the page's figures by property and unit. To find the room's AC and change it, the customer left for Units & locations from the sidebar and searched there (IR801, IR899).
+
+1. **Search.** Beside the Viewing selects, a search form (`role=search`, "Find a room or AC…", the Units & locations words) takes a name. Enter opens `/customer/properties?search=<text>` with the text trimmed and encoded. A blank search goes nowhere. The page's figures are not scoped by it.
+2. **Effect.** At 1280 px the box sits at 144 px and at 390 px at 259 px. Typing "director" and pressing Enter lists the Director's office ACs with Open control. The sidebar step and the second page load are gone. At 1280 px the Viewing bar gains a line (the cards below move down about 50 px). Nothing is wider than the page.
+3. **Tests.** `findRoom.test.tsx`: Enter opens the search, blanks go nowhere, and "&" or "=" stay inside the search instead of adding a URL key.
+
