@@ -11327,3 +11327,13 @@ UI/UX loop UX-76 (criteria 5, 6, 8), continuing UX-75. On a phone the turn-off p
 2. **Effect.** At 390×844, after unticking the fifth AC, the count ("8 selected") and the button are on screen at 775 px; the review dialog opens from the bar with the eight ACs. At 1280 px the card's button opens it as before. Nothing is wider than the page.
 3. **Tests.** `propertiesView.test.tsx`: the bar carries the count and the button, the card's button is `max-sm:hidden`, and the review opens from the bar.
 
+## IR891 HQ Maintenance jobs fits a 1280 px screen (UX-77) — 2026-12-01
+
+UI/UX loop UX-77 (criteria 13, 6). HQ opened a requested job on Maintenance jobs at 1280×900, one of the two computer widths HQ uses. Two parts scrolled sideways inside their frames.
+- The stage counts were 980 px wide at least, in 976 px beside the sidebar, so "On hold" was cut at the right edge.
+- The client's preferred times were 640 px wide at least, in the job card's 616 px, so Use this time, the action that books the job, was cut in half and needed a sideways scroll.
+
+1. **Widths.** The stage counts take 960 px at least, and the preferred times 560 px. Both fit at 1280 px, and narrower screens still scroll them as before. The preferred times' columns have 12 px between them: "Rank" and "Time" ran together as "RANKTIME".
+2. **Effect.** At 1280 px no part of the screen scrolls sideways, and Use this time is whole (it ends at 1,232 px, inside the card). At 1920 px nothing changes.
+3. **Tests.** `jobsView.test.tsx`: the preferred times' table is 560 px at least.
+
