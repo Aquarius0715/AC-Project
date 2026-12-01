@@ -55,6 +55,10 @@ struct ReportView: View {
         .inlineTitle()
         .hideTabBar()
         .task { await model.load() }
+        // leaving the report keeps its edits: the autosave's wait is not waited out
+        .onDisappear { Task { if model.isDirty { await model.save() } } }
+        // a refusal is felt as well as read; no success haptic here: the draft saves itself every 20 s
+        .sensoryFeedback(.error, trigger: model.refusal) { _, new in new != nil }
         .sheet(item: $shown) { photo in
             NavigationStack {
                 PhotoImage(data: photo.data, name: photo.name)
@@ -122,7 +126,7 @@ struct ReportView: View {
                 ),
                 matching: .images
             ) {
-                Label(title, systemImage: "photo")
+                Label(title, symbol: .photo)
             }
             .secondaryAction()
             .disabled(model.isSending)
@@ -132,7 +136,7 @@ struct ReportView: View {
                     pickedFor = target
                     isTakingPhoto = true
                 } label: {
-                    Label(tr("Take photo"), systemImage: "camera")
+                    Label(tr("Take photo"), symbol: .camera)
                 }
                 .secondaryAction()
                 .disabled(model.isSending)
@@ -143,28 +147,20 @@ struct ReportView: View {
     @ViewBuilder private var lines: some View {
         if let note = model.note {
             Card {
-                Label {
-                    Text(verbatim: note)
-                } icon: {
-                    Image(systemName: "checkmark.circle")
-                }.accessibilityIdentifier("report.note")
+                StatusLabel(note, tone: .ok).accessibilityIdentifier("report.note")
             }
         }
         if let refusal = model.refusal {
             Card {
-                Label {
-                    Text(verbatim: refusal)
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle")
-                }
-                .accessibilityIdentifier("report.refusal")
+                StatusLabel(refusal, tone: .critical)
+                    .accessibilityIdentifier("report.refusal")
             }
         }
         if let error = model.photoError {
             Card { Text(verbatim: error).accessibilityIdentifier("report.photoError") }
         }
         if model.isLoading { ProgressView() }
-        if model.isDirty { Text(verbatim: tr("Unsaved changes")).font(.subheadline.weight(.semibold)) }
+        if model.isDirty { Text(verbatim: tr("Unsaved changes")).font(.factLabel) }
     }
 
     @ViewBuilder private var photosCard: some View {
@@ -180,14 +176,14 @@ struct ReportView: View {
                             }
                         }
                     } label: {
-                        Label(photo.name, systemImage: "photo")
+                        Label(photo.name, symbol: .photo)
                     }
                     .linkAction()
                     .accessibilityIdentifier("report.photo.open.\(photo.id)")
                     Spacer()
                     if model.isEditable {
-                        Button(tr("Remove")) { model.removePhoto(photo.id) }
-                            .secondaryAction()
+                        Button(tr("Remove"), role: .destructive) { model.removePhoto(photo.id) }
+                            .destructiveAction()
                             .accessibilityIdentifier("report.photo.remove.\(photo.id)")
                     }
                 }
@@ -203,7 +199,7 @@ struct ReportView: View {
         if !rows.isEmpty {
             Card(tr("Versions & autosave")) {
                 ForEach(rows, id: \.title) { row in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
                         Text(verbatim: "\(row.title) · \(row.badge)").font(.headline)
                         Text(verbatim: row.sub).font(.subheadline)
                     }
@@ -245,26 +241,19 @@ struct ReportView: View {
                         ? tr("1 issue blocks submit — it is listed above Submit report.")
                         : tr("{n} issues block submit — they are listed above Submit report.", ["n": String(issues.count)])
                 )
-                .font(.subheadline.weight(.semibold))
+                .font(.factLabel)
                 .accessibilityIdentifier("report.issues")
                 ForEach(Array(issues.enumerated()), id: \.offset) { _, issue in
-                    Label {
-                        Text(verbatim: issue.text)
-                    } icon: {
-                        Image(systemName: "exclamationmark.circle").foregroundStyle(.red)
-                    }
+                    StatusLabel.fieldError(issue.text)
                 }
             }
-            HStack {
-                Button(tr("Save draft")) { Task { await model.save() } }
-                    .secondaryAction()
-                    .disabled(model.isSending)
-                    .accessibilityIdentifier("report.save")
-                Button(tr("Submit report")) { if model.checkSubmit() { isConfirmingSubmit = true } }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(model.isSending)
-                    .accessibilityIdentifier("report.submit")
-            }
+            // no Save button: the draft saves itself 20 s after an edit, before the sign-off and the submit, and when the
+            // screen is left
+            Button(tr("Submit report")) { if model.checkSubmit() { isConfirmingSubmit = true } }
+                .frame(maxWidth: .infinity, minHeight: Size.minTap)
+                .primaryAction()
+                .disabled(model.isSending)
+                .accessibilityIdentifier("report.submit")
             Text(
                 verbatim: tr(
                     "Submitted versions become read-only. A report returned for rework continues as a new draft version. Saving again clears the sign-off."

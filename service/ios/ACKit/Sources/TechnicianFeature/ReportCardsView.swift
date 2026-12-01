@@ -75,7 +75,7 @@ struct ChecklistCard<Add: View>: View {
     @ViewBuilder
     private func row(_ item: ReportDraft.Item) -> some View {
         let name = Checklist.label(item.key)
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.s) {
             Text(verbatim: name).font(.headline)
             if model.isEditable {
                 Picker(selection: result(item.key)) {
@@ -207,7 +207,7 @@ struct ReadingsCard: View {
                 .accessibilityIdentifier("report.reading.value")
             Text(verbatim: Checklist.unit(reading.metric).rawValue)
         }
-        Button(tr("Remove")) { model.edit { $0.readings.removeAll { $0.id == reading.id } } }.secondaryAction()
+        Button(tr("Remove"), role: .destructive) { model.edit { $0.readings.removeAll { $0.id == reading.id } } }.destructiveAction()
     }
 
     private func binding<Value>(_ id: UUID, _ path: WritableKeyPath<ReportDraft.Reading, Value>, default fallback: Value) -> Binding<Value>
@@ -235,7 +235,9 @@ struct PartsCard: View {
                 HStack {
                     Text(verbatim: "\(part.name) × \(Int(part.quantity)) · \(Checklist.label(part.source))")
                     Spacer()
-                    if model.isEditable { Button(tr("Remove")) { model.edit { $0.parts.remove(at: index) } }.secondaryAction() }
+                    if model.isEditable {
+                        Button(tr("Remove"), role: .destructive) { model.edit { $0.parts.remove(at: index) } }.destructiveAction()
+                    }
                 }
             }
             ForEach(Array(model.draft.refrigerant.enumerated()), id: \.offset) { index, record in
@@ -247,14 +249,21 @@ struct PartsCard: View {
                         )
                     )
                     Spacer()
-                    if model.isEditable { Button(tr("Remove")) { model.edit { $0.refrigerant.remove(at: index) } }.secondaryAction() }
+                    if model.isEditable {
+                        Button(tr("Remove"), role: .destructive) { model.edit { $0.refrigerant.remove(at: index) } }.destructiveAction()
+                    }
                 }
             }
             if model.isEditable {
-                HStack {
-                    Button(tr("Add part")) { open(.part) }.secondaryAction().accessibilityIdentifier("report.part.add")
-                    Button(tr("Refrigerant")) { open(.refrigerant) }.secondaryAction().accessibilityIdentifier("report.refrigerant.add")
+                // one Add for both kinds of record
+                Menu {
+                    Button(tr("Add part")) { open(.part) }.accessibilityIdentifier("report.part.add")
+                    Button(tr("Refrigerant")) { open(.refrigerant) }.accessibilityIdentifier("report.refrigerant.add")
+                } label: {
+                    Label(tr("Add"), symbol: .increase)
                 }
+                .secondaryAction()
+                .accessibilityIdentifier("report.add")
                 Text(
                     verbatim: tr(
                         "Stock is deducted from your van when the report is accepted. Refrigerant amounts are kept per unit for leak-check and regulatory logs."

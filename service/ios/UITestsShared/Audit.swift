@@ -6,8 +6,22 @@ extension XCUIApplication {
 
     /// The accessibility audit of the screen shown (contrast, labels, hit areas, Dynamic Type…), as jsx-a11y strict is for
     /// the web apps: every issue fails the test, named with its element so the failure says what to fix.
+    /// The audit in the light appearance, then in the dark one (docs/03-uiux/ios-design-system.md: both are held to the
+    /// same contrast); the screen is left in the light appearance for the test's next steps.
     @MainActor
     func audit() throws {
+        let device = XCUIDevice.shared
+        // the appearance is set only when it changes: each set waits for the app to idle, and a screen that is
+        // redrawing (a countdown) may keep that wait from ending
+        defer { if device.appearance != .light { device.appearance = .light } }
+        if device.appearance != .light { device.appearance = .light }
+        try audit(named: "light")
+        device.appearance = .dark
+        try audit(named: "dark")
+    }
+
+    @MainActor
+    private func audit(named appearance: String) throws {
         // a scroll the test made a moment ago may still be gliding: the audit's pictures of a moving screen fail the
         // contrast of still text
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the screen settles")], timeout: 1)
@@ -16,7 +30,7 @@ extension XCUIApplication {
         if (try? issues()).map(\.isEmpty) == true { return }
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the system banner goes")], timeout: 6)
         let issues = try issues()
-        if !issues.isEmpty { XCTFail("accessibility audit:\n" + issues.joined(separator: "\n")) }
+        if !issues.isEmpty { XCTFail("accessibility audit (\(appearance)):\n" + issues.joined(separator: "\n")) }
     }
 
     @MainActor
@@ -29,10 +43,22 @@ extension XCUIApplication {
         if tabBar.exists, tabBar.frame.minY > window.minY {
             window.size.height = tabBar.frame.minY - Self.tabBarBlur - window.minY
         }
+        // a screen's action bar at its foot (the job screen) is opaque: what scrolls under it is hidden, as under the
+        // tab bar, and checked once scrolled above it; the bar's own buttons are checked where they are
+        let bar = descendants(matching: .any)["actionBar"].firstMatch
+        var barControls: [CGRect] = []
+        if bar.exists, bar.frame.minY > window.minY {
+            barControls = bar.buttons.allElementsBoundByIndex.map(\.frame)
+            window.size.height = min(window.height, bar.frame.minY - window.minY)
+        }
         try performAccessibilityAudit { issue in
             // an element the screen's edge cuts off is judged by the part that shows: its contrast is checked once it is
             // scrolled into view
-            if issue.auditType == .contrast, let frame = issue.element?.frame, !window.contains(frame) { return true }
+            if issue.auditType == .contrast, let frame = issue.element?.frame, !window.contains(frame),
+                !barControls.contains(where: { $0.contains(frame) })
+            {
+                return true
+            }
             // where it is, so a finding names the one of several elements with that label
             let element = issue.element.map { "\($0.elementType) '\($0.label)' (\($0.identifier)) at \($0.frame.integral)" } ?? "the screen"
             issues.append("\(issue.compactDescription): \(element) — \(issue.detailedDescription)")
