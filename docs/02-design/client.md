@@ -344,7 +344,7 @@ Scope: FR-C08 / Main display pattern: **UI-LIST**. Service boundary: `alerts.lis
 
 **Steps**
 
-1. Filter by severity or unread status. Open notification text, then unit evidence or maintenance requests. Finally, mark only the notification as read.
+1. Filter by severity or unread status. Open notification text, then unit evidence or maintenance requests. Finally, mark only the notification as read. An alert's title is its suspected cause ("Possible open window"); else, for a sensor alert, the rule that raised it (a default rule's fixed name in the display language such as "AC offline", or the customer's own policy name as given); else its type ("Filter cleaning reminder"). The same title shows in every app (IR905).
    - As built (IR379): opening an alert marks the membership's unread notifications about it read in one `notifications.markAllRead` write. One already read meanwhile is skipped.
 2. Apply the following business rules to both reads and actions.
    - critical and warning indicate response priority.

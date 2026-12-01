@@ -11,6 +11,8 @@ export interface Alert { id: string; title: string; sev: "warning" | "normal"; k
 export interface ApiAlert {
   id: string; unitId: string; type: string; severity: "critical" | "warning" | "normal"; status: string; causeCode: string; evidenceKind: string; evidenceText: string; detectedAt: string;
   acknowledgedAt?: string | null; resolvedAt?: string | null; resolutionReason?: string | null;
+  /** The condition that raised it (AlertRule, IR284): a default rule's fixed name, or the customer's own policy's. */
+  rule?: { name: string } | null;
 }
 
 const causeTitle: Record<string, string> = { window_open: "Possible open window", insulation_loss: "Poor insulation suspected" };
@@ -52,9 +54,21 @@ export function alertNext(a: Pick<ApiAlert, "causeCode" | "type" | "evidenceKind
   return a.status === "resolved" ? null : t(lookup(causeNext, a.causeCode) ?? lookup(typeNext, a.type) ?? kindNext[kindOf(a)]);
 }
 
-/** The display title of an alert: its suspected cause, else its type — in the display language (IR260). */
-export function alertTitle(a: Pick<ApiAlert, "causeCode" | "type">, t: T = translator("en")): string {
-  return t(lookup(causeTitle, a.causeCode) ?? lookup(typeTitle, a.type) ?? "Alert");
+/** The six default rules' fixed names (IR120) in the display language; a customer's own policy keeps the name it was
+given. */
+const defaultRuleTitle = (name: string, t: T): string | undefined => lookup({
+  Ventilation: t("Ventilation"), "Dust / filter": t("Dust / filter"), "Refrigerant low pressure": t("Refrigerant low pressure"),
+  "Compressor short-cycling": t("Compressor short-cycling"), "Clogged filter": t("Clogged filter"), "AC offline": t("AC offline"),
+}, name);
+
+/** The display title of an alert: its suspected cause, else, for a sensor alert, the rule that raised it ("AC offline"
+rather than "Sensor alert", as the technician app showed already, IR905), else its type — in the display language
+(IR260). */
+export function alertTitle(a: Pick<ApiAlert, "causeCode" | "type" | "rule">, t: T = translator("en")): string {
+  const cause = lookup(causeTitle, a.causeCode);
+  if (cause) return t(cause);
+  const rule = a.type === "sensor" ? a.rule?.name.trim() : undefined;
+  return rule ? defaultRuleTitle(rule, t) ?? rule : t(lookup(typeTitle, a.type) ?? "Alert");
 }
 
 // ---- the customer alert inbox (DD-C08, IR242) ----
