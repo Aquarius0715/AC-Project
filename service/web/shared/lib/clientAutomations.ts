@@ -431,10 +431,11 @@ export function firstAction(groups: ActionGroup[], id: string): string {
   return g.options[0]?.key ?? "";
 }
 
-/** The editor summary (Figma 03b/03e right panel). */
+/** The editor summary (Figma 03b/03e right panel). Before the target AC is chosen no action is shown: the setting
+fields are empty until then, and the summary named the start preset ("set the AC to 25°C") as if it were chosen (IR913). */
 export function summaryText(d: Draft, unit: string, place: string, t: T = en): string {
   const set = (k: string) => {
-    if (!isChosen(k)) return t("(not chosen yet)");
+    if (!d.unitId || !isChosen(k)) return t("(not chosen yet)");
     const a = actionOf(k);
     switch (a.kind) {
       case "set_power": { return t(a.power ? "{unit} power ON" : "{unit} power OFF", { unit });
