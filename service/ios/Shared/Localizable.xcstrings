@@ -8741,6 +8741,29 @@
         }
       }
     },
+    "Lab network": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rangkaian makmal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ラボのネットワーク"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaringan lab"
+          }
+        }
+      }
+    },
     "last known · observed {time}": {
       "extractionState": "manual",
       "localizations": {
@@ -15779,6 +15802,29 @@
         }
       }
     },
+    "Server": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelayan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接続先"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server"
+          }
+        }
+      }
+    },
     "Service restriction — {name}": {
       "extractionState": "manual",
       "localizations": {
@@ -16925,6 +16971,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mengaktifkan ini memberikan persetujuan lokasi Anda, hanya untuk otomatisasi tiba/pergi."
+          }
+        }
+      }
+    },
+    "Tailscale": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailscale"
           }
         }
       }
@@ -19225,6 +19294,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Item ini sudah tidak ada atau berada di luar cakupan Anda"
+          }
+        }
+      }
+    },
+    "This Mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini"
           }
         }
       }

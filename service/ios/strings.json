@@ -24,6 +24,11 @@
     "ja": "自動で解決するには、再測定が {recovery} になる必要があります — または、下で理由を添えて「アラートの解決」で解決します。",
     "ms": "Penyelesaian automatik memerlukan pengukuran semula {recovery} — atau sebab di bawah dengan “Selesaikan amaran”."
   },
+  "Lab network": {
+    "id": "Jaringan lab",
+    "ja": "ラボのネットワーク",
+    "ms": "Rangkaian makmal"
+  },
   "Location automations cannot run until you grant it again. Manual control and schedules are unaffected.": {
     "id": "Otomasi lokasi tidak dapat berjalan sampai Anda memberikannya lagi. Kontrol manual dan jadwal tidak terpengaruh.",
     "ja": "もう一度同意するまで、位置情報の自動化は動きません。手動操作とスケジュールには影響しません。",
@@ -64,6 +69,11 @@
     "ja": "送信します：{changes}",
     "ms": "Menghantar: {changes}"
   },
+  "Server": {
+    "id": "Server",
+    "ja": "接続先",
+    "ms": "Pelayan"
+  },
   "Settings": {
     "id": "Pengaturan",
     "ja": "設定",
@@ -73,6 +83,11 @@
     "id": "Mengaktifkan ini memberikan persetujuan lokasi Anda, hanya untuk otomatisasi tiba/pergi.",
     "ja": "オンにすると、位置情報の利用に同意したことになります（到着・出発の自動化にのみ使用）。",
     "ms": "Menghidupkan ini memberi persetujuan lokasi anda, hanya untuk automasi ketibaan/keluar."
+  },
+  "Tailscale": {
+    "id": "Tailscale",
+    "ja": "Tailscale",
+    "ms": "Tailscale"
   },
   "Take photo": {
     "id": "Ambil foto",
@@ -98,6 +113,11 @@
     "id": "Akun ini bukan untuk aplikasi ini — masuk dengan akun lain",
     "ja": "このアカウントはこのアプリでは使えません — 別のアカウントでサインインしてください",
     "ms": "Akaun ini bukan untuk aplikasi ini — log masuk dengan akaun lain"
+  },
+  "This Mac": {
+    "id": "Mac ini",
+    "ja": "この Mac",
+    "ms": "Mac ini"
   },
   "This phone’s position is not precise enough to send — it is tried again at the next crossing.": {
     "id": "Posisi ponsel ini tidak cukup akurat untuk dikirim — dicoba lagi pada perlintasan berikutnya.",

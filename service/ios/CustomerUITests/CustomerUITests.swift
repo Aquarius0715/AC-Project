@@ -35,6 +35,24 @@ final class CustomerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
     }
 
+    /// The sign-in screen offers this Mac's dev stack and the test environment on either address (IR887): another
+    /// server is kept and signed in to.
+    @MainActor
+    func testSignInChoosesTheServer() throws {
+        let app = launch(["AC_UI_TEST": "stub"])
+        let server = app.buttons["signIn.server"]
+        XCTAssertTrue(server.waitForExistence(timeout: 5))
+        XCTAssertTrue(server.label.contains("This Mac"), server.label)
+        server.tap()
+        XCTAssertTrue(app.buttons["Lab network"].waitForExistence(timeout: 5))
+        app.buttons["Tailscale"].tap()
+        XCTAssertTrue(app.buttons["signIn.server"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.server"].label.contains("Tailscale"), app.buttons["signIn.server"].label)
+        try app.audit()
+        app.buttons["signIn.button"].tap()
+        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 5))
+    }
+
     /// Signed in on the stub, the first AC opened.
     @MainActor
     private func openLivingRoom() -> XCUIApplication {
@@ -152,7 +170,7 @@ final class CustomerUITests: XCTestCase {
     @MainActor
     private func liveSignedIn() throws -> XCUIApplication {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AC_UI_LIVE"] == "1", "the dev stack's live test (TEST_RUNNER_AC_UI_LIVE=1)")
-        let app = launch([:])
+        let app = launch(["AC_SERVER": "mac"])  // the dev stack on this Mac, whatever the simulator chose before (IR887)
         // (the list may be long: its last row, Sign out, is loaded once scrolled to)
         if app.navigationBars["Air conditioners"].waitForExistence(timeout: 3) { signOut(app) }
         XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 10))
@@ -201,7 +219,7 @@ final class CustomerUITests: XCTestCase {
     @MainActor
     func testLiveSignInToTheDevStack() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AC_UI_LIVE"] == "1", "the dev stack's live test (TEST_RUNNER_AC_UI_LIVE=1)")
-        let app = launch([:])
+        let app = launch(["AC_SERVER": "mac"])  // the dev stack on this Mac, whatever the simulator chose before (IR887)
         // a session a run before kept in the Keychain: signed out first, so the sign-in is this run's
         // (the list may be long: its last row, Sign out, is loaded once scrolled to)
         if app.navigationBars["Air conditioners"].waitForExistence(timeout: 3) { signOut(app) }

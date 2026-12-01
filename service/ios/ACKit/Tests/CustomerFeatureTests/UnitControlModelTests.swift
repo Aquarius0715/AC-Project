@@ -12,7 +12,7 @@ import Testing
     private func stubbed() async throws -> UnitControlModel {
         let configuration = try AppConfiguration(
             info: [
-                "ACCoreAPIURL": "http://stub", "ACIssuerURL": "http://stub", "ACClientID": "c",
+                "ACServers": "mac=http://stub http://stub", "ACClientID": "c",
                 "ACRedirectURI": "ac-customer://oauth/callback",
             ],
             role: "client"

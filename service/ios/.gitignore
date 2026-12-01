@@ -7,3 +7,4 @@ ACKit/.swiftpm/
 CustomerApp/Info.plist
 TechnicianApp/Info.plist
 results/
+Signing.local.xcconfig

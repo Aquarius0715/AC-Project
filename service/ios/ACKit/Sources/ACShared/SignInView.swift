@@ -1,8 +1,9 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The sign-in screen of both apps: the app's name, one button that opens the provider's page (the web
-/// authentication session, without shared cookies, so another account can sign in next), and the last refusal.
+/// The sign-in screen of both apps: the app's name, the server it signs in to when the build offers more than one
+/// (IR887), one button that opens the provider's page (the web authentication session, without shared cookies, so
+/// another account can sign in next), and the last refusal.
 public struct SignInView: View {
     let title: String
     let model: SessionModel
@@ -21,6 +22,18 @@ public struct SignInView: View {
             Spacer()
             Text(verbatim: "AC Project").font(.headline)
             Text(verbatim: title).font(.largeTitle.bold()).multilineTextAlignment(.center)
+            if model.offersServers {
+                // where this sign-in goes (IR887): this Mac's dev stack, or the test environment on either address
+                LabeledContent(tr("Server")) {
+                    Picker(tr("Server"), selection: server) {
+                        ForEach(model.servers) { Text(verbatim: $0.label).tag($0.id) }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                    .accessibilityIdentifier("signIn.server")
+                }
+                .disabled(model.state == .signingIn)
+            }
             if case let .signedOut(message?) = model.state {
                 Text(verbatim: message)
                     .font(.callout)
@@ -46,6 +59,15 @@ public struct SignInView: View {
             .accessibilityIdentifier("signIn.button")
         }
         .padding(Spacing.xl)
+    }
+
+    private var server: Binding<String> {
+        Binding(
+            get: { model.server.id },
+            set: { id in
+                if let chosen = model.servers.first(where: { $0.id == id }) { model.choose(chosen) }
+            }
+        )
     }
 
     private func open(_ url: URL, _ scheme: String) async throws -> URL {

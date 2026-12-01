@@ -10,7 +10,10 @@ struct TechnicianApp: App {
     var body: some Scene {
         WindowGroup {
             switch launch {
-            case let .ready(session, web): TechnicianRoot(session: session, position: Self.position(stubbed: web != nil), web: web)
+            case let .ready(connection, web):
+                // a session on another server (IR887) starts the screens again
+                TechnicianRoot(session: connection.session, position: Self.position(stubbed: web != nil), web: web)
+                    .id(ObjectIdentifier(connection.session))
             case let .misconfigured(key): Text(verbatim: "Info.plist: \(key)")
             }
         }

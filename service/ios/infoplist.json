@@ -11,6 +11,12 @@
       "ms": "Ketibaan di dan keluar dari rumah dan pejabat anda dilaporkan walaupun aplikasi ditutup; hanya di rumah atau keluar disimpan.",
       "ja": "アプリを閉じていても、住宅・事業所への到着と出発を報告します。保存されるのは在宅か外出かだけです。",
       "id": "Tiba di dan meninggalkan rumah serta kantor Anda dilaporkan juga saat aplikasi ditutup; hanya di rumah atau pergi yang disimpan."
+    },
+    "NSLocalNetworkUsageDescription": {
+      "en": "The app reaches the test server on your network to sign you in and read your data.",
+      "ms": "Aplikasi menghubungi pelayan ujian pada rangkaian anda untuk mendaftar masuk dan membaca data anda.",
+      "ja": "サインインとデータの読み込みのため、ネットワーク上のテストサーバーに接続します。",
+      "id": "Aplikasi menghubungi server uji di jaringan Anda untuk memasukkan Anda dan membaca data Anda."
     }
   },
   "TechnicianApp": {
@@ -25,6 +31,12 @@
       "ms": "Semasa anda daftar masuk, kedudukan anda dibandingkan dengan pin peta tapak (dalam 200 m); ia tidak disimpan.",
       "ja": "チェックインのとき、現在地を現場の地図ピン（200 m 以内）と照らし合わせます。位置は保存されません。",
       "id": "Saat Anda check-in, posisi Anda dibandingkan dengan pin peta lokasi (dalam 200 m); posisi tidak disimpan."
+    },
+    "NSLocalNetworkUsageDescription": {
+      "en": "The app reaches the test server on your network to sign you in and read your data.",
+      "ms": "Aplikasi menghubungi pelayan ujian pada rangkaian anda untuk mendaftar masuk dan membaca data anda.",
+      "ja": "サインインとデータの読み込みのため、ネットワーク上のテストサーバーに接続します。",
+      "id": "Aplikasi menghubungi server uji di jaringan Anda untuk memasukkan Anda dan membaca data Anda."
     }
   }
 }

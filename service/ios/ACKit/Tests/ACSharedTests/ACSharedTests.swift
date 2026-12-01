@@ -99,20 +99,28 @@ import Testing
 
 @Suite struct AppConfigurationTests {
     private let info: [String: Any] = [
-        "ACCoreAPIURL": "http://127.0.0.1:8080", "ACIssuerURL": "http://localhost:8081/realms/ac",
+        "ACServers": """
+        mac=http://127.0.0.1:8080 http://localhost:8081/realms/ac; lab=http://10.0.0.1:3205 http://10.0.0.1:8281/realms/ac;
+         tailnet=http://100.64.0.1:3205 http://100.64.0.1:8281/realms/ac
+        """,
         "ACClientID": "ac-customer-ios", "ACRedirectURI": "ac-customer://oauth/callback",
     ]
 
     @Test func readsTheInfoPlist() throws {
         let configuration = try AppConfiguration(info: info, role: "client")
-        #expect(configuration.coreAPI.absoluteString == "http://127.0.0.1:8080")
-        #expect(configuration.oidc.issuer.absoluteString == "http://localhost:8081/realms/ac")
-        #expect(configuration.oidc.clientId == "ac-customer-ios")
-        #expect(configuration.oidc.callbackScheme == "ac-customer")
+        #expect(configuration.servers.map(\.kind) == [.mac, .lab, .tailnet])
+        #expect(configuration.servers.map(\.label) == ["This Mac", "Lab network", "Tailscale"])
+        let lab = configuration.servers[1]
+        #expect(lab.id == "lab")
+        #expect(lab.coreAPI.absoluteString == "http://10.0.0.1:3205")
+        let oidc = configuration.oidc(lab)
+        #expect(oidc.issuer.absoluteString == "http://10.0.0.1:8281/realms/ac")
+        #expect(oidc.clientId == "ac-customer-ios")
+        #expect(oidc.callbackScheme == "ac-customer")
         #expect(configuration.role == "client")
     }
 
-    @Test(arguments: ["ACCoreAPIURL", "ACIssuerURL", "ACClientID", "ACRedirectURI"])
+    @Test(arguments: ["ACServers", "ACClientID", "ACRedirectURI"])
     func everyKeyIsRequired(key: String) {
         var missing = info
         missing[key] = nil
@@ -120,6 +128,109 @@ import Testing
         var empty = info
         empty[key] = key == "ACClientID" ? "" : "no scheme"
         #expect(throws: AppConfiguration.Invalid(key: key)) { try AppConfiguration(info: empty, role: "client") }
+    }
+
+    @Test(arguments: [
+        "", "mac", "phone=http://a http://b", "mac=http://a", "mac=http://a no-scheme",
+        "mac=http://a http://b;mac=http://c http://d",
+    ])
+    func refusesAMalformedServerList(list: String) {
+        var malformed = info
+        malformed["ACServers"] = list
+        #expect(throws: AppConfiguration.Invalid(key: "ACServers")) { try AppConfiguration(info: malformed, role: "client") }
+    }
+
+    @Test func choosesTheStoredServerElseTheFirst() throws {
+        let configuration = try AppConfiguration(info: info, role: "client")
+        #expect(configuration.server("tailnet").kind == .tailnet)
+        #expect(configuration.server(nil).kind == .mac)
+        #expect(configuration.server("gone").kind == .mac)
+    }
+
+    @Test func aPhoneLeavesThisMacOut() throws {
+        let configuration = try AppConfiguration(info: info, role: "client")
+        #expect(configuration.onDevice().servers.map(\.kind) == [.lab, .tailnet])
+        #expect(configuration.onDevice().clientId == "ac-customer-ios")
+        var macOnly = info
+        macOnly["ACServers"] = "mac=http://a http://b"
+        let only = try AppConfiguration(info: macOnly, role: "client")
+        #expect(only.onDevice() == only)
+    }
+
+    @Test func keepsTheChoiceInUserDefaults() throws {
+        let defaults = try #require(UserDefaults(suiteName: "ac.server.test"))
+        defaults.removePersistentDomain(forName: "ac.server.test")
+        let settings = UserDefaultsServerSettings(defaults: defaults)
+        #expect(settings.serverId == nil)
+        settings.set("lab")
+        #expect(UserDefaultsServerSettings(defaults: defaults).serverId == "lab")
+    }
+}
+
+/// The session on the chosen server (IR887): another server starts a new session there, only while signed out.
+@MainActor @Suite struct ServerSessionTests {
+    private let configuration: AppConfiguration
+
+    init() throws {
+        configuration = try AppConfiguration(
+            info: [
+                "ACServers": "mac=http://a.test http://a.test/kc;lab=http://b.test http://b.test/kc",
+                "ACClientID": "c", "ACRedirectURI": "ac-customer://oauth/callback",
+            ],
+            role: "client"
+        )
+    }
+
+    @Test func startsOnTheStoredServerAndKeepsAnotherChoice() async {
+        let settings = UITestStub.ServerChoice()
+        settings.set("lab")
+        var made: [Server.Kind] = []
+        let connection = ServerSession(configuration: configuration, settings: settings) { [configuration] server in
+            made.append(server.kind)
+            return UITestStub.session(configuration: configuration, server: server)
+        }
+        let first = connection.session
+        #expect(first.server.kind == .lab)
+        #expect(first.client.baseURL.absoluteString == "http://b.test")
+        #expect(first.offersServers)
+        first.choose(first.server)
+        #expect(connection.session === first)
+        first.choose(configuration.servers[0])
+        #expect(connection.session !== first)
+        #expect(connection.session.server.kind == .mac)
+        #expect(settings.serverId == "mac")
+        #expect(made == [.lab, .mac])
+
+        // signed in, the session stays on its server
+        let second = connection.session
+        await second.signIn(using: UITestStub.signIn)
+        second.choose(configuration.servers[1])
+        #expect(connection.session === second)
+        #expect(settings.serverId == "mac")
+        // the next session can choose again
+        await second.signOut()
+        second.choose(configuration.servers[1])
+        #expect(connection.session.server.kind == .lab)
+    }
+
+    @Test func aSessionWithoutAConnectionOffersNoChoice() {
+        let session = UITestStub.session(configuration: configuration)
+        #expect(session.server.kind == .mac)
+        #expect(session.servers.count == 2)
+        #expect(!session.offersServers)
+        session.choose(configuration.servers[1])
+        #expect(session.server.kind == .mac)
+    }
+
+    @Test func oneServerOffersNoChoice() throws {
+        let one = try AppConfiguration(
+            info: ["ACServers": "lab=http://b.test http://b.test/kc", "ACClientID": "c", "ACRedirectURI": "ac-customer://oauth/callback"],
+            role: "client"
+        )
+        let connection = ServerSession(configuration: one, settings: UITestStub.ServerChoice()) {
+            UITestStub.session(configuration: one, server: $0)
+        }
+        #expect(!connection.session.offersServers)
     }
 }
 
@@ -171,7 +282,7 @@ import Testing
         """#
     private func model(_ answers: [StubTransport.Answer], store: MemoryStore = MemoryStore()) throws -> SessionModel {
         let info: [String: Any] = [
-            "ACCoreAPIURL": "http://core.test", "ACIssuerURL": "http://kc.test", "ACClientID": "ac-customer-ios",
+            "ACServers": "mac=http://core.test http://kc.test", "ACClientID": "ac-customer-ios",
             "ACRedirectURI": "ac-customer://oauth/callback",
         ]
         return SessionModel(
@@ -244,7 +355,7 @@ import Testing
     private func configuration(role: String) throws -> AppConfiguration {
         try AppConfiguration(
             info: [
-                "ACCoreAPIURL": "http://stub", "ACIssuerURL": "http://stub", "ACClientID": "c",
+                "ACServers": "mac=http://stub http://stub", "ACClientID": "c",
                 "ACRedirectURI": "ac-customer://oauth/callback",
             ],
             role: role
@@ -296,7 +407,7 @@ import Testing
 
 @MainActor @Suite struct LaunchTests {
     private let configured = [
-        "ACCoreAPIURL": "http://127.0.0.1:8080", "ACIssuerURL": "http://localhost:8081/realms/ac", "ACClientID": "ac-customer-ios",
+        "ACServers": "mac=http://127.0.0.1:8080 http://localhost:8081/realms/ac", "ACClientID": "ac-customer-ios",
         "ACRedirectURI": "ac-customer://oauth/callback",
     ]
 
@@ -317,10 +428,12 @@ import Testing
             bundle: try bundle(configured),
             environment: ["AC_UI_TEST": "stub", "AC_UI_TEST_ROLE": "technician"]
         )
-        guard case let .ready(session, web?) = launch else {
+        guard case let .ready(connection, web?) = launch else {
             Issue.record("a stubbed UI test signs in with the stub")
             return
         }
+        let session = connection.session
+        #expect(session.offersServers == false)
         await session.signIn(using: web)
         #expect(session.state == .signedOut(message: "This account is not for this app — sign in with another account"))
     }
@@ -336,12 +449,26 @@ import Testing
         var identified = configured
         identified["CFBundleIdentifier"] = "ackit.launch.tests"
         let ready = Launch.start(role: "client", bundle: try bundle(identified), environment: [:])
-        guard case let .ready(session, web) = ready else {
+        guard case let .ready(connection, web) = ready else {
             Issue.record("a configured app is ready")
             return
         }
         #expect(web == nil)
-        #expect(session.state == .signedOut(message: nil))
+        #expect(connection.session.state == .signedOut(message: nil))
+    }
+
+    @Test func aLiveUITestNamesItsServer() throws {
+        var identified = configured
+        identified["CFBundleIdentifier"] = "ackit.launch.tests"
+        identified["ACServers"] = "mac=http://a.test http://a.test/kc;lab=http://b.test http://b.test/kc"
+        defer { UserDefaults.standard.removeObject(forKey: "ac.server") }
+        let ready = Launch.start(role: "client", bundle: try bundle(identified), environment: ["AC_SERVER": "lab"])
+        guard case let .ready(connection, _) = ready else {
+            Issue.record("a configured app is ready")
+            return
+        }
+        #expect(connection.session.server.kind == .lab)
+        #expect(connection.session.offersServers)
     }
 
     @Test func appWithoutItsConfigurationNamesTheKey() throws {
@@ -485,7 +612,7 @@ extension LaunchTests {
         shown: @escaping @MainActor (DisplayLanguage, TimeZone) -> Void
     ) throws -> SessionModel {
         let info: [String: Any] = [
-            "ACCoreAPIURL": "http://core.test", "ACIssuerURL": "http://kc.test", "ACClientID": "ac-customer-ios",
+            "ACServers": "mac=http://core.test http://kc.test", "ACClientID": "ac-customer-ios",
             "ACRedirectURI": "ac-customer://oauth/callback",
         ]
         let access = jwt(["tenant_id": "t1", "membership_id": "m1", "role": "client"])
@@ -573,7 +700,7 @@ extension SessionPreferencesTests {
     /// change while they run side by side.
     @Test func appsDisplayTakesThePreferences() async throws {
         let info: [String: Any] = [
-            "ACCoreAPIURL": "http://core.test", "ACIssuerURL": "http://kc.test", "ACClientID": "ac-customer-ios",
+            "ACServers": "mac=http://core.test http://kc.test", "ACClientID": "ac-customer-ios",
             "ACRedirectURI": "ac-customer://oauth/callback",
         ]
         let access = jwt(["tenant_id": "t1", "membership_id": "m1", "role": "client"])

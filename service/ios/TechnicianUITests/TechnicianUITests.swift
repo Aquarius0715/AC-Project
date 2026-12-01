@@ -393,7 +393,7 @@ final class TechnicianUITests: XCTestCase {
     @MainActor
     func testLiveSignInToTheDevStack() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AC_UI_LIVE"] == "1", "the dev stack's live test (TEST_RUNNER_AC_UI_LIVE=1)")
-        let app = launch([:])
+        let app = launch(["AC_SERVER": "mac"])  // the dev stack on this Mac, whatever the simulator chose before (IR887)
         // a session a run before kept in the Keychain: signed out first, so the sign-in is this run's
         // (the list may be long: its last row, Sign out, is loaded once scrolled to)
         if app.navigationBars["Jobs"].waitForExistence(timeout: 3) { tapScrolling(app.buttons["signOut"], in: app) }
@@ -416,7 +416,7 @@ final class TechnicianUITests: XCTestCase {
         guard let jobId = ProcessInfo.processInfo.environment["AC_UI_LIVE_JOB"] else {
             throw XCTSkip("the dev stack's live job (TEST_RUNNER_AC_UI_LIVE_JOB=<job id>)")
         }
-        let app = launch([:])
+        let app = launch(["AC_SERVER": "mac"])  // the dev stack on this Mac, whatever the simulator chose before (IR887)
         if app.navigationBars["Jobs"].waitForExistence(timeout: 3) { tapScrolling(app.buttons["signOut"], in: app) }
         XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 10))
         app.buttons["signIn.button"].tap()
@@ -447,7 +447,7 @@ final class TechnicianUITests: XCTestCase {
         guard let jobId = ProcessInfo.processInfo.environment["AC_UI_LIVE_REPORT"] else {
             throw XCTSkip("the dev stack's live report (TEST_RUNNER_AC_UI_LIVE_REPORT=<job id>)")
         }
-        let app = launch([:])
+        let app = launch(["AC_SERVER": "mac"])  // the dev stack on this Mac, whatever the simulator chose before (IR887)
         if app.navigationBars["Jobs"].waitForExistence(timeout: 3) { tapScrolling(app.buttons["signOut"], in: app) }
         XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 10))
         app.buttons["signIn.button"].tap()
