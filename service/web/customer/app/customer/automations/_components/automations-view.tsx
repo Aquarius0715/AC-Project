@@ -8,7 +8,7 @@ import { useAction } from "@ac/web/lib/useAction";
 import { useOp } from "@ac/web/lib/useOp";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import {
-  actionGroupOf, actionLabel, actionOf, apiErrors, commonActionOptions, compares, compareText, dayLong, dayShort, draftErrors, draftOf, eventTest, extraChoices, extraLabel, firstAction, fitExtras, blankDraft, blankExtra, runClock, runText,
+  actionGroupOf, actionLabel, actionOf, apiErrors, isChosen, commonActionOptions, compares, compareText, dayLong, dayShort, draftErrors, draftOf, eventTest, extraChoices, extraLabel, firstAction, fitExtras, blankDraft, blankExtra, runClock, runText,
   afterHoursDraft, saveInput, scheduleDraft, scheduleTest, summaryNote, summaryText, testFact, triggerInfo, triggers,
   type ApiAutomation, type ApiOccurrence, type Caps, type Draft, type ExtraDraft, type RuleCard, type TestRow,
 } from "@ac/web/lib/clientAutomations";
@@ -207,7 +207,7 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
   const options = commonActionOptions(targets.map((id) => live.caps[id] ?? null), t);
   const supported = (k: string) => options.some((g) => g.options.some((o) => o.key === k));
   const notSupported = t(targets.length > 1 ? "Not supported by every chosen AC — choose another action" : "Not supported by this AC — choose another action");
-  const unsupported = (k: string) => (draft.unitId && k && !supported(k) ? notSupported : undefined);
+  const unsupported = (k: string) => (draft.unitId && isChosen(k) && !supported(k) ? notSupported : undefined);
   const isDirty = !rule || JSON.stringify(saveInput(draft)) !== JSON.stringify(saveInput(draftOf(rule)));
   const runsShown = preview.data.filter((o) => o.phase === "schedule_start").slice(0, 2).map((s) => ({ start: s, end: preview.data.find((o) => o.phase === "schedule_end" && isAfter(o.at, s.at)) }));
   const previewError = preview.error ? apiErrors(preview.error.error.fieldErrors, t) : {};
@@ -261,7 +261,7 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
       <Field label={t("Action")} labelHidden hint={hint} error={lookup(errors, key) ?? (shown ? unsupported(value) : undefined)}>
         <div className="@container"><div className="grid grid-cols-1 items-start gap-3 @[22rem]:grid-cols-[minmax(120px,170px)_minmax(0,1fr)]">
           {part(t("Setting"), (
-            <Select aria-label={t("{label} — setting", { label })} value={group?.id ?? ""} disabled={!draft.unitId} onChange={(e) => { pick(firstAction(options, e.target.value)); }}>
+            <Select aria-label={t("{label} — setting", { label })} value={group?.id ?? ""} disabled={!draft.unitId} onChange={(e) => { pick(key === "endAction" ? `${e.target.value}:` : firstAction(options, e.target.value)); }}>
               {/* the settings follow the AC's model: none is offered, nor called unsupported, before the AC is chosen (UI/UX loop R79) */}
               {!group && <option value="">{settingPrompt(value)}</option>}
               {options.map((g) => <option key={g.id} value={g.id}>{g.group}</option>)}
@@ -269,7 +269,9 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
           ))}
           {group && (group.id === "temp" ? part(t("Value"), (
             <Select aria-label={t("{label} — value", { label })} value={value} onChange={(e) => { pick(e.target.value); }}>
-              {!supported(value) && <option value={value}>{t("{action} (not supported)", { action: actionLabel(actionOf(value), t) })}</option>}
+              {/* the end's value is the customer's to choose (IR894) */}
+              {!isChosen(value) && <option value={value} disabled>{t("Choose a value")}</option>}
+              {isChosen(value) && !supported(value) && <option value={value}>{t("{action} (not supported)", { action: actionLabel(actionOf(value), t) })}</option>}
               {group.options.map((o) => <option key={o.key} value={o.key}>{o.short}</option>)}
             </Select>
           )) : part(t("Value"), <Choice options={group.options.map((o) => ({ id: o.key, label: o.short }))} value={value} onChange={pick} />, t("{label} — value", { label })))}

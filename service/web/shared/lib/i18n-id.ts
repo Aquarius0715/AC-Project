@@ -3310,6 +3310,7 @@ export const id: Record<string, string> = {
   "OFF": "OFF",
   "Choose the target AC first": "Pilih AC target terlebih dahulu",
   "Choose a setting": "Pilih pengaturan",
+  "Choose a value": "Pilih nilai",
   "{label} — setting": "{label} — pengaturan",
   "{label} — value": "{label} — nilai",
   "Setting": "Pengaturan",
