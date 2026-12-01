@@ -11538,3 +11538,11 @@ UI/UX loop UX-98 (criteria 7, 6). hq-operator at 1920×1080 takes a call: "the d
 5. **Texts.** "Search customer, property, AC or room…" and "ACs matching “{q}”" in ms, ja and id. The old placeholder text is removed from the dictionaries.
 6. **Tests.** `assets.test.ts`: `unitIndex` (places, archived units and other customers left out) and `unitHits` (case, two characters, the limit). `unitsList.test.tsx`: the list appears for a room and opens the unit under its customer.
 
+## IR913 The automation summary waits for the target AC (UX-99) — 2026-12-02
+
+UI/UX loop UX-99 (criteria 1, 5). customer-a at 1280×900 creates a schedule. Before a target AC is chosen, the Start and End setting fields read "Choose the target AC first". The summary beside them already read "When Weekdays at 18:00 → set the AC to 25°C. At 22:00 → (not chosen yet)". It named the start preset as if the customer had chosen it, in a panel whose job is to say what will run.
+
+1. **Summary.** `summaryText` shows "(not chosen yet)" for every action while the draft has no target AC, for the schedule's start and end and for an event's action. Once an AC is chosen, its preset (25°C) fills the field and the summary names it, as before.
+2. **Effect.** Before: "→ set the AC to 25°C" beside an empty field. After: "When Weekdays at 18:00 → (not chosen yet). At 22:00 → (not chosen yet)."; with Bedroom AC: "→ set Bedroom AC to 25°C. At 22:00 → (not chosen yet)."
+3. **Tests.** `clientAutomations.test.ts`: the summary of a draft without a target.
+

@@ -54,6 +54,8 @@ describe("customer automation sentences (FR-C04, FR-C05, IR260)", () => {
     // UI/UX loop R11: the end action is "never assumed": a new schedule starts without one and cannot be saved so
     const blank = { ...blankDraft("u1", "Asia/Kuala_Lumpur"), name: "Pre-cool" };
     expect([blank.endAction, draftErrors(blank).endAction, summaryText(blank, BEDROOM_AC, "Home A")]).toStrictEqual(["", "Choose what happens at the end", "When Weekdays at 18:00 → set Bedroom AC to 25°C. At 22:00 → (not chosen yet)."]);
+    // before the target AC is chosen, no action is shown: its setting fields are empty until then (IR913)
+    expect(summaryText({ ...blank, unitId: "" }, "the AC", "")).toBe("When Weekdays at 18:00 → (not chosen yet). At 22:00 → (not chosen yet).");
     // a setting chosen without its value is still not chosen (IR894: Power filled in ON at the end)
     const powerOnly = { ...blank, endAction: "power:" };
     expect([isChosen("power:"), isChosen(""), isChosen("power:off"), draftErrors(powerOnly).endAction, summaryText(powerOnly, BEDROOM_AC, "Home A")]).toStrictEqual([false, false, true, "Choose what happens at the end", "When Weekdays at 18:00 → set Bedroom AC to 25°C. At 22:00 → (not chosen yet)."]);
