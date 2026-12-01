@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.714.0 (2026-12-01): IR904: the HQ sidebar names /admin/alerts "Alerts", as the customer app does; the page opens on the alerts, with the policies as a tab.
 0.713.0 (2026-12-01): IR903: an AC opened from an alert leads back to the alerts, not to Units & locations.
 0.712.0 (2026-12-01): IR902: the contractor Overview warns when technicians' qualifications end within 30 days, so the renewals are uploaded before assignments fail.
 0.711.0 (2026-12-01): IR901: the customer Overview has "Find a room or AC…"; Enter opens Units & locations with the search, so a complaint starts from the first page.
