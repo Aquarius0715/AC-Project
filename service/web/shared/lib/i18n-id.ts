@@ -665,6 +665,8 @@ export const id: Record<string, string> = {
   "A new visit time needs your reply — nothing is booked until you accept": "Waktu kunjungan baru memerlukan balasan Anda — tidak ada yang dipesan sampai Anda menerima",
   "Preferred {slot} · +{n} more (not confirmed yet)": "Pilihan {slot} · +{n} lagi (belum dikonfirmasi)",
   "Preferred {slot} (not confirmed yet)": "Pilihan {slot} (belum dikonfirmasi)",
+  "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request": "Waktu pilihan Anda sudah lewat dan belum ada pemesanan — hubungi HQ atau kirim permintaan baru",
+  "The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came": "Waktu kunjungan {slot} sudah lewat dan tidak ada kunjungan yang tercatat — hubungi HQ jika tidak ada yang datang",
   "Plan visit {slot} · HQ is booking it": "Kunjungan terencana {slot} · HQ sedang memesannya",
   "Completed · visit {slot} · report available": "Selesai · kunjungan {slot} · laporan tersedia",
   "Completed · report available": "Selesai · laporan tersedia",

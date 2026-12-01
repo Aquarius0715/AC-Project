@@ -705,6 +705,8 @@ export const ms: Record<string, string> = {
   "A new visit time needs your reply — nothing is booked until you accept": "Masa lawatan baharu perlu jawapan anda — tiada apa-apa ditempah sehingga anda menerima",
   "Preferred {slot} · +{n} more (not confirmed yet)": "Pilihan {slot} · +{n} lagi (belum disahkan)",
   "Preferred {slot} (not confirmed yet)": "Pilihan {slot} (belum disahkan)",
+  "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request": "Masa pilihan anda telah berlalu dan belum ada tempahan — hubungi HQ atau hantar permintaan baharu",
+  "The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came": "Masa lawatan {slot} telah berlalu dan tiada lawatan direkodkan — hubungi HQ jika tiada sesiapa datang",
   "Plan visit {slot} · HQ is booking it": "Lawatan pelan {slot} · HQ sedang menempahnya",
   "Completed · visit {slot} · report available": "Selesai · lawatan {slot} · laporan tersedia",
   "Completed · report available": "Selesai · laporan tersedia",

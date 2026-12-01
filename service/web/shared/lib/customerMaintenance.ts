@@ -81,7 +81,7 @@ function bookedLine(j: ApiClientRow, isPlan: boolean, slot: (s: Slot) => string,
   return t("Service partner booked · one of your preferred times, confirmed when a technician is assigned");
 }
 /** One request of the list (Figma 07a): unit and place, origin, type and what is next — business status order. */
-export function clientRows(rows: ApiClientRow[], unit: (id: string) => { name: string; place: string }, i: I18n = EN): ClientRow[] {
+export function clientRows(rows: ApiClientRow[], unit: (id: string) => { name: string; place: string }, i: I18n = EN, now = NaN): ClientRow[] {
   const { t } = i;
   const slot = (s: Slot) => slotShort(s, i);
   return [...rows].toSorted((a, b) => ORDER.indexOf(a.displayStatus) - ORDER.indexOf(b.displayStatus) || Date.parse(a.dueAt) - Date.parse(b.dueAt)).map((j) => {
@@ -93,7 +93,11 @@ export function clientRows(rows: ApiClientRow[], unit: (id: string) => { name: s
     switch (j.displayStatus) {
       case TIME_PROPOSED: { [line, isWarn, icon] = [t("A new visit time needs your reply — nothing is booked until you accept"), true, "swap"]; break;
       }
-      case "requested": { line = requestedLine(j, isPlan, slot, t); break;
+      case "requested": {
+        // every preferred time already over: the request still read "(not confirmed yet)" with a past date (IR915)
+        const isLate = j.preferredSlots.length > 0 && j.preferredSlots.every((s) => Date.parse(s.endAt) <= now);
+        [line, isWarn] = isLate ? [t("Your preferred times have passed and nothing is booked yet — contact HQ or send a new request"), true] : [requestedLine(j, isPlan, slot, t), false];
+        break;
       }
       case "completed": { icon = "success"; line = j.scheduledSlot ? t("Completed · visit {slot} · report available", { slot: slot(j.scheduledSlot) }) : t("Completed · report available"); break;
       }
@@ -101,7 +105,13 @@ export function clientRows(rows: ApiClientRow[], unit: (id: string) => { name: s
       }
       case "offered": case "accepted": { line = bookedLine(j, isPlan, slot, t); break;
  }
-      default: { line = `${t(isPlan ? "Scheduled {slot}" : "Confirmed {slot}", { slot: j.scheduledSlot ? slot(j.scheduledSlot) : "" })}${j.assignmentAcknowledgement === "accepted" ? t(" · technician confirmed") : ""}`;
+      default: {
+        // a visit whose time is over while the job still waits for its start read as a future "Confirmed …" (IR915)
+        if (j.status === "assigned" && j.scheduledSlot && Date.parse(j.scheduledSlot.endAt) <= now) {
+          [line, isWarn, icon] = [t("The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came", { slot: slot(j.scheduledSlot) }), true, "warning"];
+          break;
+        }
+        line = `${t(isPlan ? "Scheduled {slot}" : "Confirmed {slot}", { slot: j.scheduledSlot ? slot(j.scheduledSlot) : "" })}${j.assignmentAcknowledgement === "accepted" ? t(" · technician confirmed") : ""}`;
       }
     }
     return { id: j.id, short: j.id.slice(0, 8), unit: u.name, place: u.place, origin: originOf(j.origin), type: t(isPlan ? "Periodic inspection" : lookup(TYPE, j.type) ?? j.type), status: j.displayStatus, tab: tabOf(j.displayStatus), warn: isWarn, line, icon };
