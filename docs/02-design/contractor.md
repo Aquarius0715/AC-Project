@@ -68,6 +68,7 @@ Scope: FR-P01 / Main display pattern: **UI-OVERVIEW**. Service boundary: `jobs.l
 | from / to | date/optional | Maximum 366 days. Convert YYYY-MM-DD calendar dates in the display timezone to UTC Instants (IR74) | Schedule range |
 | contractorOrgId | From session | Cannot be entered | Company boundary |
 | summary | Read-only | offerCount/activeCount/reviewCount/overdueCount/asOf | Overview |
+| expiring | Read-only, from `members.list` | the active technicians' qualifications ending within 30 days (not revoked, not over); above the KPIs as a warning with the count and the first end date, linking Team & capacity (IR902) | Renew before a technician can no longer be assigned |
 
 **Steps**
 

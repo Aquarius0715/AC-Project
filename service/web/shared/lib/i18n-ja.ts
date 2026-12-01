@@ -26,6 +26,8 @@ export const ja: Record<string, string> = {
   "Jobs": "作業",
   "Schedule & assignments": "スケジュールと割り当て",
   "Team & capacity": "チームと対応可能数",
+  "1 qualification ends within 30 days ({name}, {date}) — upload its renewal before then: a technician without it cannot be assigned.": "30 日以内に切れる資格が 1 件あります（{name}、{date}）— それまでに更新を登録してください。資格がない技術者には割り当てできません。",
+  "{n} qualifications end within 30 days (the first {date}) — upload the renewals before then: a technician without them cannot be assigned.": "30 日以内に切れる資格が {n} 件あります（最初は {date}）— それまでに更新を登録してください。資格がない技術者には割り当てできません。",
   "Job history": "作業履歴",
   "Payouts": "支払い",
   "Assigned jobs": "割り当て済みの作業",

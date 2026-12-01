@@ -31,6 +31,8 @@ export const ms: Record<string, string> = {
   "Jobs": "Kerja",
   "Schedule & assignments": "Jadual & tugasan",
   "Team & capacity": "Pasukan & kapasiti",
+  "1 qualification ends within 30 days ({name}, {date}) — upload its renewal before then: a technician without it cannot be assigned.": "1 kelayakan tamat dalam 30 hari ({name}, {date}) — muat naik pembaharuannya sebelum itu: juruteknik tanpanya tidak boleh ditugaskan.",
+  "{n} qualifications end within 30 days (the first {date}) — upload the renewals before then: a technician without them cannot be assigned.": "{n} kelayakan tamat dalam 30 hari (yang pertama {date}) — muat naik pembaharuannya sebelum itu: juruteknik tanpanya tidak boleh ditugaskan.",
   "Job history": "Sejarah kerja",
   "Payouts": "Bayaran",
   "Assigned jobs": "Kerja yang ditugaskan",

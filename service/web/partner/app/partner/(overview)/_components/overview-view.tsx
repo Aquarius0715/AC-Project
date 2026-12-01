@@ -32,6 +32,8 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
           {live.periods.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
         </Select>
       </div>
+      {/* qualifications ending soon: once over, the technician cannot be assigned (IR902) */}
+      {live.expiring && <Banner tone="warn" action={<LinkButton size="sm" href="/partner/team">{t("Team & capacity")} <Icon name="arrowRight" /></LinkButton>}>{live.expiring.text}</Banner>}
       <div className="grid-fluid" style={{ ["--min" as string]: "170px" }}>
         {live.kpis.map((k) => <Kpi key={k.href + k.label} label={k.label} value={k.value} sub={k.sub} href={k.href} link={k.link} tone={k.tone} />)}
       </div>

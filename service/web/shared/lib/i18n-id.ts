@@ -26,6 +26,8 @@ export const id: Record<string, string> = {
   "Jobs": "Pekerjaan",
   "Schedule & assignments": "Jadwal & penugasan",
   "Team & capacity": "Tim & kapasitas",
+  "1 qualification ends within 30 days ({name}, {date}) — upload its renewal before then: a technician without it cannot be assigned.": "1 kualifikasi berakhir dalam 30 hari ({name}, {date}) — unggah pembaruannya sebelum itu: teknisi tanpanya tidak dapat ditugaskan.",
+  "{n} qualifications end within 30 days (the first {date}) — upload the renewals before then: a technician without them cannot be assigned.": "{n} kualifikasi berakhir dalam 30 hari (yang pertama {date}) — unggah pembaruannya sebelum itu: teknisi tanpanya tidak dapat ditugaskan.",
   "Job history": "Riwayat pekerjaan",
   "Payouts": "Pencairan dana",
   "Assigned jobs": "Pekerjaan yang ditugaskan",
