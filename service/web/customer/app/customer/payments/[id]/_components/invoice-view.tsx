@@ -138,7 +138,7 @@ function PaymentTab({ live }: Readonly<{ live: InvoiceLive }>) {
               <h3 className="mb-2 mt-4 text-[13px] font-bold">{t("Payment method")}</h3>
               <div className="flex flex-col gap-2">
                 {methods.map(([k, label, d]) => (
-                    <Plain key={k} type="button" onClick={() => { setMethod(k); }} aria-pressed={method === k} className={`rounded-xl border p-3 text-left ${method === k ? "border-primary bg-primary-soft/60" : "border-line hover:bg-surface2"}`}><b className="text-[13px]">{t(label)}</b><div className="text-xs text-muted-foreground">{t(d)}</div></Plain>
+                    <Plain card key={k} type="button" onClick={() => { setMethod(k); }} aria-pressed={method === k} className={`rounded-xl border p-3 text-left ${method === k ? "border-primary bg-primary-soft/60" : "border-line hover:bg-surface2"}`}><b className="text-[13px]">{t(label)}</b><div className="text-xs text-muted-foreground">{t(d)}</div></Plain>
                   ))}
               </div>
               </>)}

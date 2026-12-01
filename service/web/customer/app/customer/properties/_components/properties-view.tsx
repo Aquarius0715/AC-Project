@@ -349,7 +349,7 @@ function GroupPanel({ live, space, offOnly = false }: Readonly<{ live: Propertie
         {live.units.map((u) => {
           const tr = track[u.id];
           return (
-            <Plain key={u.id} type="button" disabled={sending} onClick={() => { toggle(u.id); }} aria-pressed={sel.includes(u.id)}
+            <Plain card key={u.id} type="button" disabled={sending} onClick={() => { toggle(u.id); }} aria-pressed={sel.includes(u.id)}
               className={cx("rounded-xl border p-3 text-left disabled:opacity-60", sel.includes(u.id) ? "border-2 border-primary bg-primary-soft/50" : "border-line bg-surface")}>
               <div className="flex items-center justify-between"><b className="text-[13px]">{u.name}</b><Icon name={sel.includes(u.id) ? "checked" : "unchecked"} className="text-sm" /></div>
               {offOnly && <div className="text-[11px] text-muted-foreground">{u.place}</div>}
