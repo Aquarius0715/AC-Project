@@ -487,7 +487,12 @@ describe("PropertiesView: the KPI filter", () => {
     expect(screen.getByRole("link", { name: /Turn these off automatically/ }).getAttribute("href")).toBe("/customer/automations?automationId=new&preset=off&unitIds=u-a,u-b");
     fireEvent.click(card("Bedroom AC 2"));
     expect(screen.getByText("Turn off 1 selected AC")).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: "Review & turn off" }));
+    // the phone's bar under the list (IR890) and the card's button from sm up: the same action, one shown per width
+    const [onPhone, fromSm] = screen.getAllByRole("button", { name: "Review & turn off" });
+    expect(onPhone?.parentElement?.className).toMatch(/sticky.*sm:hidden/);
+    expect(onPhone?.parentElement?.textContent).toContain("1 selected");
+    expect(fromSm?.className).toMatch(/max-sm:hidden/);
+    fireEvent.click(onPhone ?? document.body);
     expect(within(screen.getByRole("dialog")).getByText("Turn off 1 selected AC?")).toBeDefined();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send to 1 AC" }));
     await flush();
@@ -510,7 +515,7 @@ describe("PropertiesView: the KPI filter", () => {
     const offDetails = [detail("u-a", "Bedroom AC", "s-bed"), detail("u-b", "Bedroom AC 2", "s-bed")];
     const { rerender } = render(<PropertiesView live={base({ filter: running(), units: offList, details: offDetails })} />);
     fireEvent.click(screen.getByRole("button", { name: /Turn off running ACs/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Review & turn off" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Review & turn off" }).at(-1) ?? document.body);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send to 2 ACs" }));
     await flush();
     await flush();
