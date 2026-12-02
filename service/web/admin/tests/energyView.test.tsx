@@ -104,6 +104,12 @@ describe("the energy analysis in API mode", () => {
     rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null, totals: { ...summary().totals, savedKWh: null } })) } })} />);
     expect(screen.getByText("Choose a baseline to compare.")).toBeDefined();
     expect(screen.getAllByText("none selected").length).toBeGreaterThan(0);
+    // the Emissions sub-line names what it is: the saving against the baseline, or that there is none (IR919)
+    rerender(<EnergyView live={liveOf()} />);
+    expect(screen.getByText(/^vs baseline: /).textContent).toBe("vs baseline: Increase 11.8 kgCO₂e · demo factor");
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null, totals: { ...summary().totals, savedEmissionsKg: null } })) } })} />);
+    expect(screen.getByText("demo factor · no baseline to compare")).toBeDefined();
+    expect(screen.queryByText(/Cannot calculate · demo factor/)).toBeNull();
     // the scope's highest users, each opening its unit (IR918); one AC alone is no ranking
     const top = [{ unitId: "u-9", name: "Mock · cooling, on · Demo Customer A", kWh: 12.34, share: 0.6, coverage: 0.5 }, { unitId: "u-8", name: "Lobby AC · Demo Customer A", kWh: 8.2, share: 0.4, coverage: 1 }];
     rerender(<EnergyView live={liveOf({ analysis: { top, unitIds: ["u-8", "u-9"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null })) } })} />);

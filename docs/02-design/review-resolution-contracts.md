@@ -11589,3 +11589,11 @@ UI/UX loop UX-104 (criteria 12, 6, 15). hq-operator at 1920×1080 reviews today'
 3. **Texts.** The card's sub-line in ms, ja and id. The other texts were translated for the customer app already.
 4. **Tests.** `energyView.test.tsx`: the ranking's rows and links, and no ranking for a single AC.
 
+## IR919 HQ's Emissions tile names its sub-line (UX-105) — 2026-12-02
+
+UI/UX loop UX-105 (criteria 1, 4). Continued from UX-104. On Energy analysis without a baseline, the Emissions tile read "103.7 kgCO₂e" with the sub-line "Cannot calculate · demo factor" right under it. The sub-line was the saving against the baseline, which cannot be calculated without one, but it read as if the figure above could not be calculated.
+
+1. **Sub-line.** With a baseline, the tile reads "vs baseline: {saving} · demo factor" (for example "vs baseline: Increase 11.8 kgCO₂e · demo factor"). Without one: "demo factor · no baseline to compare". The figure itself is unchanged. The old text "{saved} · demo factor" is removed from the dictionaries.
+2. **Texts.** Both in ms, ja and id.
+3. **Tests.** `energyView.test.tsx`: the sub-line with a baseline and without one, and no "Cannot calculate · demo factor".
+

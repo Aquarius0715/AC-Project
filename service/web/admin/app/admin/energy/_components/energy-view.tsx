@@ -83,7 +83,9 @@ function Analysis({ live, a }: Readonly<{ live: EnergyLive; a: NonNullable<Energ
             {kpi(t("Actual"), s.actual, t("coverage {pct}", { pct: s.coverage }))}
             {kpi(t("Baseline"), s.baseline, t(a.baselineId ? "the selected baseline version" : "none selected"))}
             {kpi(t("Difference"), s.difference, t("{percent} · not adjusted", { percent: s.percent }), differenceTone(s.comparable, s.increase))}
-            {kpi(t("Emissions"), s.emissions, t("{saved} · demo factor", { saved: s.savedEmissions }))}
+            {/* the sub-line is the saving against the baseline, not the emissions: "Cannot calculate" under a value read as a
+                contradiction (IR919) */}
+            {kpi(t("Emissions"), s.emissions, a.baselineId ? t("vs baseline: {saved} · demo factor", { saved: s.savedEmissions }) : t("demo factor · no baseline to compare"))}
           </div>
           <TopUsers top={a.top} />
           <div className="split">
