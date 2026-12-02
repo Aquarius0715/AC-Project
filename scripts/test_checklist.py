@@ -662,7 +662,9 @@ DAST_RISKS = ["High", "Medium", "Low", "Informational"]
 # ZAP alerts accepted after review (IR940): (alert, the targets it is accepted on, or None for every target) → why. They
 # stay on the alerts sheet as 受容 with the reason, and do not fail the target's check.
 DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
-    "Absence of Anti-CSRF Tokens": (None, "唯一のフォームはサインアウト (POST /bff/auth/logout)。他サイトからの POST は Sec-Fetch-Site / Origin で 403 (IR358)、"
+    "Absence of Anti-CSRF Tokens@identity": ({"identity"}, "Keycloak のサインインフォーム。送信先 URL の session_code / execution / tab_id と AUTH_SESSION_ID Cookie で"
+                                                         "その画面を出したブラウザーに限られる (Keycloak の設計)"),
+    "Absence of Anti-CSRF Tokens": ({"customer", "partner", "technician", "admin", "portal"}, "唯一のフォームはサインアウト (POST /bff/auth/logout)。他サイトからの POST は Sec-Fetch-Site / Origin で 403 (IR358)、"
                                           "セッション Cookie は SameSite=Lax。トークンは不要"),
     "HTTP Only Site": (None, "検査したのは TLS なしのローカル compose スタック。本番はエッジで TLS 終端し、HTTPS では HSTS と upgrade-insecure-requests を付ける (IR354)"),
     "CSP: style-src unsafe-inline": ({"portal", "identity"}, "portal の /docs は gateway が返す Swagger UI (style 属性と <style> を使う。script-src は自ホストと固定版の unpkg に限定)。"
@@ -676,8 +678,11 @@ DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
 
 def dast_accepted(name: str, alert: str) -> str | None:
     """Why this target's alert is accepted, or None."""
-    scope, why = DAST_ACCEPTED.get(alert, (set(), ""))
-    return why if scope is None or name in scope else None
+    for key in (f"{alert}@{name}", alert):  # a reason for this target first, then the alert's general one
+        scope, why = DAST_ACCEPTED.get(key, (set(), ""))
+        if scope is None or name in scope:
+            return why
+    return None
 DAST_COLUMNS = ["ID", "対象", "リスク", "アラート", "CWE", "件数", "例の URL", "結果", "根拠", "担当者", "備考"]
 
 

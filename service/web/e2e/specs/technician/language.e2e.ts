@@ -79,7 +79,7 @@ test("the technician overview in Malay keeps the timeline in Kuala Lumpur hours"
     await expect(main.getByRole("heading", { name: "Bukti amaran", exact: true })).toBeVisible();
     if (await main.getByRole("heading", { name: "Penyelesaian", exact: true }).count()) {
       for (const name of ["Sejarah amaran", "Berkaitan"]) await expect(main.getByRole("heading", { name, exact: true })).toBeVisible();
-      await expect(main).toContainText(/Dasar: |tiada dasar/);
+      await expect(main).toContainText(/Dasar: |Tiada dasar/); // the condition, or the Related list's Policy row without one (IR877)
       await expect(main.getByRole("button", { name: "Selesaikan amaran" }).or(main.getByText(/^Diselesaikan .* — /))).toBeVisible(); // open: resolve with a reason; resolved: when and why
     } else await expect(main).toContainText("Tiada amaran pada unit ini");
     // the job's diagnostic control (IR286): its cards in Malay, nothing sent

@@ -11882,3 +11882,11 @@ The second run (46951695551, main) scanned all six targets: the ZAP image was pu
 2. **Keycloak's own headers on the identity target are accepted** (`DAST_ACCEPTED`). These are the default headers of the upstream product's sign-in, account and admin-console pages: four CSP alerts, plus the missing anti-clickjacking header on `3p-cookies/step1.html`, which Keycloak frames itself. In production the admin console is reachable from the HQ company network only (DEC-68).
 3. **Low alerts.** These include a big redirect, and Keycloak cookies without HttpOnly or with `SameSite=None` (needed for cross-site OIDC). They stay on the alerts sheet as 確認.
 
+## IR942 The third DAST run, the security sheets filled, and the hosted E2E failures — 2026-12-03
+
+1. **DAST.** The third run (46967443113, main 5b519861) scanned all six targets, with each app signed in (IR941). It found no High alert, and every Medium alert is an accepted kind. On the identity target, the CSRF finding is on Keycloak's own sign-in form, so it gets its own reason: Keycloak ties that form to the browser that opened it, through the session code, execution and tab id in the form's URL and the `AUTH_SESSION_ID` cookie. Sheet 21 has 6/6 実施済み. Sheet 22 has 37 alerts: 14 受容 (Medium) and 23 確認 (Low and Informational).
+2. **Static security sheets (12–20).** gosec, ESLint security, zizmor, hadolint, Dependabot, govulncheck, npm audit and secret scanning are 実施済み. CodeQL is 不合格 for Go, JavaScript/TypeScript and Python until the owner dismisses the alerts triaged in IR939; the 備考 says so.
+3. **Hosted E2E failures (not required checks).** Every hosted E2E run since IR934 failed.
+   - Every run: `technician/language.e2e.ts` still expected the lowercase "tiada dasar" of the earlier alert page. Since IR877, the Related list shows "Dasar — Tiada dasar", so the assertion now matches that row.
+   - Once each: `every filter of /partner/jobs` and `/customer/energy` counted 0 filters 0.6 s after the navigation. `chooseEveryFilter` now waits until the list's first filter is on screen before counting.
+
