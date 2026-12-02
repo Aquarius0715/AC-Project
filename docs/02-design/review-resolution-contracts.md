@@ -11670,6 +11670,7 @@ During the UI/UX loop, `sh scripts/check.sh` failed in its ios job in 5 of 15 ro
    - `openTab(_:in:)` in `UITestsShared/Audit.swift` waits up to 15 s for the tab, then taps it.
    - All seven tab taps in the Customer and Technician UI tests use it.
    - `wait(for:label:)`, which waits for a stub's outcome on screen (`testThePowerIsSentWithOneTap` once ran out of it), now waits up to 30 s instead of 15. A passing test waits no longer than before.
+   - The same test also failed later on: the presence switch stayed off after its tap, as the failure's UI hierarchy showed (value 0). `audit()` sets the dark appearance and then the light one again, and the tap that came right after landed while the screen was still redrawing. `audit()` now waits a second for the light appearance to be drawn before the test goes on, as it already waited for a scroll to settle.
 3. **Check.** `sh service/ios/scripts/check.sh`: SwiftLint and swift-format 0, unit tests at 100 % of the hand-written lines and functions, and both apps' UI tests pass.
 
 ## IR928 minimatch 11.0.7 for the development tools (Dependabot #6) — 2026-12-02
