@@ -11564,3 +11564,11 @@ UI/UX loop UX-101 (criteria 1, 10, 13). customer-a on a phone (390×844) opens M
 4. **Texts.** Both in ms, ja and id.
 5. **Tests.** `customerMaintenanceLines.test.ts`: the past visit, all preferred times past, one still ahead, a future visit unchanged.
 
+## IR916 On a phone the opened request comes before the list (UX-102) — 2026-12-02
+
+UI/UX loop UX-102 (criteria 13, 6). Continued from UX-101. customer-a on a phone (390×844) taps a request in Maintenance. The row turned blue and nothing else seemed to happen: below the xl breakpoint the list and the detail stack, and the detail came after all 14 rows, its heading at y ≈ 2176. Reading the confirmed time and the technician meant scrolling past the whole list.
+
+1. **Order.** The detail card carries `max-xl:order-first`. Below xl it comes before the list, and the page opens at its top: the heading is at y = 488, under the status tabs and the origin filter. Tapping a row near the end of the list opens there as well, since the navigation starts at the top of the page. At xl and wider, list and detail stay side by side. The card's × returns to the list.
+2. **Trade-off.** As on Units & locations, whose chosen panel uses the same `order-first`, the order is visual only: the document keeps the list first, so a keyboard user reaches the list before the detail. The detail's heading and × are its first controls.
+3. **Tests.** `maintenanceView.test.tsx`: the opened request's card carries the order.
+

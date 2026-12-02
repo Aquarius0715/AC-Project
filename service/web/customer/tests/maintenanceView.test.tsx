@@ -168,6 +168,8 @@ describe("MaintenanceView requests", () => {
     unmount();
     const job = apiJob({ status: "cancelled", followUpOfJobId: "job-prev-123456", followUpClass: "rework", origin: "client_request" });
     render(<MaintenanceView live={live({ detail: detail({ job, notes: [{ id: "n-1", who: "You", at: "14 Sept", text: "Gate code 4821" }] }) })} />);
+    // on a phone the opened request comes before the list, not about 2000 px below it (IR916); xl keeps the two columns
+    expect(screen.getByRole("link", { name: "Close" }).closest("[data-slot='card']")?.className).toMatch(/max-xl:order-first/);
     expect(screen.queryByRole("button", { name: "Cancel request" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Add note/ })).toBeNull();
     expect(screen.getByRole("link", { name: "job-prev" }).getAttribute("href")).toBe("/customer/maintenance?jobId=job-prev-123456");

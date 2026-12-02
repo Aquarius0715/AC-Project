@@ -131,6 +131,8 @@ function CompletedReport({ report }: Readonly<{ report: NonNullable<Detail["repo
   );
 }
 
+// below xl the list and the detail stack: the detail comes first, so a tapped row opens on the first screen instead of
+// about 2000 px below the list (IR916); its × returns to the list
 function JobDetail({ d, open, onDone, onFail }: Readonly<{ d: Detail; open: (m: ModalKind) => void; onDone: Done; onFail: (f: ActionFailure) => void }>) {
   const { proposal } = d;
   const t = useT();
@@ -139,7 +141,7 @@ function JobDetail({ d, open, onDone, onFail }: Readonly<{ d: Detail; open: (m: 
   const status = j.slotProposal?.status === "pending" ? "time_proposed" : j.status;
   const isClosed = j.status === "completed" || j.status === "cancelled";
   return (
-    <Card title={d.unit.name} sub={`${j.origin === "periodic_plan" ? t("periodic inspection") : j.symptom.slice(0, 48)} · ${j.id.slice(0, 8)}`} className="self-start"
+    <Card title={d.unit.name} sub={`${j.origin === "periodic_plan" ? t("periodic inspection") : j.symptom.slice(0, 48)} · ${j.id.slice(0, 8)}`} className="self-start max-xl:order-first"
       action={<div className="flex items-center gap-2"><JobStatusBadge s={status} client /><Link href="/customer/maintenance" aria-label={t("Close")} className="rounded px-2 text-muted-foreground hover:bg-surface2"><Icon name="close" /></Link></div>}>
       <SummaryList items={d.facts} />
       {d.preferred.length > 0 && (
