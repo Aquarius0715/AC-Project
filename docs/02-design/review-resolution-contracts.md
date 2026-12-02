@@ -11858,3 +11858,19 @@ Code scanning was switched to the extended query suite at 17:55 UTC on 2026-12-0
 4. **Won't fix (2).** `py/overly-permissive-file` #34, #35: the realm file is 0644 because Keycloak's container reads it as another user. It is written into the runner's temporary directory or the server's private deployment directory.
 5. **Dismissal.** #36 is dismissed on GitHub with its reason. Dismissing the other 53 was refused to the agent as a change of the repository's oversight; the owner dismisses them, each with the reason above.
 
+## IR940 The first DAST run: the portal's page policy, the ZAP image pulled with retries, accepted alerts — 2026-12-03
+
+The first run of `dast.yml` (run 46941808894, main) scanned the partner, technician and portal targets. Customer, admin and identity have no report: `docker run` could not download the ZAP image's layers from ghcr.io (EOF). No target had a High alert.
+
+1. **The portal's Content-Security-Policy (fixed).** ZAP reported "Content Security Policy (CSP) Header Not Set" on the portal's `/`. `service/web/portal/proxy.ts` now sends the same nonce policy as the four apps (`contentSecurityPolicy`, IR354), with HSTS behind HTTPS. It skips `/docs` and `/swagger.json`, which the gateway answers with its own policy. A unit test covers it.
+2. **The ZAP image is pulled once, with retries.** `dast.yml` pulls the image up to five times before the scans start. `deploy/dast/summary.py` names a plan that left no report and exits 1, so a target that went unscanned fails the job instead of passing as clean.
+3. **Accepted alerts.** `DAST_ACCEPTED` in `scripts/test_checklist.py` lists each one. The alerts sheet keeps them as 受容 with the reason, and they do not fail a target's check.
+
+   | Alert | Targets | Why |
+   | --- | --- | --- |
+   | Absence of Anti-CSRF Tokens (Medium) | all | The only form is sign-out (`POST /bff/auth/logout`). A cross-site POST is refused by `Sec-Fetch-Site` / `Origin` (IR358), and the session cookie is `SameSite=Lax`. |
+   | HTTP Only Site (Medium) | all | The scanned stack is local compose without TLS. Production terminates TLS at the edge, and HTTPS responses carry HSTS and `upgrade-insecure-requests` (IR354). |
+   | CSP: style-src unsafe-inline (Medium) | portal | `/docs` is the gateway's Swagger UI, which needs inline styles. Its `script-src` is limited to the host and a pinned unpkg version. |
+
+4. **Next step.** After this change merges, the scan runs again on main. That run's reports go into the checklist (sheets 21 and 22).
+

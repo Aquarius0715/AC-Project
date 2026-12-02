@@ -106,6 +106,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.751.0 (2026-12-03): IR940: first DAST run: the portal sends the page CSP, the ZAP image is pulled with retries and a missing report fails the scan, accepted ZAP alerts kept with their reasons.
 0.750.0 (2026-12-03): IR939: CodeQL's 56 extended-suite alerts triaged: 2 fixed in the code, 50 false positives, 1 in a test, 2 accepted.
 0.749.0 (2026-12-03): IR938: pull requests are gated by the required CI checks instead of a local full check; the iOS UI tests also run on pull requests that change the apps.
 0.748.0 (2026-12-03): IR937: a black-box vulnerability scan (OWASP ZAP, dast.yml) of the whole stack on a throwaway GitHub runner, its alerts in the test checklist.

@@ -125,6 +125,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/zap"
           chmod 777 "$RUNNER_TEMP/zap" # ZAP's image works as its own user
           python3 deploy/dast/plan.py "$RUNNER_TEMP/zap" service/web/e2e/.auth
+      - name: the ZAP image
+        # pulled once, with retries: ghcr.io dropped the first run's layer downloads (EOF) and three targets went unscanned (IR940)
+        run: |
+          for i in 1 2 3 4 5; do docker pull -q "$ZAP_IMAGE" && exit 0; echo "pull failed, retry $i"; sleep $((i * 15)); done
+          exit 1
       - name: OWASP ZAP, one target after another
         run: |
           for plan in "$RUNNER_TEMP"/zap/*.yaml; do

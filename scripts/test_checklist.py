@@ -659,6 +659,21 @@ def apply_static(cases: list[Case], ev: Evidence) -> None:
 
 
 DAST_RISKS = ["High", "Medium", "Low", "Informational"]
+# ZAP alerts accepted after review (IR940): (alert, the targets it is accepted on, or None for every target) → why. They
+# stay on the alerts sheet as 受容 with the reason, and do not fail the target's check.
+DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
+    "Absence of Anti-CSRF Tokens": (None, "唯一のフォームはサインアウト (POST /bff/auth/logout)。他サイトからの POST は Sec-Fetch-Site / Origin で 403 (IR358)、"
+                                          "セッション Cookie は SameSite=Lax。トークンは不要"),
+    "HTTP Only Site": (None, "検査したのは TLS なしのローカル compose スタック。本番はエッジで TLS 終端し、HTTPS では HSTS と upgrade-insecure-requests を付ける (IR354)"),
+    "CSP: style-src unsafe-inline": ({"portal"}, "/docs は gateway が返す Swagger UI。Swagger UI が style 属性と <style> を使うため style-src のみ許可、"
+                                                 "script-src は自ホストと固定版の unpkg に限定"),
+}
+
+
+def dast_accepted(name: str, alert: str) -> str | None:
+    """Why this target's alert is accepted, or None."""
+    scope, why = DAST_ACCEPTED.get(alert, (set(), ""))
+    return why if scope is None or name in scope else None
 DAST_COLUMNS = ["ID", "対象", "リスク", "アラート", "CWE", "件数", "例の URL", "結果", "根拠", "担当者", "備考"]
 
 
@@ -686,9 +701,10 @@ def dast_alert_rows() -> list[dict[str, str]]:
     rows = dast_alerts()
     for i, r in enumerate(rows, 1):
         r["ID"] = f"ZAP-{i:04d}"
-        r["結果"] = "要対応" if r["リスク"] in ("High", "Medium") else "確認"
+        why = dast_accepted(r["name"], r["アラート"])
+        r["結果"] = "受容" if why else "要対応" if r["リスク"] in ("High", "Medium") else "確認"
         r["根拠"] = f"DAST #{run['number']} {run['headSha'][:8]}" if run else ""
-        r["担当者"], r["備考"] = "", ""
+        r["担当者"], r["備考"] = "", why or ""
     return rows
 
 
@@ -701,6 +717,8 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
     alerts = dast_alerts()
     dast = {name: {k: sum(a["name"] == name and a["リスク"] == k for a in alerts) for k in DAST_RISKS} for name, *_ in DAST_TARGETS
             if (CI / "dast" / f"{name}.json").exists()}
+    open_alerts = {name: sum(a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(name, a["アラート"]) for a in alerts)
+                   for name in dast}
     for c in cases:
         kind, _, what = c.match.partition(":")
         if kind == "ci":
@@ -709,9 +727,11 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
                 c.result = Result(PASS if all(v == "success" for v in jobs) else FAIL, *ev.ci_source())
         elif kind == "dast":
             if dast_run and what in dast:
-                n = dast[what]
-                c.result = Result(PASS if n["High"] == n["Medium"] == 0 else FAIL, day(dast_run["createdAt"]),
-                                  f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + "・".join(f"{k} {v}" for k, v in n.items()))
+                n, left = dast[what], open_alerts[what]
+                accepted = n["High"] + n["Medium"] - left
+                c.result = Result(PASS if left == 0 else FAIL, day(dast_run["createdAt"]),
+                                  f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + "・".join(f"{k} {v}" for k, v in n.items())
+                                  + (f" (High/Medium のうち受容 {accepted})" if accepted else ""))
         elif kind == "local" and src and what in local:
             c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
         elif remote:
