@@ -665,8 +665,12 @@ DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
     "Absence of Anti-CSRF Tokens": (None, "唯一のフォームはサインアウト (POST /bff/auth/logout)。他サイトからの POST は Sec-Fetch-Site / Origin で 403 (IR358)、"
                                           "セッション Cookie は SameSite=Lax。トークンは不要"),
     "HTTP Only Site": (None, "検査したのは TLS なしのローカル compose スタック。本番はエッジで TLS 終端し、HTTPS では HSTS と upgrade-insecure-requests を付ける (IR354)"),
-    "CSP: style-src unsafe-inline": ({"portal"}, "/docs は gateway が返す Swagger UI。Swagger UI が style 属性と <style> を使うため style-src のみ許可、"
-                                                 "script-src は自ホストと固定版の unpkg に限定"),
+    "CSP: style-src unsafe-inline": ({"portal", "identity"}, "portal の /docs は gateway が返す Swagger UI (style 属性と <style> を使う。script-src は自ホストと固定版の unpkg に限定)。"
+                                                             "identity は Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
+    "CSP: script-src unsafe-inline": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
+    "CSP: Wildcard Directive": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
+    "CSP: Failure to Define Directive with No Fallback": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
+    "Missing Anti-clickjacking Header": ({"identity"}, "3p-cookies/step1.html は Keycloak 自身が iframe で読み込むページ。他のページは frame-ancestors 'self'"),
 }
 
 

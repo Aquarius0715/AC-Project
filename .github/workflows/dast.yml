@@ -135,6 +135,17 @@ jobs:
           for plan in "$RUNNER_TEMP"/zap/*.yaml; do
             name=$(basename "$plan" .yaml)
             echo "::group::$name"
+            case "$name" in customer|partner|technician|admin)
+              # signed in again just before the scan: the identity provider ends an SSO session idle for 30 minutes, and
+              # the second run's later targets were scanned on the sign-in page (IR941)
+              docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
+                -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
+                -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
+                -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
+                -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
+                npx playwright test -c e2e/playwright.config.ts --project "$name-setup"
+              python3 deploy/dast/plan.py "$RUNNER_TEMP/zap" service/web/e2e/.auth > /dev/null
+            esac
             # a finding is a result, not a failure of the job; a scan that could not run leaves no report
             docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
               zap.sh -cmd -silent -autorun "/zap/wrk/$name.yaml" || echo "::warning title=ZAP $name::ZAP exited with $?"
