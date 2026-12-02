@@ -11681,3 +11681,24 @@ Dependabot alert #6 (GHSA-cf2h-pxjq-68xw): minimatch 11.0.0 to 11.0.6 compiles a
 2. **Change.** The override now reads `"minimatch@^10": "11.0.7"`, and `npm install` moves all five to 11.0.7. The lockfile changes only minimatch's version, URL and integrity. No other lockfile in the repository holds an affected version.
 3. **Check.** `sh scripts/check.sh` (lint of every workspace, tests, knip) passes on the new version.
 
+## IR930 Test checklist with results and coverage — 2026-12-02
+
+The team needs a checklist of the tests that the repository runs, with each test's result and the coverage.
+
+1. **Checklist.** `docs/06-test/` holds the checklist as CSV files, which the shared Sheet takes in:
+   - `test-checklist.csv`: one row for each kind of test and target, with the count passed, failed, skipped and not run, the coverage and the run the results come from.
+   - `coverage.csv`: Go statements per package, Vitest lines, statements, functions and branches per workspace, and the iOS package's lines and functions per module.
+   - `sheets/01-go-unit.csv` to `09-static.csv`: one row for each test (Go test functions, Vitest cases, Playwright tests, iOS unit and UI tests, load scenarios, and each static check).
+2. **Results.** A test is 実施済み (passed) only when a run says so:
+   - a local run of the working tree (`run`: Go with test2json, Vitest's JSON reporter, the xunit output of `swift test`);
+   - else the latest finished CI run on main, when the job passed and the run's commit holds the test (its log has no line per test, so a test that skipped itself counts as passed);
+   - the nightly E2E log, one line per test and app;
+   - the nightly iOS UI run: a failed job's result bundle, read with `xcresulttool`; in a job that passed, every test passed except those that skip themselves without the dev stack (`XCTSkip`).
+   A test that no run reached is 未実施 (not run). Without a new result, a test keeps its last one with its date and source.
+3. **Script.** `scripts/test_checklist.py` (standard library only):
+   - `fetch` reads CI's results with `gh`.
+   - `run` runs the local suites with coverage, as `make cover` and `scripts/coverage.sh` measure it.
+   - `build` writes the CSVs and keeps the 担当者 (owner) and 備考 (notes) columns, also from CSVs exported from the Sheet (`--merge`).
+   - `build --check` fails when the lists of tests are out of date.
+   The results stay in the git-ignored `.test-checklist/`.
+
