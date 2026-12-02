@@ -267,8 +267,8 @@ def web_cases() -> list[Case]:
     return cases
 
 
-TITLE = re.compile(r"""^(\s*)test(?:\.(?:only|fixme|fail|slow))?\(\s*(["'`])((?:\\.|(?!\2).)*)\2""")
-DESCRIBE = re.compile(r"""^test\.describe(?:\.\w+)?\(\s*(["'`])((?:\\.|(?!\1).)*)\1""")
+TITLE = re.compile(r"""^(\s*)test(?:\.(?:only|fixme|fail|slow))?\(\s*(["'`])((?:\\.|(?!\2)[^\\])*)\2""")
+DESCRIBE = re.compile(r"""^test\.describe(?:\.\w+)?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1""")
 
 
 def e2e_cases() -> list[Case]:
@@ -288,7 +288,7 @@ def e2e_cases() -> list[Case]:
     return cases
 
 
-SWIFT_TEST = re.compile(r"@Test(?:\(\s*\"((?:\\.|[^\"])*)\"[^\n]*)?[^\n]*\n?(?:\s*@\w+[^\n]*\n)*\s*(?:\w+\s+)*func (\w+)\(([^)]*)\)")
+SWIFT_TEST = re.compile(r"@Test(?:\(\s*\"((?:\\.|[^\"\\])*)\"[^\n]*)?[^\n]*\n?(?:\s*@\w+[^\n]*\n)*\s*(?:\w+\s+)*func (\w+)\(([^)]*)\)")
 
 
 def swift_signature(func: str, params: str) -> str:

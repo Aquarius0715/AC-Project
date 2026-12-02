@@ -11783,3 +11783,11 @@ E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was
 4. **Removed.** The final steps that removed the stack, the replaced images and the build cache: the runner is a fresh machine each run. The apps keep their ports 3300–3303, which the realm and the specs use.
 5. **Checked.** actionlint and zizmor (`--offline`) report no finding on the workflows.
 
+## IR935 Security and quality findings of 2026-12-03: CodeQL ReDoS and minimatch 11.0.8 — 2026-12-03
+
+The repository's Security tab had five open alerts. The user asked to resolve them and merge.
+
+1. **CodeQL `py/redos` (#3–#6), `scripts/test_checklist.py`.** Three patterns that read test titles let a backslash match two branches of a repeated group: `(?:\\.|(?!\2).)*` in `TITLE` and `DESCRIBE`, and `(?:\\.|[^"])*` in `SWIFT_TEST`. A title made of many backslashes then took exponential time. The plain branch now excludes the backslash (`(?!\2)[^\\]`, `[^"\\]`), so each character has one way to match.
+   - The checklist parses the same 147 E2E and iOS tests as before (the lists compared equal), and a title of 5,000 backslashes is read in under a millisecond.
+2. **Dependabot #7 (GHSA-c859-jr93-m5j4), minimatch.** `minimatch.escape()` left some magic characters unescaped up to 11.0.7. The development tools' override (IR928) now reads `"minimatch@^10": "11.0.8"`, and `npm install` moves the five copies to 11.0.8; the lockfile changes only minimatch. The three copies of 3.1.5 that other tools take are outside the advisory's range. The apps do not use `escape()`.
+
