@@ -178,7 +178,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     sh(["git", "fetch", "--quiet", "origin", "main"])  # the run's commit, whose files say which tests it ran
     (CI / "ci.json").write_text(json.dumps(ci, indent=2))
 
-    if args.e2e_run:  # a run of a branch (gh workflow run e2e.yml --ref <branch>), not the nightly one of main
+    if args.e2e_run:  # a pull request's run or a branch's (gh workflow run e2e.yml --ref <branch>), not main's nightly one
         e2e = gh_json("run", "view", str(args.e2e_run), "--json", RUN_FIELDS)
     else:
         e2e = next((r for r in gh_json("run", "list", "--workflow", "e2e.yml", "--branch", "main", "--status", "completed", "-L", "10",
@@ -723,7 +723,7 @@ SHEETS = [  # file, sheet (区分), ID prefix, 実行コマンド, 実行タイ�
     ("02-go-integration.csv", "Go 結合", "GOI", "make test-all (service/api)", "PR ごと (CI)・コミット前"),
     ("03-go-cluster.csv", "Go 結合 (分割サービス)", "GOC", "make test-all (service/api)", "PR ごと (CI)・コミット前"),
     ("04-web-unit.csv", "Web ユニット", "WEB", "npm test --workspace=<対象> (service/web)", "PR ごと (CI)・コミット前"),
-    ("05-e2e.csv", "E2E", "E2E", "npm run e2e (service/web)", "毎晩 02:00 WIB (e2e.yml)・手動"),
+    ("05-e2e.csv", "E2E", "E2E", "npm run e2e (service/web)", "PR ごと・毎晩 02:00 WIB (e2e.yml)・手動"),
     ("06-ios-unit.csv", "iOS ユニット", "IOU", "sh service/ios/scripts/check.sh unit", "PR ごと (CI)・コミット前"),
     ("07-ios-ui.csv", "iOS UI", "IUI", "sh service/ios/scripts/check.sh ui <アプリ>App", "毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動"),
     ("08-load.csv", "負荷テスト", "LOAD", "Actions の load.yml を scenario を選んで手動起動", "手動 (依頼があったとき)"),

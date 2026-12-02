@@ -11772,3 +11772,14 @@ The screen count (IR932) said which pages the E2E suite opens, not what it does 
    - The checklist lists a test whose title is made in a loop once per title the run gave it.
 5. **Figures** (branch run 46913878238, 対象外 not counted): customer 41.1 % of 348 controls, partner 50.7 % of 142, technician 50.0 % of 106, HQ 40.1 % of 589. 75 of the 77 requirements are tested.
 6. **Workflow.** The wait for the apps in `e2e.yml` stopped the job when an app's port reset the connection while the app started (curl exit 56 under `bash -e`). It now waits on.
+
+## IR934 E2E runs on a GitHub-hosted runner, on each pull request too — 2026-12-02
+
+E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was private and GitHub's runners had 2,000 free minutes a month. The repository is public since IR732, so GitHub-hosted minutes are free. The user asked to move E2E to GitHub Actions and chose the recommendation: each pull request, every night and by hand, in a pull request of its own.
+
+1. **Runner.** `e2e.yml` runs on `ubuntu-latest`. A run no longer waits for the lab server's three runners, which the load test and the test deployment also use, and no longer shares the server's memory, disk and ports with the test environment.
+2. **When.** On each pull request, every night on `main` at 02:00 WIB (19:00 UTC), and by hand on any branch. A newer push to a pull request cancels its running E2E; the night and the runs by hand are never cancelled. E2E is not a required check of `main`. The night runs only in this repository, not in a fork.
+3. **Disk.** A first step removes the runner's preinstalled SDKs that the job never uses (.NET, Android, Haskell, CodeQL), so the stack's images and build cache fit.
+4. **Removed.** The final steps that removed the stack, the replaced images and the build cache: the runner is a fresh machine each run. The apps keep their ports 3300–3303, which the realm and the specs use.
+5. **Checked.** actionlint and zizmor (`--offline`) report no finding on the workflows.
+
