@@ -11613,3 +11613,13 @@ UI/UX loop UX-107 (criteria 1, 4). contractor-a at 1280×900 opens Job history �
 2. **Tests.** `historyView.test.tsx`: the ended job's Unit field, and "—" for an unknown unit (the earlier test that expected the title is updated).
 
 The type was put there when the screen was first built (IR228), with no reason recorded.
+
+## IR922 The customer Overview's figures sit two by two on a phone (UX-108) — 2026-12-02
+
+UI/UX loop UX-108 (criteria 13, 6, 1). customer-b (the live site) on a phone (390×844) opens the Overview to see its ACs. The four figures (Running, Stopped, Unknown, Needs attention) were full-width cards one under another, about 600 px together. Energy started at y ≈ 1144, and "Units in all properties", the way to an AC, at y ≈ 2000.
+
+1. **Grid.** The four figures form a 2 × 2 grid on a phone (`grid-cols-2`), as compact KPIs (IR888). On a phone the number is smaller and the line under it is for screen readers only; the label and the link (View running units …) stay. From sm upwards the grid is two columns as before.
+2. **Badge.** On a phone a compact KPI hides its badge: it repeats the label (Running / Stopped / Power unknown / Warning) and "Power unknown" ran out of the half-width card. The badge stays from sm upwards. The technician Overview's compact KPIs have no badge, so they are unchanged.
+3. **Effect.** Energy used at y = 744 instead of 1144, and Units in all properties at 1599 instead of 1999. At 1280 px nothing moves.
+4. **Tests.** `uiPrimitives.test.tsx`: a compact KPI's badge is hidden on a phone, a plain one's is not.
+

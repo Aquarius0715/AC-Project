@@ -94,11 +94,12 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
         </Banner>
       </div>}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Kpi label={t("Running")} badge={<PowerBadge s="running" />} value={c.powerOn} sub={live.propertyName ? t("{units} in {property} · latest observation", { units: units(c.total), property: live.propertyName }) : t("{units} · latest observation", { units: units(c.total) })} href="/customer/properties?powerState=on" link={t("View running units")} />
-          <Kpi label={t("Stopped")} badge={<PowerBadge s="stopped" />} value={c.powerOff} sub={t("Stopped — confirmed by the device")} href="/customer/properties?powerState=off" link={t("View stopped units")} />
-          <Kpi label={t("Unknown")} badge={<PowerBadge s="unknown" />} value={c.powerUnknown} sub={t("Offline or missing data — counted here, never as running/normal")} href="/customer/properties?connections=offline" link={t("View unknown units")} />
-          <Kpi label={t("Needs attention")} badge={<SeverityBadge s="warning" />} value={c.alertCount} tone={c.alertCount ? "warn" : undefined} sub={`${t("Unresolved warnings")}${byCount(a.info.count, { none: "", one: t(" · +{n} reminder & info (not counted)", { n: 1 }), many: t(" · +{n} reminders & info (not counted)", { n: a.info.count }) })}`} href="/customer/alerts" link={t("link::Open alerts")} />
+        {/* two by two on a phone, compact: the four figures took about 600 px there, and the ACs started at y ≈ 2000 (IR922) */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
+          <Kpi compact label={t("Running")} badge={<PowerBadge s="running" />} value={c.powerOn} sub={live.propertyName ? t("{units} in {property} · latest observation", { units: units(c.total), property: live.propertyName }) : t("{units} · latest observation", { units: units(c.total) })} href="/customer/properties?powerState=on" link={t("View running units")} />
+          <Kpi compact label={t("Stopped")} badge={<PowerBadge s="stopped" />} value={c.powerOff} sub={t("Stopped — confirmed by the device")} href="/customer/properties?powerState=off" link={t("View stopped units")} />
+          <Kpi compact label={t("Unknown")} badge={<PowerBadge s="unknown" />} value={c.powerUnknown} sub={t("Offline or missing data — counted here, never as running/normal")} href="/customer/properties?connections=offline" link={t("View unknown units")} />
+          <Kpi compact label={t("Needs attention")} badge={<SeverityBadge s="warning" />} value={c.alertCount} tone={c.alertCount ? "warn" : undefined} sub={`${t("Unresolved warnings")}${byCount(a.info.count, { none: "", one: t(" · +{n} reminder & info (not counted)", { n: 1 }), many: t(" · +{n} reminders & info (not counted)", { n: a.info.count }) })}`} href="/customer/alerts" link={t("link::Open alerts")} />
         </div>
         <Card title={t("Energy used")} sub={live.energy?.sub ?? t("No units in this selection")} action={<span className="text-xs text-muted-foreground">kWh</span>}>
           {live.energy ? <>
