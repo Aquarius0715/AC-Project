@@ -1,31 +1,31 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-STC-0001,静的チェック,Go,gofmt (書式),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,gofmt -l . (service/api)
-STC-0002,静的チェック,Go,go vet,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,go vet ./... (service/api)
-STC-0003,静的チェック,Go,golangci-lint (0 件),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,make lint (service/api)
-STC-0004,静的チェック,Go・Web・iOS,生成物が最新 (オペレーションカタログ・ルート・契約・Swagger),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,sh scripts/check.sh の最初の手順
-STC-0005,静的チェック,Web,ESLint shared (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=shared (service/web)
-STC-0006,静的チェック,Web,ESLint admin (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=admin (service/web)
-STC-0007,静的チェック,Web,ESLint customer (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=customer (service/web)
-STC-0008,静的チェック,Web,ESLint partner (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=partner (service/web)
-STC-0009,静的チェック,Web,ESLint technician (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=technician (service/web)
-STC-0010,静的チェック,Web,ESLint portal (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run lint --workspace=portal (service/web)
-STC-0011,静的チェック,Web,ESLint e2e・load・codegen (警告 0),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npx eslint --max-warnings=0 -c e2e/eslint.config.mjs e2e ほか
-STC-0012,静的チェック,Web,TypeScript 型チェック (全ワークスペース),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run typecheck (service/web)
-STC-0013,静的チェック,Web,knip (使われていないファイル・export・依存),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run knip (service/web)
-STC-0014,静的チェック,iOS,Swift 生成コードが最新 (gen:swift --check),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,npm run gen:swift -- --check (service/web)
-STC-0015,静的チェック,iOS,SwiftLint --strict,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,sh service/ios/scripts/check.sh lint
-STC-0016,静的チェック,iOS,swift format lint --strict,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,sh service/ios/scripts/check.sh lint
-STC-0017,静的チェック,docs,validate_documents.py (--tsc で契約の型チェック),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 docs/tools/validate_documents.py --tsc service/web/node_modules/typescript/lib/tsc.js
-STC-0018,静的チェック,docs,check_review_regressions.py,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 docs/tools/check_review_regressions.py
-STC-0019,静的チェック,Python,ruff,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,ruff check .
-STC-0020,静的チェック,シェル,shellcheck,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,shellcheck (全 .sh)
-STC-0021,静的チェック,ワークフロー,actionlint,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,actionlint -config-file .github/actionlint.yaml
-STC-0022,静的チェック,ワークフロー,zizmor (ワークフローのセキュリティ),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,zizmor --offline .github/workflows
-STC-0023,静的チェック,Dockerfile,hadolint,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,hadolint (全 Dockerfile)
-STC-0024,静的チェック,インフラ,mosquitto passwd スクリプト,実施済み,2026-12-02,CI #1528 main 3ff300dd,,,sh docker/mosquitto/passwd.test.sh
-STC-0025,静的チェック,インフラ,テスト環境の realm (unittest),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 -m unittest deploy/test/test_realm.py
-STC-0026,静的チェック,インフラ,負荷テストの realm (unittest),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 -m unittest deploy/load/test_realm.py
-STC-0027,静的チェック,インフラ,IoT 負荷の合否判定 (unittest),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 -m unittest deploy/load/test_iot_check.py
-STC-0028,静的チェック,インフラ,サインインテーマの言語 (unittest),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 -m unittest docker/keycloak/test_themes.py
-STC-0029,静的チェック,インフラ,keep-prs-current (unittest),実施済み,2026-12-02,CI #1528 main 3ff300dd,,,python3 .github/scripts/test_keep_prs_current.py
+STC-0001,静的チェック,Go,gofmt (書式),実施済み,2026-12-02,CI #1535 main c4224983,,,gofmt -l . (service/api)
+STC-0002,静的チェック,Go,go vet,実施済み,2026-12-02,CI #1535 main c4224983,,,go vet ./... (service/api)
+STC-0003,静的チェック,Go,golangci-lint (0 件),実施済み,2026-12-02,CI #1535 main c4224983,,,make lint (service/api)
+STC-0004,静的チェック,Go・Web・iOS,生成物が最新 (オペレーションカタログ・ルート・契約・Swagger),実施済み,2026-12-02,CI #1535 main c4224983,,,sh scripts/check.sh の最初の手順
+STC-0005,静的チェック,Web,ESLint shared (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=shared (service/web)
+STC-0006,静的チェック,Web,ESLint admin (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=admin (service/web)
+STC-0007,静的チェック,Web,ESLint customer (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=customer (service/web)
+STC-0008,静的チェック,Web,ESLint partner (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=partner (service/web)
+STC-0009,静的チェック,Web,ESLint technician (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=technician (service/web)
+STC-0010,静的チェック,Web,ESLint portal (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run lint --workspace=portal (service/web)
+STC-0011,静的チェック,Web,ESLint e2e・load・codegen (警告 0),実施済み,2026-12-02,CI #1535 main c4224983,,,npx eslint --max-warnings=0 -c e2e/eslint.config.mjs e2e ほか
+STC-0012,静的チェック,Web,TypeScript 型チェック (全ワークスペース),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run typecheck (service/web)
+STC-0013,静的チェック,Web,knip (使われていないファイル・export・依存),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run knip (service/web)
+STC-0014,静的チェック,iOS,Swift 生成コードが最新 (gen:swift --check),実施済み,2026-12-02,CI #1535 main c4224983,,,npm run gen:swift -- --check (service/web)
+STC-0015,静的チェック,iOS,SwiftLint --strict,実施済み,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh lint
+STC-0016,静的チェック,iOS,swift format lint --strict,実施済み,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh lint
+STC-0017,静的チェック,docs,validate_documents.py (--tsc で契約の型チェック),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 docs/tools/validate_documents.py --tsc service/web/node_modules/typescript/lib/tsc.js
+STC-0018,静的チェック,docs,check_review_regressions.py,実施済み,2026-12-02,CI #1535 main c4224983,,,python3 docs/tools/check_review_regressions.py
+STC-0019,静的チェック,Python,ruff,実施済み,2026-12-02,CI #1535 main c4224983,,,ruff check .
+STC-0020,静的チェック,シェル,shellcheck,実施済み,2026-12-02,CI #1535 main c4224983,,,shellcheck (全 .sh)
+STC-0021,静的チェック,ワークフロー,actionlint,実施済み,2026-12-02,CI #1535 main c4224983,,,actionlint -config-file .github/actionlint.yaml
+STC-0022,静的チェック,ワークフロー,zizmor (ワークフローのセキュリティ),実施済み,2026-12-02,CI #1535 main c4224983,,,zizmor --offline .github/workflows
+STC-0023,静的チェック,Dockerfile,hadolint,実施済み,2026-12-02,CI #1535 main c4224983,,,hadolint (全 Dockerfile)
+STC-0024,静的チェック,インフラ,mosquitto passwd スクリプト,実施済み,2026-12-02,CI #1535 main c4224983,,,sh docker/mosquitto/passwd.test.sh
+STC-0025,静的チェック,インフラ,テスト環境の realm (unittest),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 -m unittest deploy/test/test_realm.py
+STC-0026,静的チェック,インフラ,負荷テストの realm (unittest),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 -m unittest deploy/load/test_realm.py
+STC-0027,静的チェック,インフラ,IoT 負荷の合否判定 (unittest),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 -m unittest deploy/load/test_iot_check.py
+STC-0028,静的チェック,インフラ,サインインテーマの言語 (unittest),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 -m unittest docker/keycloak/test_themes.py
+STC-0029,静的チェック,インフラ,keep-prs-current (unittest),実施済み,2026-12-02,CI #1535 main c4224983,,,python3 .github/scripts/test_keep_prs_current.py
 STC-0030,静的チェック,Go,govulncheck (依存の既知の脆弱性),未実施,,,,,make vuln (service/api)

@@ -1,4 +1,4 @@
-// HQ alert policies (FR-A05, DD-A05 items 7–8, Figma Admin 38:5 / 356:3714, IR345): “+ New policy” asks for the owner
+// HQ alert policies (FR-A05, FR-A12, DD-A05 items 7–8, Figma Admin 38:5 / 356:3714, IR345): “+ New policy” asks for the owner
 // customer first; the draft starts off, at priority 50; Save policy checks the name and the recipients before anything
 // is sent; recipients come from notifications.recipients; the created policy opens by its policyId; an edit shows in the
 // footer; Delete policy removes it. A policy left behind by a failed run is deleted in afterEach through the app's

@@ -1,5 +1,6 @@
-// The work report's checks (FR-T09, IR594): the workspace passes axe — its Next action controls are named — and a
-// submit with empty checklist results is refused in words and takes focus to the first result to fix. The check-in
+// The work report's checks (FR-T05, FR-T06, FR-T09, FR-T14, FR-T15, IR594): the outdoor and electrical items have their
+// own tabs; the customer's sign-off refuses a missing signer, signature or reason in words and saves nothing; the
+// workspace passes axe — its Next action controls are named — and a submit with empty checklist results is refused in words and takes focus to the first result to fix. The check-in
 // before it refuses a missing location under Get my location and a manual one without its reason, and then focuses
 // the job's title (IR621, IR825); Add part and
 // Refrigerant refuse under the field to fix (IR625). Nothing is submitted. It needs tech-external-a inside the seed
@@ -49,6 +50,24 @@ test("an incomplete report names its issues in words and focuses the first one",
     }
     await expect(result).toBeVisible({ timeout: 30_000 });
     await expectAccessible(page);
+    // the outdoor and the electrical/control inspection have their own tabs and items (FR-T05, FR-T06)
+    await main.getByRole("tab", { name: /^Outdoor/ }).click();
+    for (const item of ["Condenser coil", "Compressor", "Refrigerant pipe"]) await expect(main.getByRole("combobox", { name: `Result of ${item}` })).toBeVisible();
+    await main.getByRole("tab", { name: /^Electrical/ }).click();
+    for (const item of ["Thermostat", "Capacitor", "Contactor"]) await expect(main.getByRole("combobox", { name: `Result of ${item}` })).toBeVisible();
+    // the customer's sign-off names what is missing in words: a signer, then the signature or why there is none (FR-T15)
+    await main.getByRole("button", { name: /^(Get signature|Sign again)$/ }).click();
+    const sign = page.getByRole("dialog", { name: "Customer sign-off" });
+    await sign.getByRole("button", { name: "Save sign-off" }).click();
+    await expect(sign).toContainText("The signer's name is required");
+    await sign.getByRole("textbox", { name: "Signer name" }).fill("E2E Customer");
+    await sign.getByRole("button", { name: "Save sign-off" }).click();
+    await expect(sign).toContainText("Ask the customer to sign in the box");
+    await sign.getByRole("button", { name: "Customer not available" }).click();
+    await sign.getByRole("button", { name: "Save sign-off" }).click();
+    await expect(sign).toContainText("Say why the customer could not sign");
+    await sign.getByRole("button", { name: "Cancel" }).click();
+    await expect(sign).toHaveCount(0);
     // Add part and Refrigerant name the field to fix and focus it; Cancel adds nothing (IR625)
     await main.getByRole("tab", { name: /Parts & refrigerant/ }).click();
     await main.getByRole("button", { name: "Add part" }).click();

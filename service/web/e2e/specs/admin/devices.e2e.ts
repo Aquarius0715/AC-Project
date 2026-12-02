@@ -1,9 +1,10 @@
-// HQ IoT devices (FR-A04, DD-A04, Figma Admin 246:2, IR319): the list is sorted by serial with the state chips — All,
+// HQ IoT devices (FR-A04, FR-A20, DD-A04, Figma Admin 246:2, IR319): the list is sorted by serial with the state chips — All,
 // Online, Offline, Tamper, No sensors — and a search; the detail shows the tiles, the bound unit, the actions, sensors
 // with Calibrate, the operation and calibration history and the events. In the seed AC-DEMO-0003 (Meeting room AC)
 // is offline and AC-DEMO-0005 (Bedroom AC B) has no sensors; the state checks look at the seed's AC-DEMO devices, since
 // the IoT demo's mock fleet (AC-MOCK-…, SEED_MOCK_FLEET) adds a device for every state. Nothing is sent to a device.
 import { test, expect } from "../../fixtures/test";
+import { expectAccessible } from "../../fixtures/a11y";
 
 test("the device list filters by state and the detail shows the device as Figma draws it", async ({ page }) => {
   await page.goto("/admin/devices?tab=devices");
@@ -169,4 +170,20 @@ test("a device registered by mistake is deleted, and a bound device must be unbo
   await expect(main.getByRole("button", { name: "Unbind…" })).toBeVisible();
   await expect(main.getByRole("button", { name: "Delete…", exact: true })).toBeDisabled();
   await expect(main).toContainText("A bound device cannot be deleted: unbind it first.");
+});
+
+test("a new firmware campaign is refused under its fields until it has a version, devices and a start a day ahead", async ({ page }) => {
+  // FR-A20: nothing is scheduled; the dialog is cancelled
+  await page.goto("/admin/devices?tab=firmware");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("tab", { name: /^Firmware campaigns/ })).toHaveAttribute("aria-selected", "true");
+  await main.getByRole("button", { name: "New campaign" }).click();
+  const dialog = page.getByRole("dialog", { name: "New firmware campaign" });
+  await dialog.getByLabel("Waves (ascending %, ends at 100)").fill("50, 10");
+  await dialog.getByRole("button", { name: "Schedule" }).click();
+  for (const error of ["Choose a target version", "Ascending percentages ending at 100, e.g. 10, 50, 100", "At least 24 hours ahead"]) await expect(dialog).toContainText(error);
+  await expect(dialog).toContainText("Devices with an active diagnostic run, firmware operation or open tamper are skipped with a reason.");
+  await expectAccessible(page, '[role="dialog"]');
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
 });

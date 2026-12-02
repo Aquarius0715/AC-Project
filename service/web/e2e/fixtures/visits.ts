@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
+import { watchControls } from "./controls";
 
 /** One file per worker process; the teardown reads them all. */
 export const VISITS_DIR = path.resolve(__dirname, "../test-results/.visits");
@@ -21,12 +22,13 @@ const watchPage = (page: Page) => {
   page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) record(frame.url()); }); // client-side navigation
 };
 
-/** Records every page of the context, now and later. */
-export const watchContext = (context: BrowserContext) => {
+/** Records every page of the context, now and later, and the controls they show and a spec operates (./controls.ts). */
+export const watchContext = async (context: BrowserContext) => {
   if (watched.has(context)) return;
   watched.add(context);
   for (const page of context.pages()) watchPage(page);
   context.on("page", watchPage);
+  await watchControls(context, VISITS_DIR);
 };
 
 /** Records the contexts a spec opens itself (browser.newContext), as the scenarios and the sign-out specs do. */
@@ -34,7 +36,7 @@ export const watchBrowser = (browser: Browser) => {
   const open = browser.newContext.bind(browser);
   const watchedOpen: Browser["newContext"] = async (options) => {
     const context = await open(options);
-    watchContext(context);
+    await watchContext(context);
     return context;
   };
   Object.defineProperty(browser, "newContext", { value: watchedOpen, configurable: true, writable: true }); // the method's name is Playwright's

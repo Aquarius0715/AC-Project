@@ -11734,3 +11734,41 @@ The E2E suite had no coverage figure. Its specs reached most screens, but nothin
    - `technician/addresses`: `/technician/jobs` opens all assigned jobs (`?tab=all`).
    - `partner/review`: the quality review opens for a job of the company's list, and a job outside the delegation is not found. The Malay language spec reached it only through a completed job, and the seed has none.
 3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.
+
+## IR933 E2E coverage per control and per requirement — 2026-12-02
+
+The screen count (IR932) said which pages the E2E suite opens, not what it does on them, nor which requirements it checks.
+
+1. **Controls.** `e2e/fixtures/controls.ts` adds a script to every page of the run's browser contexts. The script only reads the page.
+   - After each change of the page, it reports the visible controls (buttons, links, form fields, tabs, menu items, switches): their role and their name.
+   - It also reports each control that a spec clicks, types into or changes.
+   - The global teardown counts a control once per app, screen, role and name. The controls of the app frame (sidebar, header) count once per app.
+   - A control keeps its name when the name is a display text (an English dictionary key, or a key followed by a count such as `Alerts 3`).
+   - A name made from a display text with a placeholder counts as that text's key, for example `Rename {name}`.
+   - A control named by the screen's data (a unit, a device or a job in a list row) counts once per screen and kind, as `(データの名前: 一覧の行など)`.
+   - Only English pages count: the language specs show the same controls again in translation.
+   - The teardown writes `E2E controls <app>: used/seen (p%)` to the log and `test-results/e2e-coverage/controls.json`. `e2e.yml` keeps that folder as the `e2e-coverage` artifact.
+2. **Requirements.** The checklist counts a functional requirement as tested when an E2E spec file names its ID; a range such as `FR-T10–FR-T13` names each ID in it. The requirement's result is that of its specs in the latest E2E run.
+   - 56 of the 77 requirements in force were named by a spec; FR-X02 is withdrawn. Counting ranges adds FR-T02, T11 and T12.
+   - Where a spec already checked a requirement, its header now names it: FR-A12, A22, T08, T14, X03, X04 and X06.
+   - New tests cover the others where the seed allows:
+     - `admin/units-import`: the CSV import preview (FR-A18) and the warranty and coverage tab (FR-A19).
+     - `admin/devices`: a new firmware campaign's refusals (FR-A20).
+     - `customer/monitoring`: the overview, the alerts, and contracts & payments (FR-C01, C08, C10).
+     - `technician/report-checks`: the outdoor and electrical inspection tabs and the customer sign-off's refusals (FR-T05, T06, T15).
+   - Nothing is written by them.
+   - Not tested:
+     - FR-C14 group control needs a room with two ACs, or two running ACs. The seed has neither.
+     - FR-C17 needs a completed job. The seed has none.
+3. **Checklist.** `scripts/test_checklist.py` adds two pages, built from the E2E run and kept with their 担当者 and 備考:
+   - E2E 操作 (`sheets/10-e2e-controls.csv`, one row per control). A control marked 対象外 there stays so while no spec operates it. `EXCLUDED_CONTROLS` marks the ones left alone on purpose, with the reason: resetting the demo data, moving the demo clock, starting a payment, deleting for good, sending e-mail.
+   - E2E 要件 (`sheets/11-e2e-requirements.csv`).
+   - The カバレッジ sheet gets 操作 and 要件 columns. `fetch` downloads the run's `e2e-coverage` artifact.
+4. **Tests for the controls no spec operated.** The first measured run (branch run 46883516075) operated 30–37 % of the controls. New tests, none of which writes:
+   - `partner/history`: the list's tabs, sort and period in the URL; a job's event filter and job switcher; the message form's refusal of an empty message and its Clear.
+   - `<app>/tabs` with `fixtures/tabs.ts`: every tab of each screen with tabs is pressed and becomes the selected one; each option of each filter of the main screens is chosen; the technician's device chips and search.
+   - `customer/remote-control`: the setpoint, mode and fan up to the Confirm command dialog, and the power switch's confirmation, both cancelled; Pin to Overview; the Attach policy dialog.
+   - `shared/sidebar`: every sidebar link of each app opens its page.
+   - The checklist lists a test whose title is made in a loop once per title the run gave it.
+5. **Figures** (branch run 46913878238, 対象外 not counted): customer 41.1 % of 348 controls, partner 50.7 % of 142, technician 50.0 % of 106, HQ 40.1 % of 589. 75 of the 77 requirements are tested.
+6. **Workflow.** The wait for the apps in `e2e.yml` stopped the job when an app's port reset the connection while the app started (curl exit 56 under `bash -e`). It now waits on.

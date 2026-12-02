@@ -100,7 +100,8 @@ jobs:
           for url in http://localhost:8081/realms/ac/.well-known/openid-configuration http://localhost:3300/login http://localhost:3301/login http://localhost:3302/login http://localhost:3303/login; do
             for i in $(seq 1 120); do
               # an app's /login answers 307 to the identity provider (IR790): up is any answer below 400
-              code=$(curl -s -o /dev/null -w '%{http_code}' "$url")
+              # a port that is open before its app listens resets the connection (curl 56): that is "not yet", not a failure
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
               if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then echo "ready: $url"; break; fi
               [ "$i" = 120 ] && { echo "not ready: $url"; docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full ps; exit 1; }
               sleep 5
@@ -119,6 +120,13 @@ jobs:
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
             -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
             bash -c 'npm ci && npm run e2e -- --reporter=github,list --max-failures=10'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() # the screens and controls the run opened and operated (IR932, IR933), read by scripts/test_checklist.py
+        with:
+          name: e2e-coverage
+          path: service/web/e2e/test-results/e2e-coverage
+          if-no-files-found: ignore
+          retention-days: 30
       - name: stack logs on failure
         if: failure()
         run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full logs --no-color --tail 200 > compose-logs.txt

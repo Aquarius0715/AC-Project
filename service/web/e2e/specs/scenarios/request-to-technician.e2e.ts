@@ -1,4 +1,4 @@
-// Across the four apps (FR-C09 → FR-A06 → FR-P02 / FR-P03 / FR-P04 → FR-T01; IR113, IR124, IR225–IR232, IR280): a
+// Across the four apps (FR-C09 → FR-A06 → FR-P02 / FR-P03 / FR-P04 → FR-T01 / FR-T08; IR113, IR124, IR225–IR232, IR280): a
 // customer's request is offered by HQ to contractor-a at the customer's first preferred time; the partner accepts it,
 // gives it to tech-external-a and opens the unit's diagnosis view; the technician accepts the assignment (受領), after
 // which the partner sees it accepted and the customer the technician's name. HQ cancels it with a reason at the end,

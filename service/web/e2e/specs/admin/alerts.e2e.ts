@@ -1,4 +1,4 @@
-// HQ alerts (FR-A05, DD-A05 items 5 and 11, Figma Admin 256:2, IR318): the scope, severity, status and selected alert
+// HQ alerts (FR-A05, FR-X03, DD-A05 items 5 and 11, Figma Admin 256:2, IR318): the scope, severity, status and selected alert
 // live in the URL; the detail explains why the alert was raised and its activity, and offers Request maintenance (New
 // job for the unit, its symptom from the alert) and Open unit. The seed has two open alerts on Demo Customer A: the
 // warning "Possible open window" and the Info filter cleaning reminder. Nothing is acknowledged, resolved or created.
