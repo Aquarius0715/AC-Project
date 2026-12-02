@@ -69,6 +69,14 @@ describe("the detail's facts", () => {
     expect(detailFacts(job({ origin: "periodic_plan" }), unitOf())[1]?.[1]).toBe("Periodic plan · visit ");
   });
 
+  it("says when the confirmed visit time has passed without a visit, as the list does (IR917)", () => {
+    const past = slot("2026-09-10T02:00:00Z", "2026-09-10T04:00:00Z");
+    const confirmed = (over: Partial<ApiClientJob>) => detailFacts(job({ status: "assigned", scheduledSlot: past, ...over }), unitOf(), undefined, NOW).find(([k]) => k === "Confirmed time")?.[1];
+    expect(confirmed({})).toBe("Thu, 10 Sept, 10:00 am – 12:00 pm MYT · passed — no visit is recorded; contact HQ if nobody came");
+    expect(confirmed({ status: "completed" })).toBe("Thu, 10 Sept, 10:00 am – 12:00 pm MYT"); // done: a plain record
+    expect(confirmed({ scheduledSlot: visit })).toBe("Wed, 16 Sept, 10:00 am – 12:00 pm MYT"); // still ahead
+  });
+
   it("for a follow-up with photos, a contact window and a technician who accepted", () => {
     const facts = detailFacts(job({
       followUpOfJobId: "job-c02-orig", followUpClass: "rework", symptom: "Leaking again", contactWindow: "Weekdays 09:00-18:00", scheduledSlot: visit, status: "assigned", contractorOrgId: "org-c", type: "survey",

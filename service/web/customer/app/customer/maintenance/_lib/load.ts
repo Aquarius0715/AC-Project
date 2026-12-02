@@ -78,7 +78,7 @@ export async function loadMaintenance(sp: Record<string, string | string[] | und
   return {
     ...base,
     detail: {
-      job, unit: u, facts: detailFacts(job, u, i), preferred: preferredLines(job, i), proposal: proposalCard(job, nowMs, i), declined: declinedNotice(job, t), plan: planVisit(job, nowMs, t),
+      job, unit: u, facts: detailFacts(job, u, i, nowMs), preferred: preferredLines(job, i), proposal: proposalCard(job, nowMs, i), declined: declinedNotice(job, t), plan: planVisit(job, nowMs, t),
       feedback: feedback(job, nowMs, i), notes: notesOf(events, me.userId, i),
       history: [...events].toSorted((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt)).slice(0, 8).map((e) => ({ id: e.id, time: showTime(e.occurredAt, display), title: e.note ? noteBy(e.actorUserId) : clientEventTitle(e.action, jobEventTitle, t) })),
       report: report ? {

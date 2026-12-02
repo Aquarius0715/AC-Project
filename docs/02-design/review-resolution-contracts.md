@@ -11572,3 +11572,11 @@ UI/UX loop UX-102 (criteria 13, 6). Continued from UX-101. customer-a on a phone
 2. **Trade-off.** As on Units & locations, whose chosen panel uses the same `order-first`, the order is visual only: the document keeps the list first, so a keyboard user reaches the list before the detail. The detail's heading and × are its first controls.
 3. **Tests.** `maintenanceView.test.tsx`: the opened request's card carries the order.
 
+## IR917 The opened request says when its visit time has passed (UX-103) — 2026-12-02
+
+UI/UX loop UX-103 (criteria 1, 4, 10). Continued from UX-101 (IR915) and UX-102. The list now says that 41de64d5's visit time has passed with no visit recorded. Opening the request still showed "Confirmed time: Mon, 14 Sept, 8:00 am – Sun, 20 Sept, 8:00 am MYT" with the technician, read as a visit to come, so the list and the detail disagreed.
+
+1. **Fact.** `detailFacts` takes the loader's now. For an assigned job (not started) whose scheduled time has ended, the Confirmed time row (a plan visit's Scheduled row) reads "{slot} · passed — no visit is recorded; contact HQ if nobody came". A completed job's time and a time still ahead read as before. Without a now, nothing is judged past.
+2. **Texts.** In ms, ja and id.
+3. **Tests.** `customerMaintenanceLines.test.ts`: a past visit, the same time on a completed job, a time still ahead.
+

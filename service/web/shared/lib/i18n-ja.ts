@@ -665,6 +665,7 @@ export const ja: Record<string, string> = {
   "A new visit time needs your reply — nothing is booked until you accept": "新しい訪問時刻への返信が必要です — 承諾するまで何も確定しません",
   "Preferred {slot} · +{n} more (not confirmed yet)": "第1 {slot} · ほか {n} 件（未確定）",
   "Preferred {slot} (not confirmed yet)": "第1 {slot}（未確定）",
+  "{slot} · passed — no visit is recorded; contact HQ if nobody came": "{slot} · 過ぎました。訪問の記録がありません。誰も来なかった場合は HQ に連絡してください",
   "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request": "希望日時が過ぎましたが、まだ予約されていません。HQ に連絡するか、新しく依頼してください",
   "The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came": "訪問日時 {slot} が過ぎましたが、訪問の記録がありません。誰も来なかった場合は HQ に連絡してください",
   "Plan visit {slot} · HQ is booking it": "計画された訪問 {slot} · 本部が手配中です",
