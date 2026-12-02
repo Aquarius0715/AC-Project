@@ -186,6 +186,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     if e2e:
         (CI / "e2e.json").write_text(json.dumps(e2e, indent=2))
         (CI / "e2e.log").write_text(capture(["gh", "run", "view", str(e2e["databaseId"]), "--log"]))
+        shutil.rmtree(CI / "e2e-coverage", ignore_errors=True)  # the screens and controls of that run (IR933), if it kept them
+        sh(["gh", "run", "download", str(e2e["databaseId"]), "-n", "e2e-coverage", "-D", str(CI / "e2e-coverage")])
     else:
         print("no nightly E2E run in the last 10 passed or failed (all cancelled?)", file=sys.stderr)
 
@@ -582,6 +584,91 @@ def coverage_rows(ev: Evidence) -> list[dict[str, str]]:
     return rows
 
 
+# ------------------------------------------------------------------------- E2E controls and requirements (IR933)
+
+CONTROL_COLUMNS = ["ID", "アプリ", "画面", "種類", "名前", "結果", "根拠", "担当者", "備考"]
+REQUIREMENT_COLUMNS = ["ID", "ロール", "優先度", "要件", "結果", "テスト件数", "テストのファイル", "根拠", "担当者", "備考"]
+USED, UNUSED, EXCLUDED, UNTESTED = "操作済み", "未操作", "対象外", "テストなし"
+APP_LABEL = {"customer": "顧客", "partner": "施工会社", "technician": "技術者", "admin": "管理者 (HQ)"}
+REQ_ROLE = {"C": "顧客", "P": "施工会社", "T": "技術者", "A": "管理者 (HQ)", "X": "共通 (全アプリ)"}
+REQUIREMENT_ROW = re.compile(r"^\|\s*(FR-([A-Z])\d+)\s*\|\s*([^|]*?)\s*\|[^|]*\|\s*([^|]*?)\s*\|")
+
+
+def e2e_run() -> dict[str, str] | None:
+    meta = CI / "e2e.json"
+    return json.loads(read(meta)) if meta.exists() else None
+
+
+def control_rows() -> list[dict[str, str]]:
+    """Each control the E2E run showed, per app and screen, and whether a spec operated it (e2e/fixtures/controls.ts)."""
+    report, run = CI / "e2e-coverage/controls.json", e2e_run()
+    if not (report.exists() and run):
+        return []
+    source = f"E2E #{run['number']} {run['headSha'][:8]}"
+    rows = [{"アプリ": APP_LABEL.get(c["app"], c["app"]), "画面": c["screen"], "種類": c["role"], "名前": c["name"],
+             "結果": USED if c["used"] else UNUSED, "根拠": source, "担当者": "", "備考": ""} for c in json.loads(read(report))]
+    return [{"ID": f"OPS-{i:05d}", **r} for i, r in enumerate(rows, 1)]
+
+
+def requirement_rows(e2e: list[Case]) -> list[dict[str, str]]:
+    """Each functional requirement with the E2E tests whose spec file names it (FR-…), and how they did."""
+    specs: dict[str, set[str]] = {}
+    for spec in (WEB / "e2e/specs").rglob("*.e2e.ts"):
+        for fr in set(re.findall(r"FR-[A-Z]\d+\b", read(spec))):
+            specs.setdefault(fr, set()).add(rel(spec))
+    rows = []
+    for doc in sorted((ROOT / "docs/01-requirements").glob("*.md")):
+        for line in read(doc).splitlines():
+            if not (m := REQUIREMENT_ROW.match(line)):
+                continue
+            fr, role, priority, title = m.groups()
+            files = sorted(specs.get(fr, set()))
+            tests = [c for c in e2e if c.file in files]
+            seen = {c.result.status for c in tests if c.result}
+            status = (EXCLUDED if priority in ("—", "-") else UNTESTED if not tests else FAIL if FAIL in seen else PASS if PASS in seen
+                      else SKIP if SKIP in seen else NOT_RUN)
+            sources = sorted({c.result.source.split(" (一部")[0] for c in tests if c.result})
+            rows.append({"ID": fr, "ロール": REQ_ROLE.get(role, role), "優先度": priority, "要件": title, "結果": status,
+                         "テスト件数": str(len(tests)), "テストのファイル": "\n".join(f.removeprefix("service/web/e2e/specs/") for f in files),
+                         "根拠": "・".join(sources), "担当者": "", "備考": ""})
+    return sorted(rows, key=lambda r: (list(REQ_ROLE).index(r["ID"][3]) if r["ID"][3] in REQ_ROLE else 9, int(r["ID"][4:])))
+
+
+def e2e_extra_coverage(controls: list[dict[str, str]], requirements: list[dict[str, str]]) -> list[dict[str, str]]:
+    """The 操作 rows per app and the 要件 rows per role of the カバレッジ sheet."""
+    out, run = [], e2e_run()
+    for app in APP_LABEL.values():
+        rs = [r for r in controls if r["アプリ"] == app and r["結果"] != EXCLUDED]
+        if rs and run:
+            n = sum(r["結果"] == USED for r in rs)
+            out.append({"区分": "E2E (操作)", "対象": app, "操作": pct(n, len(rs)), "カバー数 / 全体": f"{n} / {len(rs)} 操作",
+                        "計測日": day(run["createdAt"]), "計測元": f"E2E #{run['number']} {run['headSha'][:8]}: 表示されたボタン・リンク・入力欄のうち、テストが操作したもの (E2E 操作のページ)"})
+    for role in REQ_ROLE.values():
+        rs = [r for r in requirements if r["ロール"] == role and r["結果"] != EXCLUDED]
+        if rs:
+            n = sum(r["結果"] != UNTESTED for r in rs)
+            ok = sum(r["結果"] == PASS for r in rs)
+            out.append({"区分": "E2E (要件)", "対象": role, "要件": pct(n, len(rs)), "カバー数 / 全体": f"{n} / {len(rs)} 要件 (合格 {ok})",
+                        "計測日": day(run["createdAt"]) if run else "",
+                        "計測元": "E2E のテストファイルが名指しする要件 ID (FR-…)。合格はそのテストが最新の E2E で合格したもの (E2E 要件のページ)"})
+    return out
+
+
+def keep_marks(rows: list[dict[str, str]], path: Path, fields: tuple[str, ...], merge: list[Path]) -> None:
+    """People's 担当者 and 備考 stay, and a control someone marked 対象外 stays so while no spec operates it."""
+    kept: dict[tuple[str, ...], dict[str, str]] = {}
+    for p in [path, *merge]:
+        if p.exists():
+            for r in csv.DictReader(p.open(encoding="utf-8-sig")):
+                if all(f in r for f in fields):
+                    kept[tuple(r[f] for f in fields)] = r
+    for r in rows:
+        if old := kept.get(tuple(r[f] for f in fields)):
+            r["担当者"], r["備考"] = old.get("担当者", ""), old.get("備考", "")
+            if old.get("結果") == EXCLUDED and r["結果"] == UNUSED:
+                r["結果"] = EXCLUDED
+
+
 E2E_SCREENS = re.compile(r"Z E2E screens (\w+): (\d+)/(\d+) \(([\d.]+)%\)(?: not opened: (.*?))?\s*$")
 
 
@@ -617,7 +704,7 @@ SHEETS = [  # file, sheet (区分), ID prefix, 実行コマンド, 実行タイ�
 DETAIL_COLUMNS = ["ID", "区分", "対象", "テスト名", "結果", "実施日", "根拠", "担当者", "備考", "ファイル"]
 SUMMARY_COLUMNS = ["ID", "区分", "対象", "結果", "実施済み", "不合格", "スキップ", "未実施", "全件", "カバレッジ", "最終実施日", "根拠",
                    "担当者", "備考", "実行コマンド", "実行タイミング"]
-COVERAGE_COLUMNS = ["区分", "対象", "行", "文", "関数", "分岐", "画面", "カバー数 / 全体", "計測日", "計測元"]
+COVERAGE_COLUMNS = ["区分", "対象", "行", "文", "関数", "分岐", "画面", "操作", "要件", "カバー数 / 全体", "計測日", "計測元"]
 
 
 def collect() -> dict[str, list[Case]]:
@@ -651,7 +738,10 @@ def summary_rows(details: dict[str, list[dict[str, str]]], coverage: list[dict[s
         elif c["区分"] == "Web (Vitest)":
             cover[f"Web ユニット {c['対象']}"] = f"行 {c['行']}・分岐 {c['分岐']}"
         elif c["区分"] == "E2E (画面)":
-            cover[f"E2E {c['対象']}"] = f"画面 {c['画面']}"
+            cover[f"E2E {c['対象']}"] = "・".join(filter(None, [cover.get(f"E2E {c['対象']}"), f"画面 {c['画面']}"]))
+        elif c["区分"] in ("E2E (操作)", "E2E (要件)"):
+            what = c["区分"][5:7]
+            cover[f"E2E {c['対象']}"] = "・".join(filter(None, [cover.get(f"E2E {c['対象']}"), f"{what} {c[what]}"]))
         elif c["区分"].startswith("iOS"):
             cover[f"iOS ユニット {c['対象']}"] = f"行 {c['行']}・関数 {c['関数']}"
     rows = []
@@ -737,18 +827,28 @@ def cmd_build(args: argparse.Namespace) -> int:
     measured, cover_path = {r["区分"] for r in coverage}, OUT / "coverage.csv"
     if cover_path.exists():  # a kind no result at hand measured keeps its last figures (and their date and source)
         coverage += [r for r in csv.DictReader(cover_path.open(encoding="utf-8-sig")) if r["区分"] not in measured]
-        order = ["Go", "Web (Vitest)", "iOS (手書きコード)", "E2E (画面)"]
-        coverage.sort(key=lambda r: order.index(r["区分"]) if r["区分"] in order else len(order))
+    merge = [Path(m) for m in args.merge or []]
+    controls_path, requirements_path = OUT / "sheets/10-e2e-controls.csv", OUT / "sheets/11-e2e-requirements.csv"
+    controls = control_rows()
+    if not controls and controls_path.exists():  # no run at hand kept its controls: the last list stays
+        controls = list(csv.DictReader(controls_path.open(encoding="utf-8-sig")))
+    keep_marks(controls, controls_path, ("アプリ", "画面", "種類", "名前"), merge)
+    requirements = requirement_rows(cases["E2E"])
+    keep_marks(requirements, requirements_path, ("ID",), merge)
+    coverage = [r for r in coverage if r["区分"] not in ("E2E (操作)", "E2E (要件)")] + e2e_extra_coverage(controls, requirements)
+    order = ["Go", "Web (Vitest)", "iOS (手書きコード)", "E2E (画面)", "E2E (操作)", "E2E (要件)"]
+    coverage.sort(key=lambda r: order.index(r["区分"]) if r["区分"] in order else len(order))
     summary = summary_rows(details, coverage)
     keep(summary, kept)
     files = {summary_path: (SUMMARY_COLUMNS, summary), OUT / "coverage.csv": (COVERAGE_COLUMNS, coverage),
-             **{p: (DETAIL_COLUMNS, rows) for p, rows in sheets.items()}}
+             **{p: (DETAIL_COLUMNS, rows) for p, rows in sheets.items()},
+             controls_path: (CONTROL_COLUMNS, controls), requirements_path: (REQUIREMENT_COLUMNS, requirements)}
     for path, (columns, rows) in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("﻿" + render(columns, rows), encoding="utf-8")  # the BOM lets Excel read the Japanese as UTF-8
     for r in summary:
         print(f"{r['区分']:<14} {r['対象']:<26} {r['結果']:<4} {r['実施済み']:>5} / {r['全件']:<5} 不合格 {r['不合格']} {r['カバレッジ']}")
-    print(f"wrote {rel(OUT)}: test-checklist.csv, coverage.csv ({len(coverage)} rows), sheets/ ({len(SHEETS)} files)")
+    print(f"wrote {rel(OUT)}: test-checklist.csv, coverage.csv ({len(coverage)} rows), sheets/ ({len(SHEETS) + 2} files)")
     return 0
 
 

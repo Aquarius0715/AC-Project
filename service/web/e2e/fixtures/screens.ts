@@ -1,11 +1,16 @@
 // E2E screen coverage (IR932), the suite's global teardown: each app's screens are its Next.js pages (every
 // app/**/page.tsx, route groups left out, the catch-all not-found page not counted); a screen is covered when a page of
 // the run loaded a URL of that route (fixtures/visits.ts). One line per app goes to the log, where
-// scripts/test_checklist.py reads it, and screen-coverage.json next to the run's results.
+// scripts/test_checklist.py reads it; screens.json and controls.json (each control an app showed, and whether a spec
+// operated it, IR933) go to test-results/e2e-coverage, which CI keeps as an artifact.
 import fs from "node:fs";
 import path from "node:path";
 import { APPS } from "./apps";
 import { VISITS_DIR } from "./visits";
+import { controlReport } from "./controls";
+
+/** The screen of the controls of an app's frame (sidebar, header): they are the same on every screen. */
+export const FRAME = "(アプリの枠: サイドバーとヘッダー)";
 
 const WEB = path.resolve(__dirname, "../..");
 
@@ -31,27 +36,59 @@ export const routes = (app: string): Route[] => {
     .toSorted((a, b) => a.path.localeCompare(b.path));
 };
 
-const visited = (): URL[] => {
-  if (!fs.existsSync(VISITS_DIR)) return [];
-  return fs.readdirSync(VISITS_DIR).flatMap((f) => fs.readFileSync(path.join(VISITS_DIR, f), "utf8").split("\n"))
-    .filter(Boolean)
-    .flatMap((u) => { try { return [new URL(u)]; } catch { return []; } });
-};
+const lines = (prefix: string, suffix: string): string[] => (fs.existsSync(VISITS_DIR) ? fs.readdirSync(VISITS_DIR).filter((f) => f.startsWith(prefix) && f.endsWith(suffix))
+    .flatMap((f) => fs.readFileSync(path.join(VISITS_DIR, f), "utf8").split("\n")).filter(Boolean) : []);
+
+const urlOf = (u: string): URL[] => { try { return [new URL(u)]; } catch { return []; } };
+
+/** A control's name without the run's data: IDs and numbers vary from row to row and run to run. */
+const shownName = (name: string) => name.replaceAll(/[\da-f]{8}-[\da-f-]{27}/gi, "<id>").replaceAll(/\d+/g, "#");
+
+interface Control { screen: string; role: string; name: string; used: boolean }
+
+/** The controls an app showed, per screen (FRAME for its sidebar and header), and whether a spec operated each. */
+function controlsOf(origin: string, all: Route[]): Control[] {
+  const found = new Map<string, Control>();
+  for (const line of lines("controls-", ".jsonl")) {
+    const parsed: unknown = JSON.parse(line);
+    const report = controlReport.safeParse(parsed);
+    if (!report.success) continue;
+    const url = urlOf(report.data.url)[0];
+    if (url?.origin !== origin) continue;
+    const route = all.find((r) => r.pattern.test(url.pathname));
+    if (!route) continue; // not one of the app's screens (the not-found page)
+    for (const c of report.data.items) {
+      const control = { screen: c.frame ? FRAME : route.path, role: c.role, name: shownName(c.name), used: report.data.kind === "used" };
+      if (control.name === "") continue; // a control without a name is an accessibility finding, not a control to count
+      const k = `${control.screen}\0${control.role}\0${control.name}`;
+      const known = found.get(k);
+      found.set(k, { ...control, used: control.used || (known?.used ?? false) });
+    }
+  }
+  return found.values().toArray().toSorted((a, b) => `${a.screen} ${a.role} ${a.name}`.localeCompare(`${b.screen} ${b.role} ${b.name}`));
+}
+
+const pct = (n: number, of: number) => `${String(n)}/${String(of)} (${String(of ? Math.round((1000 * n) / of) / 10 : 100)}%)`;
 
 export default function screenCoverage() {
-  const urls = visited();
-  const report = APPS.map((app) => {
+  const urls = lines("", ".txt").flatMap((u) => urlOf(u));
+  if (urls.length === 0) return; // a run that opened no page (--list, a filter that matched nothing)
+  const out = path.resolve(__dirname, "../test-results/e2e-coverage");
+  fs.mkdirSync(out, { recursive: true });
+  const screens = [], controls = [];
+  for (const app of APPS) {
     const origin = new URL(app.url).origin;
     const paths = new Set(urls.filter((u) => u.origin === origin).map((u) => u.pathname));
     const all = routes(app.id);
     const missed = all.filter((r) => [...paths].every((p) => !r.pattern.test(p))).map((r) => r.path);
-    return { app: app.id, screens: all.length, covered: all.length - missed.length, missed };
-  });
-  if (urls.length === 0) return; // a run that opened no page (--list, a filter that matched nothing)
-  for (const r of report) {
-    const pct = r.screens ? Math.round((1000 * r.covered) / r.screens) / 10 : 100;
-    const missed = r.missed.length > 0 ? ` not opened: ${r.missed.join(", ")}` : "";
-    process.stdout.write(`E2E screens ${r.app}: ${String(r.covered)}/${String(r.screens)} (${String(pct)}%)${missed}\n`);
+    screens.push({ app: app.id, screens: all.length, covered: all.length - missed.length, missed });
+    const shown = controlsOf(origin, all);
+    controls.push(...shown.map((c) => ({ app: app.id, ...c })));
+    const used = shown.filter((c) => c.used).length;
+    const notOpened = missed.length > 0 ? ` not opened: ${missed.join(", ")}` : "";
+    process.stdout.write(`E2E screens ${app.id}: ${pct(all.length - missed.length, all.length)}${notOpened}\n`);
+    process.stdout.write(`E2E controls ${app.id}: ${pct(used, shown.length)}\n`);
   }
-  fs.writeFileSync(path.resolve(__dirname, "../test-results/screen-coverage.json"), `${JSON.stringify(report, null, 2)}\n`);
+  fs.writeFileSync(path.join(out, "screens.json"), `${JSON.stringify(screens, null, 2)}\n`);
+  fs.writeFileSync(path.join(out, "controls.json"), `${JSON.stringify(controls, null, 2)}\n`);
 }
