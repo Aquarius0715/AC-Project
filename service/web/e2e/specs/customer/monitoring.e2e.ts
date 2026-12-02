@@ -1,9 +1,10 @@
-// The customer's monitoring (FR-C01, FR-C08, FR-C10, FR-C14, FR-X03): the overview counts the ACs as Running, Stopped
-// or Unknown — offline counts as unknown, never as running — and Running opens the running ACs, from which an owner
-// turns several off at once: the review lists each AC before anything is sent. The alerts keep the unresolved warnings
-// under Needs attention with their next step, and filter by severity in the URL. Contracts & payments show the contract's
-// units and invoices with a status filter in the URL. Nothing is sent, read or paid: the review is cancelled and no
-// alert is opened (opening one marks it read).
+// The customer's monitoring (FR-C01, FR-C08, FR-C10, FR-X03): the overview counts the ACs as Running, Stopped or
+// Unknown — offline counts as unknown, never as running — and Running opens the running ACs, from which an owner turns
+// several off at once: the review lists each AC before anything is sent. That part needs two running ACs, which the
+// seed does not have, so it skips there and group control (FR-C14) is not counted as tested. The alerts keep the
+// unresolved warnings under Needs attention with their next step, and filter by severity in the URL. Contracts &
+// payments show the contract's units and invoices with a status filter in the URL. Nothing is sent, read or paid: the
+// review is cancelled and no alert is opened (opening one marks it read).
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 

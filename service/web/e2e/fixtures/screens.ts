@@ -41,8 +41,24 @@ const lines = (prefix: string, suffix: string): string[] => (fs.existsSync(VISIT
 
 const urlOf = (u: string): URL[] => { try { return [new URL(u)]; } catch { return []; } };
 
-/** A control's name without the run's data: IDs and numbers vary from row to row and run to run. */
-const shownName = (name: string) => name.replaceAll(/[\da-f]{8}-[\da-f-]{27}/gi, "<id>").replaceAll(/\d+/g, "#");
+const escaped = (s: string) => s.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
+
+// The display texts that name something ({name}, {n}): the English keys of the dictionaries. A control named from one
+// ("Rename {name}") is one control, whichever row it belongs to. A key needs three letters of its own to count.
+const TEMPLATES = fs.readFileSync(path.resolve(__dirname, "../../shared/lib/i18n-ms.ts"), "utf8").matchAll(/^\s*"((?:[^"\\]|\\.)*\{\w+\}(?:[^"\\]|\\.)*)":/gm)
+  .map((m) => m[1] ?? "")
+  .map((key) => ({ key, literal: key.replaceAll(/\{\w+\}/g, "").replaceAll(/\W/g, "").length, pattern: new RegExp(`^${key.split(/\{\w+\}/).map((part) => escaped(part)).join(".+")}$`, "s") }))
+  .filter((t) => t.literal >= 3)
+  .toArray()
+  .toSorted((a, b) => b.literal - a.literal);
+
+// A control's name without the run's data: its text's key when it was made from one, otherwise the name with its IDs
+// and numbers left out, as they vary from row to row and run to run.
+const shownName = (name: string) => TEMPLATES.find((t) => t.pattern.test(name))?.key
+  ?? name.replaceAll(/[\da-f]{8}-[\da-f-]{27}/gi, "<id>").replaceAll(/\d+/g, "#");
+
+/** Only the English pages count: the language specs show the same controls again in Malay, Indonesian and Japanese. */
+const isEnglish = (lang: string) => lang === "" || lang.startsWith("en");
 
 interface Control { screen: string; role: string; name: string; used: boolean }
 
@@ -56,7 +72,7 @@ function controlsOf(origin: string, all: Route[]): Control[] {
     const url = urlOf(report.data.url)[0];
     if (url?.origin !== origin) continue;
     const route = all.find((r) => r.pattern.test(url.pathname));
-    if (!route) continue; // not one of the app's screens (the not-found page)
+    if (!route || !isEnglish(report.data.lang)) continue; // not one of the app's screens (the not-found page), or translated
     for (const c of report.data.items) {
       const control = { screen: c.frame ? FRAME : route.path, role: c.role, name: shownName(c.name), used: report.data.kind === "used" };
       if (control.name === "") continue; // a control without a name is an accessibility finding, not a control to count

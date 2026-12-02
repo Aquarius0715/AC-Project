@@ -27,7 +27,9 @@ test("the import preview marks the row of an unknown model and imports nothing",
   await dialog.getByRole("button", { name: "Validate" }).click();
 
   await expect(dialog).toContainText("Import units from CSV · 2 / 2 — preview");
-  await expect(dialog).toContainText("1 ready");
+  // the valid row has no install date or warranty end, which the preview warns about: it can still be imported
+  await expect(dialog).toContainText("0 ready");
+  await expect(dialog).toContainText("1 warning");
   await expect(dialog).toContainText("1 error");
   await expect(dialog.getByRole("button", { name: "Import 1 valid row" })).toBeEnabled();
   await expect(dialog.getByRole("button", { name: "Download error report" })).toBeEnabled();

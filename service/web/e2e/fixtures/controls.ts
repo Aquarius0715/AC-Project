@@ -12,6 +12,7 @@ const BINDING = "__e2eControls";
 export const controlReport = z.object({
   kind: z.enum(["seen", "used"]),
   url: z.string(),
+  lang: z.string(),
   items: z.array(z.object({ role: z.string(), name: z.string(), frame: z.boolean() })).max(2000),
 });
 
@@ -32,7 +33,7 @@ function reportControls(binding: string) {
     const call: unknown = Reflect.get(globalThis, binding);
     // eslint-disable-next-line unicorn/consistent-function-scoping -- addInitScript sends this function as text: its helpers live inside it
     const callable = (c: unknown): c is (report: unknown) => Promise<void> => typeof c === "function"; // Playwright's binding
-    if (callable(call)) void call({ kind, items, url: location.href }).catch(() => { /* the page went away */ });
+    if (callable(call)) void call({ kind, items, lang: document.documentElement.lang, url: location.href }).catch(() => { /* the page went away */ });
   };
   const SELECTOR = [
     "button", "a[href]", "input:not([type=hidden])", "select", "textarea", "summary",
