@@ -11658,3 +11658,17 @@ UI/UX loop UX-112 (criteria 2, 1). hq-operator at 1920×1080 opens Contracts ›
 4. **Texts.** The note in ms, ja and id.
 5. **Tests.** `contracts.test.tsx`: the note and the contract's unit only, for a read-only contract.
 
+## IR927 The iOS checks no longer fail at random — 2026-12-02
+
+During the UI/UX loop, `sh scripts/check.sh` failed in its ios job in 5 of 15 rounds, each time in code the round had not touched, and passed on a rerun (about 12 minutes each). There were two causes.
+
+1. **Coverage.** ACKit's `RestRequest.swift` lines 142–143 (the nested-object case of `flatten`) at times read as missed, although one ACKitTests test (`period`) always reaches them. Per bundle, the raw profile showed that region counted once, in ACKitTests only.
+   - Swift Testing runs a bundle's tests in parallel threads unless `--no-parallel` is given explicitly. The `swift test` default of no parallelism applies to XCTest only.
+   - Coverage counters are not atomic, so a lost increment of a busy counter (the function's entry) can bring a region derived from it to 0.
+   - `service/ios/scripts/coverage.sh` now runs `swift test --enable-code-coverage --no-parallel`. The log shows the tests one after another, and the run still takes about 8 s.
+2. **UI tests.** `testHomeOrAwayIsReportedOnceSwitchedOn` failed with "Failed to tap 'Settings' Button: No matches found". The test tapped the tab bar right after signing in, before the tab bar was drawn.
+   - `openTab(_:in:)` in `UITestsShared/Audit.swift` waits up to 15 s for the tab, then taps it.
+   - All seven tab taps in the Customer and Technician UI tests use it.
+   - `wait(for:label:)`, which waits for a stub's outcome on screen (`testThePowerIsSentWithOneTap` once ran out of it), now waits up to 30 s instead of 15. A passing test waits no longer than before.
+3. **Check.** `sh service/ios/scripts/check.sh`: SwiftLint and swift-format 0, unit tests at 100 % of the hand-written lines and functions, and both apps' UI tests pass.
+

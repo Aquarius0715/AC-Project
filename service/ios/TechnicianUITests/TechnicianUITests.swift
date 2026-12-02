@@ -295,7 +295,7 @@ final class TechnicianUITests: XCTestCase {
     func testADeviceIsCheckedCalibratedUpdatedAndAnswered() throws {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
-        app.tabBars.buttons["Devices"].firstMatch.tap()
+        openTab("Devices", in: app)
         let row = app.buttons["device.d1"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         // the chosen filter is told to VoiceOver, not only by its style (the web's aria-pressed)
@@ -364,7 +364,7 @@ final class TechnicianUITests: XCTestCase {
     func testNotificationsHaveTheirTab() throws {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
-        app.tabBars.buttons["Notifications"].firstMatch.tap()
+        openTab("Notifications", in: app)
         XCTAssertTrue(app.buttons["notification.n1"].waitForExistence(timeout: 5))
         try app.audit()
     }
