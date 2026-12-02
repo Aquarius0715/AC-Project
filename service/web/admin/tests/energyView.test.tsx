@@ -54,7 +54,7 @@ function bareLive(over: Partial<Live> = {}): Live {
     baselines, ...over,
   };
 }
-const liveOf = (over: Partial<Live> = {}): Live => bareLive({ analysis: { unitIds: ["u-1"], from: "2026-09-14T00:00", to: "2026-09-14T09:00", baselineId: "b-11112222", summary: summaryView(summary()) }, ...over });
+const liveOf = (over: Partial<Live> = {}): Live => bareLive({ analysis: { top: [], unitIds: ["u-1"], from: "2026-09-14T00:00", to: "2026-09-14T09:00", baselineId: "b-11112222", summary: summaryView(summary()) }, ...over });
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
 const flush = () => act(() => new Promise<void>((r) => { setTimeout(r, 0); }));
 
@@ -97,16 +97,24 @@ describe("the energy analysis in API mode", () => {
     expect(screen.getByText("comparable with the baseline")).toBeDefined();
     expect(screen.getByText(/^Increase/, { selector: "div.text-xl" }).className).toContain("text-crit");
     expect(screen.getByText("the selected baseline version")).toBeDefined();
-    rerender(<EnergyView live={liveOf({ analysis: { unitIds: ["u-1"], from: "a", to: "b", baselineId: "b-11112222", summary: summaryView(summary({ totals: { ...summary().totals, kWh: 80, savedKWh: 20, deltaKWh: -20, savingPercentage: 20 } })) } })} />);
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: "b-11112222", summary: summaryView(summary({ totals: { ...summary().totals, kWh: 80, savedKWh: 20, deltaKWh: -20, savingPercentage: 20 } })) } })} />);
     expect(screen.getByText(/^Reduction/, { selector: "div.text-xl" }).className).toContain("text-ok"); // a saving
-    rerender(<EnergyView live={liveOf({ analysis: { unitIds: ["u-1"], from: "a", to: "b", baselineId: "b-11112222", summary: summaryView(summary({ totals: { ...summary().totals, savedKWh: null, deltaKWh: null, savingPercentage: null } })) } })} />);
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: "b-11112222", summary: summaryView(summary({ totals: { ...summary().totals, savedKWh: null, deltaKWh: null, savingPercentage: null } })) } })} />);
     expect(screen.getByText("No difference can be calculated — see the quality warnings.")).toBeDefined();
-    rerender(<EnergyView live={liveOf({ analysis: { unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null, totals: { ...summary().totals, savedKWh: null } })) } })} />);
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null, totals: { ...summary().totals, savedKWh: null } })) } })} />);
     expect(screen.getByText("Choose a baseline to compare.")).toBeDefined();
     expect(screen.getAllByText("none selected").length).toBeGreaterThan(0);
-    rerender(<EnergyView live={liveOf({ analysis: { unitIds: [], from: "a", to: "b", baselineId: null, summary: null } })} />);
+    // the scope's highest users, each opening its unit (IR918); one AC alone is no ranking
+    const top = [{ unitId: "u-9", name: "Mock · cooling, on · Demo Customer A", kWh: 12.34, share: 0.6, coverage: 0.5 }, { unitId: "u-8", name: "Lobby AC · Demo Customer A", kWh: 8.2, share: 0.4, coverage: 1 }];
+    rerender(<EnergyView live={liveOf({ analysis: { top, unitIds: ["u-8", "u-9"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null })) } })} />);
+    const ranking = screen.getByText("Highest use in this period").closest("[data-slot='card']");
+    expect(ranking?.textContent).toContain("Mock · cooling, on · Demo Customer A12.3 kWh60%50%");
+    expect(screen.getAllByRole("link", { name: /Open unit/ }).map((l) => l.getAttribute("href"))).toStrictEqual(["/admin/units?unitId=u-9", "/admin/units?unitId=u-8"]);
+    rerender(<EnergyView live={liveOf({ analysis: { top: top.slice(0, 1), unitIds: ["u-9"], from: "a", to: "b", baselineId: null, summary: summaryView(summary({ baselineRef: null, baselineSnapshot: null })) } })} />);
+    expect(screen.queryByText("Highest use in this period")).toBeNull();
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: [], from: "a", to: "b", baselineId: null, summary: null } })} />);
     expect(screen.getByText("Choose at least one unit.")).toBeDefined();
-    rerender(<EnergyView live={liveOf({ analysis: { unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: null, error: "The period is too long" } })} />);
+    rerender(<EnergyView live={liveOf({ analysis: { top: [], unitIds: ["u-1"], from: "a", to: "b", baselineId: null, summary: null, error: "The period is too long" } })} />);
     expect(screen.getByText("The period is too long")).toBeDefined();
     rerender(<EnergyView live={bareLive()} />);
     expect(screen.queryByText("Scope")).toBeNull(); // nothing for the analysis tab without its data

@@ -5,6 +5,8 @@
 // display language; the analysis and baseline periods are Kuala Lumpur business time and say so (IR296). The Phase 1A
 // demo keeps the fixture baselines.
 import { connection } from "next/server";
+import { orNull } from "@ac/web/lib/promises";
+import { topUsers } from "@ac/web/lib/clientEnergy";
 import { coreAll, apiMode, coreDisplay, coreNow, coreOp, CoreError, corePermissions, coreAllPage } from "@ac/web/lib/dal";
 import { actionMessage } from "@ac/web/lib/actionMessage";
 import type { ApiCustomer, ApiProperty } from "@ac/web/lib/billing";
@@ -79,7 +81,14 @@ async function AdminEnergyPageContent({ searchParams }: Readonly<PageProps<"/adm
     const from = fromQ ? klInstant(fromQ) : baseline?.period.from ?? klInstant(`${today}T00:00`);
     const to = toQ ? klInstant(toQ) : baseline?.period.to ?? minute(now).toISOString();
     const { summary, error } = unitIds.length > 0 ? await summaryOf({ from, to, unitIds, ...(baseline && { baselineId: baseline.id }) }, i.t) : { summary: null };
-    live.analysis = { from: klLocal(from), to: klLocal(to), baselineId: baseline?.id ?? null, summary: summary ? summaryView(summary, i) : null, unitIds, error };
+    // which ACs used the most (IR918): one summary per AC of the scope, as the customer app ranks its own (IR803); an AC
+    // whose summary fails is only left out of the ranking
+    const ranked = summary && unitIds.length > 1 ? await Promise.all(unitIds.map(async (id) => {
+      const s = await orNull(coreOp<ApiEnergySummary>("energy.summary", { from, to, unitIds: [id] }));
+      const u = units.items.find((x) => x.id === id);
+      return { unitId: id, name: u ? `${u.displayName} · ${customerOf(u)}` : id, kWh: s?.totals.kWh ?? null, coverage: s?.coverage ?? null };
+    })) : [];
+    live.analysis = { from: klLocal(from), to: klLocal(to), baselineId: baseline?.id ?? null, summary: summary ? summaryView(summary, i) : null, top: topUsers(ranked), unitIds, error };
   } else {
     const filters = {
       ...(scope.customerId && { customerId: scope.customerId }), ...(scope.propertyId && { propertyId: scope.propertyId }), ...(scope.unitId && { unitId: scope.unitId }),

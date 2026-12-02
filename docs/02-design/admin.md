@@ -560,7 +560,7 @@ Scope: FR-A13 / Main display pattern: **UI-ANALYSIS / UI-FORM**. Service boundar
 
 **Steps**
 
-1. Set baseline targets, period, and method. Check comparison conditions. Show differences from actual results, with detailed quality and evidence.
+1. Set baseline targets, period, and method. Check comparison conditions. Show differences from actual results, with detailed quality and evidence. Under the totals, "Highest use in this period" ranks the scope's ACs by measured energy (one `energy.summary` per AC, the top 5, with the share of what was measured and the data coverage), each opening its unit under its customer; shown with two ACs or more (IR918).
 2. Apply these business rules to reads and actions. Keep baseline with unit set, boundary, period conditions, and model version. Do not label results adjusted when weather or other adjustment models do not exist. Do not clamp negative reductions (increases) to 0.
 3. Saving a baseline creates a new version. Do not later change baseline versions referenced by existing MRV reports.
 4. Queries to update: `baselines / energy / audit`。

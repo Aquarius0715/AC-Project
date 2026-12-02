@@ -11580,3 +11580,12 @@ UI/UX loop UX-103 (criteria 1, 4, 10). Continued from UX-101 (IR915) and UX-102.
 2. **Texts.** In ms, ja and id.
 3. **Tests.** `customerMaintenanceLines.test.ts`: a past visit, the same time on a completed job, a time still ahead.
 
+## IR918 HQ's Energy analysis ranks the ACs of its scope (UX-104) — 2026-12-02
+
+UI/UX loop UX-104 (criteria 12, 6, 15). hq-operator at 1920×1080 reviews today's use across all customers: 207.3 kWh for 26 ACs, coverage 46.8%. The page gave totals, cost and conditions, but not which AC used the most. A review had to start from guesses or another app. The customer app has ranked a customer's own ACs since IR803.
+
+1. **Ranking.** With two ACs or more in the scope and a summary shown, the page reads one `energy.summary` per AC for the same period. "Highest use in this period" lists the top 5 by measured energy: AC · customer, energy, share of what was measured, data coverage (below 80 % in the warning colour). An AC without measured energy, or whose summary fails, is left out (`topUsers`, as in the customer app). Each row's "Open unit" goes to `/admin/units?unitId=`, which opens the unit under its customer (IR320).
+2. **Data and access.** The same operation and permission as the page's totals (energy.read, asset.read). No new data is shown. The page loaded in about 1 s with 26 ACs in the dev stack.
+3. **Texts.** The card's sub-line in ms, ja and id. The other texts were translated for the customer app already.
+4. **Tests.** `energyView.test.tsx`: the ranking's rows and links, and no ranking for a single AC.
+
