@@ -1183,6 +1183,7 @@ export const ms: Record<string, string> = {
   "{n} ACs turned off — they have left the Running list": "{n} AC dimatikan — ia telah keluar dari senarai Berjalan",
   "No AC is running any more.": "Tiada AC yang masih berjalan.",
   "Highest use in this period": "Penggunaan tertinggi dalam tempoh ini",
+  "The ACs in this scope, by measured energy — start a review with the top ones": "AC dalam skop ini, mengikut tenaga yang diukur — mulakan semakan dengan yang teratas",
   "All your ACs, by measured energy — start a review with the top ones": "Semua AC anda, mengikut tenaga yang diukur — mulakan semakan dengan yang teratas",
   "Share of measured": "Bahagian yang diukur",
   "Show": "Tunjuk",

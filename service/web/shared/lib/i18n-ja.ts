@@ -1141,6 +1141,7 @@ export const ja: Record<string, string> = {
   "{n} ACs turned off — they have left the Running list": "{n} 台のエアコンを停止しました — 稼働中の一覧から外れました",
   "No AC is running any more.": "稼働中のエアコンはもうありません。",
   "Highest use in this period": "この期間の使用量が多いエアコン",
+  "The ACs in this scope, by measured energy — start a review with the top ones": "この範囲のエアコンを測定した使用量の順に表示しています。上位から見直してください",
   "All your ACs, by measured energy — start a review with the top ones": "すべてのエアコンを測定された電力量順に表示 — 上位から見直しを始めましょう",
   "Share of measured": "測定分に占める割合",
   "Show": "表示",

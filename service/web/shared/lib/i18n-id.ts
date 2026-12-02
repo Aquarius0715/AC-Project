@@ -1141,6 +1141,7 @@ export const id: Record<string, string> = {
   "{n} ACs turned off — they have left the Running list": "{n} AC dimatikan — sudah keluar dari daftar Berjalan",
   "No AC is running any more.": "Tidak ada AC yang masih berjalan.",
   "Highest use in this period": "Penggunaan tertinggi dalam periode ini",
+  "The ACs in this scope, by measured energy — start a review with the top ones": "AC dalam cakupan ini, menurut energi yang diukur — mulai tinjauan dari yang teratas",
   "All your ACs, by measured energy — start a review with the top ones": "Semua AC Anda, menurut energi terukur — mulai tinjauan dari yang teratas",
   "Share of measured": "Porsi dari yang terukur",
   "Show": "Tampilkan",

@@ -4,7 +4,7 @@ const DEMO_FIXED = "demo_fixed";
 import { anySet } from "@ac/web/lib/filters";
 import { byName } from "@ac/web/lib/text";
 import { useId, useState } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, EmptyState, Field, Input, ListRow, Page, Select, SummaryList, Tabs, Textarea } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, DataTable, EmptyState, Field, Input, ListRow, Page, Select, SummaryList, Tabs, Textarea, TextLink } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -15,12 +15,14 @@ import { DeleteDialog } from "@ac/web/components/DeleteDialog";
 import { keysOf } from "@ac/web/lib/keysOf";
 import { Icon } from "@ac/web/components/Icon";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
+import { coveragePct, one } from "@ac/web/lib/energy";
+import type { UseRow } from "@ac/web/lib/clientEnergy";
 
 interface UnitOption { id: string; label: string; customerId: string; propertyId: string }
 export interface EnergyLive {
   tab: "analysis" | "baselines"; canWrite: boolean; scope: { customerId?: string; propertyId?: string; unitId?: string };
   customers: { id: string; name: string }[]; properties: { id: string; name: string; customerId: string }[]; units: UnitOption[]; baselines: BaselineRow[];
-  analysis?: { unitIds: string[]; from: string; to: string; baselineId: string | null; summary: SummaryView | null; error?: string };
+  analysis?: { unitIds: string[]; from: string; to: string; baselineId: string | null; summary: SummaryView | null; error?: string; top: UseRow[] };
   list?: { rows: BaselineRow[]; from: string; to: string; selectedId: string | null };
 }
 
@@ -83,6 +85,7 @@ function Analysis({ live, a }: Readonly<{ live: EnergyLive; a: NonNullable<Energ
             {kpi(t("Difference"), s.difference, t("{percent} · not adjusted", { percent: s.percent }), differenceTone(s.comparable, s.increase))}
             {kpi(t("Emissions"), s.emissions, t("{saved} · demo factor", { saved: s.savedEmissions }))}
           </div>
+          <TopUsers top={a.top} />
           <div className="split">
             <Card title={t("Cost")}>
               <SummaryList items={[[t("Actual cost"), s.cost], [t("Saved cost"), s.savedCost]]} />
@@ -174,3 +177,23 @@ function Baselines({ live, l }: Readonly<{ live: EnergyLive; l: NonNullable<Ener
     </>
   );
 }
+
+/** The ACs of the scope that used the most in the period (IR918): where a review starts. Each opens its unit under its
+customer (`/admin/units?unitId=` finds the customer). Shown with two ACs or more. */
+function TopUsers({ top }: Readonly<{ top: UseRow[] }>) {
+  const t = useT();
+  if (top.length < 2) return null;
+  return (
+    <Card title={t("Highest use in this period")} sub={t("The ACs in this scope, by measured energy — start a review with the top ones")}>
+      <DataTable<UseRow> rowKey={(r) => r.unitId} rows={top} cols={[
+        { key: "n", label: t("AC"), render: (r) => <b>{r.name}</b> },
+        { key: "k", label: t("Energy"), render: (r) => `${one(r.kWh)} kWh` },
+        { key: "s", label: t("Share of measured"), render: (r) => `${String(Math.round(r.share * 100))}%` },
+        { key: "c", label: t("Data coverage"), render: (r) => <span className={r.coverage !== null && r.coverage < 0.8 ? "text-warn" : undefined}>{r.coverage === null ? "—" : `${coveragePct(r.coverage, 0)}%`}</span> },
+        { key: "a", label: "", render: (r) => <TextLink href={`/admin/units?unitId=${r.unitId}`} className="text-xs">{t("Open unit")} <Icon name="arrowRight" /></TextLink> },
+      ]} />
+      <p className="mt-2 text-[11px] text-muted-foreground">{t("Low coverage means missing readings: that AC may have used more than shown.")}</p>
+    </Card>
+  );
+}
+
