@@ -11785,9 +11785,26 @@ E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was
 
 ## IR935 Security and quality findings of 2026-12-03: CodeQL ReDoS and minimatch 11.0.8 — 2026-12-03
 
-The repository's Security tab had five open alerts. The user asked to resolve them and merge.
+The repository's Security tab had five open alerts, and govulncheck found one more. The user asked to resolve them and merge.
 
 1. **CodeQL `py/redos` (#3–#6), `scripts/test_checklist.py`.** Three patterns that read test titles let a backslash match two branches of a repeated group: `(?:\\.|(?!\2).)*` in `TITLE` and `DESCRIBE`, and `(?:\\.|[^"])*` in `SWIFT_TEST`. A title made of many backslashes then took exponential time. The plain branch now excludes the backslash (`(?!\2)[^\\]`, `[^"\\]`), so each character has one way to match.
    - The checklist parses the same 147 E2E and iOS tests as before (the lists compared equal), and a title of 5,000 backslashes is read in under a millisecond.
 2. **Dependabot #7 (GHSA-c859-jr93-m5j4), minimatch.** `minimatch.escape()` left some magic characters unescaped up to 11.0.7. The development tools' override (IR928) now reads `"minimatch@^10": "11.0.8"`, and `npm install` moves the five copies to 11.0.8; the lockfile changes only minimatch. The three copies of 3.1.5 that other tools take are outside the advisory's range. The apps do not use `escape()`.
+3. **govulncheck GO-2026-6859, the Go standard library.** An HTTP/1 server can crash on a race between `MaxBytesReader` and a header (net/http), fixed in Go 1.26.11. `make vuln` found it reached from the gateway's and the services' servers. The module's toolchain (`go.mod`) and the three Go Dockerfiles (`GO_VERSION`) move from 1.26.10 to 1.26.11, and `make vuln` then finds nothing.
+
+## IR936 Security tests in the test checklist, one page per tool — 2026-12-03
+
+The user asked to put the security tests in the test checklist, static ones first, with a page for each test.
+
+1. **Pages.** `scripts/test_checklist.py` writes nine sheets, `sheets/12-security-codeql.csv` to `20-security-secrets.csv`. Each has one row per thing checked:
+   - CodeQL: one row per language of the default set-up (GitHub Actions, C/C++, Go, JavaScript/TypeScript, Python, Swift).
+   - gosec (part of golangci-lint), ESLint security (one row per lint job: six workspaces and e2e), zizmor, hadolint.
+   - Dependabot: npm, Go modules, GitHub Actions.
+   - govulncheck; npm audit of the shipped dependencies and of all of them; secret scanning and push protection.
+   - The summary has one row per page.
+2. **Results.**
+   - `fetch` reads main's open alerts and CodeQL's last analysis per language from the GitHub API (`.test-checklist/ci/security.json`). No open alert is 実施済み; one or more is 不合格, with the count in 根拠.
+   - gosec, ESLint security, zizmor and hadolint take the result of main's CI job that runs them.
+   - `run --only security` runs `make vuln` and `npm audit --json` (with and without `--omit=dev`), which need the network; 根拠 names what they found.
+3. govulncheck moves from the 静的チェック page, where no run filled it, to its own page.
 

@@ -2,7 +2,7 @@ module github.com/pradita/ac-project/service/api
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.26.11
 
 require (
 	github.com/MicahParks/keyfunc/v3 v3.9.2

@@ -5,10 +5,12 @@
                                              .test-checklist/local/: Go (unit, integration, split services; needs the
                                              compose postgres, with the dev-stack APIs stopped), Vitest per workspace,
                                              the iOS package's unit tests and coverage (needs Xcode); --only go web ios
+  python3 scripts/test_checklist.py run --only security   runs govulncheck and npm audit into .test-checklist/local/
   python3 scripts/test_checklist.py fetch    reads what CI ran into .test-checklist/ci/ with gh: the latest finished CI
                                              run on main (job results), the latest nightly E2E log (or --e2e-run ID, a
                                              run of a branch), the latest nightly iOS UI run that ran the UI tests (job
-                                             results, the result bundle of a failed job)
+                                             results, the result bundle of a failed job), and the repository's open
+                                             security alerts on main (CodeQL, Dependabot, secret scanning)
   python3 scripts/test_checklist.py build    (the default) writes the CSVs from the repository and those results
   python3 scripts/test_checklist.py build --merge a.csv b.csv   also takes 担当者 and 備考 (and a hand-written 結果 and
                                              実施日 where no run says anything) from CSVs exported from the shared Sheet
@@ -137,9 +139,27 @@ def run_ios(dest: Path) -> None:
     sh(["sh", "scripts/coverage.sh"], IOS, out=dest / "ios-coverage.txt")
 
 
+def run_security(dest: Path) -> None:
+    """The dependency checks that need the network: govulncheck (what the Go code reaches) and npm audit (the web apps'
+    dependencies, the shipped ones and all)."""
+    found: dict[str, dict[str, object]] = {}
+    code = sh(["make", "vuln"], API, out=dest / "govulncheck.txt")
+    ids = re.findall(r"^Vulnerability #\d+: (\S+)", read(dest / "govulncheck.txt"), re.M)
+    found["govulncheck"] = {"ok": code == 0, "detail": "既知の脆弱性に届くコードなし" if code == 0 else
+                            f"{len(ids)} 件 ({', '.join(ids)})" if ids else f"終了コード {code} (govulncheck.txt)"}
+    for name, extra in (("npm-audit-prod", ["--omit=dev"]), ("npm-audit-all", [])):
+        out = dest / f"{name}.json"
+        sh(["npm", "audit", "--json", *extra], WEB, out=out)
+        counts = json.loads(read(out)).get("metadata", {}).get("vulnerabilities", {})
+        total = sum(v for k, v in counts.items() if k != "total" and isinstance(v, int))
+        found[name] = {"ok": total == 0, "detail": "脆弱性 0 件" if total == 0 else
+                       "・".join(f"{k} {v}" for k, v in counts.items() if k != "total" and v)}
+    (dest / "security.json").write_text(json.dumps(found, indent=2, ensure_ascii=False))
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     LOCAL.mkdir(parents=True, exist_ok=True)
-    parts = args.only or ["go", "web", "ios"]
+    parts = args.only or ["go", "web", "ios", "security"]
     if "ios" in parts and (shutil.which("xcodebuild") is None or sh(["xcodebuild", "-version"]) != 0):
         print("skipped the iOS tests: no Xcode on this machine", file=sys.stderr)
         parts.remove("ios")
@@ -150,7 +170,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     dirty = bool(capture(["git", "status", "--porcelain"]).strip())
     for part in parts:
         started = datetime.now().astimezone().isoformat(timespec="seconds")
-        {"go": run_go, "web": run_web, "ios": run_ios}[part](LOCAL)
+        {"go": run_go, "web": run_web, "ios": run_ios, "security": run_security}[part](LOCAL)
         meta[part] = {"time": started, "head": head, "branch": branch, "dirty": dirty}
         meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False))
     print(f"local results in {rel(LOCAL)}: run `python3 scripts/test_checklist.py build`", file=sys.stderr)
@@ -169,6 +189,32 @@ def gh_json(*args: str) -> object:
 def ui_part(job_name: str) -> str:
     """The artifact suffix of an iOS UI job: customer, technician-1, technician-2."""
     return "customer" if "Customer" in job_name else "technician-" + job_name.rsplit(" ", 1)[-1].split("/")[0]
+
+
+REPO = "repos/{owner}/{repo}"
+
+
+def fetch_security() -> None:
+    """The open alerts of main and when CodeQL last analysed each language there (IR936)."""
+    alerts = gh_json("api", "--paginate", "--slurp", f"{REPO}/code-scanning/alerts?state=open&ref=refs/heads/main&per_page=100")
+    analyses = gh_json("api", f"{REPO}/code-scanning/analyses?ref=refs/heads/main&per_page=100")
+    codeql: dict[str, dict[str, object]] = {}
+    for a in analyses:
+        lang = a["category"].removeprefix("/language:")
+        codeql.setdefault(lang, {"analysed": a["created_at"], "open": 0})
+    for a in (x for page in alerts for x in page):
+        lang = a["most_recent_instance"]["category"].removeprefix("/language:")
+        codeql.setdefault(lang, {"analysed": "", "open": 0})["open"] += 1
+    dependabot: dict[str, int] = {}
+    for a in (x for page in gh_json("api", "--paginate", "--slurp", f"{REPO}/dependabot/alerts?state=open&per_page=100") for x in page):
+        eco = a["dependency"]["package"]["ecosystem"]
+        dependabot[eco] = dependabot.get(eco, 0) + 1
+    secrets = sum(len(page) for page in gh_json("api", "--paginate", "--slurp", f"{REPO}/secret-scanning/alerts?state=open&per_page=100"))
+    analysis = gh_json("api", REPO)["security_and_analysis"]
+    (CI / "security.json").write_text(json.dumps({
+        "time": datetime.now().astimezone().isoformat(timespec="seconds"), "codeql": codeql, "dependabot": dependabot,
+        "secrets": secrets, "push_protection": analysis["secret_scanning_push_protection"]["status"] == "enabled",
+    }, indent=2))
 
 
 def cmd_fetch(args: argparse.Namespace) -> int:
@@ -190,6 +236,8 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         sh(["gh", "run", "download", str(e2e["databaseId"]), "-n", "e2e-coverage", "-D", str(CI / "e2e-coverage")])
     else:
         print("no nightly E2E run in the last 10 passed or failed (all cancelled?)", file=sys.stderr)
+
+    fetch_security()
 
     for old in CI.glob("ios-ui*.json"):
         old.unlink()
@@ -359,12 +407,57 @@ STATIC = [  # (対象, the check, the CI job that runs it, the command)
     ("インフラ", "IoT 負荷の合否判定 (unittest)", OTHER_LINT, "python3 -m unittest deploy/load/test_iot_check.py"),
     ("インフラ", "サインインテーマの言語 (unittest)", OTHER_LINT, "python3 -m unittest docker/keycloak/test_themes.py"),
     ("インフラ", "keep-prs-current (unittest)", OTHER_LINT, "python3 .github/scripts/test_keep_prs_current.py"),
-    ("Go", "govulncheck (依存の既知の脆弱性)", "", "make vuln (service/api)"),
 ]
 
 
 def static_cases() -> list[Case]:
     return [Case("静的チェック", target, check, command, job) for target, check, job, command in STATIC]
+
+
+CODEQL_LANGUAGES = {"actions": "GitHub Actions", "c-cpp": "C/C++ (ファームウェア)", "go": "Go", "javascript-typescript": "JavaScript/TypeScript",
+                    "python": "Python", "swift": "Swift"}
+DEPENDABOT = {"npm": ("npm (service/web)", "service/web/package-lock.json"), "go": ("Go モジュール (service/api)", "service/api/go.mod"),
+              "actions": ("GitHub Actions", ".github/workflows")}
+# one sheet per security tool (IR936): (sheet, file, ID prefix, 実行コマンド, 実行タイミング), then its checks
+SECURITY_SHEETS = [
+    ("セキュリティ CodeQL", "12-security-codeql.csv", "CQL", "GitHub のコードスキャン (CodeQL 既定の設定)", "push と PR ごと (GitHub)"),
+    ("セキュリティ gosec", "13-security-gosec.csv", "GOSEC", "make lint (service/api、golangci-lint の一部)", "PR ごと (CI)・コミット前"),
+    ("セキュリティ ESLint security", "14-security-eslint.csv", "ESEC", "npm run lint (service/web、eslint.base.mjs)", "PR ごと (CI)・コミット前"),
+    ("セキュリティ zizmor", "15-security-zizmor.csv", "ZIZ", "zizmor --offline .github/workflows", "PR ごと (CI)・コミット前"),
+    ("セキュリティ hadolint", "16-security-hadolint.csv", "HADO", "hadolint (全 Dockerfile)", "PR ごと (CI)・コミット前"),
+    ("セキュリティ Dependabot", "17-security-dependabot.csv", "DEPB", "python3 scripts/test_checklist.py fetch", "アラートは随時 (GitHub)"),
+    ("セキュリティ govulncheck", "18-security-govulncheck.csv", "GOVC", "python3 scripts/test_checklist.py run --only security",
+     "チェックシート更新時"),
+    ("セキュリティ npm audit", "19-security-npm-audit.csv", "NPMA", "python3 scripts/test_checklist.py run --only security",
+     "チェックシート更新時"),
+    ("セキュリティ secret scanning", "20-security-secrets.csv", "SECR", "python3 scripts/test_checklist.py fetch", "push ごと (GitHub)"),
+]
+SECURITY_CHECKS = [  # (sheet, 対象, テスト名, ファイル: where it runs, match: what the result is read from)
+    *[("セキュリティ CodeQL", label, "main の未解決アラート 0 件", f"CodeQL {lang}", f"codeql:{lang}")
+      for lang, label in CODEQL_LANGUAGES.items()],
+    ("セキュリティ gosec", "Go (service/api)", "gosec の指摘 0 件", "service/api/.golangci.yml", f"ci:{GO_LINT}"),
+    *[("セキュリティ ESLint security", f"Web {ws}", "eslint-plugin-security の指摘 0 件", f"service/web/{ws}", f"ci:Web lint ({ws})")
+      for ws in [*WEB_WORKSPACES, "e2e"]],
+    ("セキュリティ zizmor", "ワークフロー (.github/workflows)", "zizmor の指摘 0 件", ".github/workflows", f"ci:{OTHER_LINT}"),
+    ("セキュリティ hadolint", "Dockerfile (全部)", "hadolint の指摘 0 件", "Dockerfile", f"ci:{OTHER_LINT}"),
+    *[("セキュリティ Dependabot", label, "未解決アラート 0 件", manifest, f"dependabot:{eco}") for eco, (label, manifest) in DEPENDABOT.items()],
+    ("セキュリティ govulncheck", "Go モジュール (service/api)", "既知の脆弱性に届くコード 0 件 (依存と標準ライブラリ)", "service/api/go.mod",
+     "local:govulncheck"),
+    ("セキュリティ npm audit", "npm (service/web) 出荷する依存", "脆弱性 0 件 (npm audit --omit=dev)", "service/web/package-lock.json",
+     "local:npm-audit-prod"),
+    ("セキュリティ npm audit", "npm (service/web) 開発用を含む全依存", "脆弱性 0 件 (npm audit)", "service/web/package-lock.json",
+     "local:npm-audit-all"),
+    ("セキュリティ secret scanning", "リポジトリ", "未解決アラート 0 件", "GitHub の secret scanning", "secrets"),
+    ("セキュリティ secret scanning", "リポジトリ", "プッシュ保護が有効 (秘密情報を含む push を拒否する)", "GitHub の push protection",
+     "push-protection"),
+]
+
+
+def security_cases() -> dict[str, list[Case]]:
+    sheets: dict[str, list[Case]] = {sheet: [] for sheet, *_ in SECURITY_SHEETS}
+    for sheet, target, name, where, match in SECURITY_CHECKS:
+        sheets[sheet].append(Case(sheet, target, name, where, match))
+    return sheets
 
 
 # -------------------------------------------------------------------------------------------------------- the results
@@ -539,6 +632,34 @@ def apply_static(cases: list[Case], ev: Evidence) -> None:
         conclusion = ev.jobs.get(c.match)
         if conclusion in ("success", "failure"):
             c.result = Result(PASS if conclusion == "success" else FAIL, *ev.ci_source())
+
+
+def apply_security(cases: list[Case], ev: Evidence) -> None:
+    remote = json.loads(read(CI / "security.json")) if (CI / "security.json").exists() else None
+    local_path = LOCAL / "security.json"
+    local = json.loads(read(local_path)) if local_path.exists() else {}
+    src = ev.local_source("security")
+    for c in cases:
+        kind, _, what = c.match.partition(":")
+        if kind == "ci":
+            jobs = [v for k, v in ev.jobs.items() if k == what or k.startswith(what + " (")]
+            if jobs and all(v in ("success", "failure") for v in jobs):
+                c.result = Result(PASS if all(v == "success" for v in jobs) else FAIL, *ev.ci_source())
+        elif kind == "local" and src and what in local:
+            c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
+        elif remote:
+            when = day(remote["time"])
+            if kind == "codeql" and what in remote["codeql"]:
+                n = remote["codeql"][what]["open"]
+                c.result = Result(PASS if n == 0 else FAIL, when, f"GitHub API: 未解決 {n} 件 (最終解析 {day(remote['codeql'][what]['analysed'])})"
+                                  if remote["codeql"][what]["analysed"] else f"GitHub API: 未解決 {n} 件")
+            elif kind == "dependabot":
+                n = remote["dependabot"].get(what, 0)
+                c.result = Result(PASS if n == 0 else FAIL, when, f"GitHub API: 未解決 {n} 件")
+            elif kind == "secrets":
+                c.result = Result(PASS if remote["secrets"] == 0 else FAIL, when, f"GitHub API: 未解決 {remote['secrets']} 件")
+            elif kind == "push-protection":
+                c.result = Result(PASS if remote["push_protection"] else FAIL, when, "GitHub API: " + ("有効" if remote["push_protection"] else "無効"))
 
 
 # ------------------------------------------------------------------------------------------------------- the coverage
@@ -728,6 +849,7 @@ SHEETS = [  # file, sheet (区分), ID prefix, 実行コマンド, 実行タイ�
     ("07-ios-ui.csv", "iOS UI", "IUI", "sh service/ios/scripts/check.sh ui <アプリ>App", "毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動"),
     ("08-load.csv", "負荷テスト", "LOAD", "Actions の load.yml を scenario を選んで手動起動", "手動 (依頼があったとき)"),
     ("09-static.csv", "静的チェック", "STC", "sh scripts/check.sh", "PR ごと (CI)・コミット前"),
+    *[(file, sheet, prefix, command, when) for sheet, file, prefix, command, when in SECURITY_SHEETS],
 ]
 DETAIL_COLUMNS = ["ID", "区分", "対象", "テスト名", "結果", "実施日", "根拠", "担当者", "備考", "ファイル"]
 SUMMARY_COLUMNS = ["ID", "区分", "対象", "結果", "実施済み", "不合格", "スキップ", "未実施", "全件", "カバレッジ", "最終実施日", "根拠",
@@ -740,6 +862,7 @@ def collect() -> dict[str, list[Case]]:
     go_unit, go_int = go_cases()
     go_cluster = [Case("Go 結合 (分割サービス)", "Core API (分割サービス + ゲートウェイ)", c.name, c.file, c.match) for c in go_int]
     web, e2e, (ios_unit, ios_ui), load, static = web_cases(), e2e_cases(), ios_cases(), load_cases(), static_cases()
+    security = security_cases()
     apply_go(go_unit, ev, "go-unit.jsonl", "Go tests (unit + integration)")
     apply_go(go_int, ev, "go-integration.jsonl", "Go tests (unit + integration)")
     apply_go(go_cluster, ev, "go-cluster.jsonl", "Go integration tests (split services)")
@@ -748,8 +871,11 @@ def collect() -> dict[str, list[Case]]:
     apply_ios_unit(ios_unit, ev)
     apply_ios_ui(ios_ui)
     apply_static(static, ev)
+    for sheet in security.values():
+        apply_security(sheet, ev)
     return {"Go ユニット": go_unit, "Go 結合": go_int, "Go 結合 (分割サービス)": go_cluster, "Web ユニット": web, "E2E": e2e,
-            "iOS ユニット": ios_unit, "iOS UI": ios_ui, "負荷テスト": load, "静的チェック": static}
+            "iOS ユニット": ios_unit, "iOS UI": ios_ui, "負荷テスト": load, "静的チェック": static,
+            **security}
 
 
 def detail_rows(prefix: str, cases: list[Case]) -> list[dict[str, str]]:
@@ -776,8 +902,8 @@ def summary_rows(details: dict[str, list[dict[str, str]]], coverage: list[dict[s
     for _, kind, prefix, command, when in SHEETS:
         targets: dict[str, list[dict[str, str]]] = {}
         for r in details[kind]:
-            # one row for the static checks and for the Go packages (their sheet lists each package's tests)
-            group = {"静的チェック": "全体", "Go ユニット": "service/api の全パッケージ"}.get(kind, r["対象"])
+            # one row for the static and security checks and for the Go packages (their sheets list each check and test)
+            group = "全体" if kind.startswith("セキュリティ") else {"静的チェック": "全体", "Go ユニット": "service/api の全パッケージ"}.get(kind, r["対象"])
             targets.setdefault(group, []).append(r)
         for i, (target, rs) in enumerate(targets.items(), 1):
             n = {s: sum(r["結果"] == s for r in rs) for s in (PASS, FAIL, SKIP, NOT_RUN)}
@@ -894,7 +1020,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command")
     run = sub.add_parser("run", help="run the local suites with results and coverage")
-    run.add_argument("--only", nargs="+", choices=["go", "web", "ios"])
+    run.add_argument("--only", nargs="+", choices=["go", "web", "ios", "security"])
     fetch = sub.add_parser("fetch", help="read CI's results with gh")
     fetch.add_argument("--e2e-run", type=int, help="the E2E results of this run instead of the latest nightly one")
     build = sub.add_parser("build", help="write the CSVs (the default)")
