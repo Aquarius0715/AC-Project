@@ -1,0 +1,4 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+DEPB-0001,セキュリティ Dependabot,npm (service/web),未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0002,セキュリティ Dependabot,Go モジュール (service/api),未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0003,セキュリティ Dependabot,GitHub Actions,未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows

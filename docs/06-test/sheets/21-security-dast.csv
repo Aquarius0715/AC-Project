@@ -1,0 +1,7 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+DAST-0001,セキュリティ DAST (OWASP ZAP),顧客アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 1・Low 1・Informational 3 (High/Medium のうち受容 1),,,deploy/dast/plan.py customer
+DAST-0002,セキュリティ DAST (OWASP ZAP),施工会社アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 1・Informational 3 (High/Medium のうち受容 2),,,deploy/dast/plan.py partner
+DAST-0003,セキュリティ DAST (OWASP ZAP),技術者アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 1・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py technician
+DAST-0004,セキュリティ DAST (OWASP ZAP),管理者 (HQ) アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 1・Low 1・Informational 2 (High/Medium のうち受容 1),,,deploy/dast/plan.py admin
+DAST-0005,セキュリティ DAST (OWASP ZAP),ポータル (API の説明),リスク High・Medium のアラート 0 件 (巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 0・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py portal
+DAST-0006,セキュリティ DAST (OWASP ZAP),サインイン画面 (Keycloak),リスク High・Medium のアラート 0 件 (巡回・受動検査のみ),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 6・Low 2・Informational 5 (High/Medium のうち受容 6),,,deploy/dast/plan.py identity

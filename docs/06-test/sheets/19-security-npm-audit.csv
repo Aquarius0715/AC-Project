@@ -1,0 +1,3 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+NPMA-0001,セキュリティ npm audit,npm (service/web) 出荷する依存,脆弱性 0 件 (npm audit --omit=dev),実施済み,2026-12-03,ローカル実行 (docs/security-results-sheet 5b519861): 脆弱性 0 件,,,service/web/package-lock.json
+NPMA-0002,セキュリティ npm audit,npm (service/web) 開発用を含む全依存,脆弱性 0 件 (npm audit),実施済み,2026-12-03,ローカル実行 (docs/security-results-sheet 5b519861): 脆弱性 0 件,,,service/web/package-lock.json

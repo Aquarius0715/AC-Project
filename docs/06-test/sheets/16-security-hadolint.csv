@@ -1,0 +1,2 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+HADO-0001,セキュリティ hadolint,Dockerfile (全部),hadolint の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,Dockerfile

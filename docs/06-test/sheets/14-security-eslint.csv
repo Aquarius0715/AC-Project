@@ -1,0 +1,8 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+ESEC-0001,セキュリティ ESLint security,Web shared,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/shared
+ESEC-0002,セキュリティ ESLint security,Web admin,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/admin
+ESEC-0003,セキュリティ ESLint security,Web customer,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/customer
+ESEC-0004,セキュリティ ESLint security,Web partner,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/partner
+ESEC-0005,セキュリティ ESLint security,Web technician,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/technician
+ESEC-0006,セキュリティ ESLint security,Web portal,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/portal
+ESEC-0007,セキュリティ ESLint security,Web e2e,eslint-plugin-security の指摘 0 件,実施済み,2026-12-03,CI #1557 main ae1dbc80,,,service/web/e2e

@@ -1,0 +1,2 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+GOVC-0001,セキュリティ govulncheck,Go モジュール (service/api),既知の脆弱性に届くコード 0 件 (依存と標準ライブラリ),実施済み,2026-12-03,ローカル実行 (docs/security-results-sheet 5b519861): 既知の脆弱性に届くコードなし,,,service/api/go.mod

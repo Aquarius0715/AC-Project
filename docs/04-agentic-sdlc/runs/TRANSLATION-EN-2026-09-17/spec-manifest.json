@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "851a7ef04233e7206e10d6fe3a9cafdc1075bc5f50295901eeaf1ab88838dc37",
+  "spec_baseline_id": "348844266fa58d839e1b8399436819b8a6eafa87130528cab80719496627441f",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -310,7 +310,7 @@
     },
     {
       "path": "06-test/coverage.csv",
-      "sha256": "faaa95e4ba75c1660649d4ada507be70ae1a33275821c2d4a366fe1a11f45a18"
+      "sha256": "d29beb242149a121116a4666f29766a9df5d83c89857fee3da4a765aa0fb2cfb"
     },
     {
       "path": "06-test/sheets/01-go-unit.csv",
@@ -330,7 +330,7 @@
     },
     {
       "path": "06-test/sheets/05-e2e.csv",
-      "sha256": "036c6a885801a54888bab7bae0b5a3e2c70a0ddf0c8c342bd163c49930b9486a"
+      "sha256": "e54a5618d752e97d8a7cff79bed9d8228c1d60408bee050f1abdec419e9f05b5"
     },
     {
       "path": "06-test/sheets/06-ios-unit.csv",
@@ -350,11 +350,11 @@
     },
     {
       "path": "06-test/sheets/10-e2e-controls.csv",
-      "sha256": "fc219c655d7529703f6b62dc7e2d464fb1864ccd1faeb24143c35c6b81c0bfc6"
+      "sha256": "a2b91a49dad838c1e599374088d2e4fdf42c2c31eba0729a448cc40d86bfa227"
     },
     {
       "path": "06-test/sheets/11-e2e-requirements.csv",
-      "sha256": "beb38c402a119d272c1a127307eac49b550d0152aaa36cdb6775898ff4a18c83"
+      "sha256": "e2c9c1c6e6e8ce46ebce7ce808ac58df2144172d27c68a0b98f1ad10873ffbc3"
     },
     {
       "path": "06-test/sheets/12-security-codeql.csv",
@@ -402,7 +402,7 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "8112fc33bb692489982bd5a792ddc832922f453581a5f9e442d3b9e448178964"
+      "sha256": "3ae42ef68b5deefdc9e96662890448cebe14787fe27a1e4a1211f38f37b9df34"
     },
     {
       "path": "README.md",

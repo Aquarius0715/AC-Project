@@ -96,7 +96,7 @@ test("the technician overview in Malay keeps the timeline in Kuala Lumpur hours"
   }
   // the devices of the assigned units (IR287): the list, then one device's events
   await page.goto("/technician/devices");
-  await expect(main.getByRole("heading", { name: "Peranti — unit yang ditugaskan", exact: true })).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Peranti — unit anda", exact: true })).toBeVisible();
   await expect(main.getByRole("button", { name: /^Semua \d+$/ })).toBeVisible();
   const events = main.getByRole("link", { name: "Peristiwa peranti", exact: true });
   if (await events.count()) {
