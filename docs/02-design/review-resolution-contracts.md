@@ -11808,3 +11808,18 @@ The user asked to put the security tests in the test checklist, static ones firs
    - `run --only security` runs `make vuln` and `npm audit --json` (with and without `--omit=dev`), which need the network; 根拠 names what they found.
 3. govulncheck moves from the 静的チェック page, where no run filled it, to its own page.
 
+## IR937 Black-box vulnerability scan with OWASP ZAP (DAST) — 2026-12-03
+
+After the static tests, the user asked for a black-box vulnerability scan with its results in the test checklist.
+
+1. **Where.** `.github/workflows/dast.yml` builds and starts the whole compose stack on a GitHub-hosted runner, with a fresh demo seed, the same way `e2e.yml` does. The runner is thrown away after the run, so the active scan's requests (posted forms, injection attempts) change nothing that anyone uses. The scan never targets the shared test environment or any other running system.
+2. **Sign-in.** The E2E sign-in set-up projects sign the four apps' demo users in once. `deploy/dast/plan.py` writes one ZAP automation plan per target, which sends that app's session cookie on every request. It leaves out the sign-out addresses and the operations that end sessions (`demoSession.signOut`, `members.revokeSessions`), so the scan does not sign itself out.
+3. **What is scanned.**
+   - The customer, partner, technician and HQ apps, signed in: the spider, the browser spider, the passive scan, and an active scan of at most 15 minutes each.
+   - The portal: the same, not signed in.
+   - The sign-in pages of the identity provider: passive scan only, because Keycloak is a product of its own.
+4. **Reports.** ZAP's JSON and HTML reports form the `dast-reports` artifact. `deploy/dast/summary.py` writes one line per target to the log, with its alerts by risk. A finding does not fail the run. The scan runs by hand and every Monday at 03:00 WIB.
+5. **Checklist.** `fetch` downloads the latest finished run's reports (or `--dast-run ID`).
+   - The page セキュリティ DAST (OWASP ZAP) (`sheets/21-security-dast.csv`) has one row per target: 実施済み with no High or Medium alert, 不合格 otherwise, with the counts by risk in 根拠.
+   - セキュリティ DAST アラート (`sheets/22-security-dast-alerts.csv`) lists every alert by target, risk, name, CWE, count and an example URL: High and Medium are 要対応, the others 確認. People's 担当者 and 備考 stay.
+

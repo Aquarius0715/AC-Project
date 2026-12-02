@@ -106,6 +106,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.748.0 (2026-12-03): IR937: a black-box vulnerability scan (OWASP ZAP, dast.yml) of the whole stack on a throwaway GitHub runner, its alerts in the test checklist.
 0.747.0 (2026-12-03): IR936: the test checklist has a page for each security test (CodeQL, gosec, ESLint security, zizmor, hadolint, Dependabot, govulncheck, npm audit, secret scanning).
 0.746.0 (2026-12-03): IR935: the checklist's test-title patterns no longer backtrack exponentially (CodeQL ReDoS), minimatch is 11.0.8 (Dependabot #7), and Go is 1.26.11 (govulncheck GO-2026-6859).
 0.745.0 (2026-12-02): IR934: E2E runs on a GitHub-hosted runner, on each pull request, every night and by hand, instead of the lab server.

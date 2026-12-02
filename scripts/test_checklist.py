@@ -217,6 +217,21 @@ def fetch_security() -> None:
     }, indent=2))
 
 
+def fetch_dast(run_id: int | None) -> None:
+    """The ZAP reports of the latest finished DAST run (dast.yml, any branch; or that run), IR937."""
+    if run_id:
+        run = gh_json("run", "view", str(run_id), "--json", RUN_FIELDS)
+    else:
+        run = next((r for r in gh_json("run", "list", "--workflow", "dast.yml", "--status", "completed", "-L", "10", "--json", RUN_FIELDS)
+                    if r["conclusion"] in ("success", "failure")), None)
+    if not run:
+        print("no finished DAST run", file=sys.stderr)
+        return
+    shutil.rmtree(CI / "dast", ignore_errors=True)
+    if sh(["gh", "run", "download", str(run["databaseId"]), "-n", "dast-reports", "-D", str(CI / "dast")]) == 0:
+        (CI / "dast.json").write_text(json.dumps(run, indent=2))
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     CI.mkdir(parents=True, exist_ok=True)
     ci = gh_json("run", "list", "--workflow", "ci.yml", "--branch", "main", "--status", "completed", "-L", "1", "--json", RUN_FIELDS)[0]
@@ -238,6 +253,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         print("no nightly E2E run in the last 10 passed or failed (all cancelled?)", file=sys.stderr)
 
     fetch_security()
+    fetch_dast(args.dast_run)
 
     for old in CI.glob("ios-ui*.json"):
         old.unlink()
@@ -419,6 +435,11 @@ CODEQL_LANGUAGES = {"actions": "GitHub Actions", "c-cpp": "C/C++ (ファーム�
 DEPENDABOT = {"npm": ("npm (service/web)", "service/web/package-lock.json"), "go": ("Go モジュール (service/api)", "service/api/go.mod"),
               "actions": ("GitHub Actions", ".github/workflows")}
 # one sheet per security tool (IR936): (sheet, file, ID prefix, 実行コマンド, 実行タイミング), then its checks
+DAST_TARGETS = [  # (the report's name in deploy/dast/plan.py, 対象, how it is scanned)
+    ("customer", "顧客アプリ", "サインインして巡回・能動検査"), ("partner", "施工会社アプリ", "サインインして巡回・能動検査"),
+    ("technician", "技術者アプリ", "サインインして巡回・能動検査"), ("admin", "管理者 (HQ) アプリ", "サインインして巡回・能動検査"),
+    ("portal", "ポータル (API の説明)", "巡回・能動検査"), ("identity", "サインイン画面 (Keycloak)", "巡回・受動検査のみ"),
+]
 SECURITY_SHEETS = [
     ("セキュリティ CodeQL", "12-security-codeql.csv", "CQL", "GitHub のコードスキャン (CodeQL 既定の設定)", "push と PR ごと (GitHub)"),
     ("セキュリティ gosec", "13-security-gosec.csv", "GOSEC", "make lint (service/api、golangci-lint の一部)", "PR ごと (CI)・コミット前"),
@@ -431,6 +452,7 @@ SECURITY_SHEETS = [
     ("セキュリティ npm audit", "19-security-npm-audit.csv", "NPMA", "python3 scripts/test_checklist.py run --only security",
      "チェックシート更新時"),
     ("セキュリティ secret scanning", "20-security-secrets.csv", "SECR", "python3 scripts/test_checklist.py fetch", "push ごと (GitHub)"),
+    ("セキュリティ DAST (OWASP ZAP)", "21-security-dast.csv", "DAST", "Actions の dast.yml を手動起動", "毎週月曜 03:00 WIB (dast.yml)・手動"),
 ]
 SECURITY_CHECKS = [  # (sheet, 対象, テスト名, ファイル: where it runs, match: what the result is read from)
     *[("セキュリティ CodeQL", label, "main の未解決アラート 0 件", f"CodeQL {lang}", f"codeql:{lang}")
@@ -450,6 +472,8 @@ SECURITY_CHECKS = [  # (sheet, 対象, テスト名, ファイル: where it runs
     ("セキュリティ secret scanning", "リポジトリ", "未解決アラート 0 件", "GitHub の secret scanning", "secrets"),
     ("セキュリティ secret scanning", "リポジトリ", "プッシュ保護が有効 (秘密情報を含む push を拒否する)", "GitHub の push protection",
      "push-protection"),
+    *[("セキュリティ DAST (OWASP ZAP)", label, f"リスク High・Medium のアラート 0 件 ({how})", f"deploy/dast/plan.py {name}", f"dast:{name}")
+      for name, label, how in DAST_TARGETS],
 ]
 
 
@@ -634,17 +658,60 @@ def apply_static(cases: list[Case], ev: Evidence) -> None:
             c.result = Result(PASS if conclusion == "success" else FAIL, *ev.ci_source())
 
 
+DAST_RISKS = ["High", "Medium", "Low", "Informational"]
+DAST_COLUMNS = ["ID", "対象", "リスク", "アラート", "CWE", "件数", "例の URL", "結果", "根拠", "担当者", "備考"]
+
+
+def dast_alerts() -> list[dict[str, str]]:
+    """One row per alert of each ZAP report, by target and risk (High first)."""
+    rows = []
+    for name, label, _ in DAST_TARGETS:
+        report = CI / "dast" / f"{name}.json"
+        if not report.exists():
+            continue
+        for site in json.loads(read(report)).get("site", []):
+            for a in site.get("alerts", []):
+                risk = a.get("riskdesc", "").split(" ")[0]
+                instances = a.get("instances", [])
+                rows.append({"対象": label, "name": name, "リスク": risk, "アラート": a.get("name", a.get("alert", "")),
+                             "CWE": f"CWE-{a['cweid']}" if a.get("cweid", "-1") not in ("-1", "0", "") else "",
+                             "件数": str(a.get("count", len(instances))), "例の URL": instances[0]["uri"] if instances else ""})
+    order = {r: i for i, r in enumerate(DAST_RISKS)}
+    rows.sort(key=lambda r: (order.get(r["リスク"], len(order)), r["対象"], r["アラート"]))
+    return rows
+
+
+def dast_alert_rows() -> list[dict[str, str]]:
+    run = json.loads(read(CI / "dast.json")) if (CI / "dast.json").exists() else None
+    rows = dast_alerts()
+    for i, r in enumerate(rows, 1):
+        r["ID"] = f"ZAP-{i:04d}"
+        r["結果"] = "要対応" if r["リスク"] in ("High", "Medium") else "確認"
+        r["根拠"] = f"DAST #{run['number']} {run['headSha'][:8]}" if run else ""
+        r["担当者"], r["備考"] = "", ""
+    return rows
+
+
 def apply_security(cases: list[Case], ev: Evidence) -> None:
     remote = json.loads(read(CI / "security.json")) if (CI / "security.json").exists() else None
     local_path = LOCAL / "security.json"
     local = json.loads(read(local_path)) if local_path.exists() else {}
     src = ev.local_source("security")
+    dast_run = json.loads(read(CI / "dast.json")) if (CI / "dast.json").exists() else None
+    alerts = dast_alerts()
+    dast = {name: {k: sum(a["name"] == name and a["リスク"] == k for a in alerts) for k in DAST_RISKS} for name, *_ in DAST_TARGETS
+            if (CI / "dast" / f"{name}.json").exists()}
     for c in cases:
         kind, _, what = c.match.partition(":")
         if kind == "ci":
             jobs = [v for k, v in ev.jobs.items() if k == what or k.startswith(what + " (")]
             if jobs and all(v in ("success", "failure") for v in jobs):
                 c.result = Result(PASS if all(v == "success" for v in jobs) else FAIL, *ev.ci_source())
+        elif kind == "dast":
+            if dast_run and what in dast:
+                n = dast[what]
+                c.result = Result(PASS if n["High"] == n["Medium"] == 0 else FAIL, day(dast_run["createdAt"]),
+                                  f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + "・".join(f"{k} {v}" for k, v in n.items()))
         elif kind == "local" and src and what in local:
             c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
         elif remote:
@@ -1002,17 +1069,23 @@ def cmd_build(args: argparse.Namespace) -> int:
     coverage = [r for r in coverage if r["区分"] not in {x["区分"] for x in extra}] + extra
     order = ["Go", "Web (Vitest)", "iOS (手書きコード)", "E2E (画面)", "E2E (操作)", "E2E (要件)"]
     coverage.sort(key=lambda r: order.index(r["区分"]) if r["区分"] in order else len(order))
+    alerts_path = OUT / "sheets/22-security-dast-alerts.csv"
+    alerts = dast_alert_rows()
+    if not alerts and alerts_path.exists():  # no DAST run at hand: the last list stays
+        alerts = list(csv.DictReader(alerts_path.open(encoding="utf-8-sig")))
+    keep_marks(alerts, alerts_path, ("対象", "リスク", "アラート"), merge)
     summary = summary_rows(details, coverage)
     keep(summary, kept)
     files = {summary_path: (SUMMARY_COLUMNS, summary), OUT / "coverage.csv": (COVERAGE_COLUMNS, coverage),
              **{p: (DETAIL_COLUMNS, rows) for p, rows in sheets.items()},
-             controls_path: (CONTROL_COLUMNS, controls), requirements_path: (REQUIREMENT_COLUMNS, requirements)}
+             controls_path: (CONTROL_COLUMNS, controls), requirements_path: (REQUIREMENT_COLUMNS, requirements),
+             alerts_path: (DAST_COLUMNS, alerts)}
     for path, (columns, rows) in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("﻿" + render(columns, rows), encoding="utf-8")  # the BOM lets Excel read the Japanese as UTF-8
     for r in summary:
         print(f"{r['区分']:<14} {r['対象']:<26} {r['結果']:<4} {r['実施済み']:>5} / {r['全件']:<5} 不合格 {r['不合格']} {r['カバレッジ']}")
-    print(f"wrote {rel(OUT)}: test-checklist.csv, coverage.csv ({len(coverage)} rows), sheets/ ({len(SHEETS) + 2} files)")
+    print(f"wrote {rel(OUT)}: test-checklist.csv, coverage.csv ({len(coverage)} rows), sheets/ ({len(SHEETS) + 3} files)")
     return 0
 
 
@@ -1023,6 +1096,7 @@ def main() -> int:
     run.add_argument("--only", nargs="+", choices=["go", "web", "ios", "security"])
     fetch = sub.add_parser("fetch", help="read CI's results with gh")
     fetch.add_argument("--e2e-run", type=int, help="the E2E results of this run instead of the latest nightly one")
+    fetch.add_argument("--dast-run", type=int, help="the ZAP reports of this DAST run instead of the latest one")
     build = sub.add_parser("build", help="write the CSVs (the default)")
     build.add_argument("--merge", nargs="+", help="CSVs exported from the shared Sheet")
     build.add_argument("--check", action="store_true", help="exit 1 when the lists of tests are not current")
