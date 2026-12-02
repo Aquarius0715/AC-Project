@@ -57,6 +57,9 @@ const OPTIONS = 8; // the first options of a long list (customers, units) are en
 export async function chooseEveryFilter(page: Page, screen: string): Promise<number> {
   await page.goto(screen);
   const main = page.getByRole("main");
+  // the list's filters are drawn with its data: counted once the first is on screen, not right after the navigation
+  // (a hosted run counted 0 on /partner/jobs and /customer/energy, IR942)
+  await main.locator("select").first().waitFor({ state: "visible" });
   const names = await main.locator("select").evaluateAll((els) => els.filter((el) => el.closest('[role="dialog"]') === null && el.getBoundingClientRect().width > 0).map((el) => el.getAttribute("aria-label") ?? ""));
   const filters = names.filter((name) => name !== "" && !PICKERS.test(name));
   for (const name of filters) await chooseEach(page, name);

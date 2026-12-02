@@ -1,0 +1,7 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+CQL-0001,セキュリティ CodeQL,GitHub Actions,main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL actions
+CQL-0002,セキュリティ CodeQL,C/C++ (ファームウェア),main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL c-cpp
+CQL-0003,セキュリティ CodeQL,Go,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 20 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL go
+CQL-0004,セキュリティ CodeQL,JavaScript/TypeScript,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 9 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL javascript-typescript
+CQL-0005,セキュリティ CodeQL,Python,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 27 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
+CQL-0006,セキュリティ CodeQL,Swift,main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL swift
