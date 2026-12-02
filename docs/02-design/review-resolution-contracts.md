@@ -11874,3 +11874,11 @@ The first run of `dast.yml` (run 46941808894, main) scanned the partner, technic
 
 4. **Next step.** After this change merges, the scan runs again on main. That run's reports go into the checklist (sheets 21 and 22).
 
+## IR941 The second DAST run: a fresh sign-in before each app's scan, Keycloak's own headers accepted — 2026-12-03
+
+The second run (46951695551, main) scanned all six targets: the ZAP image was pulled with retries (IR940). No target had a High alert.
+
+1. **Sign-in per target.** The partner and technician alerts came from Keycloak's sign-in page (`kc-form-login`, Keycloak's policy). Their sessions had ended before the scans: the realm ends an SSO session idle for 30 minutes (`ssoSessionIdleTimeout` 1800), and those targets were scanned more than 30 minutes after the sign-in step. `dast.yml` now runs the app's E2E setup project and rebuilds the plans right before each app's scan. One scan (about 22 minutes) stays within the idle limit, and the app refreshes tokens on page requests.
+2. **Keycloak's own headers on the identity target are accepted** (`DAST_ACCEPTED`). These are the default headers of the upstream product's sign-in, account and admin-console pages: four CSP alerts, plus the missing anti-clickjacking header on `3p-cookies/step1.html`, which Keycloak frames itself. In production the admin console is reachable from the HQ company network only (DEC-68).
+3. **Low alerts.** These include a big redirect, and Keycloak cookies without HttpOnly or with `SameSite=None` (needed for cross-site OIDC). They stay on the alerts sheet as 確認.
+
