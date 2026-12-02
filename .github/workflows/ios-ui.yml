@@ -1,12 +1,15 @@
 # The iOS apps' UI tests (DEC-112): both apps driven in the simulator against the stub, with the accessibility audit of
 # each screen, the Customer app's in one job and the Technician app's in two halves (service/ios/scripts/check.sh ui).
-# They take the longest of the checks (10 to 15 minutes, on a GitHub-hosted Mac), so, as the E2E tests, they run by hand
-# (Actions > iOS UI tests > Run workflow, on any branch) and every night on main, not on each push and pull request
-# (IR883). The night is skipped when no commit of the last day touched the apps or what they are generated from; a
-# failed night is mailed by GitHub. Locally: sh service/ios/scripts/check.sh (all parts) or check.sh ui <scheme> [k/n].
+# They take the longest of the checks (10 to 15 minutes, on a GitHub-hosted Mac), so they run on a pull request only when
+# it changes the apps or what they are generated from (IR938), by hand (Actions > iOS UI tests > Run workflow, on any
+# branch) and every night on main (IR883). They are not a required check: a pull request that changes no app never runs
+# them. The night is skipped when no commit of the last day touched the apps or what they are generated from; a failed
+# night is mailed by GitHub. Locally: sh service/ios/scripts/check.sh (all parts) or check.sh ui <scheme> [k/n].
 name: iOS UI tests
 
 on:
+  pull_request:
+    paths: [service/ios/**, service/web/codegen/**, docs/02-design/service-contracts.ts, service/web/shared/lib/**]
   schedule:
     - cron: "0 20 * * *" # 03:00 WIB
   workflow_dispatch:
@@ -16,7 +19,7 @@ permissions:
 
 concurrency:
   group: ios-ui-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # a newer push to a pull request replaces its run
 
 jobs:
   changed:

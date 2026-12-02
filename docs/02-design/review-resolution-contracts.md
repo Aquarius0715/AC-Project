@@ -11824,3 +11824,14 @@ After the static tests, the user asked for a black-box vulnerability scan with i
    - The page セキュリティ DAST (OWASP ZAP) (`sheets/21-security-dast.csv`) has one row per target: 実施済み with no High or Medium alert, 不合格 otherwise, with the counts by risk in 根拠.
    - セキュリティ DAST アラート (`sheets/22-security-dast-alerts.csv`) lists every alert by target, risk, name, CWE, count and an example URL: High and Medium are 要対応, the others 確認. People's 担当者 and 備考 stay.
 
+## IR938 Quality is gated on GitHub, not by a local full check — 2026-12-03
+
+The user proposed to stop the local full check before each commit (`sh scripts/check.sh`, about 25 minutes) and rely on GitHub Actions with main's branch rules.
+
+1. **The gate.** A pull request merges only when the required checks of `ci.yml` pass on a branch that is up to date with main. `CLAUDE.md` (Done means) now says so; the local full run is no longer needed before a commit. Locally, the lint and type checks of what changed and the document validators' baseline after a change to `docs/` remain.
+2. **What the local run did that CI did not.**
+   - The iOS apps' UI tests. `ios-ui.yml` now also runs on a pull request that changes the apps or what they are generated from (`service/ios`, `service/web/codegen`, the contracts, `service/web/shared/lib`); a newer push cancels the running one. It is not a required check, because a pull request that changes no app never runs it.
+   - E2E runs on every pull request since IR934, not as a required check either.
+3. **Required checks.** Main required 14 checks; `iOS (lint, unit tests)` and `Web lint (portal)` ran in CI without being required. Adding them is a change of the repository's settings, left to the owner:
+   `gh api -X POST repos/Aquarius0715/AC-Project/branches/main/protection/required_status_checks/contexts -f 'contexts[]=iOS (lint, unit tests)' -f 'contexts[]=Web lint (portal)'`.
+

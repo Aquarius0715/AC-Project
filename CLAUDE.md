@@ -69,7 +69,12 @@ DEC-112).
 - Web (`service/web`): `npm run lint`, `npm run typecheck` and `npm test` report 0 errors.
 - iOS (`service/ios`): `sh service/ios/scripts/check.sh` exits 0: SwiftLint `--strict` and `swift format lint --strict`
   at 0, the package's unit tests at 100 % of the lines and functions of the hand-written code, and both apps' UI tests.
-- `sh scripts/check.sh` exits 0 before a commit. Capture its exit code; never pipe it.
-- The raw output of these commands is shown before asking for review.
+- These hold when the pull request's required CI checks pass (`ci.yml`; main's branch rules require them and a branch up
+  to date with main), and a pull request is merged only then. The full local run (`sh scripts/check.sh`) is not needed
+  before a commit; it stays available. Locally, run the lint and type checks of what you changed, and after any change to
+  `docs/`, `python3 docs/tools/validate_documents.py --tsc … --write-baseline` (CI refuses a drifted baseline).
+- The iOS apps' UI tests run on a pull request that changes them (`ios-ui.yml`), and E2E on every pull request
+  (`e2e.yml`); neither is a required check, so their result is read before merging.
+- The raw output of a failing check is shown before asking for review.
 - The lints are at 0 on the whole tree, and CI requires it (the Go lint job; the web lint job of each workspace; the iOS
   job).
