@@ -3789,6 +3789,7 @@ export const ja: Record<string, string> = {
   "Periodic": "定期",
   "window ended": "時間枠が終了",
   "1 preferred time · book one or propose": "希望時刻 1 件 · 手配または別の提案",
+  "preferred times have passed · propose a new time": "希望日時が過ぎました · 新しい日時を提案してください",
   "{n} preferred times · book one or propose": "希望時刻 {n} 件 · 手配または別の提案",
   "plan occurrence {slot} · book it": "計画の実施日 {slot} · 手配",
   "due {time} · unassigned": "期限 {time} · 未割り当て",

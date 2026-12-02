@@ -304,7 +304,7 @@ Scope: FR-A06 / Main display pattern: **UI-LIST / UI-DETAIL / UI-FORM**. Service
 
 **Steps**
 
-1. Register maintenance type, unit, and deadline. Assign internally or offer to a contractor. Check schedule and progress, review quality, and record actual costs.
+1. Register maintenance type, unit, and deadline. Assign internally or offer to a contractor. Check schedule and progress, review quality, and record actual costs. A requested job whose preferred times are all over reads "preferred times have passed · propose a new time" in the warning tone in the list: none can be booked any more (IR456), and the client's list says the same (IR923).
 2. Apply these business rules to reads and actions. HQ confirms internal assignees and schedules. Contractors accept before assigning their own staff. Recurring plans show the next generation date; allow only one job per plan occurrence.
 3. Link Job, Assignment, Offer, cost lines, and review history to the same jobId. Judge work completion separately from Alert resolution.
 4. Queries to update: `jobs / plans / offers / assignments / costs / notifications / audit`。
