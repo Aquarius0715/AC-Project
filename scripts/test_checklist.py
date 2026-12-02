@@ -614,7 +614,11 @@ def requirement_rows(e2e: list[Case]) -> list[dict[str, str]]:
     """Each functional requirement with the E2E tests whose spec file names it (FR-…), and how they did."""
     specs: dict[str, set[str]] = {}
     for spec in (WEB / "e2e/specs").rglob("*.e2e.ts"):
-        for fr in set(re.findall(r"FR-[A-Z]\d+\b", read(spec))):
+        text = read(spec)
+        named = set(re.findall(r"FR-[A-Z]\d+\b", text))
+        for role, first, last in re.findall(r"FR-([A-Z])(\d+)\s*[–-]\s*FR-[A-Z](\d+)\b", text):  # a range, FR-T10–FR-T13
+            named |= {f"FR-{role}{n:02d}" for n in range(int(first), int(last) + 1)}
+        for fr in named:
             specs.setdefault(fr, set()).add(rel(spec))
     rows = []
     for doc in sorted((ROOT / "docs/01-requirements").glob("*.md")):

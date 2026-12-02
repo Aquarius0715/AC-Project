@@ -1,4 +1,4 @@
-// HQ contracts (FR-A07, DD-A07, SCR-A07, Figma Admin 106:4, IR322): the scope with its contract count, the plan tabs
+// HQ contracts (FR-A07, FR-X04, FR-X06, DD-A07, SCR-A07, Figma Admin 106:4, IR322): the scope with its contract count, the plan tabs
 // with their counts, the eligibility of each row, and the editor of the seed's RTO contract — its customer & units,
 // plan and eligibility sections, and Save disabled while its restriction is active (SR19), without a link to that
 // restriction for hq-operator (no restriction.* permission). The seed has two contracts of Demo Customer A: RTO
