@@ -238,6 +238,9 @@ describe("the contract editor in API mode", () => {
     expect(button("Save as version 3").disabled).toBe(true);
     expect(screen.getByRole("link", { name: /Open restriction/ }).getAttribute("href")).toBe("/admin/restrictions?restrictionId=r-77778888");
     expect(screen.getByText(/1 active restriction on this contract/)).toBeDefined();
+    // read-only lists only the contract's own unit, not the customer's others unticked (IR926)
+    expect(screen.getByText("Only this contract's units are shown (1) — the customer's other units show once it can be edited.")).toBeDefined();
+    expect([screen.queryByRole("checkbox", { name: /Villa AC/ }) !== null, screen.queryByRole("checkbox", { name: /Lobby AC/ }), screen.queryByRole("checkbox", { name: /Office AC/ })]).toStrictEqual([true, null, null]);
     rerender(<ContractsView live={viewLive({ selectedId: rows[3]?.id ?? null, canOpenRestrictions: false })} />);
     expect(screen.getByText(/an unresolved recovery case exists/)).toBeDefined();
     expect(screen.queryByRole("link", { name: /Open restriction/ })).toBeNull();

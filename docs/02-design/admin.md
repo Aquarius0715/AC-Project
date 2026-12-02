@@ -345,7 +345,7 @@ Scope: FR-A07 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 **Steps**
 
-1. Set plan, period, price, and units. Specify RTO restriction eligibility and rule version. Confirm, then save or revise the contract.
+1. Set plan, period, price, and units. Specify RTO restriction eligibility and rule version. Confirm, then save or revise the contract. While the contract is read-only (an active restriction or an unresolved recovery case), the form lists only its own units, under "Only this contract's units are shown (n)"; the customer's other units show once it can be edited (IR926).
 2. Apply these business rules to reads and actions. General maintenance uses restrictionEligible=false. Even RTO is eligible only when explicitly specified. Contract revisions do not retroactively change issued invoices.
 3. Keep contract versions. New invoices reference the new version; past invoices keep the original. Contract expiry does not mean a real device has stopped.
 4. Queries to update: `contracts / customer payments / audit`。

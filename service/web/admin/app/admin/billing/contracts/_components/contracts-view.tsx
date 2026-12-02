@@ -87,6 +87,12 @@ function byPlace(units: UnitOption[]): [string, UnitOption[]][] {
   return [...out];
 }
 
+/** The contract's own units among the customer's: what the form lists while it is read-only (a restriction or recovery
+case), as unticked rows of every other unit only hid the few that count (IR926). */
+function contractUnits<U extends { id: string }>(units: U[], chosen: string[]): U[] {
+  return units.filter((u) => chosen.includes(u.id));
+}
+
 export function ContractsView({ live }: Readonly<{ live?: Live }>) {
   const t = useT();
   const toast = useToast();
@@ -217,8 +223,10 @@ export function ContractsView({ live }: Readonly<{ live?: Live }>) {
                 <p className="mb-2 text-xs text-muted-foreground">{t("Only this customer’s active units can be included. A unit on another contract is labelled, not hidden.")}</p>
                 <div className="mb-3 max-w-sm"><Field label={t("Customer")} error={tried ? errors.customerId : undefined} hint={t(creating ? "The units below must belong to this customer" : "Fixed after creation — the units below must belong to this customer")}><Select value={d.customerId} disabled={!creating || isBlocked} onChange={(e) => { set({ customerId: e.target.value, unitIds: [] }); }}><option value="">{t("Select…")}</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field></div>
                 {d.customerId && customerUnits.length === 0 ? <p className="text-xs text-muted-foreground">{t("This customer has no active units.")}</p> : null}
+                {/* read-only: only the contract's own units, not every unit of the customer unticked (21 rows for 3, IR926) */}
+                {isBlocked && <p className="mb-2 text-xs text-muted-foreground">{t("Only this contract's units are shown ({n}) — the customer's other units show once it can be edited.", { n: d.unitIds.length })}</p>}
                 {d.customerId && customerUnits.length > 0 ? (
-                  <div className="flex flex-col gap-3">{byPlace(customerUnits).map(([place, us]) => (
+                  <div className="flex flex-col gap-3">{byPlace(isBlocked ? contractUnits(customerUnits, d.unitIds) : customerUnits).map(([place, us]) => (
                     <fieldset key={place}>
                       <legend className="mb-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold text-muted-foreground">{place}
                         {us.length > 1 && <GroupToggle ids={us.map((u) => u.id)} chosen={d.unitIds} group={place} disabled={isBlocked} onToggle={(ids, on) => { set({ unitIds: on ? [...d.unitIds, ...ids.filter((x) => !d.unitIds.includes(x))] : d.unitIds.filter((x) => !ids.includes(x)) }); }} />}

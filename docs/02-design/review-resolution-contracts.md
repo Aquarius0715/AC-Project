@@ -11648,3 +11648,13 @@ UI/UX loop UX-111 (criteria 6, 15, 7). hq-operator at 1920×1080 filters IoT dev
 3. **Effect.** One click from the device to the unit, its customer and its actions, instead of five after looking up the customer.
 4. **Tests.** `devicesTab.test.tsx`: the bound unit's link.
 
+## IR926 A read-only contract lists only its own units (UX-112) — 2026-12-02
+
+UI/UX loop UX-112 (criteria 2, 1). hq-operator at 1920×1080 opens Contracts › e24afe6e (RTO, Demo Customer A), which is read-only while a restriction is active. Its Customer & units section listed all 21 active units of the customer as disabled checkboxes, 3 of them ticked. Reading which units the contract covers meant scanning the whole list, and the page was 1811 px tall.
+
+1. **List.** While the contract is read-only (an active restriction or an unresolved recovery case), the section lists only the contract's own units, grouped by property as before, under "Only this contract's units are shown (n) — the customer's other units show once it can be edited." An editable contract and a new one list every active unit as before.
+2. **Code.** `contractUnits` (the contract's units among the customer's) keeps the rule named. An extra condition was dropped so the view stays within sonarjs' complexity limit, rather than splitting it further.
+3. **Effect.** e24afe6e lists Meeting room AC, Lobby AC (Office A) and Bedroom AC (Home A), and the page is 1285 px tall.
+4. **Texts.** The note in ms, ja and id.
+5. **Tests.** `contracts.test.tsx`: the note and the contract's unit only, for a read-only contract.
+
