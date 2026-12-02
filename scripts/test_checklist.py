@@ -839,7 +839,8 @@ def cmd_build(args: argparse.Namespace) -> int:
     keep_marks(controls, controls_path, ("アプリ", "画面", "種類", "名前"), merge)
     requirements = requirement_rows(cases["E2E"])
     keep_marks(requirements, requirements_path, ("ID",), merge)
-    coverage = [r for r in coverage if r["区分"] not in ("E2E (操作)", "E2E (要件)")] + e2e_extra_coverage(controls, requirements)
+    extra = e2e_extra_coverage(controls, requirements)  # a kind it cannot measure now (no E2E run at hand) keeps its last rows
+    coverage = [r for r in coverage if r["区分"] not in {x["区分"] for x in extra}] + extra
     order = ["Go", "Web (Vitest)", "iOS (手書きコード)", "E2E (画面)", "E2E (操作)", "E2E (要件)"]
     coverage.sort(key=lambda r: order.index(r["区分"]) if r["区分"] in order else len(order))
     summary = summary_rows(details, coverage)

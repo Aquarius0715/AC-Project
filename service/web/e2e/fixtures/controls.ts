@@ -9,15 +9,13 @@ import type { BrowserContext } from "@playwright/test";
 
 const BINDING = "__e2eControls";
 
+/** One line of controls-<pid>.jsonl: what a page reported. */
 export const controlReport = z.object({
   kind: z.enum(["seen", "used"]),
   url: z.string(),
   lang: z.string(),
   items: z.array(z.object({ role: z.string(), name: z.string(), frame: z.boolean() })).max(2000),
 });
-
-/** One line of controls-<pid>.jsonl: what a page reported. */
-export type ControlReport = z.infer<typeof controlReport>;
 
 const record = (directory: string, payload: unknown) => {
   const report = controlReport.safeParse(payload);
