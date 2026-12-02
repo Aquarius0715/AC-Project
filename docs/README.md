@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.726.0 (2026-12-02): IR916: on a phone the opened maintenance request comes before the list instead of about 2000 px below it.
 0.725.0 (2026-12-02): IR915: the customer's maintenance list says when a visit time or the preferred times are over, instead of a past "Confirmed …".
 0.724.0 (2026-12-02): IR914: HQ's register says why no customer is listed (and points to the matching ACs) instead of "No data".
 0.723.0 (2026-12-02): IR913: a new automation's summary names no action before the target AC is chosen, matching its empty setting fields.
