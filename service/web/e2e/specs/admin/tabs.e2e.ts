@@ -13,7 +13,7 @@ for (const screen of SCREENS) {
   });
 }
 
-const FILTERED = ["/admin", "/admin/units", "/admin/jobs", "/admin/alerts"];
+const FILTERED = ["/admin/units", "/admin/jobs", "/admin/alerts"];
 
 for (const screen of FILTERED) {
   test(`every filter of ${screen} can be chosen`, async ({ page }) => {

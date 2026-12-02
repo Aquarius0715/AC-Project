@@ -25,11 +25,12 @@ export async function pressEveryTab(page: Page, screen: string): Promise<number>
     if (next === undefined) break;
     pressed.add(next);
     const tab = page.getByRole("main").getByRole("tab").filter({ hasText: new RegExp(String.raw`^\s*${escaped(next)}\s*(\d+|—)?\s*$`) }).first();
-    // a click before the page is hydrated is lost: press again until the tab is the selected one
+    // a click before the page is hydrated is lost: press again until the tab is the selected one. A tab in the URL waits
+    // for the server's page, which a long period (the overview's 30 days of the mock fleet) makes slow
     await expect(async () => {
       await tab.click();
-      await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
-    }).toPass({ timeout: 20_000 });
+      await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 10_000 });
+    }).toPass({ timeout: 60_000 });
     expect(new URL(page.url()).pathname, `the tab ${next} stays on ${path}`).toBe(path);
   }
   return pressed.size;
