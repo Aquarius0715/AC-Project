@@ -1,40 +1,50 @@
 # End-to-end tests of the four web apps against the whole compose stack (IR252): the stack is built and started with
-# a fresh demo seed, then Playwright runs every spec. It takes the longest, 20 to 25 minutes on the only runner, so it
-# runs by hand (Actions > E2E > Run workflow, on any branch) and every night on main at 02:00 in the lab (WIB, 19:00
-# UTC), not on each push and pull request (DEC-95, IR632). A failed night is mailed by GitHub; the specs also run
-# locally with npm run e2e against the development stack.
+# a fresh demo seed, then Playwright runs every spec. It takes about 30 minutes, so it runs on each pull request, every
+# night on main at 02:00 WIB (19:00 UTC) and by hand on any branch (Actions > E2E > Run workflow), but not on each push
+# to a branch. A failed night is mailed by GitHub; the specs also run locally with npm run e2e against the development
+# stack.
 #
-# It runs on the lab server's self-hosted runner (label ac-test, DEC-94), beside the server's own services and the shared
-# test environment: the stack is the compose project ac-e2e, its apps on 127.0.0.1:3300–3303 (Grafana has 3000), and its
-# stores and brokers unpublished (deploy/test/compose.test.yaml; the server's PostgreSQL has 5432 and the real broker
-# 1883). Keycloak (8081) and Mailpit (8025), which the specs open, keep their ports. Playwright runs in its own image, so
-# the dependencies' code never runs on the server itself, and the stack is removed at the end. One run at a time.
+# It runs on a GitHub-hosted runner (IR934): the repository is public, so the minutes are free (IR732), and a run no
+# longer waits for the lab server's runners or shares the server with the test environment (it ran there from DEC-95,
+# IR632, when the repository was private). The stack is the compose project ac-e2e, its apps on 127.0.0.1:3300–3303 and
+# its stores and brokers unpublished (deploy/test/compose.test.yaml); Keycloak (8081) and Mailpit (8025), which the specs
+# open, keep their ports. Playwright runs in its own image. The runner is a fresh machine each time, so nothing is
+# removed at the end.
+
 name: E2E
 
 on:
+  pull_request:
   schedule:
-    - cron: "0 19 * * *" # 02:00 WIB, when the lab server is idle
+    - cron: "0 19 * * *" # 02:00 WIB
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-lab-server   # one stack at a time on the server; a newer run waiting replaces an older one that waits
-  cancel-in-progress: false
+  # a newer push to a pull request replaces its running E2E; the night and the runs by hand are never cancelled
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   e2e:
     name: Playwright (compose stack)
-    # the lab server runs only this repository's own runs, never a fork's or a pull request's (IR732)
-    if: github.repository == 'Aquarius0715/AC-Project' && github.event_name != 'pull_request'
-    runs-on: [self-hosted, ac-test]
+    # the night runs in this repository only, not in a fork that keeps the workflow
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
       IMAGE_TAG: e2e
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - name: room for the images
+        # the stack's images and their build cache can fill the runner's free disk: the preinstalled SDKs the job never
+        # uses (.NET, Android, Haskell, CodeQL) are removed first
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - name: local settings (random broker keys and client secrets, never real secrets)
         run: |
           # the job's env cannot read the runner context: the path goes to the later steps through GITHUB_ENV
@@ -44,8 +54,7 @@ jobs:
           for key in MQTT_DEVICE_SIM_KEY MQTT_IOT_BRIDGE_KEY; do
             sed -i "s/^$key=.*/$key=$(openssl rand -hex 24)/" "$SETTINGS"
           done
-          # every published port differs from the shared test environment's 3200–3204 on the same server: the portal's
-          # default in compose.test.yaml is ac-test's 3204, which failed compose up while ac-test ran (R935)
+          # the apps' ports, which the realm and the specs use (compose.test.yaml's defaults are the test environment's)
           cat >>"$SETTINGS" <<EOF
           CUSTOMER_WEB_PORT=3300
           PARTNER_WEB_PORT=3301
@@ -66,7 +75,7 @@ jobs:
           ENV_FILE=$SETTINGS sh docker/mosquitto/passwd.sh
       - name: build the images (the Go ones together, the Next.js ones one at a time)
         run: |
-          # four Next.js builds at once need several GB beside the server's other projects, so they go one after the
+          # four Next.js builds at once need more memory than a runner has, so they go one after the
           # other; the Go images are small and build together in one call (IR634)
           compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full "$@"; }
           services=$(compose config --format json | python3 -c '
@@ -113,7 +122,7 @@ jobs:
         run: |
           # github: each failure becomes an annotation (readable on the run without the logs); stop early when the
           # stack is broken instead of timing out spec after spec
-          mkdir -p "$HOME/.cache/ac-e2e-npm" # the npm cache, kept on the server between runs
+          mkdir -p "$HOME/.cache/ac-e2e-npm" # the npm cache, owned by the runner's user
           docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
@@ -139,13 +148,3 @@ jobs:
             service/web/e2e/test-results
             compose-logs.txt
           retention-days: 7
-      - name: remove the stack
-        if: always()
-        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot down --volumes --remove-orphans
-      - name: remove the replaced images and trim the build cache
-        if: always()
-        # the replaced :e2e builds (untagged) and the build cache over 20 GB, as deploy.sh does after a deployment
-        # (IR725): the nightly builds filled the server's disk. Tagged images and volumes, of any project, stay
-        run: |
-          docker image prune -f >/dev/null || true
-          docker builder prune -f --max-used-space 20GB >/dev/null || true
