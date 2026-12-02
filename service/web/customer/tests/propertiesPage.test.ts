@@ -27,7 +27,7 @@ vi.mock("@ac/web/lib/dal", () => dal);
 vi.mock("../app/customer/properties/_components/properties-demo", () => ({ PropertiesDemo: () => null }));
 vi.mock("../app/customer/properties/_components/properties-view", () => ({ PropertiesView: () => null }));
 
-import { renameLocation, sendCommand } from "../app/customer/properties/actions";
+import { addProperty, addSpace, addUnit, removeLocation, renameLocation, sendCommand } from "../app/customer/properties/actions";
 import CustomerPropertiesPage from "../app/customer/properties/page";
 import { PropertiesDemo } from "../app/customer/properties/_components/properties-demo";
 import { PropertiesView } from "../app/customer/properties/_components/properties-view";
@@ -79,7 +79,7 @@ beforeEach(() => {
   dal.coreDisplay.mockResolvedValue({ locale: "en", timeZone: "Asia/Kuala_Lumpur" });
   const lists = new Map<string, unknown[]>([
     ["properties.list", [property("p-office", "Office", "office"), property("p-home", "Home", "home"), property("p-other", "Another", "home", "org-b")]],
-    ["spaces.list", spaces], ["units.list", units],
+    ["spaces.list", spaces], ["units.list", units], ["capabilities.list", [{ id: "cap-1", manufacturer: "Daikin", model: "FTKF" }]],
   ]);
   dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
   dal.coreOp.mockImplementation((op: string, input: unknown) => {
@@ -96,6 +96,37 @@ describe("renameLocation", () => {
     dal.coreOp.mockRejectedValueOnce(refusal("CONFLICT", "error.duplicateSiblingName", { name: "duplicate" }));
     await expect(renameLocation("property", "p-home", 3, "Office")).resolves.toMatchObject({ ok: false, code: "CONFLICT", messageKey: "error.duplicateSiblingName", fieldErrors: { name: "duplicate" } });
     expect(cache.refresh).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("an owner's structure (DEC-113)", () => {
+  it("adds a property, a location and an aircon with trimmed names and answers each new ID; nothing re-reads by itself", async () => {
+    dal.coreOp.mockResolvedValue({ id: "new-1", version: 1, name: "x" });
+    await expect(addProperty("office", "  Shop ", "  ")).resolves.toStrictEqual({ ok: true, value: { id: "new-1" } });
+    await expect(addProperty("home", "Villa", " Jl. Melati 3 ")).resolves.toStrictEqual({ ok: true, value: { id: "new-1" } });
+    await expect(addSpace({ propertyId: "p-home", parentSpaceId: "s-1f", kind: "room", name: " Study " })).resolves.toStrictEqual({ ok: true, value: { id: "new-1" } });
+    await expect(addUnit({ propertyId: "p-home", spaceId: null, displayName: " Porch AC 2 ", modelId: "cap-1" })).resolves.toStrictEqual({ ok: true, value: { id: "new-1" } });
+    expect(dal.coreOp.mock.calls).toStrictEqual([
+      ["locations.addProperty", { kind: "office", name: "Shop", address: null }, { write: true }],
+      ["locations.addProperty", { kind: "home", name: "Villa", address: "Jl. Melati 3" }, { write: true }],
+      ["locations.addSpace", { propertyId: "p-home", parentSpaceId: "s-1f", kind: "room", name: "Study" }, { write: true }],
+      ["locations.addUnit", { propertyId: "p-home", spaceId: null, displayName: "Porch AC 2", modelId: "cap-1" }, { write: true }],
+    ]);
+    expect(cache.refresh).not.toHaveBeenCalled();
+  });
+
+  it("removes at the shown version; each refusal comes back with its reason", async () => {
+    dal.coreOp.mockResolvedValueOnce({ id: "u-porch", deleted: true });
+    await expect(removeLocation("unit", "u-porch", 4)).resolves.toStrictEqual({ ok: true, value: null });
+    expect(dal.coreOp.mock.lastCall).toStrictEqual(["locations.remove", { target: { kind: "unit", id: "u-porch" } }, { write: true, expectedVersion: 4 }]);
+    const refusals: [() => Promise<unknown>, string][] = [
+      [() => addProperty("home", "Home", ""), "error.duplicateSiblingName"], [() => addSpace({ propertyId: "p-x", parentSpaceId: null, kind: "floor", name: "1F" }), "error.notFound"],
+      [() => addUnit({ propertyId: "p-home", spaceId: null, displayName: "AC", modelId: "gone" }), "error.unknownModel"], [() => removeLocation("space", "s-1f", 1), "error.notEmpty"],
+    ];
+    for (const [call, key] of refusals) {
+      dal.coreOp.mockRejectedValueOnce(refusal("CONFLICT", key));
+      await expect(call()).resolves.toMatchObject({ ok: false, messageKey: key });
+    }
   });
 });
 
@@ -128,7 +159,7 @@ describe("properties page", () => {
     expect(read()).toStrictEqual(["u-bed1", "u-bed2", "u-hall", "u-porch"]);
     expect(live.summary).toStrictEqual({ kind: "home", floors: ["1F"], rooms: 1, inRooms: 3, unassigned: 1, edited: "12 Sept 2026 · version 3" });
     expect(live.units.map((u) => [u.name, u.place])).toStrictEqual([["Bedroom AC", "Home › 1F › Bedroom"], ["Bedroom AC 2", "Home › 1F › Bedroom"], ["Hall AC", "Home › 1F › Hall"], ["Porch AC", "Home"]]);
-    expect(live).toMatchObject({ owner: true, filter: null, mode: "single", selectedUnits: [], now: NOW.toISOString() });
+    expect(live).toMatchObject({ owner: true, filter: null, mode: "single", selectedUnits: [], now: NOW.toISOString(), models: [{ id: "cap-1", label: "Daikin FTKF" }] });
   });
 
   it("a floor lists the units beneath it, in group mode with the chosen units; a member is no owner", async () => {
@@ -136,7 +167,9 @@ describe("properties page", () => {
     const live = await open({ spaceId: "s-1f", propertyId: "p-office", mode: "group", unitIds: "u-bed1,,u-bed2" });
     expect(live.selection).toMatchObject({ kind: "space", space: { id: "s-1f" }, path: "Home › 1F" });
     expect(read()).toStrictEqual(["u-bed1", "u-bed2", "u-hall"]);
-    expect(live).toMatchObject({ owner: false, mode: "group", selectedUnits: ["u-bed1", "u-bed2"], filter: null });
+    expect(live).toMatchObject({ owner: false, mode: "group", selectedUnits: ["u-bed1", "u-bed2"], filter: null, models: [] });
+    // a member adds nothing, so the model register is not read
+    expect(dal.coreAll).not.toHaveBeenCalledWith("capabilities.list");
     expect(live.summary?.kind).toBe("home");
   });
 

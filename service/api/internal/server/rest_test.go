@@ -97,7 +97,7 @@ func TestRESTRoutesResolve(t *testing.T) {
 		}
 	}
 
-	if routes != 258 {
-		t.Fatalf("%d routes, want 258", routes)
+	if routes != 262 {
+		t.Fatalf("%d routes, want 262", routes)
 	}
 }

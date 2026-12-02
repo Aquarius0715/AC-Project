@@ -434,6 +434,10 @@ export type OperationContracts = {
   'units.get': {input:{id:ID;jobId?:ID};result:UnitDetail;mode:'read'};
   'units.list': {input:Query;result:Page<UnitSummary>;mode:'read'};
   'units.save': {input:{id?:ID;customerOrgId:ID;propertyId:ID;spaceId:ID|null;displayName:string;modelId:ID;iotModelId?:ID|null;type:'split';installState?:'planned'|'installed';installedAt:Instant|null;warrantyEndsAt?:Instant|null;serviceScope:ACUnit['serviceScope'];changeReason?:string};result:ACUnit;mode:'write'};
+  'locations.addProperty': {input:{kind:'home'|'office';name:string;address:string|null};result:Property;mode:'write'};
+  'locations.addSpace': {input:{propertyId:ID;parentSpaceId:ID|null;kind:Space['kind'];name:string};result:Space;mode:'write'};
+  'locations.addUnit': {input:{propertyId:ID;spaceId:ID|null;displayName:string;modelId:ID};result:ACUnit;mode:'write'};
+  'locations.remove': {input:{target:LocationTarget};result:DeletedResource;mode:'write'};
   'locations.rename': {input:{target:LocationTarget;name:string};result:Property|Space|ACUnit;mode:'write'};
   'units.setAlertPolicies': {input:{unitId:ID;alertPolicyIds:ID[]};result:ACUnit;mode:'write'};
   'policies.setDefaultRule': {input:{policyId:ID;ruleKey:ID;customerId:ID;enabled:boolean;reason?:string};result:DefaultRuleSetting;mode:'write'};

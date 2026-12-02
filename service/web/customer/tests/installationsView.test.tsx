@@ -41,8 +41,8 @@ const row = (id: string, over: Partial<InstallationRow> = {}): InstallationRow =
   id, version: 2, number: id.slice(0, 8), place: "Home", quantity: 2, model: "Not decided", withIot: false, status: "submitted", statusLabel: "Submitted", tone: "warn",
   firstTime: "Sep 20, 10:00", note: null, declineReason: null, jobIds: [], customerOrgId: "org-a", propertyId: "p-1", modelId: null, slots: [], contactWindow: null, ...over,
 });
-const live = (rows: InstallationRow[] = []) => ({
-  rows, now: "2026-09-15T00:00:00Z", models: [model],
+const live = (rows: InstallationRow[] = [], start: { propertyId: string; spaceId: string } | null = null) => ({
+  rows, start, now: "2026-09-15T00:00:00Z", models: [model],
   properties: [property("p-1", "Home"), property("p-2", "Office")], spaces: [space("s-1", "p-1", "Bedroom"), space("s-2", "p-2", "Lobby")],
 });
 const dialog = () => within(screen.getByRole("dialog"));
@@ -57,6 +57,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); });
 
 describe("InstallationsView", () => {
+  it("opens the new request at the property and room it was asked for (Units & locations, DEC-113)", () => {
+    render(<InstallationsView live={live([], { propertyId: "p-2", spaceId: "s-2" })} />);
+    expect(field("Property")).toHaveProperty("value", "p-2");
+    expect(field("Space (optional)")).toHaveProperty("value", "s-2");
+  });
+
   it("shows Page unavailable to a member (no data)", () => {
     render(<InstallationsView live={null} />);
     expect(screen.getByText("Page unavailable")).toBeDefined();
