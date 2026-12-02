@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.739.0 (2026-12-02): IR929 (DEC-113): customer owners add properties, floors, rooms and aircons and remove empty ones without history; control still needs an installation request and a contract.
 0.738.0 (2026-12-02): IR928: the development tools' minimatch moves from 11.0.5 to 11.0.7 (GHSA-cf2h-pxjq-68xw, quadratic compile time for long wildcard patterns).
 0.737.0 (2026-12-02): IR927: the iOS coverage runs Swift Testing one test at a time, and the UI tests wait for a tab before tapping it, ending the random check.sh failures.
 0.736.0 (2026-12-02): IR926: a read-only contract lists only its own units instead of every unit of the customer unticked.

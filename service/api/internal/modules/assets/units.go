@@ -123,6 +123,7 @@ type Module struct {
 	Active    []UnitActivity
 	OrgActive []OrgActivity
 	Details   Details // UnitDetail parts owned by other modules
+	Requests  LocationRequests
 }
 
 // Register binds the Assets operations implemented so far.
@@ -141,6 +142,10 @@ func Register(reg *ops.Registry, module *Module) {
 	ops.Register(reg, "properties.list", module.propertiesList)
 	ops.Register(reg, "spaces.list", module.spacesList)
 	ops.Register(reg, "locations.rename", module.locationsRename)
+	ops.Register(reg, "locations.addProperty", module.locationsAddProperty)
+	ops.Register(reg, "locations.addSpace", module.locationsAddSpace)
+	ops.Register(reg, "locations.addUnit", module.locationsAddUnit)
+	ops.Register(reg, "locations.remove", module.locationsRemove)
 	ops.Register(reg, "units.delete", module.unitsDelete)
 	ops.Register(reg, "units.setAlertPolicies", module.unitsSetAlertPolicies)
 	ops.Register(reg, "units.coverage", module.unitsCoverage)

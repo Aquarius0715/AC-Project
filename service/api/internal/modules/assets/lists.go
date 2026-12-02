@@ -543,7 +543,7 @@ func (*Module) propertiesList(
 	}
 
 	if filters.Kind != nil {
-		if *filters.Kind != "home" && *filters.Kind != "office" {
+		if !validPropertyKind(*filters.Kind) {
 			return paging.Page[Property]{}, apperr.Fields(
 				map[string]string{keyFiltersKind: apperr.KeyInvalid},
 			)

@@ -10,7 +10,7 @@ UC-X08,Turn two-step verification on / off,—,—,«extend» X07,FR-X08,C 10g �
 UC-X09,Use demo controls (reset · trigger · clock),Signed-in user,—,«include» X10,FR-X05,C 10e · A 15-5 · P 07-5 · T 04-5
 UC-X10,Check access (tenant · role · scope · period · capability),—,—,included by every use case,FR-X04 · IR112,C 10f · A 15-6 · P 01-4; 02-12; 07-6 · T 02-9; 04-6
 UC-C01,View monitoring dashboard,Client,—,—,FR-C01,01a; 01b
-UC-C02,Browse properties & units (read-only),Client,—,—,FR-C02,02a; 02d; 02i; 02j
+UC-C02,Browse and manage properties & units (owner adds/removes; DEC-113),Client,—,—,FR-C02,02a; 02d; 02i; 02j
 UC-C03,Rename location or unit,—,—,«extend» C02,FR-C02 · IR109,02b; 02c
 UC-C04,Control an AC,Client,—,«include» C05,FR-C03,02e; 02h; 02k
 UC-C05,Confirm & track AC command,—,AC unit / IoT device,included by C04; C06; C09,FR-C03,02f; 02g

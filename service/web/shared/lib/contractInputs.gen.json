@@ -768,6 +768,26 @@
   "jobId",
   "proposalId"
  ],
+ "locations.addProperty": [
+  "address",
+  "kind",
+  "name"
+ ],
+ "locations.addSpace": [
+  "kind",
+  "name",
+  "parentSpaceId",
+  "propertyId"
+ ],
+ "locations.addUnit": [
+  "displayName",
+  "modelId",
+  "propertyId",
+  "spaceId"
+ ],
+ "locations.remove": [
+  "target"
+ ],
  "locations.rename": [
   "name",
   "target"

@@ -3133,6 +3133,75 @@
   ],
   "items": null
  },
+ "locations.addProperty": {
+  "fields": [
+   "accessInstructions",
+   "address",
+   "archived",
+   "createdAt",
+   "customerOrgId",
+   "geofenceRadiusMeters",
+   "id",
+   "kind",
+   "location",
+   "name",
+   "tenantId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "locations.addSpace": {
+  "fields": [
+   "archived",
+   "createdAt",
+   "id",
+   "kind",
+   "name",
+   "parentSpaceId",
+   "propertyId",
+   "tenantId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "locations.addUnit": {
+  "fields": [
+   "alertPolicyIds",
+   "archived",
+   "capabilityVersion",
+   "connection",
+   "createdAt",
+   "customerOrgId",
+   "displayName",
+   "id",
+   "installState",
+   "installedAt",
+   "iotModelId",
+   "iotModelVersion",
+   "lastSeenAt",
+   "modelId",
+   "observedRestriction",
+   "observedState",
+   "propertyId",
+   "serviceScope",
+   "spaceId",
+   "tenantId",
+   "type",
+   "updatedAt",
+   "version",
+   "warrantyEndsAt"
+  ],
+  "items": null
+ },
+ "locations.remove": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "locations.rename": {
   "fields": [
    "accessInstructions",

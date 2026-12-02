@@ -52,3 +52,6 @@ load-out/
 # the cache Vitest leaves when it is started from the repository root (node_modules/.vite, .vitest-cache); there is
 # no package.json here, so nothing else belongs in it
 /node_modules/
+
+# the test checklist's run and CI results (scripts/test_checklist.py run / fetch)
+.test-checklist/

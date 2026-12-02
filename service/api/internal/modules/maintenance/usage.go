@@ -22,6 +22,9 @@ const (
 	QueryClaimableJobs = "maintenance.claimableJobs"
 	QueryUnitActive    = "maintenance.unitActive"
 	QueryOrgActive     = "maintenance.orgActive"
+	// QueryLocationRequested answers whether a submitted installation request names a property or space: the client
+	// cannot remove it while HQ has not decided (IR929).
+	QueryLocationRequested = "maintenance.locationRequested"
 	// QueryTechnicianBooked answers whether a technician membership holds an active assignment whose access has not
 	// ended: the contractor cannot disable or remove that account (IR421). Asked by identity by name.
 	QueryTechnicianBooked = "maintenance.technicianBooked"
@@ -94,6 +97,7 @@ func registerUsage(reg *ops.Registry) {
 	ops.RegisterQuery(reg, ops.DomainMaintenance, QueryClaimableJobs, claimableJobs)
 	ops.RegisterQuery(reg, ops.DomainMaintenance, QueryUnitActive, unitActive)
 	ops.RegisterQuery(reg, ops.DomainMaintenance, QueryOrgActive, orgActive)
+	ops.RegisterQuery(reg, ops.DomainMaintenance, QueryLocationRequested, locationRequested)
 	ops.RegisterQuery(reg, ops.DomainMaintenance, ops.QueryOrgRecordsMaintenance, orgRecords)
 	ops.RegisterQuery(reg, ops.DomainMaintenance, ops.QueryOrgHasContractor, orgHasContractor)
 	ops.RegisterQuery(reg, ops.DomainMaintenance, ops.QueryMembershipRecords, membershipRecords)
@@ -258,4 +262,41 @@ func orgActive(ctx context.Context, c *ops.Call, in *OrgInput) (bool, error) {
 		Scan(&active)
 
 	return active, apperr.Wrap(err, "select maintenance.jobs")
+}
+
+// LocationInput names a property, space or unit (LocationTarget of service-contracts.ts).
+type LocationInput struct {
+	Kind string    `json:"kind"`
+	ID   uuid.UUID `json:"id"`
+}
+
+// LocationRequested implements assets.LocationRequests: a submitted installation request names the location.
+func (Usage) LocationRequested(
+	ctx context.Context,
+	call *ops.Call,
+	kind string,
+	id uuid.UUID,
+) (bool, error) {
+	out, err := ops.Delegate(
+		ctx,
+		call,
+		QueryLocationRequested,
+		LocationInput{Kind: kind, ID: id},
+		locationRequested,
+	)
+
+	return out, apperr.Wrap(err, "delegate maintenance.locationRequested")
+}
+
+// locationRequested looks for a submitted request at the property or space; a request names no unit yet, so a unit
+// is never requested.
+func locationRequested(ctx context.Context, c *ops.Call, in *LocationInput) (bool, error) {
+	var requested bool
+
+	err := c.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM maintenance.installation_requests WHERE status = $3
+		AND (($2 = 'property' AND property_id = $1) OR ($2 = 'space' AND space_id = $1)))`,
+		in.ID, in.Kind, requestSubmitted).
+		Scan(&requested)
+
+	return requested, apperr.Wrap(err, "select maintenance.installation_requests")
 }

@@ -285,6 +285,7 @@ func registerEquipment(reg *ops.Registry, txm *db.TxManager) (*assets.Module, eq
 		},
 		OrgActive: []assets.OrgActivity{billing.Usage{}, maintenance.Usage{}},
 		Details:   nil,
+		Requests:  maintenance.Usage{},
 	}
 	assetsModule.Details = unitDetails{}
 	assets.Register(reg, assetsModule)

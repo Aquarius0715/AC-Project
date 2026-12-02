@@ -17,6 +17,7 @@ const dal = vi.hoisted(() => {
   }
   return { coreOp: vi.fn(), apiMode: vi.fn(), coreAll: vi.fn(), corePrincipal: vi.fn(), coreDisplay: vi.fn(), CoreError };
 });
+const NO_QUERY = { searchParams: Promise.resolve({}), params: Promise.resolve({}) };
 const cache = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => cache);
@@ -70,10 +71,13 @@ const viewProps = (element: unknown) => {
   return element.props.live;
 };
 
+/** the place a new request opens at for the URL query */
+const startAt = async (query: Record<string, string>) => viewProps(await CustomerInstallationsPage({ searchParams: Promise.resolve(query), params: Promise.resolve({}) }))?.start;
+
 describe("installations page", () => {
   it("renders the demo outside API mode without reading the Core API", async () => {
     dal.apiMode.mockReturnValue(false);
-    const page = await CustomerInstallationsPage();
+    const page = await CustomerInstallationsPage(NO_QUERY);
     expect(isValidElement(page) && page.type).toBe(InstallationsDemo);
     expect(dal.corePrincipal).not.toHaveBeenCalled();
   });
@@ -81,7 +85,7 @@ describe("installations page", () => {
   it("shows Page unavailable to a member without reading the requests", async () => {
     dal.apiMode.mockReturnValue(true);
     dal.corePrincipal.mockResolvedValue({ clientRole: "member" });
-    expect(viewProps(await CustomerInstallationsPage())).toBeNull();
+    expect(viewProps(await CustomerInstallationsPage(NO_QUERY))).toBeNull();
     expect(dal.coreAll).not.toHaveBeenCalled();
   });
 
@@ -98,12 +102,28 @@ describe("installations page", () => {
     };
     const lists = new Map<string, unknown[]>([["installationRequests.list", [request]], ["properties.list", properties], ["spaces.list", spaces], ["capabilities.list", models]]);
     dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
-    const live = viewProps(await CustomerInstallationsPage());
+    const live = viewProps(await CustomerInstallationsPage(NO_QUERY));
     expect(live?.properties.map((p) => p.id)).toStrictEqual(["p-1"]);
     expect(live?.spaces.map((s) => s.id)).toStrictEqual(["s-1"]);
     expect(live?.models).toBe(models);
     expect(live?.rows).toMatchObject([{ id: "req-12345678", number: "req-1234", place: "Home › Bedroom", model: "Daikin FTKF", statusLabel: "Submitted" }]);
     expect(Number.isNaN(Date.parse(live?.now ?? ""))).toBe(false);
+  });
+
+  it("opens a new request at the property and room Units & locations asked for, and ignores IDs it does not list", async () => {
+    dal.apiMode.mockReturnValue(true);
+    dal.corePrincipal.mockResolvedValue({ clientRole: "owner" });
+    dal.coreDisplay.mockResolvedValue({ locale: "en", timeZone: "Asia/Kuala_Lumpur" });
+    const lists = new Map<string, unknown[]>([
+      ["installationRequests.list", []], ["capabilities.list", []],
+      ["properties.list", [{ id: "p-1", name: "Home", archived: false }, { id: "p-2", name: "Office", archived: false }]],
+      ["spaces.list", [{ id: "s-1", propertyId: "p-1", parentSpaceId: null, name: "Bedroom", archived: false }]],
+    ]);
+    dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
+    expect(await startAt({ propertyId: "p-1", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-1", spaceId: "s-1" });
+    expect(await startAt({ propertyId: "p-2", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-2", spaceId: "" });
+    expect(await startAt({ propertyId: "p-gone" })).toBeNull();
+    expect(await startAt({})).toBeNull();
   });
 
   it("names the screen in its loading and error states", () => {

@@ -1,7 +1,8 @@
 // /customer/properties (FR-C02, FR-C14, SCR-C02): in API mode a Server Component reads the customer's properties.list,
 // spaces.list and units.list into the read-only tree (IR109) and, for the selected room, area or unassigned units, each
 // unit's units.get (setting, room temperature, power draw, capability and restriction for group control). KPI links
-// (powerState, connections) list the matching units. Renaming is locations.rename; group control sends commands.create
+// (powerState, connections) list the matching units. Renaming is locations.rename; an owner's Add aircon lists HQ's
+// model register (capabilities.list) and adds and removes through locations.add* / remove (DEC-113); group control sends commands.create
 // per AC and changed setting and follows each command with commands.get through the BFF. URL keys: propertyId,
 // spaceId, unassignedOnly, mode, unitIds, powerState, connections, search (a unit's name or place, IR801). Texts and times in the user's display language and
 // time zone (IR263). The Phase 1A demo keeps the fixtures.
@@ -13,6 +14,7 @@ import {
   type ApiPropertyRow, type ApiSpaceRow, type ApiUnitRow, type Connection,
 } from "@ac/web/lib/assets";
 import type { ApiUnitDetail } from "@ac/web/lib/units";
+import type { ApiCapability } from "@ac/web/lib/devices";
 import { roomUnits } from "@ac/web/lib/clientProperties";
 import { PropertiesDemo } from "./_components/properties-demo";
 import { PropertiesView, type PropertiesLive } from "./_components/properties-view";
@@ -29,6 +31,8 @@ export default async function CustomerPropertiesPage({ searchParams }: Readonly<
     corePrincipal(), coreAll<ApiPropertyRow>("properties.list"), coreAll<ApiSpaceRow>("spaces.list"), coreAll<ApiUnitRow>("units.list"), coreDisplay(), coreNow(),
   ]);
   const i = i18nOf(display);
+  const owner = me.clientRole === "owner";
+  const models = owner ? await coreAll<ApiCapability>("capabilities.list") : [];
   const tree = locationTree(properties, spaces, units, properties[0]?.customerOrgId ?? "");
   const powerState = powerStates.find((p) => p === one("powerState"));
   const conns = (one("connections") ?? "").split(",").filter((c): c is Connection => (connections as string[]).includes(c));
@@ -55,8 +59,9 @@ export default async function CustomerPropertiesPage({ searchParams }: Readonly<
   const live: PropertiesLive = {
     tree,
     details,
+    owner,
     selection: sel,
-    owner: me.clientRole === "owner",
+    models: models.map((m) => ({ id: m.id, label: `${m.manufacturer} ${m.model}` })),
     filter: isFiltered ? { search, powerState: powerState ?? null, connections: conns, total: units.length } : null,
     running: filterUnits(units, { powerState: "on", connections: [], search: "" }).length,
     units: roomUnits(details, i, now.getTime()).map((r) => ({ ...r, place: placeOf(r.id) })),

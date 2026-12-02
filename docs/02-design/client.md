@@ -26,7 +26,7 @@ Always validate route parameters (values in URLs) as untrusted input. “Service
 | Design ID / requirement | Route / main component | Read and action contracts | Input, processing, validation | Errors and prohibited actions |
 |---|---|---|---|---|
 | DD-C01 / FR-C01 | `/customer` / `OverviewView` | `units.list`, `properties.list`, `spaces.list`, `summaries.get`, `alerts.list`, `automations.list`, `automations.nextRuns`, `consents.get`, `baselines.list`, `energy.summary`, `telemetry.series` | Filter by property and period. Store filters in the URL and summarize only permitted units | Distinguish missing data from 0. Show update time for old values |
-| DD-C02 / FR-C02 | `/customer/properties` / `PropertiesView` | `properties.list`, `spaces.list`, `units.list`, `locations.rename` | Read-only tree property→floor/area→room→units; rename a location only (1–120 characters, unique among siblings). HQ creates, moves, and deletes the structure | No add/move/delete controls. Deleted URLs show not-found. Breadcrumbs return to parent levels |
+| DD-C02 / FR-C02 | `/customer/properties` / `PropertiesView` | `properties.list`, `spaces.list`, `units.list`, `locations.rename`, `locations.addProperty`, `locations.addSpace`, `locations.addUnit`, `locations.remove`, `capabilities.list` | Tree property→floor/area→room→units; rename a location (1–120 characters, unique among siblings); owners add properties, locations and aircons and remove empty ones without history (DEC-113). HQ alone moves units and sets service data | Members see no add/remove controls. Deleted URLs show not-found. Breadcrumbs return to parent levels |
 | DD-C03 / FR-C03 | `/customer/units/:id` / `UnitView` | `units.get`, `commands.create`, `commands.get`, `locations.rename`, `units.setAlertPolicies`, `policies.list`, `commands.list`, `units.list` | Build temperature min/max/step, mode, and fan options from capabilities. Mutate after confirmation. Show room temperature separately from settings | Show rejection, expiry, and failure reasons. Recheck state before manual retry |
 | DD-C04 / FR-C04 | `/customer/automations` / `AutomationsView`, `ScheduleProposals` | `automations.list`, `automations.startProposals`, `automations.approveStartProposal`, `automations.save`, `automations.simulate`, `automations.nextRuns`, `units.list`, `units.get`, `automations.delete`, `properties.list`, `spaces.list`, `preferences.get` | Require at least one weekday, start/end times, timezone, target units, and actions. Explicitly confirm overnight settings | Warn on overlapping conditions and show priorities. Reject triggered automation under restrictions and show the reason |
 | DD-C05 / FR-C05 | `/customer/automations` / `AutomationsView`, `PresenceSwitch` | `automations.save`, `automations.simulate`, `consents.get`, `consents.update`, `units.list`, `units.get`, `presence.report` | Change fields by condition type (discriminated union). Explain the purpose of location consent. As built (DEC-109, IR826) the presence switch sends the device's own position while the page is open (`presence.report`); the server compares it with the property's pin and stores no position | If consent is denied or location unavailable, use manual or scheduled control. Clearly label lifestyle-pattern inference as a demo |
@@ -98,9 +98,9 @@ Scope: FR-C01 / Main display pattern: **UI-OVERVIEW**. Service boundary: `units.
 
 ### DD-C02 Details
 
-**Source mapping**: SRC-06 BIZ-07 → FR-C02 → DD-C02. Source category: original company requirements SRC-06 + Figma-confirmed screen specification (Client 02a–02d, 2026-10-01). Design additions: read-only structure with rename.
+**Source mapping**: SRC-06 BIZ-07 → FR-C02 → DD-C02. Source category: original company requirements SRC-06 + Figma-confirmed screen specification (Client 02a–02d, 2026-10-01). Design additions: rename for every client user; owner-managed structure since DEC-113 (IR929).
 
-Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties.list, spaces.list, units.list, locations.rename`.
+Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties.list, spaces.list, units.list, locations.rename, locations.addProperty, locations.addSpace, locations.addUnit, locations.remove, capabilities.list`.
 
 **Initial view and prerequisites**: Client Membership with access to the customer's properties. Display in this order: validate route/conditions → check session scope → fetch the required Queries. Distinguish “not yet loaded” from “zero results.”
 
@@ -109,17 +109,22 @@ Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties
 | propertyId / spaceId | ID/optional URL keys | Selected tree node | Selection |
 | target | LocationTarget/required on rename | property, space, or unit of the customer | Rename target |
 | name | string/required on rename | 1–120 characters after trim, unique among siblings | New name |
-| expectedVersion | integer/required on rename | Fetched version | Conflict detection |
+| expectedVersion | integer/required on rename and remove | Fetched version | Conflict detection |
+| kind | 'home'\|'office' on add property; 'floor'\|'area'\|'room'\|'space' on add location | Room under a floor or area; floor or area under the property | The new location's type |
+| address | string/optional on add property | ≤500 characters | Shown to HQ and technicians |
+| propertyId / parentSpaceId / spaceId | ID/required property, optional parent or space | The selected property and space; null is the property itself | Where a location or aircon is added |
+| displayName / modelId | string 1–120 / ID of HQ's model register, required on add aircon | Unique name in the space | The aircon |
 
 **Steps**
 
 1. Show the property list (with type and unit counts) and the selected property's floors/areas and rooms. Selecting a room lists every AC in it with power/connection badges; opening one goes to Unit Control. Unassigned units appear under the property with the note “placed by HQ” (IR62).
-2. The structure is read-only (IR109): no add, move, archive, or delete controls. ✎ / Rename opens a centered modal showing the location, its type, and the new name; saving calls `locations.rename`.
+2. ✎ / Rename opens a centered modal showing the location, its type, and the new name; saving calls `locations.rename` (every client user, IR109).
+   - Owner-managed structure (DEC-113, IR929): for an owner, the tree's card has **Add property** (kind, name, optional address: `locations.addProperty`), and a property's or space's panel has **Add location** (floor or area under a property, room or space under a floor or area: `locations.addSpace`), **Add aircon** (name and model from `capabilities.list`: `locations.addUnit`, an installed unit with no device), **Remove** (`locations.remove` at the shown version, after a confirmation naming the item) and **Request installation**, which opens Installations (FR-C20) with the property and room filled in. Each aircon row of a property or space panel has its own Remove beside Open control. Remove is off, with the reason beside it, while the location holds a unit or a child space; the server also refuses a unit with history and a location named by a submitted request, and the dialog shows the reason. After a write the tree is read again and the new or parent location is selected. Members see none of these controls.
 3. After a rename, update tree and breadcrumbs; IDs and parents never change. For navigation from KPIs, show the unit list filtered by powerState/connections (IR50).
    - As built (IR801): “Find a room or AC…” searches by name; it stands above both columns, so on a phone it stays above its results, which come before the tree there (IR899). The URL key `search` lists the units whose name or place (property › floor › room) contains the text, case-insensitively, in the same filtered list as the KPI links. Each row has its state and Open control. Typing waits 300 ms before it asks. A tree row or Clear filter clears the search. With no match, the list says no room or AC name contains the text. Beside the search, **Show running ACs (n)** opens the same list as the Overview's Running tile (`?powerState=on`), with Turn off running ACs… for an owner. It shows while at least one AC runs and the list is not that one already (IR909).
 4. Queries to update: `properties / spaces / units / customer summary`.
 
-**Boundary cases and failures**: Empty or 121-character names return VALIDATION with the input kept; a duplicate sibling name is CONFLICT `error.duplicateSiblingName` (IR208) and a stale version CONFLICT `error.versionConflict`, both keeping the input. Direct structural writes from a client session return FORBIDDEN.
+**Boundary cases and failures**: Empty or 121-character names return VALIDATION with the input kept; a duplicate sibling name is CONFLICT `error.duplicateSiblingName` (IR208) and a stale version CONFLICT `error.versionConflict`, both keeping the input. HQ's structural writes (`properties.save`, `spaces.save`, `units.save`, the archives, `units.delete`) from a client session return FORBIDDEN; the client's own (`locations.add*`, `locations.remove`) from a member return FORBIDDEN, and from another customer's location NOT_FOUND. Remove refuses a location with a unit or child space (CONFLICT `error.notEmpty`), a unit with any contract, job or IoT history (CONFLICT `error.unitInUse`) and a property or space named by a submitted installation request (CONFLICT `error.locationRequested`); nothing changes. A removed property or space is archived; a removed unit is deleted.
 
 **Verification**: Check the traceability entries under AT-C02 (N/E/B) and the relevant S scenarios.
 
@@ -700,7 +705,7 @@ Scope: FR-C19 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 Scope: FR-C20 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `installationRequests.list, installationRequests.create, installationRequests.cancel, properties.list, spaces.list, capabilities.list`.
 
-**Initial view and prerequisites**: clientRole=owner; sidebar Installations (`/customer/installations`), shown only for owners (Shell sidebar variant Active=installations).
+**Initial view and prerequisites**: clientRole=owner; sidebar Installations (`/customer/installations`), shown only for owners (Shell sidebar variant Active=installations). Units & locations' Request installation opens the page with `propertyId` and optionally `spaceId` (IR929): the new-request dialog opens at that property and space; an ID that is not one of the customer's active properties or spaces is ignored.
 
 | Field | Type / required | Default / constraints | Purpose |
 |---|---|---|---|
