@@ -11,7 +11,7 @@ test("the setpoint, mode and fan are reviewed and the power is confirmed before 
   const main = page.getByRole("main");
   const link = main.locator('a[href^="/customer/units/"]').filter({ hasText: "Living room AC" }).first();
   await page.goto(must(await link.getAttribute("href")));
-  await expect(main.getByText("REMOTE CONTROL")).toBeVisible();
+  await expect(main.getByRole("heading", { name: "REMOTE CONTROL" })).toBeVisible();
   test.skip(await main.getByText("Controls disabled while offline").isVisible(), "Living room AC is offline on this stack");
 
   const raise = main.getByRole("button", { name: "Raise the temperature" });

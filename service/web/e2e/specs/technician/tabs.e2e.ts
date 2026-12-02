@@ -25,7 +25,8 @@ for (const screen of FILTERED) {
 test("the device list's state chips and search narrow the devices", async ({ page }) => {
   await page.goto("/technician/devices");
   const main = page.getByRole("main");
-  const chips = main.locator("button[aria-pressed]");
+  // the state chips: a word and its count (the device rows are pressed buttons too)
+  const chips = main.locator("button[aria-pressed]").filter({ hasText: /^[A-Za-z ]+\s*\d+$/ });
   const labels = await chips.evaluateAll((els) => els.map((el) => el.textContent.replaceAll(/\s+/g, " ").trim()));
   expect(labels.length, "the list has its state chips").toBeGreaterThan(1);
   for (const label of [...labels.slice(1), labels[0]]) {

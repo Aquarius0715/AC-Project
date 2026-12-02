@@ -8,7 +8,9 @@ const LIMIT = 40; // a screen with more tabs than this is a loop, not a screen
 
 const tabNames = async (page: Page): Promise<string[]> => {
   const tabs = page.getByRole("main").getByRole("tab");
-  const names = await tabs.evaluateAll((els) => els.filter((el) => el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("disabled")).map((el) => el.textContent));
+  // the label without its count badge: the count can load after the tab, and change
+  const names = await tabs.evaluateAll((els) => els.filter((el) => el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("disabled"))
+    .map((el) => [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent ?? "").join("")));
   return names.map((n) => n.replaceAll(/\s+/g, " ").trim()).filter(Boolean);
 };
 
@@ -22,9 +24,12 @@ export async function pressEveryTab(page: Page, screen: string): Promise<number>
     const next = names.find((name) => !pressed.has(name));
     if (next === undefined) break;
     pressed.add(next);
-    const tab = page.getByRole("main").getByRole("tab").filter({ hasText: new RegExp(String.raw`^\s*${escaped(next)}\s*$`) }).first();
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const tab = page.getByRole("main").getByRole("tab").filter({ hasText: new RegExp(String.raw`^\s*${escaped(next)}\s*(\d+|—)?\s*$`) }).first();
+    // a click before the page is hydrated is lost: press again until the tab is the selected one
+    await expect(async () => {
+      await tab.click();
+      await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 2000 });
+    }).toPass({ timeout: 20_000 });
     expect(new URL(page.url()).pathname, `the tab ${next} stays on ${path}`).toBe(path);
   }
   return pressed.size;

@@ -43,7 +43,7 @@ test("the history's tabs, sort and period are URL state, and a job's timeline fi
     await filter.click();
     await expect(filter).toHaveAttribute("aria-pressed", "true");
   }
-  const job = main.getByRole("combobox", { name: "Job" });
+  const job = main.getByRole("combobox", { name: "Job", exact: true }).first(); // the card's job switcher
   await job.selectOption({ index: 0 });
 
   // the form: the role, channel and template choose; an empty message is refused, a typed one is cleared, nothing saved
