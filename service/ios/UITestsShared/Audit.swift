@@ -13,7 +13,12 @@ extension XCUIApplication {
         let device = XCUIDevice.shared
         // the appearance is set only when it changes: each set waits for the app to idle, and a screen that is
         // redrawing (a countdown) may keep that wait from ending
-        defer { if device.appearance != .light { device.appearance = .light } }
+        // back in the light appearance, the screen redraws for a moment: a tap right after the audit landed on the old
+        // drawing and was lost (a switch stayed off, IR927), so the next step waits for the redraw
+        defer {
+            if device.appearance != .light { device.appearance = .light }
+            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the light appearance is drawn")], timeout: 1)
+        }
         if device.appearance != .light { device.appearance = .light }
         try audit(named: "light")
         device.appearance = .dark
