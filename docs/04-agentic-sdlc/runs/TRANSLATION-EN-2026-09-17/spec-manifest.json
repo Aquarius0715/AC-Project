@@ -1,12 +1,12 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "c7a94a93949b4a739347022581882a1a45fe62afa0035bff9d5e186185b2812e",
+  "spec_baseline_id": "3eec6a7fceb50ac2f13d5526b98ef98019f0390ab46db534b80a1312a4d89c4b",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
     {
       "path": "00-prepare/PrepareDocument.md",
-      "sha256": "26092ac2c0c160663a1f89c5575bfc1cbc7af724d3ab29065c08008a18867422"
+      "sha256": "a812ed611a7ecf87efe610ba3767dc8aadfb28fd181dc50062f6c76f109128b7"
     },
     {
       "path": "00-prepare/company-requirement-map.csv",
@@ -78,7 +78,7 @@
     },
     {
       "path": "01-requirements/client.md",
-      "sha256": "0871f1818428ce1e7f92dc98b03f11f97517207874aae86e03cae3ea2484d842"
+      "sha256": "c5ad673333ef65aa294ffba7454ed232a10d69dac2c34ff1013690896eca0666"
     },
     {
       "path": "01-requirements/common.md",
@@ -98,11 +98,11 @@
     },
     {
       "path": "02-design/admin.md",
-      "sha256": "3ee73bbdf4b4c2309ebe8e27113bf979726bfa9851e35109ae6932d69d7e210a"
+      "sha256": "1713bfba2774b2efa725adde2751dd63a0bb3c543d71fd3055aaf23e2b7cf0c6"
     },
     {
       "path": "02-design/api/swagger.json",
-      "sha256": "58f16408462366b9ffca95eb40e9449ed95b336b061efd74c7d8d587faf98734"
+      "sha256": "6656b77b83aca2c8ddb4c0802eace91b2da2b2086a06718f0dc895afba150884"
     },
     {
       "path": "02-design/backend-architecture.md",
@@ -114,7 +114,7 @@
     },
     {
       "path": "02-design/client.md",
-      "sha256": "afb54d7c035bd69dd9bec365f1d1ea3a077949cc8c5c100b738d3d7d300005c5"
+      "sha256": "04871aa1e8a92785572f5b2a0cff3f0738d1d0c32a9474b3bcbc953934ced508"
     },
     {
       "path": "02-design/common.md",
@@ -130,7 +130,7 @@
     },
     {
       "path": "02-design/database-design.md",
-      "sha256": "d047ee8c72dea57226c5d3ae4b7481519e4f82798fb69063d4eac91810a3e0a0"
+      "sha256": "8947a51816546cd7fc3c54ab8413a0035783010c4ff86b8d7c64cb7ac5f765a7"
     },
     {
       "path": "02-design/deterministic-contracts.md",
@@ -158,7 +158,7 @@
     },
     {
       "path": "02-design/operation-catalog.csv",
-      "sha256": "ac4ff40d151e27af615f5efa0a63697613a0ba9976b3584e7b1323c62a3f56bc"
+      "sha256": "9c76fd5ee8c83b4f4d51a5f30520e7a43e1cdcbc46375db7673268086a99025a"
     },
     {
       "path": "02-design/operation-persistence-map.csv",
@@ -170,7 +170,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "18065f269506ef3282c299d6ad89c25b18c6024a94b8f51130363377d635a693"
+      "sha256": "7a84341b9ed968f43aec47e780dfb1568e77088bea2a4f0ab3cf590f83fdcdba"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -301,8 +301,56 @@
       "sha256": "0974ba7b21e33694bda89185d574ce71679534b161c441135e98e7eb073ca5d9"
     },
     {
+      "path": "06-test/README.md",
+      "sha256": "40cf5871a2c995c30e9c5d937cdc068d09f32a95291928f5809c11ba843e0f1d"
+    },
+    {
+      "path": "06-test/coverage.csv",
+      "sha256": "5ad4b0e1893142880b859bb5edc6aefcb729870e0eb8d8d91c3ba6d319d41a6c"
+    },
+    {
+      "path": "06-test/sheets/01-go-unit.csv",
+      "sha256": "c3190f70f6b8a89ccd261d06eeb9534a41c21226b87754004929d68467df54d4"
+    },
+    {
+      "path": "06-test/sheets/02-go-integration.csv",
+      "sha256": "468222f3fece3cd73f2191f3b2a530c86c86c835ba0d518fe5f05dc7d459167a"
+    },
+    {
+      "path": "06-test/sheets/03-go-cluster.csv",
+      "sha256": "57aff7ef3be5421729d8565825b7a0a2c7e294f8d91f40d623b39c1464abab07"
+    },
+    {
+      "path": "06-test/sheets/04-web-unit.csv",
+      "sha256": "a58e624f6e0a046c6d5d564cefcf8df41817f4888503763968587329efabefa4"
+    },
+    {
+      "path": "06-test/sheets/05-e2e.csv",
+      "sha256": "45abba6c9ed7f1d335e1ca126a8d968143b2197e32456d2689e98372f3aa6940"
+    },
+    {
+      "path": "06-test/sheets/06-ios-unit.csv",
+      "sha256": "d390edfa9581cb0c98ce101a49c8d68869c903d0322dac33af62cd2eac4e7a8c"
+    },
+    {
+      "path": "06-test/sheets/07-ios-ui.csv",
+      "sha256": "5089f56cd56645b25af5cc09ab35b6d01f2aa7289de2138fd26d40b86457109a"
+    },
+    {
+      "path": "06-test/sheets/08-load.csv",
+      "sha256": "4e377ccf3a6bbfa7c1545547562887f4c54e38fbf8830a04c2aa9fb6dadbb9ee"
+    },
+    {
+      "path": "06-test/sheets/09-static.csv",
+      "sha256": "c5e21ae4fad078acb5d162056675af7dd35638998e21f943bab304f593ebe433"
+    },
+    {
+      "path": "06-test/test-checklist.csv",
+      "sha256": "1203ab5ad161c41aa7f5694dd582e975f441ccc807c6a3b190e56aa4d4595a8d"
+    },
+    {
       "path": "README.md",
-      "sha256": "fb5970a66364d117c33c90e188dd14a8f3b8932656ca81e76f19612f9368412c"
+      "sha256": "123f056680f14919e67becdcf1941cae5cbcc0e2d5a2a0be925a56643a5985ff"
     },
     {
       "path": "tools/check_review_regressions.py",

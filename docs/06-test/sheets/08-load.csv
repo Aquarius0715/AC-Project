@@ -1,0 +1,11 @@
+﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
+LOAD-0001,負荷テスト,Core API,"smoke: 1 min, must have no error",未実施,,,,,.github/workflows/load.yml
+LOAD-0002,負荷テスト,Core API,"load: 15 min, 300 users, §13 thresholds",未実施,,,,,.github/workflows/load.yml
+LOAD-0003,負荷テスト,Core API,"stress: to 1,500 users, records only",未実施,,,,,.github/workflows/load.yml
+LOAD-0004,負荷テスト,Web アプリ,"web-smoke: 1 min, no error",未実施,,,,,.github/workflows/load.yml
+LOAD-0005,負荷テスト,Web アプリ,"web: 15 min, 285 users",未実施,,,,,.github/workflows/load.yml
+LOAD-0006,負荷テスト,Web アプリ,"spike: 11 min, a sign-in rush",未実施,,,,,.github/workflows/load.yml
+LOAD-0007,負荷テスト,Web アプリ,soak: 2 hours,未実施,,,,,.github/workflows/load.yml
+LOAD-0008,負荷テスト,IoT 経路,"iot-smoke: 1.5 min, no error",未実施,,,,,.github/workflows/load.yml
+LOAD-0009,負荷テスト,IoT 経路,"iot: 10 min, 3,000 devices a minute",未実施,,,,,.github/workflows/load.yml
+LOAD-0010,負荷テスト,IoT 経路,"iot-design: 10 min, 333 batches a second",未実施,,,,,.github/workflows/load.yml

@@ -1,0 +1,11 @@
+﻿区分,対象,行,文,関数,分岐,カバー数 / 全体,計測日,計測元
+Web (Vitest),shared,96.22%,94.9%,91.6%,88.48%,6344 / 6593 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+Web (Vitest),admin,98.79%,97.81%,97.81%,94.12%,4423 / 4477 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+Web (Vitest),customer,99.91%,99.43%,99.5%,96.6%,2349 / 2351 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+Web (Vitest),partner,100%,99.89%,100%,98.38%,1353 / 1353 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+Web (Vitest),technician,100%,100%,100%,98.45%,1043 / 1043 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+Web (Vitest),portal,100%,100%,100%,100%,20 / 20 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): vitest --coverage (v8)
+iOS (手書きコード),ACKit,100.00%,,100.00%,-,521 / 521 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): scripts/coverage.sh (生成コード・画面は除く)
+iOS (手書きコード),ACShared,100.00%,,100.00%,-,866 / 866 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): scripts/coverage.sh (生成コード・画面は除く)
+iOS (手書きコード),CustomerFeature,100.00%,,100.00%,-,539 / 539 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): scripts/coverage.sh (生成コード・画面は除く)
+iOS (手書きコード),TechnicianFeature,100.00%,,100.00%,-,4124 / 4124 行,2026-12-02,ローカル実行 (docs/test-checklist 3ff300dd + 未コミットの変更): scripts/coverage.sh (生成コード・画面は除く)
