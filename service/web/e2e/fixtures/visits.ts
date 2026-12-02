@@ -37,5 +37,5 @@ export const watchBrowser = (browser: Browser) => {
     watchContext(context);
     return context;
   };
-  Object.defineProperty(browser, "newContext", { value: watchedOpen }); // the method's name is Playwright's
+  Object.defineProperty(browser, "newContext", { value: watchedOpen, configurable: true, writable: true }); // the method's name is Playwright's
 };

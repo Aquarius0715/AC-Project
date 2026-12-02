@@ -6,15 +6,17 @@
                                              compose postgres, with the dev-stack APIs stopped), Vitest per workspace,
                                              the iOS package's unit tests and coverage (needs Xcode); --only go web ios
   python3 scripts/test_checklist.py fetch    reads what CI ran into .test-checklist/ci/ with gh: the latest finished CI
-                                             run on main (job results), the latest nightly E2E log, the latest nightly
-                                             iOS UI run that ran the UI tests (job results, the result bundle of a failed job)
+                                             run on main (job results), the latest nightly E2E log (or --e2e-run ID, a
+                                             run of a branch), the latest nightly iOS UI run that ran the UI tests (job
+                                             results, the result bundle of a failed job)
   python3 scripts/test_checklist.py build    (the default) writes the CSVs from the repository and those results
   python3 scripts/test_checklist.py build --merge a.csv b.csv   also takes 担当者 and 備考 (and a hand-written 結果 and
                                              実施日 where no run says anything) from CSVs exported from the shared Sheet
   python3 scripts/test_checklist.py build --check   exits 1 when the lists of tests in the CSVs are not current
 
 A test is 実施済み when a run says it passed: a local run of this working tree, else a CI run whose commit holds the
-test (a passing job means that every test of its commit passed). A test that no run reached is 未実施.
+test (a passing job means that every test of its commit passed). A test that no run reached is 未実施. The E2E coverage
+counts screens: the Next.js pages each app has, and how many of them the E2E run opened (e2e/fixtures/screens.ts).
 """
 
 import argparse
@@ -169,15 +171,18 @@ def ui_part(job_name: str) -> str:
     return "customer" if "Customer" in job_name else "technician-" + job_name.rsplit(" ", 1)[-1].split("/")[0]
 
 
-def cmd_fetch(_: argparse.Namespace) -> int:
+def cmd_fetch(args: argparse.Namespace) -> int:
     CI.mkdir(parents=True, exist_ok=True)
     ci = gh_json("run", "list", "--workflow", "ci.yml", "--branch", "main", "--status", "completed", "-L", "1", "--json", RUN_FIELDS)[0]
     ci["jobs"] = gh_json("run", "view", str(ci["databaseId"]), "--json", "jobs")["jobs"]
     sh(["git", "fetch", "--quiet", "origin", "main"])  # the run's commit, whose files say which tests it ran
     (CI / "ci.json").write_text(json.dumps(ci, indent=2))
 
-    e2e = next((r for r in gh_json("run", "list", "--workflow", "e2e.yml", "--status", "completed", "-L", "10", "--json", RUN_FIELDS)
-                if r["conclusion"] in ("success", "failure")), None)
+    if args.e2e_run:  # a run of a branch (gh workflow run e2e.yml --ref <branch>), not the nightly one of main
+        e2e = gh_json("run", "view", str(args.e2e_run), "--json", RUN_FIELDS)
+    else:
+        e2e = next((r for r in gh_json("run", "list", "--workflow", "e2e.yml", "--branch", "main", "--status", "completed", "-L", "10",
+                                       "--json", RUN_FIELDS) if r["conclusion"] in ("success", "failure")), None)
     if e2e:
         (CI / "e2e.json").write_text(json.dumps(e2e, indent=2))
         (CI / "e2e.log").write_text(capture(["gh", "run", "view", str(e2e["databaseId"]), "--log"]))
@@ -251,7 +256,12 @@ def web_cases() -> list[Case]:
                       for r in json.loads(read(report))["testResults"] for a in r["assertionResults"]]
         else:
             listed = [(t["file"], t["name"]) for t in json.loads(capture(["npx", "vitest", "list", "--json"], WEB / ws))]
-        cases += [Case("Web ユニット", ws, name, rel(Path(file)), name) for file, name in sorted(listed)]
+        seen: dict[tuple[str, str], int] = {}
+        for file, name in sorted(listed):
+            # test.each with a title that names no parameter lists one name per row: number the repeats
+            seen[file, name] = seen.get((file, name), 0) + 1
+            shown = name if seen[file, name] == 1 else f"{name} ({seen[file, name]})"
+            cases.append(Case("Web ユニット", ws, shown, rel(Path(file)), name))
     return cases
 
 
@@ -432,13 +442,15 @@ def apply_web(cases: list[Case], ev: Evidence) -> None:
         if src and report.exists():
             for r in json.loads(read(report))["testResults"]:
                 for a in r["assertionResults"]:
-                    status[(rel(Path(r["name"])), " > ".join([*a["ancestorTitles"], a["title"]]))] = a["status"]
+                    k = (rel(Path(r["name"])), " > ".join([*a["ancestorTitles"], a["title"]]))
+                    if status.get(k) != "failed":  # rows of one test.each under one name: a failed one decides
+                        status[k] = a["status"]
     for c in cases:
-        found = status.get((c.file, c.name))
+        found = status.get((c.file, c.match))
         if src and found:
             c.result = Result(VITEST_STATUS.get(found, SKIP), *src)
         else:
-            c.result = ev.ci_pass("Web unit tests (Vitest)", c, c.name.split(" > ")[-1][:40])
+            c.result = ev.ci_pass("Web unit tests (Vitest)", c, c.match.split(" > ")[-1][:40])
 
 
 E2E_LINE = re.compile(r"Z\s+(✓|✘|-)\s+\d+ \[([^\]]+)\] › (e2e/specs/[^:]+):\d+:\d+ › (.*?)(?: \(retry #\d+\))?(?: \([\d.]+(?:ms|s|m)(?: [\d.]+s)?\))?\s*$")
@@ -459,7 +471,7 @@ def apply_e2e(cases: list[Case]) -> None:
         if seen:
             status = FAIL if "✘" in seen else PASS if "✓" in seen else SKIP
             note = " (一部のアプリではスキップ)" if status == PASS and "-" in seen else ""
-            c.result = Result(status, day(run["createdAt"]), f"E2E 夜間 #{run['number']} {run['headSha'][:8]}{note}")
+            c.result = Result(status, day(run["createdAt"]), f"E2E #{run['number']} {run['headSha'][:8]}{note}")
 
 
 def xcresult_cases(path: Path) -> dict[str, str]:
@@ -566,7 +578,27 @@ def coverage_rows(ev: Evidence) -> list[dict[str, str]]:
                              "カバー数 / 全体": f"{int(f[7]) - int(f[8])} / {f[7]} 行", "計測日": ios_src[0],
                              "計測元": f"{ios_src[1]}: scripts/coverage.sh (生成コード・画面は除く)"})
                 module = ""
+    rows.extend(e2e_screen_rows())
     return rows
+
+
+E2E_SCREENS = re.compile(r"Z E2E screens (\w+): (\d+)/(\d+) \(([\d.]+)%\)(?: not opened: (.*?))?\s*$")
+
+
+def e2e_screen_rows() -> list[dict[str, str]]:
+    """The screens of each app that the E2E run opened (its teardown's lines, e2e/fixtures/screens.ts, IR931)."""
+    log, meta = CI / "e2e.log", CI / "e2e.json"
+    if not (log.exists() and meta.exists()):
+        return []
+    run, rows = json.loads(read(meta)), {}
+    for line in read(log).splitlines():
+        if m := E2E_SCREENS.search(line):
+            app, covered, total, percent, missed = m.groups()
+            note = f"、開いていない画面: {missed}" if missed else ""
+            rows[app] = {"区分": "E2E (画面)", "対象": ROLES.get(app, app), "画面": f"{percent}%",
+                         "カバー数 / 全体": f"{covered} / {total} 画面", "計測日": day(run["createdAt"]),
+                         "計測元": f"E2E #{run['number']} {run['headSha'][:8]}: 開いた URL と各アプリの page.tsx{note}"}
+    return list(rows.values())  # the last lines of the log win (a re-run job)
 
 
 # ----------------------------------------------------------------------------------------------------------- building
@@ -585,7 +617,7 @@ SHEETS = [  # file, sheet (区分), ID prefix, 実行コマンド, 実行タイ�
 DETAIL_COLUMNS = ["ID", "区分", "対象", "テスト名", "結果", "実施日", "根拠", "担当者", "備考", "ファイル"]
 SUMMARY_COLUMNS = ["ID", "区分", "対象", "結果", "実施済み", "不合格", "スキップ", "未実施", "全件", "カバレッジ", "最終実施日", "根拠",
                    "担当者", "備考", "実行コマンド", "実行タイミング"]
-COVERAGE_COLUMNS = ["区分", "対象", "行", "文", "関数", "分岐", "カバー数 / 全体", "計測日", "計測元"]
+COVERAGE_COLUMNS = ["区分", "対象", "行", "文", "関数", "分岐", "画面", "カバー数 / 全体", "計測日", "計測元"]
 
 
 def collect() -> dict[str, list[Case]]:
@@ -618,6 +650,8 @@ def summary_rows(details: dict[str, list[dict[str, str]]], coverage: list[dict[s
             cover["Go"] = f"文 {c['文']} (service/api 全体)"
         elif c["区分"] == "Web (Vitest)":
             cover[f"Web ユニット {c['対象']}"] = f"行 {c['行']}・分岐 {c['分岐']}"
+        elif c["区分"] == "E2E (画面)":
+            cover[f"E2E {c['対象']}"] = f"画面 {c['画面']}"
         elif c["区分"].startswith("iOS"):
             cover[f"iOS ユニット {c['対象']}"] = f"行 {c['行']}・関数 {c['関数']}"
     rows = []
@@ -700,6 +734,11 @@ def cmd_build(args: argparse.Namespace) -> int:
     for rows in details.values():
         keep(rows, kept)
     coverage = coverage_rows(Evidence())
+    measured, cover_path = {r["区分"] for r in coverage}, OUT / "coverage.csv"
+    if cover_path.exists():  # a kind no result at hand measured keeps its last figures (and their date and source)
+        coverage += [r for r in csv.DictReader(cover_path.open(encoding="utf-8-sig")) if r["区分"] not in measured]
+        order = ["Go", "Web (Vitest)", "iOS (手書きコード)", "E2E (画面)"]
+        coverage.sort(key=lambda r: order.index(r["区分"]) if r["区分"] in order else len(order))
     summary = summary_rows(details, coverage)
     keep(summary, kept)
     files = {summary_path: (SUMMARY_COLUMNS, summary), OUT / "coverage.csv": (COVERAGE_COLUMNS, coverage),
@@ -718,7 +757,8 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command")
     run = sub.add_parser("run", help="run the local suites with results and coverage")
     run.add_argument("--only", nargs="+", choices=["go", "web", "ios"])
-    sub.add_parser("fetch", help="read CI's results with gh")
+    fetch = sub.add_parser("fetch", help="read CI's results with gh")
+    fetch.add_argument("--e2e-run", type=int, help="the E2E results of this run instead of the latest nightly one")
     build = sub.add_parser("build", help="write the CSVs (the default)")
     build.add_argument("--merge", nargs="+", help="CSVs exported from the shared Sheet")
     build.add_argument("--check", action="store_true", help="exit 1 when the lists of tests are not current")
