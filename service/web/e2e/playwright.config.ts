@@ -8,6 +8,7 @@ import { APPS, type App } from "./fixtures/apps";
 export default defineConfig<object, { app: App }>({
   testDir: ".",
   outputDir: "./test-results",
+  globalTeardown: "./fixtures/screens.ts", // E2E screen coverage: the screens the run opened (IR931)
   reporter: [["list"], ["html", { outputFolder: "./playwright-report", open: "never" }]],
   workers: 1,
   timeout: 90_000,
