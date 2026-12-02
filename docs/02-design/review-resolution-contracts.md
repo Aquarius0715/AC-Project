@@ -11782,6 +11782,7 @@ E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was
 3. **Disk.** A first step removes the runner's preinstalled SDKs that the job never uses (.NET, Android, Haskell, CodeQL), so the stack's images and build cache fit.
 4. **Removed.** The final steps that removed the stack, the replaced images and the build cache: the runner is a fresh machine each run. The apps keep their ports 3300–3303, which the realm and the specs use.
 5. **Checked.** actionlint and zizmor (`--offline`) report no finding on the workflows.
+6. **First run on the hosted runner** (pull request run 46929989093): 249 passed, 18 skipped and 2 failed in 43 minutes, with 109 GB of the disk free. One failure is the Malay technician timeline test, which fails on main too. The other, the customer screens in Malay, ran past the 90-second test limit: it walks through every customer screen, which took a minute in the lab. It is marked slow (`test.slow()`, three times the limit).
 
 ## IR935 Security and quality findings of 2026-12-03: CodeQL ReDoS and minimatch 11.0.8 — 2026-12-03
 

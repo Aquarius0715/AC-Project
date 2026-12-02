@@ -17,6 +17,8 @@ test.afterEach(async ({ page }) => {
 });
 
 test("the customer screens in Malay keep IDs and units and use the display time zone", async ({ page }) => {
+  // it walks through every customer screen: a minute in the lab, more than the 90 s limit on a GitHub-hosted runner (IR934)
+  test.slow();
   const zone = await displayZone(page);
   await page.goto("/customer"); // the overview lists every AC with a link to its screen
   const unitLink = page.locator('main a[href^="/customer/units/"]').first();
