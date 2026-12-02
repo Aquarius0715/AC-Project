@@ -11639,3 +11639,12 @@ UI/UX loop UX-110 (criteria 10, 6, 13). customer-b on a phone (390×844) opens L
 2. **Unchanged.** Nothing is sent to an offline AC. The link only opens the new request with this AC chosen; the maintenance page takes `new` only for the customer's own active units.
 3. **Tests.** `unitView.test.tsx`: both links, and the banner's.
 
+## IR925 HQ's device detail links its unit (UX-111) — 2026-12-02
+
+UI/UX loop UX-111 (criteria 6, 15, 7). hq-operator at 1920×1080 filters IoT devices to Offline (5) and opens AC-DEMO-0003 (offline 8 days). The detail named its unit "Meeting room AC · Office A › Office 1F · model …" as plain text. Following it up with the customer meant Customers & units → the customer → the property → the room → the unit.
+
+1. **Link.** A bound device's unit name links to `/admin/units?unitId=<unit>` (with an arrow), which opens the unit under its customer (IR320). An unbound device is unchanged.
+2. **Access.** The link only navigates. A role without the register's permission gets the register's permission message, and a role without the devices permission never sees the device (both checked with hq-override-only).
+3. **Effect.** One click from the device to the unit, its customer and its actions, instead of five after looking up the customer.
+4. **Tests.** `devicesTab.test.tsx`: the bound unit's link.
+

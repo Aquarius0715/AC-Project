@@ -156,6 +156,8 @@ describe("a bound device", () => {
     const cals: ApiCalibration[] = [{ id: "c-1", sensorId: "s-1", metric: "temperature", unit: "°C", referenceValue: 24, measuredValue: 24.4, calibratedAt: "2026-09-12T00:00:00Z", actorId: "tech-1" }];
     render(<DeviceTab live={liveOf([bound], bound, { ops, cals, events: Array.from({ length: 12 }, (_, n) => event(n)) })} />);
     expect(screen.getByText("Bound to unit")).toBeDefined();
+    // the bound unit opens under its customer (IR925)
+    expect(screen.getByText("Home A › 1F · model AC-Co m1 v3").previousElementSibling?.getAttribute("href")).toMatch(/^\/admin\/units\?unitId=/);
     expect(screen.getByText("Home A › 1F · model AC-Co m1 v3")).toBeDefined();
     expect(screen.getByText("node_1")).toBeDefined();
     expect(screen.getByText("Firmware update to 1.2.0 failed")).toBeDefined();
