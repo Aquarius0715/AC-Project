@@ -135,7 +135,9 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
       </div>
       {refused && <Banner tone="crit">{refused}</Banner>}
       <div className="split-rev">
-        <Card title={t("Devices — assigned units")} sub={t("your jobs only")} className="self-start">
+        {/* the list holds the units in the technician's scope; "your jobs only" was not true for an internal technician,
+            whose devices then read "no assigned job on this unit" (IR920) */}
+        <Card title={t("Devices — your units")} sub={t("the units you can see · device work needs an assigned job on the unit")} className="self-start">
           {shown.length === 0 ? <EmptyState title={t("No devices")}>{t(q || filter !== "all" ? "No device matches." : "No device on your assigned units yet.")}</EmptyState> : (
             <div className="flex flex-col gap-2">{shown.map((r) => (
               <ListRow key={r.id} selected={dv?.row.id === r.id} onClick={() => { open(r.id); }}>

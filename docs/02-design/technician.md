@@ -372,7 +372,7 @@ Scope: FR-T11 / Main display pattern: **UI-LIST**, **UI-FORM**, **UI-DETAIL**. S
 
 **Steps**
 
-1. Register the serial number. Bind it to a unit, check the connection, and record calibration and reference values. Select supported firmware and update it. Check progress and result.
+1. Register the serial number. Bind it to a unit, check the connection, and record calibration and reference values. Select supported firmware and update it. Check progress and result. The list is titled "Devices — your units" with "the units you can see · device work needs an assigned job on the unit": it holds the devices of the units in the technician's scope, and device work needs a valid assigned job (IR920).
 2. Trim serial numbers and convert to uppercase before checking uniqueness. Calibration only adds history; it does not rewrite existing measurements. Firmware can only be selected from supported versions. Do not allow free-entry URLs or binary data.
 3. Save `Device`, `CalibrationRecord`, and `DeviceOperation`. Update `firmwareVersion` only when the result is `succeeded`. Follow IR67 for queued → running and the connecting display (the equipment scheduler starts and times out operations; the screen refreshes while one is open, IR217). Reject control requests during updates as CONFLICT. Follow D05 for mutual exclusion.
 4. Queries to update: `devices / operations / calibrations / capabilities / audit`.
