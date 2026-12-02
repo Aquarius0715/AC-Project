@@ -39,6 +39,23 @@ vi.mock("../app/customer/_components/rename-modal", () => ({
   ),
 }));
 
+// the structure dialogs (DEC-113) have their own tests: here each one shows what it was opened with
+vi.mock("../app/customer/properties/_components/structure-modals", () => {
+  const stub = (label: string) => {
+    function StructureDialog({ onClose, onAdded, onRemoved, ...rest }: Readonly<{ onClose: () => void; onAdded?: (id: string) => void; onRemoved?: () => void } & Record<string, unknown>>) {
+      return (
+        <div role="dialog" aria-label={label}>{JSON.stringify(rest)}
+          <button type="button" onClick={onClose}>Close</button>
+          {onAdded && <button type="button" onClick={() => { onAdded("new-id"); }}>Added</button>}
+          {onRemoved && <button type="button" onClick={onRemoved}>Removed</button>}
+        </div>
+      );
+    }
+    return StructureDialog;
+  };
+  return { AddPropertyModal: stub("Add property"), AddLocationModal: stub("Add location"), AddUnitModal: stub("Add aircon"), RemoveModal: stub("Remove") };
+});
+
 import { PropertiesView, type PropertiesLive } from "../app/customer/properties/_components/properties-view";
 
 const RESET = { propertyId: null, spaceId: null, unassignedOnly: null, mode: null, unitIds: null, powerState: null, connections: null, search: null };
@@ -74,7 +91,7 @@ const bedDetails = [detail("u-a", "Bedroom AC", "s-bed"), detail("u-b", "Bedroom
 const base = (over: Partial<PropertiesLive> = {}): PropertiesLive => ({
   tree: [home, office], selection: { kind: "property", property: home }, owner: true, filter: null, running: 0,
   units: [...bedUnits, ru("u-p", "Porch AC", { place: "Home" })], details: [...bedDetails, detail("u-p", "Porch AC", null)], now: "2026-09-15T01:12:30Z",
-  summary: { kind: "home", floors: ["1F"], rooms: 1, inRooms: 3, unassigned: 1, edited: "Sep 12 · 04:00" }, mode: "single", selectedUnits: [], ...over,
+  summary: { kind: "home", floors: ["1F"], rooms: 1, inRooms: 3, unassigned: 1, edited: "Sep 12 · 04:00" }, mode: "single", selectedUnits: [], models: [{ id: "cap-1", label: "Daikin FTKF" }], ...over,
 });
 const atBedroom = (over: Partial<PropertiesLive> = {}): PropertiesLive => base({
   selection: { kind: "space", property: home, space: bedroom, path: "Home › 1F › Bedroom" }, summary: null, units: bedUnits, details: bedDetails, ...over,
@@ -117,7 +134,7 @@ describe("PropertiesView: the tree", () => {
     expect(pressed("Home")).toBe("true");
     expect(pressed("Bedroom")).toBe("false");
     expect(tree().getByText("· 3 units")).toBeDefined();
-    expect(tree().getByText("· 1 unit · placed by HQ")).toBeDefined();
+    expect(tree().getByText("· 1 unit · not in a room")).toBeDefined();
     // the hall has no unit of its own, and the office no unassigned row
     expect(screen.getByRole("button", { name: /^Hall/ }).textContent).toBe("HallArea");
     expect(tree().getAllByText("Unassigned units")).toHaveLength(1);
@@ -206,7 +223,8 @@ describe("PropertiesView: the panels", () => {
   });
 
   it("a property without floors or ACs in rooms says so, and without a summary shows no panel", () => {
-    const { rerender } = render(<PropertiesView live={base({ selection: { kind: "property", property: office }, units: [], details: [], summary: { kind: "office", floors: [], rooms: 0, inRooms: 0, unassigned: 0, edited: "—" } })} />);
+    const empty = { ...office, units: 0 };
+    const { rerender } = render(<PropertiesView live={base({ tree: [home, empty], selection: { kind: "property", property: empty }, units: [], details: [], summary: { kind: "office", floors: [], rooms: 0, inRooms: 0, unassigned: 0, edited: "—" } })} />);
     expect(screen.getByText("none")).toBeDefined();
     expect(screen.getByText("No air conditioner in a room of this property yet.")).toBeDefined();
     expect(screen.queryByText(/^Unassigned units \(/)).toBeNull();
@@ -217,7 +235,7 @@ describe("PropertiesView: the panels", () => {
   it("a property's unassigned units", () => {
     render(<PropertiesView live={base({ selection: { kind: "unassigned", property: home }, units: [ru("u-p", "Porch AC")], summary: null })} />);
     expect(screen.getByText("Unassigned units (1)")).toBeDefined();
-    expect(screen.getByText("Home · not in any room — placed by HQ")).toBeDefined();
+    expect(screen.getByText("Home · not in any room")).toBeDefined();
     expect(screen.getByRole("link", { name: /Porch AC/ }).getAttribute("href")).toBe("/customer/units/u-p");
   });
 
@@ -536,4 +554,77 @@ describe("PropertiesView: the KPI filter", () => {
   });
 
   const card = cardOf;
+});
+
+const dialog = (name: string) => screen.getByRole("dialog", { name });
+const button = (name: string) => screen.getByRole("button", { name });
+
+describe("PropertiesView: an owner's own structure (DEC-113)", () => {
+  it("without a property, an owner adds one and a member is told HQ registers them", () => {
+    const { rerender } = render(<PropertiesView live={base({ tree: [] })} />);
+    expect(screen.getByText("Add your homes and offices with their rooms and air conditioners, or ask HQ to set them up.")).toBeDefined();
+    fireEvent.click(button("Add property"));
+    fireEvent.click(within(dialog("Add property")).getByRole("button", { name: "Added" }));
+    expect(nav.patch).toHaveBeenCalledWith({ propertyId: "new-id" });
+    rerender(<PropertiesView live={base({ tree: [], owner: false })} />);
+    expect(screen.getByText("HQ registers your homes and offices with their rooms and air conditioners; they appear here once set up.")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Add property" })).toBeNull();
+  });
+
+  it("a property: add a property, a location or an aircon there, request an installation, and no removal while it holds rooms", () => {
+    render(<PropertiesView live={base()} />);
+    expect(screen.getByText(/^Add or remove your properties, rooms and aircons here/)).toBeDefined();
+    fireEvent.click(button("Add property"));
+    fireEvent.click(within(dialog("Add property")).getByRole("button", { name: "Close" }));
+    fireEvent.click(button("Add location"));
+    expect(dialog("Add location").textContent).toContain('"place":{"propertyId":"p-home","spaceId":null,"where":"Home","parentKind":"property"}');
+    fireEvent.click(within(dialog("Add location")).getByRole("button", { name: "Added" }));
+    expect(nav.patch).toHaveBeenLastCalledWith({ ...RESET, spaceId: "new-id" });
+    fireEvent.click(within(dialog("Add location")).getByRole("button", { name: "Close" }));
+    fireEvent.click(button("Add aircon"));
+    expect(dialog("Add aircon").textContent).toContain('"models":[{"id":"cap-1","label":"Daikin FTKF"}]');
+    fireEvent.click(within(dialog("Add aircon")).getByRole("button", { name: "Close" }));
+    expect(screen.getByRole("link", { name: "Request installation" }).getAttribute("href")).toBe("/customer/installations?propertyId=p-home");
+    expect(button("Remove")).toHaveProperty("disabled", true);
+    expect(screen.getByText("Remove the rooms and aircons in it first to remove it.")).toBeDefined();
+  });
+
+  it("removes an aircon from its row at the version read for the panel", () => {
+    render(<PropertiesView live={base()} />);
+    fireEvent.click(button("Remove Porch AC"));
+    expect(dialog("Remove").textContent).toContain('"r":{"version":4,"kind":"unit","id":"u-p","name":"Porch AC","where":"Porch AC · Home"}');
+    fireEvent.click(within(dialog("Remove")).getByRole("button", { name: "Removed" }));
+    // the panel stays on the property: only a removed place moves the selection
+    expect(nav.patch).not.toHaveBeenCalled();
+  });
+
+  it("an empty space: request an installation there, remove it and select its parent", () => {
+    render(<PropertiesView live={atBedroom({ selection: { kind: "space", property: home, space: hall, path: "Home › 1F › Hall" }, units: [], details: [] })} />);
+    expect(screen.getByRole("link", { name: "Request installation" }).getAttribute("href")).toBe("/customer/installations?propertyId=p-home&spaceId=s-hall");
+    fireEvent.click(button("Add location"));
+    expect(dialog("Add location").textContent).toContain('"parentKind":"area"');
+    fireEvent.click(within(dialog("Add location")).getByRole("button", { name: "Close" }));
+    fireEvent.click(button("Remove"));
+    expect(dialog("Remove").textContent).toContain('"kind":"space","id":"s-hall","version":2');
+    fireEvent.click(within(dialog("Remove")).getByRole("button", { name: "Removed" }));
+    expect(nav.patch).toHaveBeenLastCalledWith({ ...RESET, spaceId: "s-1f" });
+  });
+
+  it("a removed floor selects its property, a removed property nothing; a member sees no structure controls", () => {
+    const top = sp("s-top", "Top", "floor", null, 0);
+    render(<PropertiesView live={atBedroom({ selection: { kind: "space", property: office, space: top, path: "Office › Top" }, tree: [home, { ...office, spaces: [top] }], units: [], details: [] })} />);
+    fireEvent.click(button("Remove"));
+    fireEvent.click(within(dialog("Remove")).getByRole("button", { name: "Removed" }));
+    expect(nav.patch).toHaveBeenLastCalledWith({ ...RESET, propertyId: "p-office" });
+    cleanup();
+    const empty = { ...office, units: 0 };
+    const { rerender } = render(<PropertiesView live={base({ tree: [home, empty], selection: { kind: "property", property: empty }, units: [], details: [], summary: { kind: "office", floors: [], rooms: 0, inRooms: 0, unassigned: 0, edited: "—" } })} />);
+    fireEvent.click(button("Remove"));
+    fireEvent.click(within(dialog("Remove")).getByRole("button", { name: "Removed" }));
+    expect(nav.patch).toHaveBeenLastCalledWith(RESET);
+    rerender(<PropertiesView live={base({ owner: false })} />);
+    expect(screen.queryByRole("button", { name: "Add location" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove Porch AC" })).toBeNull();
+    expect(screen.getByText(/^Only owners add or remove properties/)).toBeDefined();
+  });
 });

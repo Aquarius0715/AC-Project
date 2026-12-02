@@ -106,7 +106,8 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
-0.741.0 (2026-12-02): IR931: the E2E suite counts the screens it opens, and new specs open the 10 screens none opened (E2E coverage 100 % of the screens).
+0.742.0 (2026-12-02): IR931: the E2E suite counts the screens it opens, and new specs open the 10 screens none opened (E2E coverage 100 % of the screens).
+0.741.0 (2026-12-02): IR929 (DEC-113): customer owners add properties, floors, rooms and aircons and remove empty ones without history; control still needs an installation request and a contract.
 0.740.0 (2026-12-02): IR930: a test checklist lists every test with its last result and the coverage (docs/06-test, scripts/test_checklist.py).
 0.739.0 (2026-12-02): IR927 (continued): the UI tests' accessibility audit waits for the light appearance to be drawn, so the next tap is not lost.
 0.738.0 (2026-12-02): IR928: the development tools' minimatch moves from 11.0.5 to 11.0.7 (GHSA-cf2h-pxjq-68xw, quadratic compile time for long wildcard patterns).

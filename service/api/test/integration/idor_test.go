@@ -291,6 +291,20 @@ func TestForeignTargets(t *testing.T) {
 		},
 		{
 			customerB(),
+			"locations.addSpace",
+			`{"propertyId":"` + propA + `","parentSpaceId":null,"kind":"floor","name":"Foreign floor"}`,
+			0,
+		},
+		{
+			customerB(),
+			"locations.addUnit",
+			`{"propertyId":"` + propA + `","spaceId":null,"displayName":"Foreign AC","modelId":"` + uuid.NewString() + `"}`,
+			0,
+		},
+		{customerB(), "locations.remove", `{"target":{"kind":"unit","id":"` + unitA + `"}}`, 1},
+		{customerB(), "locations.remove", `{"target":{"kind":"property","id":"` + propA + `"}}`, 1},
+		{
+			customerB(),
 			opJobsAddNote,
 			`{"jobId":"` + jobA + `","message":"Hello","visibility":"customer"}`,
 			1,
@@ -1128,6 +1142,7 @@ func TestForeignTargets(t *testing.T) {
 		opConsentsUpdate:              "own membership",
 		"presence.report":             "own membership and own customer's pinned properties; no target (TestPresenceReport)",
 		"filterCare.getSettings":      "own customer; no target",
+		"locations.addProperty":       "adds to the caller's own customer; no target (TestClientLocations)",
 		"filterCare.saveSettings":     "own customer; no target",
 		"notifications.list":          "recipient only; no filter names a recipient",
 		opWritesGetResult:             "another member's key is NOT_FOUND (TestWritesGetResult)",

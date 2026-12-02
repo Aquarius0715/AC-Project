@@ -4,9 +4,9 @@ const MY_PROPERTIES = "My properties";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Badge, Banner, Btn, Card, Choice, ConnBadge, cx, DataTable, EmptyState, Field, Modal, Page, PowerBadge, Search, SummaryList, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, ConnBadge, cx, DataTable, EmptyState, Field, LinkButton, Modal, Page, PowerBadge, Search, SummaryList, useToast, Plain } from "@ac/web/components/ui";
 import { useUrlPatchPending } from "@ac/web/lib/useUrlPatch";
-import { selectionId, type Connection, type PowerState, type Selection, type TreeProperty, type TreeSpace } from "@ac/web/lib/assets";
+import { flatten, selectionId, type Connection, type PowerState, type Selection, type TreeProperty, type TreeSpace } from "@ac/web/lib/assets";
 import { changeText, groupPlan, hasChoice, KEEP_ALL, TURN_OFF, type GroupChange, type PlanRow, type RoomUnit } from "@ac/web/lib/clientProperties";
 import { historyRow, type ApiCommand, type ApiUnitDetail } from "@ac/web/lib/units";
 import { followCommand } from "@ac/web/lib/unitCommands";
@@ -16,6 +16,7 @@ import { useI18n, useT } from "@ac/web/components/I18n";
 import type { T } from "@ac/web/lib/i18n";
 import { sendCommand } from "../actions";
 import { RenameModal, type Renaming } from "../../_components/rename-modal";
+import { AddLocationModal, AddPropertyModal, AddUnitModal, RemoveModal, type ModelChoice, type Place, type Removing } from "./structure-modals";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { Icon, type IconName } from "@ac/web/components/Icon";
 import { unreachableFailure } from "@ac/web/lib/unreachable";
@@ -30,15 +31,25 @@ export interface PropertiesLive {
   now: string;
   summary: { kind: "home" | "office"; floors: string[]; rooms: number; inRooms: number; unassigned: number; edited: string } | null;
   mode: "single" | "group"; selectedUnits: string[];
+  /** HQ's model register for Add aircon (owners only; empty for a member) */
+  models: ModelChoice[];
 }
+/** The structure dialog that is open (DEC-113): Add property, Add location or Add aircon at a place. */
+type Adding = { type: "property" } | { type: "location"; place: Place } | { type: "unit"; place: Place };
+/** The owner's structure actions a panel offers (null for a member). */
+interface Manage { add: (a: Adding) => void; remove: (r: Removing) => void }
 const kindLabel: Record<TreeProperty["kind"] | TreeSpace["kind"], string> = { home: "Home", office: "Office", floor: "Floor", area: "Area", room: "Room", space: "Space" };
 const powerLabel: Record<PowerState, string> = { on: "Running", off: "Stopped", unknown: "Unknown" };
 // “2 units”, “1 unit” in the display language
 const unitsText = (t: T, n: number) => t(n === 1 ? "{n} unit" : "{n} units", { n });
 const kind = (t: T, k: TreeProperty["kind"] | TreeSpace["kind"]) => t(kindLabel[k]);
+/** A property or space as a dialog names it: “Home A · Home (property)”, “Bedroom · Room in Home A”. */
+const propertyWhere = (t: T, p: TreeProperty) => t("{name} · {kind} (property)", { name: p.name, kind: kind(t, p.kind) });
+const spaceWhere = (t: T, s: TreeSpace, p: TreeProperty) => t("{name} · {kind} in {property}", { name: s.name, kind: kind(t, s.kind), property: p.name });
 
-/** Units & locations (FR-C02) in API mode: the structure is read only (HQ manages it) except renaming; a room lists its
-air conditioners, and owners can send one change to several of them (Group control, FR-C14). */
+/** Units & locations (FR-C02) in API mode: every client user renames; owners add and remove properties, locations and
+aircons (DEC-113) and ask for an installation at a place; a room lists its air conditioners, and owners can send one
+change to several of them (Group control, FR-C14). */
 // a command's state and a group test's result as a badge colour (primary for the others)
 const TRY_TONE = new Map<string, "ok" | "crit" | "warn">([["Confirmed", "ok"], ["Failed", "crit"], ["Waiting", "warn"], ["Unknown", "warn"]]);
 const RESULT_TONE = new Map<string, "unknown" | "warn" | "muted">([["Skipped", "unknown"], ["Clamped", "warn"], ["No change", "muted"]]);
@@ -51,12 +62,24 @@ export function PropertiesView({ live }: Readonly<{ live: PropertiesLive }>) {
   const t = useT();
   const [nav, isNavPending] = useUrlPatchPending();
   const [renaming, setRenaming] = useState<Renaming | null>(null);
+  const [adding, setAdding] = useState<Adding | null>(null);
+  const [removing, setRemoving] = useState<Removing | null>(null);
   // a location or KPI filter the user chose: on a phone its panel comes above the tree, else a tap showed nothing new on screen
   const params = useSearchParams();
   const isChosen = !!live.filter || params.has("spaceId") || params.has("propertyId");
   // the location just clicked: the tree marks it at once while the server renders its panel (UI/UX loop R75)
   const [target, setTarget] = useState<string | null>(null);
-  if (live.tree.length === 0) return <Page><EmptyState title={t("No properties yet")}>{t("HQ registers your homes and offices with their rooms and air conditioners; they appear here once set up.")}</EmptyState></Page>;
+  if (live.tree.length === 0) {
+    return (
+      <Page>
+        <EmptyState title={t("No properties yet")} action={live.owner ? <Btn variant="primary" onClick={() => { setAdding({ type: "property" }); }}><Icon name="add" />{t("Add property")}</Btn> : undefined}>
+          {t(live.owner ? "Add your homes and offices with their rooms and air conditioners, or ask HQ to set them up." : "HQ registers your homes and offices with their rooms and air conditioners; they appear here once set up.")}
+        </EmptyState>
+        {adding?.type === "property" && <AddPropertyModal onClose={() => { setAdding(null); }} onAdded={(id) => { nav({ propertyId: id }); }} />}
+      </Page>
+    );
+  }
+  const manage: Manage | null = live.owner ? { add: setAdding, remove: setRemoving } : null;
   const sel = live.selection;
   const selId = selectionId(sel);
   const isPendingTarget = isNavPending && target !== null;
@@ -76,25 +99,29 @@ export function PropertiesView({ live }: Readonly<{ live: PropertiesLive }>) {
         )}
       </div>
       <div className="split-rev">
-        <Card title={t(MY_PROPERTIES)} action={<Badge tone="muted">{live.tree.length}</Badge>} className="self-start">
+        <Card title={t(MY_PROPERTIES)} action={<span className="flex items-center gap-2"><Badge tone="muted">{live.tree.length}</Badge>{live.owner && <Btn size="sm" onClick={() => { setAdding({ type: "property" }); }}><Icon name="add" />{t("Add property")}</Btn>}</span>} className="self-start">
           <div className="flex flex-col text-[13px]">
             {live.tree.map((p) => (
               <div key={p.id}>
                 <Row depth={0} selected={!isFilterShown && shownSel === p.id} onClick={() => { go({ propertyId: p.id }); }} icon="home" name={p.name} tag={kind(t, p.kind)}
-                  onRename={() => { setRenaming({ kind: "property", id: p.id, version: p.version, name: p.name, where: t("{name} · {kind} (property)", { name: p.name, kind: kind(t, p.kind) }) }); }} />
+                  onRename={() => { setRenaming({ kind: "property", id: p.id, version: p.version, name: p.name, where: propertyWhere(t, p) }); }} />
                 {p.spaces.map((s) => <SpaceRow key={s.id} s={s} p={p} depth={1} selId={isFilterShown ? "" : shownSel} go={go} rename={setRenaming} />)}
-                {p.unassigned > 0 && <Row depth={1} selected={!isFilterShown && shownSel === `unassigned:${p.id}`} onClick={() => { go({ propertyId: p.id, unassignedOnly: "true" }); }} icon="unknown" name={t("Unassigned units")} meta={t("· {units} · placed by HQ", { units: unitsText(t, p.unassigned) })} />}
+                {p.unassigned > 0 && <Row depth={1} selected={!isFilterShown && shownSel === `unassigned:${p.id}`} onClick={() => { go({ propertyId: p.id, unassignedOnly: "true" }); }} icon="unknown" name={t("Unassigned units")} meta={t("· {units} · not in a room", { units: unitsText(t, p.unassigned) })} />}
               </div>
             ))}
           </div>
-          <p className="mt-3 text-[11px] text-muted-foreground">{t("Read-only — HQ sets up properties, floors, rooms and units. You can rename any location with its edit button or Rename; nothing else here changes the structure.")}</p>
+          <p className="mt-3 text-[11px] text-muted-foreground">{t(live.owner ? "Add or remove your properties, rooms and aircons here; HQ moves an aircon to another room. To control an aircon from the app, request an installation." : "Only owners add or remove properties, rooms and aircons. You can rename any location with its edit button or Rename.")}</p>
         </Card>
         {/* the old panel stays until the new one arrives: dimmed and busy, so it does not read as the clicked location's */}
         <div aria-busy={isPendingTarget} className={cx("flex min-w-0 flex-col gap-4 transition-opacity", isChosen && "order-first @min-[880px]:order-none", isPendingTarget && "opacity-60")}>
-          {live.filter ? <FilteredUnits live={live} f={live.filter} clear={() => { go({}); }} /> : sel && <Panel live={live} sel={sel} rename={setRenaming} go={go} isPending={isNavPending} />}
+          {live.filter ? <FilteredUnits live={live} f={live.filter} clear={() => { go({}); }} /> : sel && <Panel live={live} sel={sel} rename={setRenaming} manage={manage} go={go} isPending={isNavPending} />}
         </div>
       </div>
       {renaming && <RenameModal r={renaming} onClose={() => { setRenaming(null); }} />}
+      {adding?.type === "property" && <AddPropertyModal onClose={() => { setAdding(null); }} onAdded={(id) => { go({ propertyId: id }); }} />}
+      {adding?.type === "location" && <AddLocationModal place={adding.place} onClose={() => { setAdding(null); }} onAdded={(id) => { go({ spaceId: id }); }} />}
+      {adding?.type === "unit" && <AddUnitModal place={adding.place} models={live.models} onClose={() => { setAdding(null); }} />}
+      {removing && <RemoveModal r={removing} onClose={() => { setRemoving(null); }} onRemoved={() => { if (removing.kind !== "unit") go(parentOf(live.tree, removing.id)); }} />}
     </Page>
   );
 }
@@ -140,21 +167,34 @@ function SpaceRow({ s, p, depth, selId, go, rename }: Readonly<{ s: TreeSpace; p
   return (
     <>
       <Row depth={depth} selected={selId === s.id} onClick={() => { go({ spaceId: s.id }); }} icon={s.children.length > 0 ? "chevronDown" : "chevronRight"} name={s.name} tag={kind(t, s.kind)}
-        meta={s.direct ? `· ${unitsText(t, s.direct)}` : undefined} onRename={() => { rename({ kind: "space", id: s.id, version: s.version, name: s.name, where: t("{name} · {kind} in {property}", { name: s.name, kind: kind(t, s.kind), property: p.name }) }); }} />
+        meta={s.direct ? `· ${unitsText(t, s.direct)}` : undefined} onRename={() => { rename({ kind: "space", id: s.id, version: s.version, name: s.name, where: spaceWhere(t, s, p) }); }} />
       {s.children.map((c) => <SpaceRow key={c.id} s={c} p={p} depth={depth + 1} selId={selId} go={go} rename={rename} />)}
     </>
   );
 }
 
-function UnitRows({ units }: Readonly<{ units: (RoomUnit & { place: string })[] }>) {
+/** The navigation that selects what holds a removed property or space: its parent space, its property, or nothing. */
+function parentOf(tree: TreeProperty[], id: string): Record<string, string | null> {
+  for (const p of tree) {
+    if (p.id === id) return {};
+    const s = flatten(p.spaces).find((x) => x.id === id);
+    if (s) return s.parentSpaceId ? { spaceId: s.parentSpaceId } : { propertyId: p.id };
+  }
+  return {};
+}
+
+function UnitRows({ units, remove }: Readonly<{ units: (RoomUnit & { place: string })[]; remove?: (u: RoomUnit & { place: string }) => void }>) {
   const t = useT();
   return (
     <div className="flex flex-col gap-2">
       {units.map((u) => (
-        <Link key={u.id} href={`/customer/units/${u.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3 hover:bg-surface2/60">
+        <div key={u.id} className="flex items-stretch gap-2">
+        <Link href={`/customer/units/${u.id}`} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3 hover:bg-surface2/60">
           <span className="min-w-0"><span className="flex items-center gap-2 font-bold"><Icon name="units" className="text-primary" />{u.name}</span><span className="block text-[11px] text-muted-foreground">{u.set} · {u.place}</span></span>
           <span className="flex flex-wrap items-center gap-3 text-xs"><Readings temp={u.temp} watts={u.watts} /><PowerBadge s={u.power} /><ConnBadge s={u.conn} />{!u.online && u.seen && <span className="text-muted-foreground">{t("seen {time}", { time: u.seen })}</span>}<span className="font-semibold text-primary">{t("Open control")} <Icon name="arrowRight" /></span></span>
         </Link>
+        {remove && <Plain touch type="button" aria-label={t("Remove {name}", { name: u.name })} onClick={() => { remove(u); }} className="self-center text-muted-foreground hover:text-crit"><Icon name="delete" /></Plain>}
+        </div>
       ))}
     </div>
   );
@@ -187,11 +227,34 @@ function FilteredUnits({ live, f, clear }: Readonly<{ live: PropertiesLive; f: N
   );
 }
 
-function Panel({ live, sel, rename, go, isPending }: Readonly<{ live: PropertiesLive; sel: Selection; rename: (r: Renaming) => void; go: (x: Record<string, string | null>) => void; isPending: boolean }>) {
+/** An owner's actions on the selected property or space (DEC-113): add a location or aircon in it, ask for an
+installation there, remove it once it holds nothing (the reason shows while it cannot go). */
+function StructureActions({ manage, place, removing, holds }: Readonly<{ manage: Manage; place: Place; removing: Removing; holds: boolean }>) {
+  const t = useT();
+  const installHref = `/customer/installations?propertyId=${place.propertyId}${place.spaceId ? `&spaceId=${place.spaceId}` : ""}`;
+  return (
+    <div className="mb-3 flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Btn size="sm" onClick={() => { manage.add({ type: "location", place }); }}><Icon name="add" />{t("Add location")}</Btn>
+        <Btn size="sm" onClick={() => { manage.add({ type: "unit", place }); }}><Icon name="add" />{t("Add aircon")}</Btn>
+        <LinkButton size="sm" href={installHref}><Icon name="send" />{t("Request installation")}</LinkButton>
+        <Btn size="sm" variant="ghost" disabled={holds} onClick={() => { manage.remove(removing); }}><Icon name="delete" />{t("Remove")}</Btn>
+      </div>
+      {holds && <p className="text-[11px] text-muted-foreground">{t("Remove the rooms and aircons in it first to remove it.")}</p>}
+    </div>
+  );
+}
+
+function Panel({ live, sel, rename, manage, go, isPending }: Readonly<{ live: PropertiesLive; sel: Selection; rename: (r: Renaming) => void; manage: Manage | null; go: (x: Record<string, string | null>) => void; isPending: boolean }>) {
   // the mode the user just chose, shown at once while the server renders it (the switch took a second with no sign)
   const [chosen, setChosen] = useState<"single" | "group" | null>(null);
   const t = useT();
   const p = sel.property;
+  // an owner removes an aircon from its row; its version is the one read for the panel
+  const removeUnit = manage ? (u: RoomUnit & { place: string }) => {
+    const version = live.details.find((d) => d.id === u.id)?.version;
+    if (version !== undefined) manage.remove({ version, kind: "unit", id: u.id, name: u.name, where: `${u.name} · ${u.place}` });
+  } : undefined;
   if (sel.kind === "property") {
     const s = live.summary;
     if (!s) return null;
@@ -202,16 +265,19 @@ function Panel({ live, sel, rename, go, isPending }: Readonly<{ live: Properties
       <>
         <div className="text-[13px] text-muted-foreground">{t(MY_PROPERTIES)} › <b className="text-ink">{p.name}</b></div>
         <Card title={<span className="flex items-center gap-2">{p.name}<Badge tone="muted" icon="home">{kind(t, p.kind)}</Badge></span>}
-          action={<Btn size="sm" onClick={() => { rename({ kind: "property", id: p.id, version: p.version, name: p.name, where: t("{name} · {kind} (property)", { name: p.name, kind: kind(t, p.kind) }) }); }}><Icon name="edit" />{t("Rename")}</Btn>}>
+          action={<Btn size="sm" onClick={() => { rename({ kind: "property", id: p.id, version: p.version, name: p.name, where: propertyWhere(t, p) }); }}><Icon name="edit" />{t("Rename")}</Btn>}>
+          {manage && <StructureActions manage={manage} holds={p.spaces.length > 0 || p.units > 0}
+            place={{ propertyId: p.id, spaceId: null, where: p.name, parentKind: "property" }}
+            removing={{ kind: "property", id: p.id, version: p.version, name: p.name, where: propertyWhere(t, p) }} />}
           <SummaryList cols={2} items={[[t("Type"), kind(t, s.kind)], [t("Floors"), s.floors.length > 0 ? `${String(s.floors.length)} (${s.floors.join(", ")})` : t("none")], [t("Rooms"), s.rooms], [t("Air conditioners"), t("{inRooms} in rooms · {unassigned} unassigned", { inRooms: s.inRooms, unassigned: s.unassigned })], [t("Last edited"), s.edited]]} />
           {/* the property's ACs at a glance, each with its room, instead of "select a room" first */}
           {inRooms.length > 0 ? <div className="mt-4">
             <div className="mb-2 text-[13px] font-bold">{t("Air conditioners in this property ({n})", { n: inRooms.length })}</div>
-            <UnitRows units={inRooms} />
+            <UnitRows units={inRooms} remove={removeUnit} />
           </div> : <p className="my-4 text-[13px] text-muted-foreground">{t("No air conditioner in a room of this property yet.")}</p>}
           {unassigned.length > 0 && <>
             <div className="mb-2 mt-4 flex flex-wrap items-center gap-1.5 text-[13px] font-bold"><Icon name="unknown" className="text-muted-foreground" />{t("Unassigned units ({n})", { n: unassigned.length })} <span className="text-xs font-normal text-muted-foreground">{t("Not in any room")}</span></div>
-            <UnitRows units={unassigned} />
+            <UnitRows units={unassigned} remove={removeUnit} />
             <p className="mt-2 text-[11px] text-muted-foreground">{t("Moving a unit into a room is done in HQ’s unit register — contact HQ.")}</p>
           </>}
         </Card>
@@ -220,8 +286,8 @@ function Panel({ live, sel, rename, go, isPending }: Readonly<{ live: Properties
   }
   if (sel.kind === "unassigned") {
     return (
-      <Card title={t("Unassigned units ({n})", { n: live.units.length })} sub={t("{property} · not in any room — placed by HQ", { property: p.name })}>
-        <UnitRows units={live.units} />
+      <Card title={t("Unassigned units ({n})", { n: live.units.length })} sub={t("{property} · not in any room", { property: p.name })}>
+        <UnitRows units={live.units} remove={removeUnit} />
         <p className="mt-2 text-[11px] text-muted-foreground">{t("Moving a unit into a room is done in HQ’s unit register — contact HQ.")}</p>
       </Card>
     );
@@ -236,7 +302,10 @@ function Panel({ live, sel, rename, go, isPending }: Readonly<{ live: Properties
     <>
       <div className="text-[13px] text-muted-foreground">{t(MY_PROPERTIES)} › {sel.path.split(" › ").map((x, i, a) => <span key={i}>{i === a.length - 1 ? <b className="text-ink">{x}</b> : `${x} › `}</span>)}</div>
       <Card title={<span className="flex items-center gap-2">{s.name}<Badge tone="muted">{kind(t, s.kind)}</Badge></span>}
-        action={<Btn size="sm" onClick={() => { rename({ kind: "space", id: s.id, version: s.version, name: s.name, where: t("{name} · {kind} in {property}", { name: s.name, kind: kind(t, s.kind), property: p.name }) }); }}><Icon name="edit" />{t("Rename")}</Btn>}>
+        action={<Btn size="sm" onClick={() => { rename({ kind: "space", id: s.id, version: s.version, name: s.name, where: spaceWhere(t, s, p) }); }}><Icon name="edit" />{t("Rename")}</Btn>}>
+        {manage && <StructureActions manage={manage} holds={s.children.length > 0 || s.units > 0}
+          place={{ propertyId: p.id, spaceId: s.id, where: sel.path, parentKind: s.kind }}
+          removing={{ kind: "space", id: s.id, version: s.version, name: s.name, where: spaceWhere(t, s, p) }} />}
         {canGroup && (
           <div className="mb-3 flex flex-wrap items-center gap-2">
             {/* Group control needs two ACs or more, so the count is always plural */}
@@ -250,7 +319,7 @@ function Panel({ live, sel, rename, go, isPending }: Readonly<{ live: Properties
         )}
         {mode === "group" ? <GroupPanel key={s.id} live={{ ...live, units: direct, details: live.details.filter((d) => d.spaceId === s.id) }} space={s.name} /> : null}{mode !== "group" && live.units.length === 0 && <p className="text-[13px] text-muted-foreground">{t("No air conditioner in this {kind}.", { kind: kind(t, s.kind).toLowerCase() })}</p>}{mode !== "group" && live.units.length > 0 && <>
           <div className="mb-2 flex items-center justify-between text-[13px]"><b>{t("Air conditioners in this {kind} ({n})", { kind: kind(t, s.kind).toLowerCase(), n: live.units.length })}</b></div>
-          <UnitRows units={live.units} />
+          <UnitRows units={live.units} remove={removeUnit} />
           <div className="mt-3"><Banner>{t(live.owner ? "Each AC has its own control screen; Group control sends one setting to several ACs in a space. Unit membership is managed in HQ’s unit register." : "Each AC has its own control screen. Unit membership is managed in HQ’s unit register.")}</Banner></div>
         </>}
       </Card>

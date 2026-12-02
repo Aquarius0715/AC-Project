@@ -121,9 +121,10 @@ E2E-0119,E2E,共通 (全アプリ),signed out › /login leads straight to the i
 E2E-0120,E2E,共通 (全アプリ),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/sign-in.e2e.ts
 E2E-0121,E2E,共通 (全アプリ),every linked page of the app renders,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/smoke.e2e.ts
 E2E-0122,E2E,共通 (全アプリ),phone width › every linked page at phone width in Malay is accessible and fits the screen,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0123,E2E,業務シナリオ,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
-E2E-0124,E2E,業務シナリオ,the owner asks for an installation and HQ declines it with a reason,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
-E2E-0125,E2E,業務シナリオ,"HQ adds a contractor company and its first contractor, who signs in to the partner app",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
-E2E-0126,E2E,業務シナリオ,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
-E2E-0127,E2E,業務シナリオ,a customer request reaches the partner's technician,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
-E2E-0128,E2E,業務シナリオ,"HQ signs a client user out everywhere, and the password signs them in again",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
+E2E-0123,E2E,業務シナリオ,"the owner adds a property with a floor, a room and an aircon, then removes them",未実施,,,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
+E2E-0124,E2E,業務シナリオ,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
+E2E-0125,E2E,業務シナリオ,the owner asks for an installation and HQ declines it with a reason,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
+E2E-0126,E2E,業務シナリオ,"HQ adds a contractor company and its first contractor, who signs in to the partner app",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
+E2E-0127,E2E,業務シナリオ,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
+E2E-0128,E2E,業務シナリオ,a customer request reaches the partner's technician,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
+E2E-0129,E2E,業務シナリオ,"HQ signs a client user out everywhere, and the password signs them in again",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts

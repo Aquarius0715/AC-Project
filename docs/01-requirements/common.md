@@ -51,7 +51,7 @@ Assess each AT-NFR using the measurement method above and the [verification plan
 | Action | Client | Contractor | Technician (internal/external) | HQ |
 |---|---|---|---|---|
 | View units/locations | Own use scope | Information needed for accepted jobs | Internal: assigned scope / external: assigned units and period | Managed scope |
-| Create/move/delete properties/locations/units | No (rename locations and units only, IR109) | No | No | asset.write within managed scope |
+| Create/move/delete properties/locations/units | Owner adds properties, locations and aircons and removes empty ones without history (DEC-113, IR929); no move; every client user renames locations and units (IR109) | No | No | asset.write within managed scope |
 | Alert policies | Own customer's policies; default-rule on/off for own customer; attach on own units (IR108) | No | No | alert.policy.write; default policy limits HQ only |
 | Client user accounts | Owner lists, adds (the account is created at once, IR461), changes the role of, disables and removes the customer's users (FR-C19, IR417) | No | No | asset.write (Customers & units › Users) |
 | Normal AC control | Within scope/capabilities | No (do not grant commands.create to contractors) | Diagnostic permission and valid target/period | control.execute permission |

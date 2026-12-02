@@ -97,6 +97,10 @@ jobs.start,all,job,jobs.get;jobs.list,required,none,D01; version mismatch CONFLI
 jobs.submit,all,job,jobs.get;reports.get,required,reportVersion=WorkReport.version,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
 jobs.withdrawPartnerSlot,all,job,jobs.get;jobs.list,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
 jobs.withdrawProposal,all,job,jobs.get;jobs.list,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
+locations.addProperty,all,none,none,omit,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
+locations.addSpace,all,none,none,omit,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
+locations.addUnit,all,none,none,omit,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
+locations.remove,all,property|space|unit,properties.list;spaces.list;units.get,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
 locations.rename,all,property|space|unit,properties.list;spaces.list;units.get,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
 members.clearUnavailability,all,unavailability,members.unavailability,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects
 members.delete,all,members,members.list,required,none,D01; version mismatch CONFLICT; missing/unneeded version VALIDATION; zero side effects

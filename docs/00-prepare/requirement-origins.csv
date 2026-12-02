@@ -1,6 +1,6 @@
 requirement_id,origin,company_item_ids,original_phrases,design_supplement
 FR-C01,Company original SRC-06 + added design details,BIZ-04;BIZ-08,For End Users/Clients / Technicians / Admin/HQ; Purpose is to monitor every aspect,Aggregation scope and missing data display
-FR-C02,Company original SRC-06 + added design details,BIZ-07,Select for Categories,Read-only hierarchy with rename (2026-10-01)
+FR-C02,Company original SRC-06 + added design details,BIZ-07,Select for Categories,Owner-managed hierarchy with rename (2026-10-01; DEC-113 2026-12-02)
 FR-C03,Company original SRC-06 + added design details,BIZ-13,Thermostat / Remote Control,"Mode, fan speed, and response states"
 FR-C04,Company original SRC-06 + added design details,BIZ-14,Lower Energy Bills / auto turn off,Weekday inputs and time conflict rules
 FR-C05,Company original SRC-06 + added design details,BIZ-14;BIZ-15;BIZ-17,Lower Energy Bills / auto turn off; Dynamic Geofencing; Automated Comfort / open window or uninsulated wall,Consent withdrawal and condition priority

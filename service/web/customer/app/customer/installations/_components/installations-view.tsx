@@ -23,7 +23,11 @@ const FIELDS: FieldKey[] = ["property", "quantity", "times", "contact", "note"];
 const API_FIELDS: Record<string, FieldKey> = { propertyId: "property", spaceId: "property", quantity: "quantity", preferredSlots: "times", contactWindow: "contact", note: "note" };
 const MAX_NOTE = 2000;
 
-interface Live { rows: InstallationRow[]; properties: ApiPropertyRow[]; spaces: ApiSpaceRow[]; models: ApiCapability[]; now: string }
+interface Live {
+  rows: InstallationRow[]; properties: ApiPropertyRow[]; spaces: ApiSpaceRow[]; models: ApiCapability[]; now: string;
+  /** the property and space ("" for any) a new request opens at, from Units & locations (DEC-113); null opens the list */
+  start: { propertyId: string; spaceId: string } | null;
+}
 
 /** Installation requests (FR-C20, DEC-107) in API mode: the owner asks HQ to install new aircons — property and space, how
 many, the model or “not decided”, whether an IoT device goes with each unit, 3 preferred times and a note — and sees the
@@ -31,7 +35,7 @@ state, HQ's reason when it declined, and the jobs HQ made. A submitted request c
 export function InstallationsView({ live }: Readonly<{ live: Live | null }>) {
   const t = useT();
   const [pending, run] = useAction();
-  const [dialog, setDialog] = useState<"new" | InstallationRow | null>(null);
+  const [dialog, setDialog] = useState<"new" | InstallationRow | null>(live?.start ? "new" : null);
   if (!live) {
     return (
       <Page>
@@ -73,8 +77,8 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
   const { timeZone } = useDisplay();
   const [pending, run] = useAction();
   const now = Date.parse(live.now);
-  const [propertyId, setPropertyId] = useState(live.properties[0]?.id ?? "");
-  const [spaceId, setSpaceId] = useState("");
+  const [propertyId, setPropertyId] = useState(live.start?.propertyId ?? live.properties[0]?.id ?? "");
+  const [spaceId, setSpaceId] = useState(live.start?.spaceId ?? "");
   const [quantity, setQuantity] = useState("1");
   const [modelId, setModelId] = useState("");
   const [withIot, setWithIot] = useState(false);

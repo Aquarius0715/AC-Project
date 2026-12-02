@@ -168,7 +168,7 @@ func (in *PropertySave) Validate() map[string]string {
 		fieldErrs["customerOrgId"] = apperr.KeyRequired
 	}
 
-	if in.Kind != "home" && in.Kind != "office" {
+	if !validPropertyKind(in.Kind) {
 		fieldErrs["kind"] = apperr.KeyInvalid
 	}
 
@@ -296,6 +296,11 @@ type SpaceSave struct {
 	ParentSpaceID *uuid.UUID `json:"parentSpaceId"`
 	Kind          string     `json:"kind"`
 	Name          string     `json:"name"`
+}
+
+// validPropertyKind reports whether kind is a kind of property.
+func validPropertyKind(kind string) bool {
+	return kind == "home" || kind == "office"
 }
 
 // validSpaceKind reports whether kind is a kind of location.
@@ -1283,49 +1288,7 @@ func (m *Module) propertiesSave(
 	input *PropertySave,
 ) (Property, error) {
 	if input.ID == nil {
-		err := m.customerActive(ctx, call, input.CustomerOrgID)
-		if err != nil {
-			return Property{}, err
-		}
-
-		propertyID := uuid.Must(uuid.NewV7())
-		latitude, longitude := input.latLng()
-
-		property, err := scanProperty(
-			call.Tx.QueryRow(
-				ctx,
-				`INSERT INTO assets.properties (id, tenant_id, customer_org_id, kind, name, address, access_instructions,
-			latitude, longitude, geofence_radius_m)
-			VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+propertyCols,
-				propertyID,
-				input.CustomerOrgID,
-				input.Kind,
-				input.Name,
-				input.Address,
-				input.AccessInstructions,
-				latitude,
-				longitude,
-				input.GeofenceRadiusMeters,
-			),
-		)
-		if err != nil {
-			return Property{}, dupSibling(err)
-		}
-
-		err = locationSaved(
-			ctx,
-			call,
-			"properties.save",
-			kindProperty,
-			propertyID,
-			nil,
-			property.Version,
-		)
-		if err != nil {
-			return Property{}, err
-		}
-
-		return property, nil
+		return m.createProperty(ctx, call, "properties.save", input)
 	}
 
 	latitude, longitude := input.latLng()
@@ -1366,6 +1329,58 @@ func (m *Module) propertiesSave(
 	}
 
 	return updated, nil
+}
+
+// createProperty adds a property to an active customer; action names the operation in the audit log.
+func (m *Module) createProperty(
+	ctx context.Context,
+	call *ops.Call,
+	action string,
+	input *PropertySave,
+) (Property, error) {
+	err := m.customerActive(ctx, call, input.CustomerOrgID)
+	if err != nil {
+		return Property{}, err
+	}
+
+	propertyID := uuid.Must(uuid.NewV7())
+	latitude, longitude := input.latLng()
+
+	property, err := scanProperty(
+		call.Tx.QueryRow(
+			ctx,
+			`INSERT INTO assets.properties (id, tenant_id, customer_org_id, kind, name, address, access_instructions,
+		latitude, longitude, geofence_radius_m)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+propertyCols,
+			propertyID,
+			input.CustomerOrgID,
+			input.Kind,
+			input.Name,
+			input.Address,
+			input.AccessInstructions,
+			latitude,
+			longitude,
+			input.GeofenceRadiusMeters,
+		),
+	)
+	if err != nil {
+		return Property{}, dupSibling(err)
+	}
+
+	err = locationSaved(
+		ctx,
+		call,
+		action,
+		kindProperty,
+		propertyID,
+		nil,
+		property.Version,
+	)
+	if err != nil {
+		return Property{}, err
+	}
+
+	return property, nil
 }
 
 // locationSaved finishes the save of a property or space: its name must stay unique among its siblings, and the
@@ -1503,30 +1518,7 @@ func (m *Module) spacesSave(ctx context.Context, call *ops.Call, input *SpaceSav
 	}
 
 	if input.ID == nil {
-		spaceID := uuid.Must(uuid.NewV7())
-
-		space, err := scanSpace(
-			call.Tx.QueryRow(
-				ctx,
-				`INSERT INTO assets.spaces (id, tenant_id, property_id, parent_space_id, kind, name)
-			VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5) RETURNING `+spaceCols,
-				spaceID,
-				input.PropertyID,
-				input.ParentSpaceID,
-				input.Kind,
-				input.Name,
-			),
-		)
-		if err != nil {
-			return Space{}, dupSibling(err)
-		}
-
-		err = locationSaved(ctx, call, "spaces.save", kindSpace, spaceID, nil, space.Version)
-		if err != nil {
-			return Space{}, err
-		}
-
-		return space, nil
+		return createSpace(ctx, call, "spaces.save", input)
 	}
 
 	space, err := scanSpace(
@@ -1556,6 +1548,39 @@ func (m *Module) spacesSave(ctx context.Context, call *ops.Call, input *SpaceSav
 		call.ExpectedVersion,
 		space.Version,
 	)
+	if err != nil {
+		return Space{}, err
+	}
+
+	return space, nil
+}
+
+// createSpace adds a space to a property whose parent was checked; action names the operation in the audit log.
+func createSpace(
+	ctx context.Context,
+	call *ops.Call,
+	action string,
+	input *SpaceSave,
+) (Space, error) {
+	spaceID := uuid.Must(uuid.NewV7())
+
+	space, err := scanSpace(
+		call.Tx.QueryRow(
+			ctx,
+			`INSERT INTO assets.spaces (id, tenant_id, property_id, parent_space_id, kind, name)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5) RETURNING `+spaceCols,
+			spaceID,
+			input.PropertyID,
+			input.ParentSpaceID,
+			input.Kind,
+			input.Name,
+		),
+	)
+	if err != nil {
+		return Space{}, dupSibling(err)
+	}
+
+	err = locationSaved(ctx, call, action, kindSpace, spaceID, nil, space.Version)
 	if err != nil {
 		return Space{}, err
 	}
@@ -1611,7 +1636,7 @@ func (m *Module) unitsSaveUnit(ctx context.Context, call *ops.Call, input *UnitS
 			return Unit{}, apperr.Fields(fieldErrs)
 		}
 
-		return m.addUnit(ctx, call, input, models)
+		return m.addUnit(ctx, call, "units.save", input, models)
 	}
 
 	return m.updateUnit(ctx, call, input, models)
@@ -1843,6 +1868,7 @@ func (m *Module) unitPlace(
 func (m *Module) addUnit(
 	ctx context.Context,
 	call *ops.Call,
+	action string,
 	input *UnitSave,
 	models unitModels,
 ) (Unit, error) {
@@ -1894,7 +1920,7 @@ func (m *Module) addUnit(
 	one := 1
 	call.Audit(
 		ops.AuditEntry{
-			Action:          "units.save",
+			Action:          action,
 			TargetKind:      kindUnit,
 			TargetID:        unitID.String(),
 			NextVersion:     &one,
@@ -1921,6 +1947,15 @@ func (m *Module) load(ctx context.Context, c *ops.Call, id uuid.UUID) (Unit, err
 
 	return units[0], nil
 }
+
+// propertyBusySQL and spaceBusySQL find what blocks an archive: a unit or a space that is not archived, in the
+// property or directly in the space.
+const (
+	propertyBusySQL = `SELECT EXISTS (SELECT 1 FROM assets.units WHERE property_id = $1 AND NOT archived) OR EXISTS
+		(SELECT 1 FROM assets.spaces WHERE property_id = $1 AND NOT archived)`
+	spaceBusySQL = `SELECT EXISTS (SELECT 1 FROM assets.units WHERE space_id = $1 AND NOT archived) OR EXISTS
+		(SELECT 1 FROM assets.spaces WHERE parent_space_id = $1 AND NOT archived)`
+)
 
 // propertiesArchive answers properties.archive: refused while the property has units or spaces that are not archived.
 //
@@ -1954,10 +1989,10 @@ func (m *Module) propertiesArchive(
 	input *ArchiveInput,
 ) (ArchivedResource, error) {
 	return m.archive(
+		"properties.archive",
 		kindProperty,
 		tableProperties,
-		`SELECT EXISTS (SELECT 1 FROM assets.units WHERE property_id = $1 AND NOT archived) OR EXISTS (SELECT 1 FROM
-			assets.spaces WHERE property_id = $1 AND NOT archived)`,
+		propertyBusySQL,
 	)(
 		ctx,
 		call,
@@ -1997,10 +2032,10 @@ func (m *Module) spacesArchive(
 	input *ArchiveInput,
 ) (ArchivedResource, error) {
 	return m.archive(
+		"spaces.archive",
 		kindSpace,
 		tableSpaces,
-		`SELECT EXISTS (SELECT 1 FROM assets.units WHERE space_id = $1 AND NOT archived) OR EXISTS (SELECT 1 FROM
-			assets.spaces WHERE parent_space_id = $1 AND NOT archived)`,
+		spaceBusySQL,
 	)(
 		ctx,
 		call,
@@ -2009,7 +2044,7 @@ func (m *Module) spacesArchive(
 }
 
 func (*Module) archive(
-	kind, table, busySQL string,
+	action, kind, table, busySQL string,
 ) func(context.Context, *ops.Call, *ArchiveInput) (ArchivedResource, error) {
 	return func(ctx context.Context, call *ops.Call, input *ArchiveInput) (ArchivedResource, error) {
 		// the row is locked before the check for active children: a unit or space added at the same moment reads its
@@ -2054,7 +2089,7 @@ func (*Module) archive(
 		call.Emit(ops.Event{AggregateType: kind, AggregateID: input.ID, Type: typ, Payload: nil})
 		call.Audit(
 			ops.AuditEntry{
-				Action:          kind + "s.archive",
+				Action:          action,
 				TargetKind:      kind,
 				TargetID:        input.ID.String(),
 				PreviousVersion: call.ExpectedVersion,
@@ -2110,7 +2145,7 @@ func (m *Module) unitsArchive(
 		}
 	}
 
-	return m.archive(kindUnit, "assets.units", "")(ctx, call, input)
+	return m.archive("units.archive", kindUnit, "assets.units", "")(ctx, call, input)
 }
 
 func (*Module) unitIDs(

@@ -11702,6 +11702,7 @@ The team needs a checklist of the tests that the repository runs, with each test
    - `build --check` fails when the lists of tests are out of date.
    The results stay in the git-ignored `.test-checklist/`.
 
+<<<<<<< HEAD
 ## IR931 E2E screen coverage — 2026-12-02
 
 The E2E suite had no coverage figure. Its specs reached most screens, but nothing showed which screens none of them opened.
@@ -11715,3 +11716,14 @@ The E2E suite had no coverage figure. Its specs reached most screens, but nothin
    - `partner/review`: the quality review opens for a job of the company's list, and a job outside the delegation is not found. The Malay language spec reached it only through a completed job, and the seed has none.
 3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.
 
+=======
+## IR929 Customer owners add and remove their properties, locations and air conditioners (DEC-113, FR-C02) — 2026-12-02
+
+Until now the client's Units & locations was read-only apart from renaming (IR109, 2026-09-30): HQ created, moved and deleted every property, space and unit. The user asked (2026-12-02) that the customer keeps where its properties, floors, rooms and air conditioners are, while device control still needs an installation request and a contract. The choices, all as recommended: owners only; the model from HQ's register; a unit with any history cannot be removed by the client; an installation request may also name existing units (a later change, phase 2).
+
+1. **Four client operations** (`client:self-customer:owner`, Assets): `locations.addProperty` (home or office, name, optional address ≤500), `locations.addSpace` (floor, area, room or space under the property or one of its spaces), `locations.addUnit` (an installed split unit with the model, the whole service scope and no installation date, warranty or IoT model) and `locations.remove` (`{target: LocationTarget}` at the expected version, answering `DeletedResource`). The inputs leave out what only HQ sets (map pin, access instructions, service scope, warranty, IoT model, install state), so a client write never overwrites HQ's values; HQ's own operations stay `admin:asset.write`. A member is FORBIDDEN; another customer's property, space or unit is NOT_FOUND.
+2. **Remove.** A property or space is archived under the rule of `properties.archive` / `spaces.archive` (CONFLICT `error.notEmpty` while it holds a unit or a child space that is not archived), a unit is deleted under the rule of `units.delete` (CONFLICT `error.unitInUse` once a contract, job or device binding names it), and a property or space named by a submitted installation request is CONFLICT `error.locationRequested` (an internal query of Maintenance, `maintenance.locationRequested`). The audit log names the client operation.
+3. **What stays.** Names 1–120 characters, unique among siblings (IR208); the client still cannot move a unit or create a job (BR-T16); a unit the client adds has no device, so the control screens show it as not connected until HQ installs one and a contract covers it.
+4. **Screen.** `/customer/properties` gives an owner Add property, Add location, Add aircon, Remove (with a confirmation, off with the reason while the location holds something) and Request installation, which opens Installations with the property and room filled in. Members see the tree and Rename as before.
+5. **Counts.** Operations 236 → 240, REST routes 258 → 262. No migration: the tables are unchanged.
+>>>>>>> origin/main
