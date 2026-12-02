@@ -11,7 +11,10 @@ trap 'rm -f "$log"' EXIT
 products=$(swift build --show-bin-path)
 # the raw profiles of earlier builds are merged with this run's: one of another binary drops counters at random
 rm -rf "$products/codecov"
-swift test --enable-code-coverage >"$log" 2>&1 || { cat "$log"; exit 1; }
+# one test at a time: Swift Testing runs a bundle's tests in parallel threads by default, and the coverage counters are
+# not atomic, so a lost increment of a busy counter (a function's entry) made a region derived from it read 0 now and
+# then (ACKit RestRequest.swift 142-143, reached once by one test); the suite takes about the same time serially
+swift test --enable-code-coverage --no-parallel >"$log" 2>&1 || { cat "$log"; exit 1; }
 profile="$products/codecov/default.profdata"
 status=0
 # SwiftPM 6.3 and later build one test bundle per test target (each module is measured by its own tests); earlier ones

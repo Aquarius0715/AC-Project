@@ -30,7 +30,7 @@ final class CustomerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Offline"].exists)
         try app.audit()
         keepScreenshot("units", of: app)
-        app.tabBars.buttons["Settings"].firstMatch.tap()
+        openTab("Settings", in: app)
         app.buttons["signOut"].tap()
         XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
     }
@@ -116,7 +116,7 @@ final class CustomerUITests: XCTestCase {
     func testNotificationsAreReadAndMarkedReadAllAtOnce() throws {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
-        app.tabBars.buttons["Notifications"].firstMatch.tap()
+        openTab("Notifications", in: app)
         let cleaning = app.buttons["notification.n1"]
         XCTAssertTrue(cleaning.waitForExistence(timeout: 5))
         XCTAssertTrue(cleaning.label.contains("Filter cleaning due on Living room AC"), cleaning.label)
@@ -133,7 +133,7 @@ final class CustomerUITests: XCTestCase {
     func testHomeOrAwayIsReportedOnceSwitchedOn() throws {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
-        app.tabBars.buttons["Settings"].firstMatch.tap()
+        openTab("Settings", in: app)
         let toggle = app.switches["presence.switch"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         XCTAssertEqual(toggle.value as? String, "0")
@@ -186,7 +186,7 @@ final class CustomerUITests: XCTestCase {
     func testLivePresenceIsReportedToTheDevStack() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["AC_UI_LIVE_PRESENCE"] == "1", "needs a pin and the simulator's location set")
         let app = try liveSignedIn()
-        app.tabBars.buttons["Settings"].firstMatch.tap()
+        openTab("Settings", in: app)
         let toggle = app.switches["presence.switch"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         if toggle.value as? String == "1" { toggle.switches.firstMatch.tap() }
@@ -212,7 +212,7 @@ final class CustomerUITests: XCTestCase {
     /// Signs out from the Settings tab.
     @MainActor
     private func signOut(_ app: XCUIApplication) {
-        app.tabBars.buttons["Settings"].firstMatch.tap()
+        openTab("Settings", in: app)
         tapScrolling(app.buttons["signOut"], in: app)
     }
 

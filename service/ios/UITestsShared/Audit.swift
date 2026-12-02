@@ -78,9 +78,19 @@ extension XCTestCase {
         add(shot)
     }
 
-    /// Waits until the element says this (a line that changes in place, as a send's outcome does).
+    /// Opens a tab once the tab bar shows it: right after signing in the tab bar may not be drawn yet, and a tap on a
+    /// button not there yet fails ("No matches found", seen under load in check.sh).
     @MainActor
-    func wait(for element: XCUIElement, label: String, timeout: TimeInterval = 15) -> Bool {
+    func openTab(_ name: String, in app: XCUIApplication) {
+        let tab = app.tabBars.buttons[name].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 15), "the \(name) tab never showed")
+        tab.tap()
+    }
+
+    /// Waits until the element says this (a line that changes in place, as a send's outcome does). The stub answers at
+    /// once, but under load (check.sh runs the web jobs beside the UI tests) the screen took longer than 15 s.
+    @MainActor
+    func wait(for element: XCUIElement, label: String, timeout: TimeInterval = 30) -> Bool {
         let said = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
         let isSaid = XCTWaiter().wait(for: [said], timeout: timeout) == .completed
         if !isSaid { XCTFail("waited for \"\(label)\", it says \"\(element.label)\"") }
