@@ -11605,3 +11605,11 @@ UI/UX loop UX-106 (criteria 4, 1, 10). tech-internal-a on a phone (390×844) ope
 2. **Texts.** Both in ms, ja and id, replacing the old two.
 3. **Tests.** `devicesView.test.tsx`: the heading and sub-line, and no "your jobs only".
 
+## IR921 The contractor's ended job no longer shows its type as the unit (UX-107) — 2026-12-02
+
+UI/UX loop UX-107 (criteria 1, 4). contractor-a at 1280×900 opens Job history › 41de64d5, whose delegation ended. The summary read "Unit: Preventive maintenance". The unit is hidden after the delegation (IR49), and the field fell back to the job's title, which is its type. The type is already in the job selector beside it ("41de64d5 · Preventive maintenance").
+
+1. **Field.** The Unit field reads "not shown after the delegation" for an ended job, the same text as the Technician field's note. For a job whose unit name is unknown it reads "—". The job type stays in the selector and the list.
+2. **Tests.** `historyView.test.tsx`: the ended job's Unit field, and "—" for an unknown unit (the earlier test that expected the title is updated).
+
+The type was put there when the screen was first built (IR228), with no reason recorded.

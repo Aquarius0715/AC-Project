@@ -135,16 +135,23 @@ describe("History detail", () => {
     expect(nav).toHaveBeenCalledWith({ jobId: "job-b" });
   });
 
-  it("colours an ok or a crit status, falls back to the job title without a unit, and marks each event's tone", () => {
+  it("colours an ok or a crit status, shows “—” for an unknown unit, and marks each event's tone", () => {
     const warn: TimelineItem = { id: "e3", title: "Rework requested", detail: "", at: "now", badge: "internal", tone: "warn" };
     const view = render(<HistoryView live={detail({ row: row({ unit: null, badge: { text: "Completed", tone: "ok" } }), items: [...items, warn] })} />);
     expect(screen.getByText("Completed").className).toContain("text-ok");
-    expect(screen.getByText("Periodic inspection").previousElementSibling?.textContent).toBe("Unit");
+    expect(screen.getByText("Unit").nextElementSibling?.textContent).toBe("—"); // not the job type in the unit's place (IR921)
     const dots = [...document.querySelectorAll("ol > li > span[aria-hidden]")].map((s) => s.className);
     expect(dots.map((c) => ["bg-primary/10", "bg-ok/15", "bg-warn/15"].find((x) => c.includes(x)))).toStrictEqual(["bg-primary/10", "bg-ok/15", "bg-warn/15"]);
     view.rerender(<HistoryView live={detail({ row: row({ badge: { text: "Cancelled", tone: "crit" } }) })} />);
     expect(screen.getByText("Cancelled").className).toContain("text-crit");
     expect(screen.getByText("Living AC").className).not.toMatch(/text-(ok|crit)/);
+  });
+
+  it("says the unit is hidden after the delegation instead of showing the job type in its place (IR921)", () => {
+    const { rerender } = render(<HistoryView live={detail({ row: row({ ended: true, unit: null }), mode: { kind: "closed", button: "Create preview", text: "The delegation has ended." }, recipients: [] })} />);
+    expect(screen.getByText("Unit").nextElementSibling?.textContent).toBe("not shown after the delegation");
+    rerender(<HistoryView live={detail({ row: row({ unit: null }) })} />);
+    expect(screen.getByText("Unit").nextElementSibling?.textContent).toBe("—");
   });
 
   it("shows only the banner, no form, once the delegation has ended", () => {
