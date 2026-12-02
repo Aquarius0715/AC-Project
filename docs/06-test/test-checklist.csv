@@ -1,26 +1,26 @@
 ﻿ID,区分,対象,結果,実施済み,不合格,スキップ,未実施,全件,カバレッジ,最終実施日,根拠,担当者,備考,実行コマンド,実行タイミング
-GOU,Go ユニット,service/api の全パッケージ,実施済み,365,0,0,0,365,,2026-12-02,CI #1528 main 3ff300dd,,,make test-unit (service/api),PR ごと (CI)・コミット前
-GOI,Go 結合,Core API (単一サーバー),一部実施,358,0,0,3,361,,2026-12-02,CI #1528 main 3ff300dd,,,make test-all (service/api),PR ごと (CI)・コミット前
-GOC,Go 結合 (分割サービス),Core API (分割サービス + ゲートウェイ),一部実施,358,0,0,3,361,,2026-12-02,CI #1528 main 3ff300dd,,,make test-all (service/api),PR ごと (CI)・コミット前
-WEB-01,Web ユニット,shared,実施済み,1080,0,0,0,1080,行 96.22%・分岐 88.48%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-02,Web ユニット,admin,実施済み,449,0,0,0,449,行 98.79%・分岐 94.12%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-03,Web ユニット,customer,実施済み,399,0,0,0,399,行 99.87%・分岐 96.64%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-04,Web ユニット,partner,実施済み,290,0,0,0,290,行 100%・分岐 98.38%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-05,Web ユニット,technician,実施済み,330,0,0,0,330,行 100%・分岐 98.45%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-06,Web ユニット,portal,実施済み,6,0,0,0,6,行 100%・分岐 100%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-E2E-01,E2E,管理者 (HQ),実施済み,46,0,0,0,46,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-E2E-02,E2E,顧客,実施済み,21,0,1,0,22,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-E2E-03,E2E,施工会社,実施済み,16,0,0,0,16,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-E2E-04,E2E,技術者,不合格,6,1,1,0,8,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-E2E-05,E2E,共通 (全アプリ),実施済み,29,0,1,0,30,,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-E2E-06,E2E,業務シナリオ,一部実施,6,0,0,1,7,,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
-IOU-01,iOS ユニット,ACKit,実施済み,64,0,0,0,64,行 100.00%・関数 100.00%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
-IOU-02,iOS ユニット,ACShared,実施済み,72,0,0,0,72,行 100.00%・関数 100.00%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
-IOU-03,iOS ユニット,CustomerFeature,実施済み,63,0,0,0,63,行 100.00%・関数 100.00%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
-IOU-04,iOS ユニット,TechnicianFeature,実施済み,199,0,0,0,199,行 100.00%・関数 100.00%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
+GOU,Go ユニット,service/api の全パッケージ,実施済み,365,0,0,0,365,,2026-12-02,CI #1535 main c4224983,,,make test-unit (service/api),PR ごと (CI)・コミット前
+GOI,Go 結合,Core API (単一サーバー),実施済み,362,0,0,0,362,,2026-12-02,CI #1535 main c4224983,,,make test-all (service/api),PR ごと (CI)・コミット前
+GOC,Go 結合 (分割サービス),Core API (分割サービス + ゲートウェイ),実施済み,362,0,0,0,362,,2026-12-02,CI #1535 main c4224983,,,make test-all (service/api),PR ごと (CI)・コミット前
+WEB-01,Web ユニット,shared,実施済み,1015,0,0,0,1015,行 96.22%・分岐 88.48%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-02,Web ユニット,admin,実施済み,456,0,0,0,456,行 98.79%・分岐 94.12%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-03,Web ユニット,customer,実施済み,401,0,0,0,401,行 99.87%・分岐 96.64%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-04,Web ユニット,partner,実施済み,285,0,0,0,285,行 100%・分岐 98.38%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-05,Web ユニット,technician,実施済み,282,0,0,0,282,行 100%・分岐 98.45%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-06,Web ユニット,portal,実施済み,6,0,0,0,6,行 100%・分岐 100%,2026-12-02,CI #1535 main c4224983,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+E2E-01,E2E,管理者 (HQ),実施済み,49,0,0,0,49,画面 100%・操作 33.6%・要件 100.0%,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+E2E-02,E2E,顧客,実施済み,23,0,2,0,25,画面 100%・操作 30.2%・要件 90.0%,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+E2E-03,E2E,施工会社,実施済み,16,0,0,0,16,画面 100%・操作 31.3%・要件 100.0%,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+E2E-04,E2E,技術者,不合格,6,1,1,0,8,画面 100%・操作 36.9%・要件 100.0%,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+E2E-05,E2E,共通 (全アプリ),実施済み,29,0,1,0,30,要件 100.0%,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+E2E-06,E2E,業務シナリオ,実施済み,7,0,0,0,7,,2026-12-02,E2E #400 81da593c,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
+IOU-01,iOS ユニット,ACKit,実施済み,64,0,0,0,64,行 100.00%・関数 100.00%,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
+IOU-02,iOS ユニット,ACShared,実施済み,72,0,0,0,72,行 100.00%・関数 100.00%,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
+IOU-03,iOS ユニット,CustomerFeature,実施済み,63,0,0,0,63,行 100.00%・関数 100.00%,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
+IOU-04,iOS ユニット,TechnicianFeature,実施済み,199,0,0,0,199,行 100.00%・関数 100.00%,2026-12-02,CI #1535 main c4224983,,,sh service/ios/scripts/check.sh unit,PR ごと (CI)・コミット前
 IUI-01,iOS UI,Customer アプリ,不合格,7,2,2,0,11,,2026-12-01,iOS UI 夜間 #5 0e8e5056,,,sh service/ios/scripts/check.sh ui <アプリ>App,毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動
 IUI-02,iOS UI,Technician アプリ,実施済み,11,0,3,0,14,,2026-12-01,iOS UI 夜間 #5 0e8e5056,,,sh service/ios/scripts/check.sh ui <アプリ>App,毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動
 LOAD-01,負荷テスト,Core API,未実施,0,0,0,3,3,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 LOAD-02,負荷テスト,Web アプリ,未実施,0,0,0,4,4,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 LOAD-03,負荷テスト,IoT 経路,未実施,0,0,0,3,3,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
-STC,静的チェック,全体,一部実施,29,0,0,1,30,,2026-12-02,CI #1528 main 3ff300dd,,,sh scripts/check.sh,PR ごと (CI)・コミット前
+STC,静的チェック,全体,一部実施,29,0,0,1,30,,2026-12-02,CI #1535 main c4224983,,,sh scripts/check.sh,PR ごと (CI)・コミット前
