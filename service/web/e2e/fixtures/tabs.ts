@@ -1,0 +1,58 @@
+// Every tab of a screen opens (IR933): each tab in the main region is pressed in turn and must become the selected one,
+// with the screen still the same page. A tab that a pressed tab reveals (a sub-view's own tabs) is pressed too. Tabs only
+// choose what is shown, so nothing is written.
+import { expect, type Page } from "@playwright/test";
+
+const escaped = (s: string) => s.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
+const LIMIT = 40; // a screen with more tabs than this is a loop, not a screen
+
+const tabNames = async (page: Page): Promise<string[]> => {
+  const tabs = page.getByRole("main").getByRole("tab");
+  const names = await tabs.evaluateAll((els) => els.filter((el) => el.getAttribute("aria-disabled") !== "true" && !el.hasAttribute("disabled")).map((el) => el.textContent));
+  return names.map((n) => n.replaceAll(/\s+/g, " ").trim()).filter(Boolean);
+};
+
+/** Opens the screen and presses each of its tabs; returns how many were pressed. */
+export async function pressEveryTab(page: Page, screen: string): Promise<number> {
+  await page.goto(screen);
+  const path = new URL(page.url()).pathname;
+  const pressed = new Set<string>();
+  for (let round = 0; round < LIMIT; round++) {
+    const names = await tabNames(page);
+    const next = names.find((name) => !pressed.has(name));
+    if (next === undefined) break;
+    pressed.add(next);
+    const tab = page.getByRole("main").getByRole("tab").filter({ hasText: new RegExp(String.raw`^\s*${escaped(next)}\s*$`) }).first();
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    expect(new URL(page.url()).pathname, `the tab ${next} stays on ${path}`).toBe(path);
+  }
+  return pressed.size;
+}
+
+/** Chooses the first options of one filter in turn, then its first again; one that an earlier choice hid is left. */
+async function chooseEach(page: Page, name: string) {
+  const main = page.getByRole("main");
+  const select = main.getByRole("combobox", { name, exact: true }).first();
+  if ((await select.count()) === 0) return;
+  const values = await select.locator("option:not([disabled])").evaluateAll((els) => els.map((el) => el.getAttribute("value") ?? el.textContent));
+  for (const value of [...values.slice(0, OPTIONS), values[0]]) {
+    if (value === undefined || (await select.count()) === 0) return;
+    await select.selectOption(value);
+    await expect(main).not.toContainText("This page isn’t available");
+  }
+}
+
+const PICKERS = /^(Date|Hour|Minute|From|To)\b/; // the parts of a date and time, not filters
+const OPTIONS = 8; // the first options of a long list (customers, units) are enough
+
+// Opens the screen and chooses each option of each filter in its main region (a native select outside a dialog), the
+// first again at the end; the screen must stay available. Returns how many filters were used.
+export async function chooseEveryFilter(page: Page, screen: string): Promise<number> {
+  await page.goto(screen);
+  const main = page.getByRole("main");
+  const names = await main.locator("select").evaluateAll((els) => els.filter((el) => el.closest('[role="dialog"]') === null && el.getBoundingClientRect().width > 0).map((el) => el.getAttribute("aria-label") ?? ""));
+  const filters = names.filter((name) => name !== "" && !PICKERS.test(name));
+  for (const name of filters) await chooseEach(page, name);
+  return filters.length;
+}
