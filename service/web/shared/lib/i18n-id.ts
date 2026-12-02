@@ -5279,6 +5279,7 @@ export const id: Record<string, string> = {
   "Invoices already issued keep version {v} and their original amounts": "Faktur yang sudah diterbitkan mempertahankan versi {v} dan jumlah aslinya",
   "New invoices will use version {next} ({amount})": "Faktur baru akan memakai versi {next} ({amount})",
   "Read-only while a restriction is active": "Hanya-baca selama pembatasan aktif",
+  "Only this contract's units are shown ({n}) — the customer's other units show once it can be edited.": "Hanya unit kontrak ini yang ditampilkan ({n}) — unit lain milik pelanggan ditampilkan setelah kontrak dapat diedit.",
   "Create contract": "Buat kontrak",
   "Choose a contract or create a new one.": "Pilih kontrak atau buat yang baru.",
   "Include at least one unit": "Sertakan setidaknya satu unit",

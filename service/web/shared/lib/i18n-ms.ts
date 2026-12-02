@@ -5398,6 +5398,7 @@ export const ms: Record<string, string> = {
   "Invoices already issued keep version {v} and their original amounts": "Invois yang telah dikeluarkan mengekalkan versi {v} dan jumlah asalnya",
   "New invoices will use version {next} ({amount})": "Invois baharu akan menggunakan versi {next} ({amount})",
   "Read-only while a restriction is active": "Baca sahaja semasa sekatan aktif",
+  "Only this contract's units are shown ({n}) — the customer's other units show once it can be edited.": "Hanya unit kontrak ini ditunjukkan ({n}) — unit lain pelanggan ditunjukkan apabila ia boleh disunting.",
   "Create contract": "Cipta kontrak",
   "Choose a contract or create a new one.": "Pilih kontrak atau cipta yang baharu.",
   "Include at least one unit": "Masukkan sekurang-kurangnya satu unit",

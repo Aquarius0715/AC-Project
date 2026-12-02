@@ -5279,6 +5279,7 @@ export const ja: Record<string, string> = {
   "Invoices already issued keep version {v} and their original amounts": "すでに発行された請求書は、バージョン {v} と元の金額のままです",
   "New invoices will use version {next} ({amount})": "新しい請求書は、バージョン {next}（{amount}）を使います",
   "Read-only while a restriction is active": "利用制限が有効な間は読み取り専用です",
+  "Only this contract's units are shown ({n}) — the customer's other units show once it can be edited.": "この契約のユニットだけを表示しています（{n} 台）。顧客のほかのユニットは、編集できるようになると表示されます。",
   "Create contract": "契約を作成",
   "Choose a contract or create a new one.": "契約を選ぶか、新しく作成してください。",
   "Include at least one unit": "ユニットを1つ以上含めてください",
