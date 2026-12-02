@@ -11734,5 +11734,3 @@ The E2E suite had no coverage figure. Its specs reached most screens, but nothin
    - `technician/addresses`: `/technician/jobs` opens all assigned jobs (`?tab=all`).
    - `partner/review`: the quality review opens for a job of the company's list, and a job outside the delegation is not found. The Malay language spec reached it only through a completed job, and the seed has none.
 3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.
-
-=======
