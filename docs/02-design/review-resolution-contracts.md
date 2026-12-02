@@ -11835,3 +11835,26 @@ The user proposed to stop the local full check before each commit (`sh scripts/c
 3. **Required checks.** Main required 14 checks; `iOS (lint, unit tests)` and `Web lint (portal)` ran in CI without being required. Adding them is a change of the repository's settings, left to the owner:
    `gh api -X POST repos/Aquarius0715/AC-Project/branches/main/protection/required_status_checks/contexts -f 'contexts[]=iOS (lint, unit tests)' -f 'contexts[]=Web lint (portal)'`.
 
+## IR939 CodeQL's extended queries: 56 alerts triaged — 2026-12-03
+
+Code scanning was switched to the extended query suite at 17:55 UTC on 2026-12-02, and main then had 56 open alerts. Each was read where it points.
+
+1. **Fixed in the code (2).**
+   - `py/redos` #62, `scripts/test_checklist.py` `SWIFT_TEST`: in the attribute lines after `@Test`, `@\w+[^\n]*` could split a word two ways on every line, so a title of many `@` lines took exponential time. The line is now `[ \t]*@[^\n]*\n`. The checklist reads the same 147 tests, and the attack string reads in under a millisecond.
+   - `py/clear-text-storage-sensitive-data` #61: the count of open secret-scanning alerts was named `secrets`. It is `secret_alerts` now; it was a number, never a secret.
+2. **False positives (50).**
+
+   | Rule | Alerts | Why the value is not untrusted |
+   | --- | --- | --- |
+   | `go/log-injection` | 17 | quoted with `strconv.Quote`, startup errors from the command's own flags and environment, or the code generator's repository input |
+   | `go/path-injection` | 2 | the operator's flag or environment (seed fixture, links file), cleaned with `filepath.Clean` |
+   | `go/email-injection` | 1 | `Send` refuses a recipient or subject with a line break, Q-encodes the subject; `net/smtp` dot-stuffs the body |
+   | `go/request-forgery` | 1 | the health check asks `127.0.0.1:<port>/healthz` of its own process |
+   | `js/request-forgery` | 8 | the host is the server's setting (Core API, identity provider, geocoder); the path comes from the operation catalog with encoded parameters and no dot segments (IR372) |
+   | `py/full-ssrf` | 2 | CI helpers calling GitHub's API from the workflow's environment |
+   | `py/path-injection` | 19 | repository command-line tools reading or writing paths their operator passes |
+
+3. **Used in tests (1).** `js/code-injection` #7: a unit test evaluates the installed sonner package's stylesheet literal to compare its hash.
+4. **Won't fix (2).** `py/overly-permissive-file` #34, #35: the realm file is 0644 because Keycloak's container reads it as another user. It is written into the runner's temporary directory or the server's private deployment directory.
+5. **Dismissal.** #36 is dismissed on GitHub with its reason. Dismissing the other 53 was refused to the agent as a change of the repository's oversight; the owner dismisses them, each with the reason above.
+

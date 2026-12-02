@@ -209,11 +209,11 @@ def fetch_security() -> None:
     for a in (x for page in gh_json("api", "--paginate", "--slurp", f"{REPO}/dependabot/alerts?state=open&per_page=100") for x in page):
         eco = a["dependency"]["package"]["ecosystem"]
         dependabot[eco] = dependabot.get(eco, 0) + 1
-    secrets = sum(len(page) for page in gh_json("api", "--paginate", "--slurp", f"{REPO}/secret-scanning/alerts?state=open&per_page=100"))
+    secret_alerts = sum(len(page) for page in gh_json("api", "--paginate", "--slurp", f"{REPO}/secret-scanning/alerts?state=open&per_page=100"))
     analysis = gh_json("api", REPO)["security_and_analysis"]
     (CI / "security.json").write_text(json.dumps({
         "time": datetime.now().astimezone().isoformat(timespec="seconds"), "codeql": codeql, "dependabot": dependabot,
-        "secrets": secrets, "push_protection": analysis["secret_scanning_push_protection"]["status"] == "enabled",
+        "secret_alerts": secret_alerts, "push_protection": analysis["secret_scanning_push_protection"]["status"] == "enabled",
     }, indent=2))
 
 
@@ -352,7 +352,7 @@ def e2e_cases() -> list[Case]:
     return cases
 
 
-SWIFT_TEST = re.compile(r"@Test(?:\(\s*\"((?:\\.|[^\"\\])*)\"[^\n]*)?[^\n]*\n?(?:\s*@\w+[^\n]*\n)*\s*(?:\w+\s+)*func (\w+)\(([^)]*)\)")
+SWIFT_TEST = re.compile(r"@Test(?:\(\s*\"((?:\\.|[^\"\\])*)\"[^\n]*)?[^\n]*\n?(?:[ \t]*@[^\n]*\n)*[ \t]*(?:\w+[ \t]+)*func (\w+)\(([^)]*)\)")
 
 
 def swift_signature(func: str, params: str) -> str:
@@ -724,7 +724,8 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
                 n = remote["dependabot"].get(what, 0)
                 c.result = Result(PASS if n == 0 else FAIL, when, f"GitHub API: 未解決 {n} 件")
             elif kind == "secrets":
-                c.result = Result(PASS if remote["secrets"] == 0 else FAIL, when, f"GitHub API: 未解決 {remote['secrets']} 件")
+                n = remote["secret_alerts"]
+                c.result = Result(PASS if n == 0 else FAIL, when, f"GitHub API: 未解決 {n} 件")
             elif kind == "push-protection":
                 c.result = Result(PASS if remote["push_protection"] else FAIL, when, "GitHub API: " + ("有効" if remote["push_protection"] else "無効"))
 
