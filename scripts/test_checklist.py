@@ -586,7 +586,7 @@ E2E_SCREENS = re.compile(r"Z E2E screens (\w+): (\d+)/(\d+) \(([\d.]+)%\)(?: not
 
 
 def e2e_screen_rows() -> list[dict[str, str]]:
-    """The screens of each app that the E2E run opened (its teardown's lines, e2e/fixtures/screens.ts, IR931)."""
+    """The screens of each app that the E2E run opened (its teardown's lines, e2e/fixtures/screens.ts, IR932)."""
     log, meta = CI / "e2e.log", CI / "e2e.json"
     if not (log.exists() and meta.exists()):
         return []

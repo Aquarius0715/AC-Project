@@ -1,4 +1,4 @@
-// The screens a run opens (E2E screen coverage, IR931): every browser context of the suite records the URL of each
+// The screens a run opens (E2E screen coverage, IR932): every browser context of the suite records the URL of each
 // page its tabs load or reach by client-side navigation, so a screen a spec reaches by a click counts as well as one it
 // opens by URL. The global teardown (./screens.ts) maps the URLs to the apps' pages.
 import fs from "node:fs";

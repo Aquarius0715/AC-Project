@@ -40,6 +40,7 @@ const (
 	fieldNote     = "note"
 	fieldPropID   = "propertyId"
 	fieldModelID  = "modelId"
+	fieldUnitIDs  = "unitIds"
 
 	fieldRequestID = "installationRequestId"
 	fieldSortField = "sort.field"
@@ -48,7 +49,8 @@ const (
 	clientOwner    = "owner"
 )
 
-// InstallationRequest is InstallationRequest of service-contracts.ts: a customer owner's request for new aircons.
+// InstallationRequest is InstallationRequest of service-contracts.ts: a customer owner's request for new aircons, or
+// for its named existing ones (unitIds, DEC-113).
 type InstallationRequest struct {
 	ID             uuid.UUID   `json:"id"`
 	TenantID       uuid.UUID   `json:"tenantId"`
@@ -60,6 +62,7 @@ type InstallationRequest struct {
 	SpaceID        *uuid.UUID  `json:"spaceId"`
 	Quantity       int         `json:"quantity"`
 	ModelID        *uuid.UUID  `json:"modelId"`
+	UnitIDs        []uuid.UUID `json:"unitIds"`
 	WithIoT        bool        `json:"withIot"`
 	PreferredSlots []Slot      `json:"preferredSlots"`
 	ContactWindow  *string     `json:"contactWindow"`
@@ -72,19 +75,22 @@ type InstallationRequest struct {
 
 // InstallSiteInput is what the equipment domain is asked about the site of a request.
 type InstallSiteInput struct {
-	PropertyID uuid.UUID  `json:"propertyId"`
-	SpaceID    *uuid.UUID `json:"spaceId"`
-	ModelID    *uuid.UUID `json:"modelId"`
+	PropertyID uuid.UUID   `json:"propertyId"`
+	SpaceID    *uuid.UUID  `json:"spaceId"`
+	ModelID    *uuid.UUID  `json:"modelId"`
+	UnitIDs    []uuid.UUID `json:"unitIds"`
 }
 
 // InstallSite is the equipment domain's answer: the customer organization of the property, whether it exists and is
-// archived, whether the space belongs to the property (and is not archived) and whether the model exists.
+// archived, whether the space belongs to the property (and is not archived), whether the model exists and whether
+// every named unit is an installed, active unit of the property (in the space when one is given).
 type InstallSite struct {
 	OrgID    uuid.UUID `json:"orgId"`
 	Found    bool      `json:"found"`
 	Archived bool      `json:"archived"`
 	SpaceOK  bool      `json:"spaceOk"`
 	ModelOK  bool      `json:"modelOk"`
+	UnitsOK  bool      `json:"unitsOk"`
 }
 
 // InstallationRequests is the installation request operation set (FR-C20).
@@ -102,7 +108,7 @@ func RegisterInstallationRequests(reg *ops.Registry, m InstallationRequests) {
 
 // requestCols are the columns of a request row in the order scanRequest reads them; the linked jobs come last.
 const requestCols = `r.id, r.tenant_id, r.version, r.created_at, r.updated_at, r.customer_org_id, r.property_id,
-	r.space_id, r.quantity, r.model_id, r.with_iot, r.preferred_slots, r.contact_window, r.note, r.status,
+	r.space_id, r.quantity, r.model_id, r.unit_ids, r.with_iot, r.preferred_slots, r.contact_window, r.note, r.status,
 	r.decline_reason, r.decided_at,
 	COALESCE((SELECT array_agg(j.id ORDER BY j.created_at, j.id) FROM maintenance.jobs j
 		WHERE j.installation_request_id = r.id AND j.status <> 'cancelled'), '{}')`
@@ -124,6 +130,7 @@ func scanRequest(row pgx.Row) (InstallationRequest, error) {
 		&request.SpaceID,
 		&request.Quantity,
 		&request.ModelID,
+		&request.UnitIDs,
 		&request.WithIoT,
 		&preferred,
 		&request.ContactWindow,
@@ -155,14 +162,16 @@ func requireOwner(c *ops.Call) error {
 
 // CreateRequestInput is installationRequests.create input.
 type CreateRequestInput struct {
-	PropertyID     uuid.UUID  `json:"propertyId"`
-	SpaceID        *uuid.UUID `json:"spaceId,omitempty"`
-	Quantity       int        `json:"quantity"`
-	ModelID        *uuid.UUID `json:"modelId,omitempty"`
-	WithIoT        bool       `json:"withIot"`
-	PreferredSlots []Slot     `json:"preferredSlots"`
-	ContactWindow  *string    `json:"contactWindow,omitempty"`
-	Note           *string    `json:"note,omitempty"`
+	PropertyID uuid.UUID  `json:"propertyId"`
+	SpaceID    *uuid.UUID `json:"spaceId,omitempty"`
+	Quantity   int        `json:"quantity"`
+	ModelID    *uuid.UUID `json:"modelId,omitempty"`
+	// UnitIDs names existing aircons instead of new ones (DEC-113): then quantity is their count and there is no model.
+	UnitIDs        []uuid.UUID `json:"unitIds,omitempty"`
+	WithIoT        bool        `json:"withIot"`
+	PreferredSlots []Slot      `json:"preferredSlots"`
+	ContactWindow  *string     `json:"contactWindow,omitempty"`
+	Note           *string     `json:"note,omitempty"`
 }
 
 // Validate implements ops.Validator (shape only; slot timing needs the clock).
@@ -179,6 +188,8 @@ func (in *CreateRequestInput) Validate() map[string]string {
 	if len(in.PreferredSlots) != requestSlotCount {
 		fieldErrs[fieldSlots] = apperr.KeyCount
 	}
+
+	validateRequestUnits(in, fieldErrs)
 
 	if in.ContactWindow != nil {
 		*in.ContactWindow = strings.TrimSpace(*in.ContactWindow)
@@ -199,13 +210,55 @@ func (in *CreateRequestInput) Validate() map[string]string {
 	return fieldErrs
 }
 
+// validateRequestUnits checks named units: distinct IDs, as many as the quantity, no model (each has its own), and an
+// IoT device, the only thing installed on an installed aircon.
+func validateRequestUnits(input *CreateRequestInput, fieldErrs map[string]string) {
+	if len(input.UnitIDs) == 0 {
+		return
+	}
+
+	if slices.Contains(input.UnitIDs, uuid.Nil) ||
+		len(uniqueIDs(input.UnitIDs)) != len(input.UnitIDs) {
+		fieldErrs[fieldUnitIDs] = apperr.KeyInvalid
+	} else if len(
+		input.UnitIDs,
+	) != input.Quantity {
+		fieldErrs[fieldQuantity] = apperr.KeyCount
+	}
+
+	if input.ModelID != nil {
+		fieldErrs[fieldModelID] = apperr.KeyNotAllowed
+	}
+
+	if !input.WithIoT {
+		fieldErrs["withIot"] = apperr.KeyInvalid
+	}
+}
+
+// uniqueIDs answers the distinct IDs in their first order.
+func uniqueIDs(ids []uuid.UUID) []uuid.UUID {
+	seen := make(map[uuid.UUID]bool, len(ids))
+	out := make([]uuid.UUID, 0, len(ids))
+
+	for _, id := range ids {
+		if !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+
+	return out
+}
+
 // create serves installationRequests.create.
 //
 //	@Summary		installationRequests.create (write)
 //	@ID				installationRequests.create
 //	@Description	Authorization: client:self-customer:owner
 //	@Description	Validation: D01; input constraints in the corresponding DD; property and space of the caller's \
-//	@Description	customer and not archived; quantity 1–10; 3 distinct future slots ≥1 day ahead (IR113); note ≤2000
+//	@Description	customer and not archived; quantity 1–10; 3 distinct future slots ≥1 day ahead (IR113); note ≤2000; \
+//	@Description	IR931 unitIds: installed units of the property (and space), quantity equal to their count, no model, \
+//	@Description	IoT, none named by another submitted request (CONFLICT error.unitRequested)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-C20
 //	@Tags			installationRequests
@@ -241,6 +294,7 @@ func (m InstallationRequests) create(
 			PropertyID: input.PropertyID,
 			SpaceID:    input.SpaceID,
 			ModelID:    input.ModelID,
+			UnitIDs:    input.UnitIDs,
 		},
 	)
 	if err != nil {
@@ -261,10 +315,19 @@ func (m InstallationRequests) create(
 		return InstallationRequest{}, apperr.Fields(
 			map[string]string{fieldModelID: apperr.KeyNotFound},
 		)
+	case len(input.UnitIDs) > 0 && !site.UnitsOK: // only named units are asked about
+		return InstallationRequest{}, apperr.Fields(
+			map[string]string{fieldUnitIDs: apperr.KeyInvalid},
+		)
 	case !PreferredSlotsOK(call.Now, input.PreferredSlots):
 		return InstallationRequest{}, apperr.Fields(
 			map[string]string{fieldSlots: apperr.KeySlotRules},
 		)
+	}
+
+	err = unitsFree(ctx, call, input.UnitIDs)
+	if err != nil {
+		return InstallationRequest{}, err
 	}
 
 	slots, err := json.Marshal(input.PreferredSlots)
@@ -285,10 +348,10 @@ func (m InstallationRequests) create(
 	var id uuid.UUID
 
 	err = call.Tx.QueryRow(ctx, `INSERT INTO maintenance.installation_requests (tenant_id, customer_org_id,
-		property_id, space_id, quantity, model_id, with_iot, preferred_slots, contact_window, note, created_by)
-		VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+		property_id, space_id, quantity, model_id, with_iot, preferred_slots, contact_window, note, created_by, unit_ids)
+		VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
 		site.OrgID, input.PropertyID, input.SpaceID, input.Quantity, input.ModelID, input.WithIoT, slots, contact,
-		note, call.Principal.UserID).
+		note, call.Principal.UserID, requestUnits(input.UnitIDs)).
 		Scan(&id)
 	if err != nil {
 		return InstallationRequest{}, apperr.Wrap(err, "insert maintenance.installation_requests")
@@ -313,6 +376,58 @@ func (m InstallationRequests) create(
 	)
 
 	return request, nil
+}
+
+// requestUnits is the unit_ids value: an empty array, never NULL, when no unit is named.
+func requestUnits(ids []uuid.UUID) []uuid.UUID {
+	if ids == nil {
+		return []uuid.UUID{}
+	}
+
+	return ids
+}
+
+// unitsFree refuses units another submitted request names (CONFLICT error.unitRequested). A transaction lock per
+// customer makes two requests for the same unit wait for each other: the second sees the first one's row.
+func unitsFree(ctx context.Context, call *ops.Call, units []uuid.UUID) error {
+	if len(units) == 0 {
+		return nil
+	}
+
+	_, err := call.Tx.Exec(
+		ctx,
+		`SELECT pg_advisory_xact_lock(hashtext('maintenance.installation_requests.units:' ||
+		$1::text))`,
+		call.Principal.OrgID,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "select pg_advisory_xact_lock")
+	}
+
+	rows, err := call.Tx.Query(
+		ctx,
+		`SELECT unit_ids FROM maintenance.installation_requests WHERE customer_org_id = $1
+		AND status = 'submitted'`,
+		call.Principal.OrgID,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "select maintenance.installation_requests")
+	}
+
+	named, err := pgx.CollectRows(rows, pgx.RowTo[[]uuid.UUID])
+	if err != nil {
+		return apperr.Wrap(err, "collect maintenance.installation_requests")
+	}
+
+	for _, ids := range named {
+		for _, id := range ids {
+			if slices.Contains(units, id) {
+				return apperr.E(apperr.Conflict, "error.unitRequested")
+			}
+		}
+	}
+
+	return nil
 }
 
 // load reads a request with its linked jobs; forUpdate locks the row. A client sees only its own customer's requests
@@ -731,7 +846,8 @@ func (m InstallationRequests) decide(
 
 // checkRequestLink applies DEC-107 to a new installation job made for a request: only HQ links a request, the request
 // is submitted or approved and of the unit's customer, and fewer non-cancelled jobs (completed ones count) than its
-// quantity belong to it. The request row is locked so two jobs made at once cannot pass the count together.
+// quantity belong to it. A request that names units takes a job only for one of them, one per unit (DEC-113). The
+// request row is locked so two jobs made at once cannot pass the count together.
 func checkRequestLink(
 	ctx context.Context,
 	call *ops.Call,
@@ -752,14 +868,15 @@ func checkRequestLink(
 		customer uuid.UUID
 		property uuid.UUID
 		quantity int
+		named    []uuid.UUID
 	)
 
 	err := call.Tx.QueryRow(
 		ctx,
-		`SELECT status, customer_org_id, property_id, quantity FROM maintenance.installation_requests
+		`SELECT status, customer_org_id, property_id, quantity, unit_ids FROM maintenance.installation_requests
 		WHERE id = $1 FOR UPDATE`,
 		*input.InstallationRequestID,
-	).Scan(&status, &customer, &property, &quantity)
+	).Scan(&status, &customer, &property, &quantity, &named)
 	if errors.Is(err, pgx.ErrNoRows) || (err == nil && customer != org) {
 		return apperr.E(apperr.NotFound, apperr.KeyNotFound)
 	}
@@ -777,24 +894,38 @@ func checkRequestLink(
 		return apperr.Wrap(err, "maintenance.JobUnits.UnitsOfProperty")
 	}
 
-	if !slices.Contains(atProperty, input.UnitID) {
+	if !slices.Contains(atProperty, input.UnitID) ||
+		(len(named) > 0 && !slices.Contains(named, input.UnitID)) {
 		return apperr.Fields(map[string]string{fieldUnitID: apperr.KeyInvalid})
 	}
 
-	var open int
+	var open, unitOpen int
 
-	err = call.Tx.QueryRow(ctx, `SELECT count(*) FROM maintenance.jobs WHERE installation_request_id = $1
-		AND status <> 'cancelled'`, *input.InstallationRequestID).
-		Scan(&open)
+	err = call.Tx.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE unit_id = $2) FROM maintenance.jobs
+		WHERE installation_request_id = $1 AND status <> 'cancelled'`, *input.InstallationRequestID, input.UnitID).
+		Scan(&open, &unitOpen)
 	if err != nil {
 		return apperr.Wrap(err, "select maintenance.jobs")
 	}
 
-	if open >= quantity {
+	// a request for named units has one job per unit (DEC-113)
+	if open >= quantity || (len(named) > 0 && unitOpen > 0) {
 		return apperr.E(apperr.Conflict, apperr.KeyConflict)
 	}
 
 	return nil
+}
+
+// requestNamesUnit answers whether the installation request names the unit (DEC-113: a device fitted to an installed
+// aircon); a missing request names nothing, and checkRequestLink refuses it.
+func requestNamesUnit(ctx context.Context, call *ops.Call, request, unit uuid.UUID) (bool, error) {
+	var named bool
+
+	err := call.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM maintenance.installation_requests WHERE id = $1
+		AND $2 = ANY(unit_ids))`, request, unit).
+		Scan(&named)
+
+	return named, apperr.Wrap(err, "select maintenance.installation_requests")
 }
 
 // approveRequest sets a submitted request approved once its first job is made; the event is emitted only for that

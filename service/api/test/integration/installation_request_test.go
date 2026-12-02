@@ -155,7 +155,7 @@ func TestInstallationRequests(t *testing.T) {
 	first := plannedUnit(t, srv, org, prop, model)
 
 	code, res = link(first, request)
-	if code != http.StatusOK || data(res)["origin"] != "client_request" ||
+	if code != http.StatusOK || data(res)["origin"] != originClientJS ||
 		data(res)["type"] != typeInstallJSON {
 		t.Fatalf("the job for the request: %d %v", code, res)
 	}

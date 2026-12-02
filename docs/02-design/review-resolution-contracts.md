@@ -11702,8 +11702,27 @@ The team needs a checklist of the tests that the repository runs, with each test
    - `build --check` fails when the lists of tests are out of date.
    The results stay in the git-ignored `.test-checklist/`.
 
-<<<<<<< HEAD
-## IR931 E2E screen coverage — 2026-12-02
+## IR929 Customer owners add and remove their properties, locations and air conditioners (DEC-113, FR-C02) — 2026-12-02
+
+Until now the client's Units & locations was read-only apart from renaming (IR109, 2026-09-30): HQ created, moved and deleted every property, space and unit. The user asked (2026-12-02) that the customer keeps where its properties, floors, rooms and air conditioners are, while device control still needs an installation request and a contract. The choices, all as recommended: owners only; the model from HQ's register; a unit with any history cannot be removed by the client; an installation request may also name existing units (a later change, phase 2).
+
+1. **Four client operations** (`client:self-customer:owner`, Assets): `locations.addProperty` (home or office, name, optional address ≤500), `locations.addSpace` (floor, area, room or space under the property or one of its spaces), `locations.addUnit` (an installed split unit with the model, the whole service scope and no installation date, warranty or IoT model) and `locations.remove` (`{target: LocationTarget}` at the expected version, answering `DeletedResource`). The inputs leave out what only HQ sets (map pin, access instructions, service scope, warranty, IoT model, install state), so a client write never overwrites HQ's values; HQ's own operations stay `admin:asset.write`. A member is FORBIDDEN; another customer's property, space or unit is NOT_FOUND.
+2. **Remove.** A property or space is archived under the rule of `properties.archive` / `spaces.archive` (CONFLICT `error.notEmpty` while it holds a unit or a child space that is not archived), a unit is deleted under the rule of `units.delete` (CONFLICT `error.unitInUse` once a contract, job or device binding names it), and a property or space named by a submitted installation request is CONFLICT `error.locationRequested` (an internal query of Maintenance, `maintenance.locationRequested`). The audit log names the client operation.
+3. **What stays.** Names 1–120 characters, unique among siblings (IR208); the client still cannot move a unit or create a job (BR-T16); a unit the client adds has no device, so the control screens show it as not connected until HQ installs one and a contract covers it.
+4. **Screen.** `/customer/properties` gives an owner Add property, Add location, Add aircon, Remove (with a confirmation, off with the reason while the location holds something) and Request installation, which opens Installations with the property and room filled in. Members see the tree and Rename as before.
+5. **Counts.** Operations 236 → 240, REST routes 258 → 262. No migration: the tables are unchanged.
+
+## IR931 An installation request names existing air conditioners for an IoT device (DEC-113 phase 2, FR-C20) — 2026-12-02
+
+IR929 let a customer owner add its own aircons, which have no device; DEC-113 also decided that an installation request may name existing units, so that the owner can ask HQ to fit an IoT device to them. Until now a request only asked for new aircons, and HQ answered it with planned units.
+
+1. **Input and result.** `installationRequests.create` takes `unitIds?: ID[]` and `InstallationRequest` answers `unitIds: ID[]` (empty for new aircons). With units the quantity is their count (VALIDATION `quantity` = `error.count`), there is no model (`modelId` = `error.notAllowed`) and `withIot` is true (`withIot` = `error.invalid`); the IDs are distinct, and each is an installed, non-archived unit of the property, of the space when one is given (VALIDATION `unitIds` = `error.invalid`, checked with the equipment domain's `assets.installSite`, which now answers `unitsOk`). A unit another submitted request of the customer names is CONFLICT `error.unitRequested`; a transaction lock per customer (`pg_advisory_xact_lock`) makes two such requests wait for each other.
+2. **Storage.** Migration 000015 adds `maintenance.installation_requests.unit_ids uuid[] NOT NULL DEFAULT '{}'` with CHECK `installation_requests_units` (no units, or exactly `quantity` of them with no model and `with_iot`). No database is rebuilt.
+3. **HQ's jobs.** `jobs.create(type=installation, installationRequestId)` accepts an installed unit when the request names it (VALIDATION `type` = `error.invalidState` otherwise, as for any installed unit); a request that names units takes a job only for one of them (VALIDATION `unitId`) and one non-cancelled job per unit (CONFLICT). No planned unit is made, and `UnitInstalled` leaves an installed unit as it is, so the installation date stays. Admin › Jobs › Installation requests shows the named aircons and offers “Make jobs” (work description only) for the ones still without a job.
+4. **Removal.** `maintenance.locationRequested` also finds a unit named by a submitted request, so `locations.remove` refuses it with CONFLICT `error.locationRequested` (IR929 item 2).
+5. **Screen.** `/customer/installations` reads `units.list` and offers, under What to install, An IoT device on existing air conditioners: a checkbox per installed aircon of the property (or space), at most 10. `unitIds` in the URL chooses them. Operations and routes are unchanged (240 / 262).
+
+## IR932 E2E screen coverage — 2026-12-02
 
 The E2E suite had no coverage figure. Its specs reached most screens, but nothing showed which screens none of them opened.
 
@@ -11717,13 +11736,3 @@ The E2E suite had no coverage figure. Its specs reached most screens, but nothin
 3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.
 
 =======
-## IR929 Customer owners add and remove their properties, locations and air conditioners (DEC-113, FR-C02) — 2026-12-02
-
-Until now the client's Units & locations was read-only apart from renaming (IR109, 2026-09-30): HQ created, moved and deleted every property, space and unit. The user asked (2026-12-02) that the customer keeps where its properties, floors, rooms and air conditioners are, while device control still needs an installation request and a contract. The choices, all as recommended: owners only; the model from HQ's register; a unit with any history cannot be removed by the client; an installation request may also name existing units (a later change, phase 2).
-
-1. **Four client operations** (`client:self-customer:owner`, Assets): `locations.addProperty` (home or office, name, optional address ≤500), `locations.addSpace` (floor, area, room or space under the property or one of its spaces), `locations.addUnit` (an installed split unit with the model, the whole service scope and no installation date, warranty or IoT model) and `locations.remove` (`{target: LocationTarget}` at the expected version, answering `DeletedResource`). The inputs leave out what only HQ sets (map pin, access instructions, service scope, warranty, IoT model, install state), so a client write never overwrites HQ's values; HQ's own operations stay `admin:asset.write`. A member is FORBIDDEN; another customer's property, space or unit is NOT_FOUND.
-2. **Remove.** A property or space is archived under the rule of `properties.archive` / `spaces.archive` (CONFLICT `error.notEmpty` while it holds a unit or a child space that is not archived), a unit is deleted under the rule of `units.delete` (CONFLICT `error.unitInUse` once a contract, job or device binding names it), and a property or space named by a submitted installation request is CONFLICT `error.locationRequested` (an internal query of Maintenance, `maintenance.locationRequested`). The audit log names the client operation.
-3. **What stays.** Names 1–120 characters, unique among siblings (IR208); the client still cannot move a unit or create a job (BR-T16); a unit the client adds has no device, so the control screens show it as not connected until HQ installs one and a contract covers it.
-4. **Screen.** `/customer/properties` gives an owner Add property, Add location, Add aircon, Remove (with a confirmation, off with the reason while the location holds something) and Request installation, which opens Installations with the property and room filled in. Members see the tree and Rename as before.
-5. **Counts.** Operations 236 → 240, REST routes 258 → 262. No migration: the tables are unchanged.
->>>>>>> origin/main

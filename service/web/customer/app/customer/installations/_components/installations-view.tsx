@@ -18,19 +18,22 @@ import { codePoints } from "@ac/web/lib/text";
 import { TimesInput, threeRows, toSlot, type Row } from "../../maintenance/_components/maintenance-view";
 import { cancelInstallationRequest, createInstallationRequest } from "../actions";
 
-type FieldKey = "property" | "quantity" | "times" | "contact" | "note";
-const FIELDS: FieldKey[] = ["property", "quantity", "times", "contact", "note"];
-const API_FIELDS: Record<string, FieldKey> = { propertyId: "property", spaceId: "property", quantity: "quantity", preferredSlots: "times", contactWindow: "contact", note: "note" };
+type FieldKey = "property" | "quantity" | "units" | "times" | "contact" | "note";
+const FIELDS: FieldKey[] = ["property", "quantity", "units", "times", "contact", "note"];
+const API_FIELDS: Record<string, FieldKey> = { propertyId: "property", spaceId: "property", quantity: "quantity", unitIds: "units", preferredSlots: "times", contactWindow: "contact", note: "note" };
+/** An installed aircon the owner may ask an IoT device for (DEC-113). */
+interface ExistingUnit { id: string; name: string; propertyId: string; spaceId: string | null }
 const MAX_NOTE = 2000;
 
 interface Live {
-  rows: InstallationRow[]; properties: ApiPropertyRow[]; spaces: ApiSpaceRow[]; models: ApiCapability[]; now: string;
-  /** the property and space ("" for any) a new request opens at, from Units & locations (DEC-113); null opens the list */
-  start: { propertyId: string; spaceId: string } | null;
+  rows: InstallationRow[]; properties: ApiPropertyRow[]; spaces: ApiSpaceRow[]; models: ApiCapability[]; units: ExistingUnit[]; now: string;
+  /** the property, space ("" for any) and existing aircons a new request opens at, from Units & locations (DEC-113); null opens the list */
+  start: { propertyId: string; spaceId: string; unitIds: string[] } | null;
 }
 
 /** Installation requests (FR-C20, DEC-107) in API mode: the owner asks HQ to install new aircons — property and space, how
-many, the model or “not decided”, whether an IoT device goes with each unit, 3 preferred times and a note — and sees the
+many, the model or “not decided”, whether an IoT device goes with each unit, 3 preferred times and a note — or an IoT device
+on chosen existing aircons of the property or space (DEC-113), and sees the
 state, HQ's reason when it declined, and the jobs HQ made. A submitted request can be cancelled. */
 export function InstallationsView({ live }: Readonly<{ live: Live | null }>) {
   const t = useT();
@@ -82,18 +85,25 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
   const [quantity, setQuantity] = useState("1");
   const [modelId, setModelId] = useState("");
   const [withIot, setWithIot] = useState(false);
+  // what the request installs: new aircons, or an IoT device on existing ones (DEC-113)
+  const [existing, setExisting] = useState((live.start?.unitIds.length ?? 0) > 0);
+  const [unitIds, setUnitIds] = useState<string[]>(live.start?.unitIds ?? []);
   const [rows, setRows] = useState<Row[]>(threeRows(now, timeZone));
   const [contact, setContact] = useState("");
   const [note, setNote] = useState("");
   const [tried, setTried] = useState(false);
   const [server, setServer] = useState<Partial<Record<FieldKey, string>>>({});
-  const ids: Record<FieldKey, string> = { property: useId(), quantity: useId(), times: useId(), contact: useId(), note: useId() };
+  const ids: Record<FieldKey, string> = { property: useId(), quantity: useId(), units: useId(), times: useId(), contact: useId(), note: useId() };
   const slots = rows.map((r) => toSlot(r, timeZone));
   const local: Partial<Record<FieldKey, string | null>> = {
-    property: propertyId ? null : t("Choose a property"), quantity: quantityError(quantity, t), times: preferredError(slots, now, 3, t), contact: contactError(contact, t),
+    property: propertyId ? null : t("Choose a property"), quantity: existing ? null : quantityError(quantity, t),
+    units: existing && unitIds.length === 0 ? t("Choose at least one air conditioner") : null, times: preferredError(slots, now, 3, t), contact: contactError(contact, t),
     note: codePoints(note.trim()) > MAX_NOTE ? t("Up to {max} characters", { max: MAX_NOTE }) : null,
   };
   const spaces = live.spaces.filter((s) => s.propertyId === propertyId);
+  const here = live.units.filter((u) => u.propertyId === propertyId && (!spaceId || u.spaceId === spaceId));
+  // a change of the place keeps only the chosen aircons still there
+  const place = (property: string, space: string) => { setUnitIds((chosen) => chosen.filter((id) => live.units.some((u) => u.id === id && u.propertyId === property && (!space || u.spaceId === space)))); };
   const edit = (k: FieldKey) => { setServer((s) => without(s, k)); };
   const shown = (k: FieldKey) => (tried ? local[k] : null) ?? server[k] ?? null;
   const submit = () => {
@@ -106,19 +116,32 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
       const first = FIELDS.find((k) => fields[k]);
       if (first) focusField(ids[first]);
     };
-    run(() => createInstallationRequest({ modelId, note, propertyId, slots, spaceId, withIot, contactWindow: contact, quantity: Number(quantity) }), (v) => t("Request {number} sent — HQ will decide and offer a visit time.", { number: v.id.slice(0, 8) }), onClose, refused);
+    run(() => createInstallationRequest({ modelId, note, propertyId, slots, spaceId, withIot, contactWindow: contact, quantity: Number(quantity), unitIds: existing ? unitIds : [] }), (v) => t("Request {number} sent — HQ will decide and offer a visit time.", { number: v.id.slice(0, 8) }), onClose, refused);
   };
   return (
     <Modal open wide onClose={onClose} title={t("New installation request")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={submit}>{t("Send request")}</Btn></>}>
-      <Field label={t("Property")} error={shown("property")}><Select id={ids.property} value={propertyId} onChange={(e) => { setPropertyId(e.target.value); setSpaceId(""); edit("property"); }}>{live.properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-      <Field label={t("Space (optional)")}><Select value={spaceId} onChange={(e) => { setSpaceId(e.target.value); edit("property"); }}><option value="">{t("Any space of the property")}</option>{spaces.map((s) => <option key={s.id} value={s.id}>{spacePath(s.id, live.spaces)}</option>)}</Select></Field>
-      <Field label={t("Number of units (1–10)")} error={shown("quantity")}><Input id={ids.quantity} inputMode="numeric" value={quantity} onChange={(e) => { setQuantity(e.target.value); edit("quantity"); }} /></Field>
-      <Field label={t("Model")}><Select value={modelId} onChange={(e) => { setModelId(e.target.value); }}><option value="">{t("Not decided")}</option>{live.models.map((m) => <option key={m.id} value={m.id}>{m.manufacturer} {m.model}</option>)}</Select></Field>
-      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={withIot} onCheckedChange={(v) => { setWithIot(v); }} />{t("Install an IoT device with each unit")}</label>
+      <Field label={t("Property")} error={shown("property")}><Select id={ids.property} value={propertyId} onChange={(e) => { setPropertyId(e.target.value); setSpaceId(""); place(e.target.value, ""); edit("property"); }}>{live.properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
+      <Field label={t("Space (optional)")}><Select value={spaceId} onChange={(e) => { setSpaceId(e.target.value); place(propertyId, e.target.value); edit("property"); }}><option value="">{t("Any space of the property")}</option>{spaces.map((s) => <option key={s.id} value={s.id}>{spacePath(s.id, live.spaces)}</option>)}</Select></Field>
+      <Field label={t("What to install")}><Select value={existing ? "existing" : "new"} onChange={(e) => { setExisting(e.target.value === "existing"); edit("units"); edit("quantity"); }}><option value="new">{t("New air conditioners")}</option><option value="existing">{t("An IoT device on existing air conditioners")}</option></Select></Field>
+      {existing ? (
+        <Field label={t("Air conditioners (up to 10)")} error={shown("units")}>
+          {here.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("No installed air conditioner here.")}</p> : (
+            <div id={ids.units} tabIndex={-1} className="flex flex-col gap-1.5">{here.map((u) => (
+              <label key={u.id} className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={unitIds.includes(u.id)} disabled={!unitIds.includes(u.id) && unitIds.length >= 10} onCheckedChange={(v) => { setUnitIds((chosen) => (v ? [...chosen, u.id] : chosen.filter((x) => x !== u.id))); edit("units"); }} />{u.name}{u.spaceId && !spaceId ? <span className="text-muted-foreground">· {spacePath(u.spaceId, live.spaces)}</span> : null}</label>
+            ))}</div>
+          )}
+        </Field>
+      ) : (
+        <>
+          <Field label={t("Number of units (1–10)")} error={shown("quantity")}><Input id={ids.quantity} inputMode="numeric" value={quantity} onChange={(e) => { setQuantity(e.target.value); edit("quantity"); }} /></Field>
+          <Field label={t("Model")}><Select value={modelId} onChange={(e) => { setModelId(e.target.value); }}><option value="">{t("Not decided")}</option>{live.models.map((m) => <option key={m.id} value={m.id}>{m.manufacturer} {m.model}</option>)}</Select></Field>
+          <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={withIot} onCheckedChange={(v) => { setWithIot(v); }} />{t("Install an IoT device with each unit")}</label>
+        </>
+      )}
       <TimesInput rows={rows} onChange={(r) => { setRows(r); edit("times"); }} error={shown("times") ?? null} firstId={ids.times} />
       <Field label={t("Contact window (optional)")} hint={t("Use HH:mm for times (example: Weekdays 09:00-18:00) — no phone numbers or e-mail addresses")} error={shown("contact")}><Input id={ids.contact} value={contact} maxLength={200} onChange={(e) => { setContact(e.target.value); edit("contact"); }} /></Field>
       <Field label={t("Note (optional)")} hint={`${String(codePoints(note.trim()))} / ${String(MAX_NOTE)}`} error={shown("note")}><Textarea id={ids.note} value={note} onChange={(e) => { setNote(e.target.value); edit("note"); }} placeholder={t("e.g. two rooms on the second floor")} /></Field>
-      <Banner>{t("Nothing is installed or booked yet. HQ reviews the request, creates the units and offers a visit time for you to accept.")}</Banner>
+      <Banner>{t(existing ? "Nothing is installed or booked yet. HQ reviews the request and offers a visit time to fit an IoT device to each chosen air conditioner." : "Nothing is installed or booked yet. HQ reviews the request, creates the units and offers a visit time for you to accept.")}</Banner>
     </Modal>
   );
 }

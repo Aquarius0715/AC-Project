@@ -1733,6 +1733,7 @@
    "spaceId",
    "status",
    "tenantId",
+   "unitIds",
    "updatedAt",
    "version",
    "withIot"
@@ -1756,6 +1757,7 @@
    "spaceId",
    "status",
    "tenantId",
+   "unitIds",
    "updatedAt",
    "version",
    "withIot"
@@ -1779,6 +1781,7 @@
    "spaceId",
    "status",
    "tenantId",
+   "unitIds",
    "updatedAt",
    "version",
    "withIot"
@@ -1808,6 +1811,7 @@
    "spaceId",
    "status",
    "tenantId",
+   "unitIds",
    "updatedAt",
    "version",
    "withIot"

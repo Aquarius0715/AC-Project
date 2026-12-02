@@ -1,4 +1,4 @@
-// The addresses that only lead elsewhere (E2E screen coverage, IR931): the bare address opens the role's Overview, and
+// The addresses that only lead elsewhere (E2E screen coverage, IR932): the bare address opens the role's Overview, and
 // in API mode Forgot password goes to the sign-in, where the identity provider resets the password on its own pages
 // (IR646, ForgotPasswordEntry).
 import { test, expect } from "../../fixtures/test";

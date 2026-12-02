@@ -1,4 +1,4 @@
-// E2E screen coverage (IR931), the suite's global teardown: each app's screens are its Next.js pages (every
+// E2E screen coverage (IR932), the suite's global teardown: each app's screens are its Next.js pages (every
 // app/**/page.tsx, route groups left out, the catch-all not-found page not counted); a screen is covered when a page of
 // the run loaded a URL of that route (fixtures/visits.ts). One line per app goes to the log, where
 // scripts/test_checklist.py reads it, and screen-coverage.json next to the run's results.

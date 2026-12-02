@@ -39,7 +39,7 @@ for (const view of ["jobs-view:JobsView", "plans-view:PlansView", "contractors-v
 }
 
 import {
-  approveInstallationRequest, assignInternal, cancelJob, classifyFollowUp, createContractorOrganization, createJob, declineInstallationRequest, deleteContractor, deletePlan, deleteRateCard,
+  approveExistingUnits, approveInstallationRequest, assignInternal, cancelJob, classifyFollowUp, createContractorOrganization, createJob, declineInstallationRequest, deleteContractor, deletePlan, deleteRateCard,
   extendAccess, generateJob, holdJob, offerToContractor, proposeSlot, resolvePartnerSlot, resumeJob, reviewReport, saveContractor, saveCosts, savePlan, saveRateCard, saveSlaTargets,
   setOfferStatus, verifyCertificate, withdrawProposal,
 } from "../app/admin/jobs/actions";
@@ -178,6 +178,20 @@ describe("installation requests", () => {
     expect(await approveInstallationRequest({ ...request, contactWindow: "" })).toMatchObject({ ok: false, code: "CONFLICT" });
     expect(dal.coreOp.mock.calls.filter(([op]) => op === "jobs.create")).toHaveLength(1); // Bedroom AC's job was made
     expect(await approveInstallationRequest({ ...request, slots: [] })).toMatchObject({ ok: false, code: "UNAVAILABLE" });
+  });
+
+  it("makes an installation job on each named existing aircon and no unit (DEC-113)", async () => {
+    dal.coreOp.mockResolvedValue({});
+    const named = { requestId: "ir-2", unitIds: ["u-1", "u-2"], symptom: " Fit the IoT device ", slots: [slot], contactWindow: "" };
+    expect(await approveExistingUnits(named)).toStrictEqual({ ok: true, value: { made: 2 } });
+    expect(dal.coreOp.mock.calls.map(([op]) => op)).toStrictEqual(["jobs.create", "jobs.create"]);
+    expect(dal.coreOp.mock.calls.map(([, input]) => input)).toStrictEqual(["u-1", "u-2"].map((unitId) => ({
+      unitId, type: "installation", symptom: "Fit the IoT device", requestedStart: slot.startAt, requestedEnd: slot.endAt, alternativeSlots: [], installationRequestId: "ir-2",
+    })));
+    dal.coreOp.mockReset().mockResolvedValueOnce({}).mockRejectedValueOnce(refused("CONFLICT"));
+    expect(await approveExistingUnits({ ...named, contactWindow: " Mornings " })).toMatchObject({ ok: false, code: "CONFLICT" });
+    expect(dal.coreOp.mock.calls[0]?.[1]).toMatchObject({ contactWindow: "Mornings" });
+    expect(await approveExistingUnits({ ...named, slots: [] })).toMatchObject({ ok: false, code: "UNAVAILABLE" });
   });
 });
 

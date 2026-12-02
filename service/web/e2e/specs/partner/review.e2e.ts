@@ -1,4 +1,4 @@
-// The quality review of a delegated job (FR-P05, SCR-P05; E2E screen coverage, IR931): it opens for every job of the
+// The quality review of a delegated job (FR-P05, SCR-P05; E2E screen coverage, IR932): it opens for every job of the
 // company's list, with the report to accept or return once the technician submitted it, else saying what the job
 // waits for; a job outside the company's delegation is not found. Nothing is accepted or returned.
 import { test, expect } from "../../fixtures/test";
