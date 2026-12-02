@@ -427,6 +427,7 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
     setTimeout(() => { setWaiting(false); setMockHist((h) => [{ id: "cmd-0231", text: t("Set temperature {celsius}°C", { celsius: setpoint }), when: t("now") }, ...h]); toast(t("{name}: {celsius}°C acknowledged by device", { name: unit.name, celsius: setpoint })); }, 1500);
   };
   const back = backTo(params.get("from"), d ? d.location.pathLabels.at(-1) ?? t("Units") : "Bedroom", t);
+  const repairHref = `/customer/maintenance?new=${d?.id ?? unit.id}`;
   return (
     <Page>
       <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground"><Link href={back.href} className="font-semibold text-primary"><Icon name="arrowLeft" /> {back.text}</Link><span>{unit.loc} › <b className="text-ink">{unit.name}</b></span></div>
@@ -435,7 +436,8 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
 
         <div className="flex min-w-0 flex-col gap-4">
           <Card title={unit.name} sub={isApi ? unit.loc : `${unit.loc} · ${unit.id}`} action={<span className="flex flex-wrap items-center justify-end gap-2"><PinButton id={unit.id} initial={pins} /><Btn size="sm" variant="ghost" onClick={() => { setRenaming(true); }}><Icon name="edit" />{t("Rename")}</Btn><PowerBadge s={unit.state} /><ConnBadge s={unit.conn} /></span>}>
-            {isOffline ? <Banner tone="warn">{t("This AC is offline. Remote actions are disabled until the connection returns. Last seen {when}.", { when: unit.obs })}</Banner> : (
+            {/* the way forward from the first screen: on a phone the controls' own repair link was about 1100 px down (IR924) */}
+            {isOffline ? <Banner tone="warn" action={<Link href={repairHref} className="rounded-control bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{t("Request repair")}</Link>}>{t("This AC is offline. Remote actions are disabled until the connection returns. Last seen {when}.", { when: unit.obs })}</Banner> : (
               <div className="grid-fluid" style={{ ["--min" as string]: "160px" }}>
                 <Stat label={t("Room temperature (measured)")} value={room?.text ?? "—"} sub={room ? t("observed {at}", { at: room.at }) : t("no recent measurement")} />
                 <Stat label={t("Confirmed setting")} value={d ? `${String(d.observedState.celsius ?? "—")}°C · ${modeWord(d.observedState.mode)} · ${fanWord(d.observedState.fanLevel)}` : `26°C · ${t("Cool")} · ${t("Mid")}`} sub={d ? t("reported {at}", { at: showRecent(d.observedState.observedAt, nowMs, display) }) : t("acknowledged by device")} />
@@ -451,7 +453,7 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
             modes={isShowMode ? modes : []} mode={mode} fans={isShowFan ? fans : []} fan={fan}
             review={layout.review ? { count: changeCount, summary: d ? changes().map((item) => changeText(item)).join(" · ") || t("No change yet") : t(SET_TEMPERATURE_FROM_C_TO_C, { from: 26, to: setpoint }), target: unit.name, canSend: d === null || changes().length > 0 } : null}
             outcome={outcome} onDismissOutcome={() => { setOutcome(null); }} onUndo={(undo) => { void sendApi(undo, true); }}
-            repairHref={`/customer/maintenance?new=${d?.id ?? unit.id}`}
+            repairHref={repairHref}
             onPower={setPowerAsk} onStep={(delta) => { setSetpoint((x) => x + delta); setEdited((e) => ({ ...e, temp: true })); }}
             onMode={(m) => { setMode(m); setEdited((e) => ({ ...e, mode: true })); }} onFan={(f) => { setFan(f); setEdited((e) => ({ ...e, fan: true })); }} onReview={() => { setConfirm(true); }}
           />
