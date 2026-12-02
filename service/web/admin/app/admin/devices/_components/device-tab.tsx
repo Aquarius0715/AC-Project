@@ -109,7 +109,8 @@ export function DeviceTab({ live }: Readonly<{ live: DevicesLive }>) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3">
                 <div className="text-[13px]"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t(isFirst ? "Not bound yet" : "Bound to unit")}</div>
-                  {dv.unit ? <><b>{dv.unit.name}</b><div className="text-xs text-muted-foreground">{dv.unit.place} · {t("model {model}", { model: dv.unit.model })}</div></> : <b>{dv.row.unit}</b>}
+                  {/* the unit opens under its customer (IR320): answering an offline device goes on there (IR925) */}
+                  {dv.unit ? <>{dv.row.unitId ? <TextLink href={`/admin/units?unitId=${dv.row.unitId}`} className="font-bold">{dv.unit.name} <Icon name="arrowRight" /></TextLink> : <b>{dv.unit.name}</b>}<div className="text-xs text-muted-foreground">{dv.unit.place} · {t("model {model}", { model: dv.unit.model })}</div></> : <b>{dv.row.unit}</b>}
                   {isFirst && <div className="text-xs text-muted-foreground">{t("Registered only: bind it once it is installed, then the unit's data and controls use it.")}</div>}</div>
                 {live.canWrite && (isFirst
                   ? <Btn size="sm" variant="primary" disabled={pending} onClick={() => { setModal("bind"); }}>{t("Bind…")}</Btn>
