@@ -39,7 +39,7 @@ The Go services' images come from one Dockerfile, so they share the build and th
 |---|---|---|
 | Build | Multi-stage: `npm ci` → `npm run typecheck && npm run build` | Multi-stage: `go mod download` → `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w"`; cross-compiled with `$BUILDPLATFORM` / `$TARGETARCH` |
 | Base | `node:26.12.1-bookworm-slim` (as built, IR441; the official image since IR409, as the distroless Node 22 line stopped at 22.22.0 without the fixes of 22.23.x). npm, npx and corepack are removed from the runtime, and the Debian packages are upgraded to their security fixes | `gcr.io/distroless/static-debian12:nonroot` |
-| Toolchain | Node 26 (26.12.1 or later; CI `setup-node` 26, `engines` >=26, IR441) | Go 1.26.10 (`go.mod` toolchain line; IR408: docker scout found standard-library CVEs fixed only from 1.26.9; IR503: govulncheck found GO-2026-6809 in `crypto/x509`, fixed in 1.26.10) |
+| Toolchain | Node 26 (26.12.1 or later; CI `setup-node` 26, `engines` >=26, IR441) | Go 1.26.11 (`go.mod` toolchain line; IR408: docker scout found standard-library CVEs fixed only from 1.26.9; IR503: govulncheck found GO-2026-6809 in `crypto/x509`, fixed in 1.26.10) |
 | User | `node` (UID 1000, as built, IR409) | `nonroot:nonroot` |
 | Filesystem | Read-only root; tmpfs `/tmp`, `/app/<app>/.next/cache` | Read-only root; tmpfs `/tmp` |
 | Privileges | No Linux capability (`cap_drop: [ALL]`) and `no-new-privileges` (as built, IR373) | same |
@@ -205,6 +205,7 @@ As built (GitHub Actions, IR550), every push to `main` and every pull request ru
   - `web-knip`: dead code and unused dependencies of the web workspaces (`knip.jsonc`);
   - `other-lint`: Python, shell, the workflows (actionlint, zizmor) and the Dockerfiles;
   - `docs`: the document validators.
+- `.github/workflows/dast.yml` (IR937): the same compose stack on `ubuntu-latest`, then OWASP ZAP: the four apps signed in (spider, browser spider, passive and active scan), the portal, and the identity provider's sign-in pages (passive only). Its reports are the `dast-reports` artifact for the test checklist. It runs by hand and every Monday at 03:00 WIB, only on the runner's throwaway stack.
 - `.github/workflows/e2e.yml`: the compose stack (`--profile full`, built from the commit one image at a time, with random broker keys and client secrets), 30 days of mock fleet history and the Playwright suite, on `ubuntu-latest` (IR934). It takes about 30 minutes, so it runs on each pull request (a newer push cancels the running one), every night on `main` at 02:00 WIB (19:00 UTC) and by hand on any branch, not on each push to a branch. It is not a required check. GitHub mails a failed night.
   - The stack is the compose project `ac-e2e`. Its apps listen on `127.0.0.1:3300–3303`, and its stores and brokers are not published (`deploy/test/compose.test.yaml`). Keycloak (8081) and Mailpit (8025), which the specs open, keep their ports.
   - A first step removes the runner's preinstalled SDKs that the job never uses, so the images fit on its disk. Playwright runs in its own image as the runner's user. The runner is a fresh machine each run, so nothing is removed at the end.

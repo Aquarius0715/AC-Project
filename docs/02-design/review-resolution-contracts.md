@@ -11784,3 +11784,43 @@ E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was
 5. **Checked.** actionlint and zizmor (`--offline`) report no finding on the workflows.
 6. **First run on the hosted runner** (pull request run 46929989093): 249 passed, 18 skipped and 2 failed in 43 minutes, with 109 GB of the disk free. One failure is the Malay technician timeline test, which fails on main too. The other, the customer screens in Malay, ran past the 90-second test limit: it walks through every customer screen, which took a minute in the lab. It is marked slow (`test.slow()`, three times the limit).
 
+## IR935 Security and quality findings of 2026-12-03: CodeQL ReDoS and minimatch 11.0.8 — 2026-12-03
+
+The repository's Security tab had five open alerts, and govulncheck found one more. The user asked to resolve them and merge.
+
+1. **CodeQL `py/redos` (#3–#6), `scripts/test_checklist.py`.** Three patterns that read test titles let a backslash match two branches of a repeated group: `(?:\\.|(?!\2).)*` in `TITLE` and `DESCRIBE`, and `(?:\\.|[^"])*` in `SWIFT_TEST`. A title made of many backslashes then took exponential time. The plain branch now excludes the backslash (`(?!\2)[^\\]`, `[^"\\]`), so each character has one way to match.
+   - The checklist parses the same 147 E2E and iOS tests as before (the lists compared equal), and a title of 5,000 backslashes is read in under a millisecond.
+2. **Dependabot #7 (GHSA-c859-jr93-m5j4), minimatch.** `minimatch.escape()` left some magic characters unescaped up to 11.0.7. The development tools' override (IR928) now reads `"minimatch@^10": "11.0.8"`, and `npm install` moves the five copies to 11.0.8; the lockfile changes only minimatch. The three copies of 3.1.5 that other tools take are outside the advisory's range. The apps do not use `escape()`.
+3. **govulncheck GO-2026-6859, the Go standard library.** An HTTP/1 server can crash on a race between `MaxBytesReader` and a header (net/http), fixed in Go 1.26.11. `make vuln` found it reached from the gateway's and the services' servers. The module's toolchain (`go.mod`) and the three Go Dockerfiles (`GO_VERSION`) move from 1.26.10 to 1.26.11, and `make vuln` then finds nothing.
+
+## IR936 Security tests in the test checklist, one page per tool — 2026-12-03
+
+The user asked to put the security tests in the test checklist, static ones first, with a page for each test.
+
+1. **Pages.** `scripts/test_checklist.py` writes nine sheets, `sheets/12-security-codeql.csv` to `20-security-secrets.csv`. Each has one row per thing checked:
+   - CodeQL: one row per language of the default set-up (GitHub Actions, C/C++, Go, JavaScript/TypeScript, Python, Swift).
+   - gosec (part of golangci-lint), ESLint security (one row per lint job: six workspaces and e2e), zizmor, hadolint.
+   - Dependabot: npm, Go modules, GitHub Actions.
+   - govulncheck; npm audit of the shipped dependencies and of all of them; secret scanning and push protection.
+   - The summary has one row per page.
+2. **Results.**
+   - `fetch` reads main's open alerts and CodeQL's last analysis per language from the GitHub API (`.test-checklist/ci/security.json`). No open alert is 実施済み; one or more is 不合格, with the count in 根拠.
+   - gosec, ESLint security, zizmor and hadolint take the result of main's CI job that runs them.
+   - `run --only security` runs `make vuln` and `npm audit --json` (with and without `--omit=dev`), which need the network; 根拠 names what they found.
+3. govulncheck moves from the 静的チェック page, where no run filled it, to its own page.
+
+## IR937 Black-box vulnerability scan with OWASP ZAP (DAST) — 2026-12-03
+
+After the static tests, the user asked for a black-box vulnerability scan with its results in the test checklist.
+
+1. **Where.** `.github/workflows/dast.yml` builds and starts the whole compose stack on a GitHub-hosted runner, with a fresh demo seed, the same way `e2e.yml` does. The runner is thrown away after the run, so the active scan's requests (posted forms, injection attempts) change nothing that anyone uses. The scan never targets the shared test environment or any other running system.
+2. **Sign-in.** The E2E sign-in set-up projects sign the four apps' demo users in once. `deploy/dast/plan.py` writes one ZAP automation plan per target, which sends that app's session cookie on every request. It leaves out the sign-out addresses and the operations that end sessions (`demoSession.signOut`, `members.revokeSessions`), so the scan does not sign itself out.
+3. **What is scanned.**
+   - The customer, partner, technician and HQ apps, signed in: the spider, the browser spider, the passive scan, and an active scan of at most 15 minutes each.
+   - The portal: the same, not signed in.
+   - The sign-in pages of the identity provider: passive scan only, because Keycloak is a product of its own.
+4. **Reports.** ZAP's JSON and HTML reports form the `dast-reports` artifact. `deploy/dast/summary.py` writes one line per target to the log, with its alerts by risk. A finding does not fail the run. The scan runs by hand and every Monday at 03:00 WIB.
+5. **Checklist.** `fetch` downloads the latest finished run's reports (or `--dast-run ID`).
+   - The page セキュリティ DAST (OWASP ZAP) (`sheets/21-security-dast.csv`) has one row per target: 実施済み with no High or Medium alert, 不合格 otherwise, with the counts by risk in 根拠.
+   - セキュリティ DAST アラート (`sheets/22-security-dast-alerts.csv`) lists every alert by target, risk, name, CWE, count and an example URL: High and Medium are 要対応, the others 確認. People's 担当者 and 備考 stay.
+

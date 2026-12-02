@@ -1,0 +1,153 @@
+# Black-box vulnerability scan (DAST, IR937): OWASP ZAP against the whole compose stack, built from the commit with a
+# fresh demo seed on a GitHub-hosted runner, as e2e.yml builds it. The runner is a fresh machine thrown away after the
+# run, so the active scan's requests (which post forms and try injections) change nothing anyone else uses: never point
+# this scan at the shared test environment or any other running system.
+#
+# The E2E sign-in set-up signs the four apps' demo users in once; the scan sends each app's session cookie on every
+# request (deploy/dast/plan.py), with the sign-out addresses left out. Each app and the portal get the spider, the
+# browser spider, the passive scan and an active scan of at most 15 minutes; the identity provider (Keycloak, a product
+# of its own) gets the passive scan only. The JSON and HTML reports are the dast-reports artifact, which
+# scripts/test_checklist.py fetch reads. It runs by hand and every Sunday; a finding does not fail the run.
+name: DAST
+
+on:
+  schedule:
+    - cron: "0 20 * * 0" # Monday 03:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dast-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  zap:
+    name: OWASP ZAP (compose stack)
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      IMAGE_TAG: dast
+      ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - name: room for the images
+        # the stack's images and their build cache can fill the runner's free disk: the preinstalled SDKs the job never
+        # uses (.NET, Android, Haskell, CodeQL) are removed first
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: local settings (random broker keys and client secrets, never real secrets)
+        run: |
+          # the job's env cannot read the runner context: the path goes to the later steps through GITHUB_ENV
+          SETTINGS=$RUNNER_TEMP/e2e.env
+          echo "SETTINGS=$SETTINGS" >>"$GITHUB_ENV"
+          cp .env.local.example "$SETTINGS"
+          for key in MQTT_DEVICE_SIM_KEY MQTT_IOT_BRIDGE_KEY; do
+            sed -i "s/^$key=.*/$key=$(openssl rand -hex 24)/" "$SETTINGS"
+          done
+          # the apps' ports, which the realm and the specs use (compose.test.yaml's defaults are the test environment's)
+          cat >>"$SETTINGS" <<EOF
+          CUSTOMER_WEB_PORT=3300
+          PARTNER_WEB_PORT=3301
+          TECHNICIAN_WEB_PORT=3302
+          ADMIN_WEB_PORT=3303
+          PORTAL_WEB_PORT=3304
+          CUSTOMER_WEB_URL=http://localhost:3300
+          PARTNER_WEB_URL=http://localhost:3301
+          TECHNICIAN_WEB_URL=http://localhost:3302
+          ADMIN_WEB_URL=http://localhost:3303
+          KEYCLOAK_REALM_FILE=$RUNNER_TEMP/realm-ac.json
+          AC_WEB_CLIENT_SECRET=$(openssl rand -hex 32)
+          AC_ADMIN_WEB_CLIENT_SECRET=$(openssl rand -hex 32)
+          IDP_ADMIN_CLIENT_SECRET=$(openssl rand -hex 32)
+          EOF
+          # the realm returns to these apps' URLs, with these client secrets
+          python3 deploy/test/realm.py docker/keycloak/realm-ac.json "$RUNNER_TEMP/realm-ac.json" "$SETTINGS"
+          ENV_FILE=$SETTINGS sh docker/mosquitto/passwd.sh
+      - name: build the images (the Go ones together, the Next.js ones one at a time)
+        run: |
+          # four Next.js builds at once need more memory than a runner has, so they go one after the
+          # other; the Go images are small and build together in one call (IR634)
+          compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full "$@"; }
+          services=$(compose config --format json | python3 -c '
+          import json, sys
+          seen = set()
+          for name, service in sorted(json.load(sys.stdin)["services"].items()):
+              if "build" in service and service.get("image") not in seen:
+                  seen.add(service.get("image"))
+                  web = service["build"]["context"].rstrip("/").endswith("service/web")
+                  print(("web " if web else "go ") + name)
+          ')
+          go=$(echo "$services" | sed -n "s/^go //p" | tr "\n" " ")
+          echo "::group::$go"
+          # shellcheck disable=SC2086 # the service names split into words
+          compose --progress plain build $go
+          echo "::endgroup::"
+          for service in $(echo "$services" | sed -n "s/^web //p"); do
+            echo "::group::$service"
+            compose --progress plain build "$service"
+            echo "::endgroup::"
+          done
+      - name: start the stack
+        run: |
+          # on failure the last lines become an annotation, readable on the run without the logs
+          if ! docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full up -d > compose-up.log 2>&1; then
+            tail -n 40 compose-up.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=compose up failed::/'; echo
+            exit 1
+          fi
+      - name: wait for the apps and the identity provider
+        run: |
+          for url in http://localhost:8081/realms/ac/.well-known/openid-configuration http://localhost:3300/login http://localhost:3301/login http://localhost:3302/login http://localhost:3303/login; do
+            for i in $(seq 1 120); do
+              # an app's /login answers 307 to the identity provider (IR790): up is any answer below 400
+              # a port that is open before its app listens resets the connection (curl 56): that is "not yet", not a failure
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+              if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then echo "ready: $url"; break; fi
+              [ "$i" = 120 ] && { echo "not ready: $url"; docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full ps; exit 1; }
+              sleep 5
+            done
+          done
+      - name: sign the demo users in (the E2E set-up projects)
+        run: |
+          mkdir -p "$HOME/.cache/ac-e2e-npm"
+          docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
+            -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
+            -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
+            -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
+            -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
+            bash -c 'npm ci && npx playwright test -c e2e/playwright.config.ts --project customer-setup --project partner-setup --project technician-setup --project admin-setup'
+      - name: the scan plans
+        run: |
+          mkdir -p "$RUNNER_TEMP/zap"
+          chmod 777 "$RUNNER_TEMP/zap" # ZAP's image works as its own user
+          python3 deploy/dast/plan.py "$RUNNER_TEMP/zap" service/web/e2e/.auth
+      - name: OWASP ZAP, one target after another
+        run: |
+          for plan in "$RUNNER_TEMP"/zap/*.yaml; do
+            name=$(basename "$plan" .yaml)
+            echo "::group::$name"
+            # a finding is a result, not a failure of the job; a scan that could not run leaves no report
+            docker run --rm --network host -v "$RUNNER_TEMP/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+              zap.sh -cmd -silent -autorun "/zap/wrk/$name.yaml" || echo "::warning title=ZAP $name::ZAP exited with $?"
+            echo "::endgroup::"
+          done
+          python3 deploy/dast/summary.py "$RUNNER_TEMP/zap"
+      - name: keep the reports
+        if: always()
+        run: |
+          mkdir -p dast-reports
+          cp "$RUNNER_TEMP"/zap/*.json "$RUNNER_TEMP"/zap/*.html dast-reports/ 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dast-reports
+          path: dast-reports
+          if-no-files-found: warn
+          retention-days: 30
+      - name: stack logs on failure
+        if: failure()
+        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full logs --no-color --tail 200
