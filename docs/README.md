@@ -23,6 +23,7 @@ Document authors and final decision makers for the 1A specification: **Masaki Ki
 | 11 | [Backend Go design](02-design/backend-go-design.md) / [Database design](02-design/database-design.md) / [db/schema.sql](02-design/db/schema.sql) / [Operation persistence map](02-design/operation-persistence-map.csv) / [Load test](02-design/load-test.md) | Production target implementation (PROPOSED): Go + Echo service layout, request pipeline, workers, tests; PostgreSQL schemas, constraints, RLS, partitions, migrations (IR118) |
 | 12 | [Container design](02-design/container-design.md) / `compose.yaml` | Everything runs in Docker: images, Dockerfile standards, Compose profiles with local stand-ins for AWS services, ECS Fargate runtime (IR119) |
 | 13 | [Service contracts](02-design/service-contracts.ts) / [Deterministic contracts](02-design/deterministic-contracts.md) / [Strict review contracts](02-design/strict-review-contracts.md) / [Review resolution contracts](02-design/review-resolution-contracts.md) (the IR log) / [Write version catalog](02-design/write-version-catalog.csv) / [Query catalog](02-design/query-catalog.csv) / [API description](02-design/api/swagger.json) / [Demo fixture](04-agentic-sdlc/fixture-contract.json) | The binding contracts behind the documents above: types, the D / SR / IR rules (the newest IR applies, IR72), the expected version of each write, the filters and sorts of each list, the REST API generated from the handlers, and the fixture the tests and the local stack load |
+| 14 | [Test checklist](06-test/README.md) | Every test of the repository (Go, Vitest, E2E, iOS, load, static checks) with its last result, the run it comes from, and the coverage; `scripts/test_checklist.py` writes it |
 
 The four main document types are PrepareDocument, requirements, detailed design, and the UIUX specification. Requirements and design are split into four roles. Shared information is in separate files to avoid duplication. Agentic SDLC documents support execution; they are not a fifth product specification.
 
@@ -105,7 +106,9 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
-0.739.0 (2026-12-02): IR929 (DEC-113): customer owners add properties, floors, rooms and aircons and remove empty ones without history; control still needs an installation request and a contract.
+0.741.0 (2026-12-02): IR929 (DEC-113): customer owners add properties, floors, rooms and aircons and remove empty ones without history; control still needs an installation request and a contract.
+0.740.0 (2026-12-02): IR930: a test checklist lists every test with its last result and the coverage (docs/06-test, scripts/test_checklist.py).
+0.739.0 (2026-12-02): IR927 (continued): the UI tests' accessibility audit waits for the light appearance to be drawn, so the next tap is not lost.
 0.738.0 (2026-12-02): IR928: the development tools' minimatch moves from 11.0.5 to 11.0.7 (GHSA-cf2h-pxjq-68xw, quadratic compile time for long wildcard patterns).
 0.737.0 (2026-12-02): IR927: the iOS coverage runs Swift Testing one test at a time, and the UI tests wait for a tab before tapping it, ending the random check.sh failures.
 0.736.0 (2026-12-02): IR926: a read-only contract lists only its own units instead of every unit of the customer unticked.
