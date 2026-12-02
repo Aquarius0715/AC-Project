@@ -11554,3 +11554,13 @@ UI/UX loop UX-100 (criteria 1, 10). Continued from UX-98 (IR912). A search for a
 2. **Texts.** Both in ms, ja and id.
 3. **Tests.** `unitsList.test.tsx`: the pointer under AC matches (and no "No data"), the plain line when nothing matches.
 
+## IR915 The customer's requests say when their times are over (UX-101) — 2026-12-02
+
+UI/UX loop UX-101 (criteria 1, 10, 13). customer-a on a phone (390×844) opens Maintenance on 21 Sept. The row of 41de64d5 read "Confirmed 14 Sept, 8:00 am – 20 Sept, 8:00 am MYT · technician confirmed" under "Scheduled", and 7ff84f18 read "Preferred 15 Sept, 10:00 am – 12:00 pm MYT (not confirmed yet)". Both times were over; nothing told the customer that the visit had not happened or that the request had stalled. The contractor's list says "Work window ended" for the same job.
+
+1. **Past visit.** An assigned job (not started) whose agreed time has ended reads "The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came", in the warning tone with the warning icon.
+2. **Past preferred times.** A requested job whose preferred times are all over reads "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request", in the warning tone. One preferred time still ahead keeps the usual line.
+3. **Unchanged.** The status badge and tab (Scheduled, Requested), the order, and every other status. `clientRows` takes the demo clock's now from the loader; without it nothing is judged past. jobs.create already refuses preferred times before tomorrow (`PreferredSlotsOK`).
+4. **Texts.** Both in ms, ja and id.
+5. **Tests.** `customerMaintenanceLines.test.ts`: the past visit, all preferred times past, one still ahead, a future visit unchanged.
+

@@ -28,6 +28,21 @@ const proposal = { id: "p-1", source: "contractor" as const, slot: visit, hold: 
 const note = (id: string, actorUserId: string | null) => ({ id, actorUserId, action: "note", occurredAt: `2026-09-1${id}T00:00:00Z`, note: { visibility: "customer", message: id } });
 
 describe("what a request row says is next", () => {
+  it("says when the times are over: a past visit not recorded, past preferred times (IR915)", () => {
+    const past = slot("2026-09-10T02:00:00Z", "2026-09-10T04:00:00Z");
+    const built = clientRows([
+      row("gone", { status: "assigned", displayStatus: "assigned", scheduledSlot: past, assignmentAcknowledgement: "accepted" }),
+      row("waiting", { preferredSlots: [past, slot("2026-09-12T02:00:00Z", "2026-09-12T04:00:00Z")] }),
+      row("future", { status: "assigned", displayStatus: "assigned", scheduledSlot: visit }),
+    ], unitOf, undefined, NOW);
+    const [gone, waiting, future] = ["gone", "waiting", "future"].map((id) => built.find((r) => r.id === id)); // the rows come in status order
+    expect([gone?.line, gone?.warn, gone?.icon]).toStrictEqual(["The visit time 10 Sept, 10:00 am – 12:00 pm MYT has passed and no visit is recorded — contact HQ if nobody came", true, "warning"]);
+    expect([waiting?.line, waiting?.warn]).toStrictEqual(["Your preferred times have passed and nothing is booked yet — contact HQ or send a new request", true]);
+    expect([future?.line, future?.warn]).toStrictEqual(["Confirmed 16 Sept, 10:00 am – 12:00 pm MYT", false]);
+    // one preferred time still ahead keeps the request as it was
+    expect(clientRows([row("one", { preferredSlots: [past, visit] })], unitOf, undefined, NOW)[0]?.line).toMatch(/^Preferred /);
+  });
+
   it("for a requested job without preferred times, and a booked partner on a plan visit or a confirmed time", () => {
     expect(lines([row("a", { origin: "periodic_plan" }), row("b", {})])).toStrictEqual([expect.stringMatching(/^Plan visit .+ · HQ is booking it$/), "Waiting for HQ"]);
     expect(lines([row("c", { displayStatus: "offered", origin: "periodic_plan" }), row("d", { displayStatus: "accepted", scheduledSlot: visit })])).toStrictEqual([
