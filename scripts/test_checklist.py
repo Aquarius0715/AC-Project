@@ -594,6 +594,20 @@ REQ_ROLE = {"C": "顧客", "P": "施工会社", "T": "技術者", "A": "管理�
 REQUIREMENT_ROW = re.compile(r"^\|\s*(FR-([A-Z])\d+)\s*\|\s*([^|]*?)\s*\|[^|]*\|\s*([^|]*?)\s*\|")
 
 
+# Controls the E2E suite leaves alone on purpose: 対象外 with the reason in 備考, unless a spec operates them after all.
+EXCLUDED_CONTROLS = {
+    "Reset demo data": "デモデータを初期状態に戻す: 同じスタックの他のテストのデータが消える",
+    "+1 min": "デモの時計を進める: 時計は戻せないので、E2E_ADVANCE_CLOCK=1 のときだけ動かす",
+    "+1 hour": "デモの時計を進める: 時計は戻せないので、E2E_ADVANCE_CLOCK=1 のときだけ動かす",
+    "+{n} hours": "デモの時計を進める: 時計は戻せないので、E2E_ADVANCE_CLOCK=1 のときだけ動かす",
+    "Continue to payment — Demo": "支払いを始める: Stripe のテストモードで手動確認 (IR827)",
+    "Remove permanently": "完全に消す: 取り消せない",
+    "Delete account…": "アカウントを消す: 取り消せない",
+    "Resend set-up e-mail": "メールを送る",
+    "Send reminder": "請求の督促を送る",
+}
+
+
 def e2e_run() -> dict[str, str] | None:
     meta = CI / "e2e.json"
     return json.loads(read(meta)) if meta.exists() else None
@@ -607,6 +621,9 @@ def control_rows() -> list[dict[str, str]]:
     source = f"E2E #{run['number']} {run['headSha'][:8]}"
     rows = [{"アプリ": APP_LABEL.get(c["app"], c["app"]), "画面": c["screen"], "種類": c["role"], "名前": c["name"],
              "結果": USED if c["used"] else UNUSED, "根拠": source, "担当者": "", "備考": ""} for c in json.loads(read(report))]
+    for r in rows:
+        if r["結果"] == UNUSED and r["名前"] in EXCLUDED_CONTROLS:
+            r["結果"], r["備考"] = EXCLUDED, EXCLUDED_CONTROLS[r["名前"]]
     return [{"ID": f"OPS-{i:05d}", **r} for i, r in enumerate(rows, 1)]
 
 
@@ -668,7 +685,7 @@ def keep_marks(rows: list[dict[str, str]], path: Path, fields: tuple[str, ...], 
                     kept[tuple(r[f] for f in fields)] = r
     for r in rows:
         if old := kept.get(tuple(r[f] for f in fields)):
-            r["担当者"], r["備考"] = old.get("担当者", ""), old.get("備考", "")
+            r["担当者"], r["備考"] = old.get("担当者", ""), old.get("備考", "") or r["備考"]
             if old.get("結果") == EXCLUDED and r["結果"] == UNUSED:
                 r["結果"] = EXCLUDED
 

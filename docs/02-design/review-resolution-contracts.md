@@ -11761,7 +11761,7 @@ The screen count (IR932) said which pages the E2E suite opens, not what it does 
      - FR-C14 group control needs a room with two ACs, or two running ACs. The seed has neither.
      - FR-C17 needs a completed job. The seed has none.
 3. **Checklist.** `scripts/test_checklist.py` adds two pages, built from the E2E run and kept with their 担当者 and 備考:
-   - E2E 操作 (`sheets/10-e2e-controls.csv`, one row per control). A control marked 対象外 there stays so while no spec operates it.
+   - E2E 操作 (`sheets/10-e2e-controls.csv`, one row per control). A control marked 対象外 there stays so while no spec operates it. `EXCLUDED_CONTROLS` marks the ones left alone on purpose, with the reason: resetting the demo data, moving the demo clock, starting a payment, deleting for good, sending e-mail.
    - E2E 要件 (`sheets/11-e2e-requirements.csv`).
    - The カバレッジ sheet gets 操作 and 要件 columns. `fetch` downloads the run's `e2e-coverage` artifact.
 4. **First figures** (branch run 46883516075): 30.2 % of the customer app's 351 controls, 31.3 % of the partner app's 147, 36.9 % of the technician app's 111 and 33.6 % of HQ's 578. 75 of the 77 requirements are tested.
