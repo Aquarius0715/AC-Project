@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "aecd052bfb2bd718694b08b616ab46e19251f2b4b297cc8ceffb6ff0131c2aa6",
+  "spec_baseline_id": "8e32e38f3ae6489cd384014c8c6e17766fec05e4d71ad6304d4c1ba294ca0da9",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -147,6 +147,10 @@
     {
       "path": "02-design/implementation-contracts.md",
       "sha256": "838f0485f1f19b43fe5fdefc5ffe5d0c0f601106314b97c67555ee74b7c13b8d"
+    },
+    {
+      "path": "02-design/iot-testing-check-sheet.md",
+      "sha256": "475581ff9b6adfa2ea2b95dae3775b2d750c6507db07b74884a356b174508eec"
     },
     {
       "path": "02-design/load-test.md",
