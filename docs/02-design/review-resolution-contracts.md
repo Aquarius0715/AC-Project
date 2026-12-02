@@ -11764,5 +11764,11 @@ The screen count (IR932) said which pages the E2E suite opens, not what it does 
    - E2E 操作 (`sheets/10-e2e-controls.csv`, one row per control). A control marked 対象外 there stays so while no spec operates it. `EXCLUDED_CONTROLS` marks the ones left alone on purpose, with the reason: resetting the demo data, moving the demo clock, starting a payment, deleting for good, sending e-mail.
    - E2E 要件 (`sheets/11-e2e-requirements.csv`).
    - The カバレッジ sheet gets 操作 and 要件 columns. `fetch` downloads the run's `e2e-coverage` artifact.
-4. **First figures** (branch run 46883516075): 30.2 % of the customer app's 351 controls, 31.3 % of the partner app's 147, 36.9 % of the technician app's 111 and 33.6 % of HQ's 578. 75 of the 77 requirements are tested.
-5. **Workflow.** The wait for the apps in `e2e.yml` stopped the job when an app's port reset the connection while the app started (curl exit 56 under `bash -e`). It now waits on.
+4. **Tests for the controls no spec operated.** The first measured run (branch run 46883516075) operated 30–37 % of the controls. New tests, none of which writes:
+   - `partner/history`: the list's tabs, sort and period in the URL; a job's event filter and job switcher; the message form's refusal of an empty message and its Clear.
+   - `<app>/tabs` with `fixtures/tabs.ts`: every tab of each screen with tabs is pressed and becomes the selected one; each option of each filter of the main screens is chosen; the technician's device chips and search.
+   - `customer/remote-control`: the setpoint, mode and fan up to the Confirm command dialog, and the power switch's confirmation, both cancelled; Pin to Overview; the Attach policy dialog.
+   - `shared/sidebar`: every sidebar link of each app opens its page.
+   - The checklist lists a test whose title is made in a loop once per title the run gave it.
+5. **Figures** (branch run 46913878238, 対象外 not counted): customer 41.1 % of 348 controls, partner 50.7 % of 142, technician 50.0 % of 106, HQ 40.1 % of 589. 75 of the 77 requirements are tested.
+6. **Workflow.** The wait for the apps in `e2e.yml` stopped the job when an app's port reset the connection while the app started (curl exit 56 under `bash -e`). It now waits on.

@@ -468,6 +468,13 @@ def apply_e2e(cases: list[Case]) -> None:
         if m := E2E_LINE.search(line):
             mark, project, file, title = m.groups()
             marks.setdefault((f"service/web/{file}", title), {})[project] = mark  # a retry's line comes later and wins
+    # a title made in a loop (`every tab of ${screen} opens`) is one row per title the run gave it
+    for c in [c for c in cases if "${" in c.name]:
+        made = re.compile("^" + ".+".join(re.escape(part) for part in re.split(r"\$\{[^}]*\}", c.name)) + "$")
+        titles = sorted({t for f, t in marks if f == c.file and made.match(t)})
+        if titles:
+            at = cases.index(c)
+            cases[at:at + 1] = [Case(c.kind, c.target, t, c.file, t) for t in titles]
     for c in cases:
         seen = set(marks.get((c.file, c.name), {}).values())
         if seen:
@@ -822,7 +829,14 @@ def render(columns: list[str], rows: list[dict[str, str]]) -> str:
 
 
 def listed(rows: list[dict[str, str]]) -> list[tuple[str, ...]]:
-    return sorted((r["区分"], r["対象"], r["テスト名"], r["ファイル"]) for r in rows)
+    """The tests of a sheet; the rows a loop's title made in a run (apply_e2e) count as that loop's one title."""
+    loops = {(r["ファイル"], r["テスト名"]) for r in rows if "${" in r["テスト名"]}
+    def made(r: dict[str, str]) -> str:
+        for file, name in loops:
+            if file == r["ファイル"] and re.match("^" + ".+".join(re.escape(x) for x in re.split(r"\$\{[^}]*\}", name)) + "$", r["テスト名"]):
+                return name
+        return r["テスト名"]
+    return sorted({(r["区分"], r["対象"], made(r), r["ファイル"]) for r in rows})
 
 
 def cmd_build(args: argparse.Namespace) -> int:
@@ -835,8 +849,10 @@ def cmd_build(args: argparse.Namespace) -> int:
             return 1
     sheets = {OUT / "sheets" / f: details[kind] for f, kind, _, _, _ in SHEETS}
     if args.check:
-        stale = [rel(p) for p, rows in sheets.items()
-                 if not p.exists() or listed(list(csv.DictReader(p.open(encoding="utf-8-sig")))) != listed(rows)]
+        def current(p: Path, rows: list[dict[str, str]]) -> bool:  # the sheet's rows, with this build's loop titles
+            loops = [r for r in rows if "${" in r["テスト名"]]
+            return p.exists() and listed(list(csv.DictReader(p.open(encoding="utf-8-sig"))) + loops) == listed(rows)
+        stale = [rel(p) for p, rows in sheets.items() if not current(p, rows)]
         if stale:
             print("not current: " + ", ".join(stale) + ": run python3 scripts/test_checklist.py build", file=sys.stderr)
         return 1 if stale else 0
