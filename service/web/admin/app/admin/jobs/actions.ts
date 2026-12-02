@@ -17,6 +17,9 @@ import type { ActionFailure } from "@ac/web/lib/actionMessage";
 import type { CostLine } from "@ac/web/lib/adminJobs";
 import type { OpInput } from "@ac/web/lib/opTypes";
 
+/** Why a job is not created: it needs its 1st preferred time. */
+const NO_FIRST_TIME = "a job needs its 1st preferred time";
+
 interface Slot { startAt: string; endAt: string }
 type Result = { ok: true; value: null } | ({ ok: false } & ActionFailure);
 const run = async (fn: () => Promise<unknown>): Promise<Result> => {
@@ -95,7 +98,7 @@ export async function extendAccess(jobId: string, version: number, accessValidUn
 more, due at or after the requested end, an optional contact window. Returns the new job's id. */
 export async function createJob(input: { unitId: string; type: OpInput<"jobs.create">["type"]; symptom: string; slots: Slot[]; dueAt: string | null; contactWindow: string }): Promise<{ ok: true; value: { id: string } } | ({ ok: false } & ActionFailure)> {
   const [first, ...alternatives] = input.slots;
-  if (!first) throw new Error("a job needs its 1st preferred time");
+  if (!first) throw new Error(NO_FIRST_TIME);
   try {
     const job = await coreOp<{ id: string }>("jobs.create", {
       unitId: input.unitId, type: input.type, symptom: input.symptom.trim(), requestedStart: first.startAt, requestedEnd: first.endAt, alternativeSlots: alternatives,
@@ -217,18 +220,27 @@ interface InstallationInput {
   symptom: string; slots: Slot[]; contactWindow: string;
 }
 
+/** What every installation job of a request takes: the request, the work description, its times and contact window. */
+type RequestJob = Pick<InstallationInput, "requestId" | "symptom" | "slots" | "contactWindow">;
+
+/** The installation job of a request on one unit, with the request's 1st preferred time and the other two. */
+async function installationJob(input: RequestJob, unitId: string): Promise<void> {
+  const [first, ...alternatives] = input.slots;
+  if (!first) throw new Error(NO_FIRST_TIME);
+  await coreOp("jobs.create", {
+    unitId, type: "installation", symptom: input.symptom.trim(), requestedStart: first.startAt, requestedEnd: first.endAt, alternativeSlots: alternatives,
+    installationRequestId: input.requestId, ...(input.contactWindow.trim() && { contactWindow: input.contactWindow.trim() }),
+  }, { write: true });
+}
+
 /** One planned unit and its installation job for a name. */
 async function makeInstallationJob(input: InstallationInput, name: string): Promise<void> {
-  const [first, ...alternatives] = input.slots;
-  if (!first) throw new Error("a job needs its 1st preferred time");
+  if (input.slots.length === 0) throw new Error(NO_FIRST_TIME);
   const unit = await coreOp<{ id: string }>("units.save", {
     customerOrgId: input.customerOrgId, propertyId: input.propertyId, spaceId: input.spaceId, displayName: name.trim(), modelId: input.modelId,
     type: "split", installState: "planned", installedAt: null, serviceScope: ["indoor", "outdoor"],
   }, { write: true });
-  await coreOp("jobs.create", {
-    unitId: unit.id, type: "installation", symptom: input.symptom.trim(), requestedStart: first.startAt, requestedEnd: first.endAt, alternativeSlots: alternatives,
-    installationRequestId: input.requestId, ...(input.contactWindow.trim() && { contactWindow: input.contactWindow.trim() }),
-  }, { write: true });
+  await installationJob(input, unit.id);
 }
 
 /** The units and jobs HQ makes for one installation request (FR-C20, DEC-107): a planned unit and an installation job
@@ -240,6 +252,15 @@ export async function approveInstallationRequest(input: InstallationInput): Prom
   refresh();
   const refused = results.find((r) => r.status === "rejected");
   return refused ? actionFailure(refused.reason) : { ok: true, value: { made: results.filter((r) => r.status === "fulfilled").length } };
+}
+
+/** The installation jobs HQ makes for a request that names existing aircons (DEC-113): one per named unit still
+without one, on the installed unit itself (no planned unit; the job fits the IoT device), each independent as above. */
+export async function approveExistingUnits(input: RequestJob & { unitIds: string[] }): Promise<{ ok: true; value: { made: number } } | ({ ok: false } & ActionFailure)> {
+  const results = await Promise.allSettled(input.unitIds.map((unitId) => installationJob(input, unitId)));
+  refresh();
+  const refused = results.find((r) => r.status === "rejected");
+  return refused ? actionFailure(refused.reason) : { ok: true, value: { made: results.length } };
 }
 
 export async function declineInstallationRequest(id: string, version: number, reason: string) {

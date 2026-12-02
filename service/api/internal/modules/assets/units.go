@@ -374,7 +374,7 @@ func (m *Module) enrich(ctx context.Context, call *ops.Call, units []Unit) error
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
 //	@Description	Design: DD-A02, DD-C01, DD-C02, DD-C04, DD-C05, DD-C06, DD-C07, DD-C09, DD-C13, DD-T11, DD-A04, \
 //	@Description	DD-A06, DD-A07, DD-A09, DD-A11, DD-A12, DD-A13, DD-A14, DD-A15, DD-A05, DD-C14, DD-C15, DD-C03, \
-//	@Description	DD-T12, DD-P01, DD-P03, DD-P07, DD-T01, DD-T13, DD-C08 · Query: filters \
+//	@Description	DD-T12, DD-P01, DD-P03, DD-P07, DD-T01, DD-T13, DD-C08, DD-C20 · Query: filters \
 //	@Description	customerId,propertyId,status,spaceId,includeDescendants,connections,powerState,unitIds,\
 //	@Description	organizationId,search,withoutDevice,unassignedOnly · sort id,createdAt,updatedAt (default id asc)
 //	@Tags			units

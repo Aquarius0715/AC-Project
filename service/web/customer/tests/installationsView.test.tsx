@@ -39,10 +39,11 @@ const model: ApiCapability = {
 };
 const row = (id: string, over: Partial<InstallationRow> = {}): InstallationRow => ({
   id, version: 2, number: id.slice(0, 8), place: "Home", quantity: 2, model: "Not decided", withIot: false, status: "submitted", statusLabel: "Submitted", tone: "warn",
-  firstTime: "Sep 20, 10:00", note: null, declineReason: null, jobIds: [], customerOrgId: "org-a", propertyId: "p-1", modelId: null, slots: [], contactWindow: null, ...over,
+  firstTime: "Sep 20, 10:00", note: null, declineReason: null, jobIds: [], customerOrgId: "org-a", propertyId: "p-1", modelId: null, unitIds: [], slots: [], contactWindow: null, ...over,
 });
-const live = (rows: InstallationRow[] = [], start: { propertyId: string; spaceId: string } | null = null) => ({
-  rows, start, now: "2026-09-15T00:00:00Z", models: [model],
+const live = (rows: InstallationRow[] = [], start: { propertyId: string; spaceId: string; unitIds?: string[] } | null = null) => ({
+  rows, start: start && { unitIds: [], ...start }, now: "2026-09-15T00:00:00Z", models: [model],
+  units: [{ id: "u-1", name: "Bedroom AC", propertyId: "p-1", spaceId: "s-1" }, { id: "u-2", name: "Hall AC", propertyId: "p-1", spaceId: null }, { id: "u-3", name: "Lobby AC", propertyId: "p-2", spaceId: "s-2" }],
   properties: [property("p-1", "Home"), property("p-2", "Office")], spaces: [space("s-1", "p-1", "Bedroom"), space("s-2", "p-2", "Lobby")],
 });
 const dialog = () => within(screen.getByRole("dialog"));
@@ -119,6 +120,49 @@ describe("InstallationsView", () => {
     expect(actions.createInstallationRequest).toHaveBeenCalledOnce();
     expect(actions.createInstallationRequest.mock.calls[0]?.[0]).toMatchObject({ propertyId: "p-1", spaceId: "s-1", modelId: "cap-1", withIot: true, quantity: 3, note: " two rooms ", contactWindow: "" });
     expect(runs.toasts).toStrictEqual(["Request abcdef12 sent — HQ will decide and offer a visit time."]);
+  });
+
+  it("asks for an IoT device on chosen existing aircons of the place, opened from Units & locations (DEC-113)", async () => {
+    render(<InstallationsView live={live([], { propertyId: "p-1", spaceId: "", unitIds: ["u-2"] })} />);
+    expect(field("What to install")).toHaveProperty("value", "existing");
+    expect(dialog().queryByLabelText("Model")).toBeNull();
+    // the property's installed aircons, with the room of each while no room is chosen; another property's are not listed
+    expect(dialog().getByRole("checkbox", { name: "Hall AC" }).getAttribute("aria-checked")).toBe("true");
+    expect(dialog().getByRole("checkbox", { name: /Bedroom AC/ }).getAttribute("aria-checked")).toBe("false");
+    expect(dialog().queryByText("Lobby AC")).toBeNull();
+    fireEvent.click(dialog().getByRole("checkbox", { name: /Bedroom AC/ }));
+    send();
+    await waitFor(() => { expect(actions.createInstallationRequest).toHaveBeenCalledOnce(); });
+    expect(actions.createInstallationRequest.mock.calls[0]?.[0]).toMatchObject({ propertyId: "p-1", unitIds: ["u-2", "u-1"] });
+  });
+
+  it("a room keeps only its own chosen aircons, and none chosen is refused before sending", () => {
+    render(<InstallationsView live={live([], { propertyId: "p-1", spaceId: "", unitIds: ["u-1", "u-2"] })} />);
+    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
+    expect(dialog().queryByText("Hall AC")).toBeNull();
+    fireEvent.click(dialog().getByRole("checkbox", { name: "Bedroom AC" }));
+    send();
+    expect(dialog().getByText("Choose at least one air conditioner")).toBeDefined();
+    expect(actions.createInstallationRequest).not.toHaveBeenCalled();
+    fireEvent.change(field("Property"), { target: { value: "p-2" } });
+    fireEvent.change(field("Space (optional)"), { target: { value: "s-2" } });
+    expect(dialog().getByRole("checkbox", { name: "Lobby AC" }).getAttribute("aria-checked")).toBe("false");
+    fireEvent.change(field("Property"), { target: { value: "p-1" } });
+    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
+    fireEvent.change(field("Property"), { target: { value: "p-2" } });
+    fireEvent.change(field("What to install"), { target: { value: "new" } });
+    expect(field("Number of units (1–10)")).toBeDefined();
+  });
+
+  it("says when the place has no installed aircon, and offers at most 10", () => {
+    const many = Array.from({ length: 11 }, (_, n) => ({ id: `m-${String(n)}`, name: `AC ${String(n)}`, propertyId: "p-2", spaceId: null }));
+    const view = render(<InstallationsView live={{ ...live([], { propertyId: "p-2", spaceId: "s-2", unitIds: ["u-3"] }), units: [] }} />);
+    expect(dialog().getByText("No installed air conditioner here.")).toBeDefined();
+    view.unmount();
+    render(<InstallationsView live={{ ...live([], { propertyId: "p-2", spaceId: "", unitIds: many.slice(0, 10).map((u) => u.id) }), units: many }} />);
+    expect(dialog().getByRole("checkbox", { name: "AC 10" }).dataset.disabled).toBeDefined();
+    fireEvent.click(dialog().getByRole("checkbox", { name: "AC 0" }));
+    expect(dialog().getByRole("checkbox", { name: "AC 10" }).dataset.disabled).toBeUndefined();
   });
 
   it("a new property lists its own spaces and drops the chosen space", () => {

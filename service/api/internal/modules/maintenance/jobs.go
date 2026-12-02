@@ -600,8 +600,9 @@ func (m Jobs) unitToRequest(
 	return org, checkRequestLink(ctx, call, m.Units, input, org)
 }
 
-// checkInstallation applies DEC-106 to a new job: an installation job is HQ's, for a planned unit and the only
-// unfinished one of the unit, and a planned unit has no other kind of job.
+// checkInstallation applies DEC-106 to a new job: an installation job is HQ's, for a planned unit, or an installed one
+// that the linked installation request names (DEC-113), and the only unfinished one of the unit, and a planned unit
+// has no other kind of job.
 func (m Jobs) checkInstallation(ctx context.Context, call *ops.Call, input *CreateInput) error {
 	state, _, err := m.Units.UnitInstall(ctx, call, input.UnitID)
 	if err != nil {
@@ -610,10 +611,19 @@ func (m Jobs) checkInstallation(ctx context.Context, call *ops.Call, input *Crea
 
 	planned := state == installPlanned
 
+	named := false
+	if input.Type == jobInstallation && !planned && input.InstallationRequestID != nil {
+		named, err = requestNamesUnit(ctx, call, *input.InstallationRequestID, input.UnitID)
+		if err != nil {
+			return err
+		}
+	}
+
 	switch {
 	case input.Type == jobInstallation && call.Principal.Role == roleClient:
 		return apperr.Fields(map[string]string{"type": apperr.KeyNotAllowed})
-	case input.Type == jobInstallation && !planned, input.Type != jobInstallation && planned:
+	case input.Type == jobInstallation && !planned && !named,
+		input.Type != jobInstallation && planned:
 		return apperr.Fields(map[string]string{"type": apperr.KeyInvalidState})
 	case input.Type != jobInstallation:
 		return nil
