@@ -11672,3 +11672,11 @@ During the UI/UX loop, `sh scripts/check.sh` failed in its ios job in 5 of 15 ro
    - `wait(for:label:)`, which waits for a stub's outcome on screen (`testThePowerIsSentWithOneTap` once ran out of it), now waits up to 30 s instead of 15. A passing test waits no longer than before.
 3. **Check.** `sh service/ios/scripts/check.sh`: SwiftLint and swift-format 0, unit tests at 100 % of the hand-written lines and functions, and both apps' UI tests pass.
 
+## IR928 minimatch 11.0.7 for the development tools (Dependabot #6) — 2026-12-02
+
+Dependabot alert #6 (GHSA-cf2h-pxjq-68xw): minimatch 11.0.0 to 11.0.6 compiles a long wildcard pattern in quadratic time (a regression of 11.0.0's `mergeRows`), fixed in 11.0.7.
+
+1. **Where.** `service/web/package-lock.json` resolved minimatch 11.0.5 in five places. Every one belongs to the development tools: ESLint (`@eslint/config-array`), typescript-eslint, `eslint-plugin-sonarjs` (through the override of IR734, `"minimatch@^10": "11.0.5"`) and the shadcn CLI (a devDependency, through ts-morph), all deduplicated onto one copy. No web app bundle and no server code uses it. The two copies of minimatch 3.1.5 (eslint-plugin-react and other older tools) are outside the affected range.
+2. **Change.** The override now reads `"minimatch@^10": "11.0.7"`, and `npm install` moves all five to 11.0.7. The lockfile changes only minimatch's version, URL and integrity. No other lockfile in the repository holds an affected version.
+3. **Check.** `sh scripts/check.sh` (lint of every workspace, tests, knip) passes on the new version.
+
