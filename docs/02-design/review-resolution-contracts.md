@@ -11721,3 +11721,16 @@ IR929 let a customer owner add its own aircons, which have no device; DEC-113 al
 3. **HQ's jobs.** `jobs.create(type=installation, installationRequestId)` accepts an installed unit when the request names it (VALIDATION `type` = `error.invalidState` otherwise, as for any installed unit); a request that names units takes a job only for one of them (VALIDATION `unitId`) and one non-cancelled job per unit (CONFLICT). No planned unit is made, and `UnitInstalled` leaves an installed unit as it is, so the installation date stays. Admin › Jobs › Installation requests shows the named aircons and offers “Make jobs” (work description only) for the ones still without a job.
 4. **Removal.** `maintenance.locationRequested` also finds a unit named by a submitted request, so `locations.remove` refuses it with CONFLICT `error.locationRequested` (IR929 item 2).
 5. **Screen.** `/customer/installations` reads `units.list` and offers, under What to install, An IoT device on existing air conditioners: a checkbox per installed aircon of the property (or space), at most 10. `unitIds` in the URL chooses them. Operations and routes are unchanged (240 / 262).
+
+## IR932 E2E screen coverage — 2026-12-02
+
+The E2E suite had no coverage figure. Its specs reached most screens, but nothing showed which screens none of them opened.
+
+1. **Measure.** E2E coverage counts screens: an app's screens are its Next.js pages (`app/**/page.tsx`, without route groups or the not-found catch-all; 74 in the four apps).
+   - `e2e/fixtures/visits.ts` records each page URL that the run's browser contexts load or reach by client-side navigation: the test's own context and those a spec opens with `browser.newContext`. A screen reached by a click or a redirect counts too.
+   - `e2e/fixtures/screens.ts`, the global teardown, maps the URLs to the pages. It writes one log line per app (`E2E screens <app>: n/m (p%) not opened: …`) and `test-results/screen-coverage.json`.
+2. **Close the gaps.** The first measured run (branch run 46850571470) opened 64 of 74 screens. New specs open the other 10:
+   - `shared/entry-addresses`: the bare address opens the role's Overview, and in API mode Forgot password leads to the identity provider's sign-in (IR646).
+   - `technician/addresses`: `/technician/jobs` opens all assigned jobs (`?tab=all`).
+   - `partner/review`: the quality review opens for a job of the company's list, and a job outside the delegation is not found. The Malay language spec reached it only through a completed job, and the seed has none.
+3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.

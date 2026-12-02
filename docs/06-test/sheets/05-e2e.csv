@@ -1,125 +1,130 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-E2E-0001,E2E,管理者 (HQ),the organization filter narrows the memberships; an unknown membership is not opened,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/access.e2e.ts
-E2E-0002,E2E,管理者 (HQ),Sign out everywhere asks for a reason and ends the member's sessions,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/access.e2e.ts
-E2E-0003,E2E,管理者 (HQ),"HQ adds a new person with a membership, and revoking it ends the membership",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/access.e2e.ts
-E2E-0004,E2E,管理者 (HQ),"HQ creates an alert policy for a customer, edits it and deletes it",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0005,E2E,管理者 (HQ),the unit page's new-policy link opens a draft for that customer,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0006,E2E,管理者 (HQ),"the Policies tab's scope, Show disabled and a scoped new policy with active hours",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0007,E2E,管理者 (HQ),"the default policy's rules, a customer's switch and a rule copied as a customer policy",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0008,E2E,管理者 (HQ),the notification preview and the demo test of a policy attached to a unit,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0009,E2E,管理者 (HQ),the default policy's demo test on a unit of the scoped customer,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
-E2E-0010,E2E,管理者 (HQ),the alerts tab filters in the URL and opens a job or the unit from an alert,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alerts.e2e.ts
-E2E-0011,E2E,管理者 (HQ),the Resolve dialog requires evidence for an alert without a policy,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/alerts.e2e.ts
-E2E-0012,E2E,管理者 (HQ),the audit log keeps its filters and the open entry in the URL,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/audit.e2e.ts
-E2E-0013,E2E,管理者 (HQ),device events load only for a picked device and link the event's audit trail,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/audit.e2e.ts
-E2E-0014,E2E,管理者 (HQ),"the policy editor's footer, Show disabled and a simulation with an added fact",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/automation.e2e.ts
-E2E-0015,E2E,管理者 (HQ),billing months filter the invoices and the related restriction is locked for a role without Restrictions,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/billing.e2e.ts
-E2E-0016,E2E,管理者 (HQ),"a manual payment takes only the full amount, a reference and a reason",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/billing.e2e.ts
-E2E-0017,E2E,管理者 (HQ),the payouts filters live in the URL and Generate drafts takes only an ended month,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/billing.e2e.ts
-E2E-0018,E2E,管理者 (HQ),"HQ adds a client user, listed as not signed in yet, and removes them",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/client-users.e2e.ts
-E2E-0019,E2E,管理者 (HQ),HQ adds a new contractor company with its profile; the same name again is refused,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/contractors.e2e.ts
-E2E-0020,E2E,管理者 (HQ),a contractor company added by mistake is deleted with its profile,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/contractors.e2e.ts
-E2E-0021,E2E,管理者 (HQ),"the contract scope, plan counts, eligibility and the restricted contract's editor",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/contracts.e2e.ts
-E2E-0022,E2E,管理者 (HQ),"a job created as requested shows its result, once, from the URL",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/created-job.e2e.ts
-E2E-0023,E2E,管理者 (HQ),a customer's row marks the overdue invoice and the active restriction,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/customers.e2e.ts
-E2E-0024,E2E,管理者 (HQ),the device list filters by state and the detail shows the device as Figma draws it,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0025,E2E,管理者 (HQ),the aircon model editor has the controls and no sensors or firmware,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0026,E2E,管理者 (HQ),"the IoT model editor marks a draft, adds a firmware version and discards it",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0027,E2E,管理者 (HQ),"a device is registered without a unit, and Bind searches the units on the server",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0028,E2E,管理者 (HQ),"a device is registered with its MQTT node ID, which Edit… changes and clears (IR635)",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0029,E2E,管理者 (HQ),"a device registered by mistake is deleted, and a bound device must be unbound first",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/devices.e2e.ts
-E2E-0030,E2E,管理者 (HQ),"a baseline names its dates, and an empty new one takes focus to the first field to fix",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/energy.e2e.ts
-E2E-0031,E2E,管理者 (HQ),"the delete dialog offers a forced delete that needs the name typed, and deletes a customer made here",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/force-delete.e2e.ts
-E2E-0032,E2E,管理者 (HQ),HQ plans a unit and creates its installation job,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/installation.e2e.ts
-E2E-0033,E2E,管理者 (HQ),a job-status row opens the Jobs tab for that period,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/jobs-period.e2e.ts
-E2E-0034,E2E,管理者 (HQ),the HQ overview in Malay keeps the period in Kuala Lumpur days,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/language.e2e.ts
-E2E-0035,E2E,管理者 (HQ),a new report's evidence comes from the photos of accepted work reports,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/mrv.e2e.ts
-E2E-0036,E2E,管理者 (HQ),the factor editor marks an edit and discards it,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/mrv.e2e.ts
-E2E-0037,E2E,管理者 (HQ),the offset record filters live in the URL,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/offsets.e2e.ts
-E2E-0038,E2E,管理者 (HQ),the overview speaks the business's words,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/overview.e2e.ts
-E2E-0039,E2E,管理者 (HQ),a page the role may not read names the permission it needs,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/overview.e2e.ts
-E2E-0040,E2E,管理者 (HQ),"Waiting for HQ opens the requests to book, with no period",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/overview.e2e.ts
-E2E-0041,E2E,管理者 (HQ),"HQ pins Home A on the map with a radius, and the property's page shows them",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/property-pin.e2e.ts
-E2E-0042,E2E,管理者 (HQ),a coordinate off the globe or a radius out of range keeps the dialog open with the field's message,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/property-pin.e2e.ts
-E2E-0043,E2E,管理者 (HQ),the HQ restriction screens in Malay with times in the display time zone,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/restrictions-language.e2e.ts
-E2E-0044,E2E,管理者 (HQ),the cause invoice filter and the units' Details links,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/restrictions.e2e.ts
-E2E-0045,E2E,管理者 (HQ),table rows that open a record work with Enter and Space,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/table-keyboard.e2e.ts
-E2E-0046,E2E,管理者 (HQ),"a room with a unit and a unit in use cannot be deleted, and say why in words",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/admin/units-delete.e2e.ts
-E2E-0047,E2E,顧客,"hovering the chart names the value, its unit and the time; metrics share one chart, three or more get one each",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/air-chart.e2e.ts
-E2E-0048,E2E,顧客,the air chart reads its whole window: nothing is left unloaded,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/air-quality.e2e.ts
-E2E-0049,E2E,顧客,an owner switches a default rule and back,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/alert-policies.e2e.ts
-E2E-0050,E2E,顧客,"a policy is created, edited, switched off and deleted",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/alert-policies.e2e.ts
-E2E-0051,E2E,顧客,"a schedule previews its next runs, is saved off and deleted",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/automations.e2e.ts
-E2E-0052,E2E,顧客,the command history names a restriction's command and who sent it,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/command-history.e2e.ts
-E2E-0053,E2E,顧客,"the energy page and its demo report say what they do, in words",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/energy.e2e.ts
-E2E-0054,E2E,顧客,a demo offset quote says why it has no price,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/energy.e2e.ts
-E2E-0055,E2E,顧客,the Filter care tab lists every AC and goes back to My requests,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0056,E2E,顧客,"reminder settings refuse too few hours, then are saved and put back",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0057,E2E,顧客,"Request cleaning opens New request for that AC, prefilled",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0058,E2E,顧客,the reminder previews offer only the channels that reach the customer,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/invoice-reminders.e2e.ts
-E2E-0059,E2E,顧客,the mock fleet's readings make a month of energy and a week of CO2,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/iot-demo.e2e.ts
-E2E-0060,E2E,顧客,"a request is validated, sent with three preferred times, noted and cancelled",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/maintenance-request.e2e.ts
-E2E-0061,E2E,顧客,a restricted AC links to its restriction's detail,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
-E2E-0062,E2E,顧客,the overview names what is overdue and the restriction it caused,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
-E2E-0063,E2E,顧客,reviews and approves a weekday suggestion from database history,スキップ,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/start-proposals.e2e.ts
-E2E-0064,E2E,顧客,the customer screens in Malay keep IDs and units and use the display time zone,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/unit-language.e2e.ts
-E2E-0065,E2E,顧客,the unit screen renames its AC and gives it back its name,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/unit-rename.e2e.ts
-E2E-0066,E2E,顧客,the owner's own row shows the last sign-in,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0067,E2E,顧客,"the add dialog refuses a missing name, a bad or existing address and adds nobody when cancelled",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0068,E2E,顧客,"the owner adds a user, changes the role and removes them",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0069,E2E,施工会社,a technician the contractor adds sets a password from the e-mail and signs in as themselves,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/added-technician-signs-in.e2e.ts
-E2E-0070,E2E,施工会社,an empty certificate takes focus to the first field to fix and the file picker shows its focus,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/certificates.e2e.ts
-E2E-0071,E2E,施工会社,an empty 90-day history leads to the jobs under all time,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/history.e2e.ts
-E2E-0072,E2E,施工会社,the status tabs keep the URL and open the jobs they list,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/jobs.e2e.ts
-E2E-0073,E2E,施工会社,the contractor screens in Malay keep Kuala Lumpur days and show instants in the display zone,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/language.e2e.ts
-E2E-0074,E2E,施工会社,an empty payouts page explains itself and clears its filters,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/payouts.e2e.ts
-E2E-0075,E2E,施工会社,"the team shows the technicians, the week and the qualifications",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0076,E2E,施工会社,a Saturday has no available hours,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0077,E2E,施工会社,another company's roster reads as not found,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0078,E2E,施工会社,the unavailable days form checks its days before saving,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0079,E2E,施工会社,"unavailable days are listed, shortened and removed",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0080,E2E,施工会社,the Certifications tab counts the certificates and checks an upload before sending it,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0081,E2E,施工会社,"a contractor adds a technician, waits to resend the set-up e-mail, moves the access end and removes them, and cannot disable its booked technician",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0082,E2E,施工会社,a contractor cannot give a technician access for more than a year,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0083,E2E,施工会社,a row's dialog closed with Escape gives the focus back to the row's button,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0084,E2E,技術者,a refused test run names its fields and focuses the duration,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/diagnostics.e2e.ts
-E2E-0085,E2E,技術者,the technician overview in Malay keeps the timeline in Kuala Lumpur hours,不合格,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/language.e2e.ts
-E2E-0086,E2E,技術者,an unknown label is refused and a unit's label matches,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/qr-scan.e2e.ts
-E2E-0087,E2E,技術者,"the report autosaves once, 20 s after the last edit",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/report-autosave.e2e.ts
-E2E-0088,E2E,技術者,an incomplete report names its issues in words and focuses the first one,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/report-checks.e2e.ts
-E2E-0089,E2E,技術者,the job tabs and the device filters are touch-sized and filter,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/touch-chips.e2e.ts
-E2E-0090,E2E,技術者,"hovering the monitoring chart names the value, its unit and the time; a second metric joins it",スキップ,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/technician/unit-chart.e2e.ts
-E2E-0091,E2E,共通 (全アプリ),the panel is labelled demo and shows the Core API clock,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0092,E2E,共通 (全アプリ),the clock has a button for each jump,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0093,E2E,共通 (全アプリ),the clock moves forward by a minute,スキップ,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0094,E2E,共通 (全アプリ),a device loses its connection and gets it back,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0095,E2E,共通 (全アプリ),Expire session asks to sign in again,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0096,E2E,共通 (全アプリ),a dialog opened by keyboard keeps focus inside and returns it to its trigger,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/keyboard.e2e.ts
-E2E-0097,E2E,共通 (全アプリ),the first Tab offers a skip link to the page content,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/keyboard.e2e.ts
-E2E-0098,E2E,共通 (全アプリ),Mark all as read empties the Unread tab,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/notifications.e2e.ts
-E2E-0099,E2E,共通 (全アプリ),"the screen shows the saved language when the toast does, without a reload",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0100,E2E,共通 (全アプリ),language and time zone are saved and read back,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0101,E2E,共通 (全アプリ),"Japanese is saved and read back, with the shell, the screen and the times in Japanese (IR639)",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0102,E2E,共通 (全アプリ),"Indonesian is saved and read back, with the shell and the screen in Indonesian (DEC-108)",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0103,E2E,共通 (全アプリ),a client's consent and monthly report e-mail are saved,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0104,E2E,共通 (全アプリ),"HQ's two-step verification is required, with nothing to turn on or off (DEC-85, IR510)",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0105,E2E,共通 (全アプリ),two-step verification turns on with the setup QR and off again,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0106,E2E,共通 (全アプリ),pages carry the CSP with a fresh nonce and the static security headers,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0107,E2E,共通 (全アプリ),the BFF takes requests from the app's own pages only,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0108,E2E,共通 (全アプリ),"the shell names the signed-in user, not the demo persona",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0109,E2E,共通 (全アプリ),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0110,E2E,共通 (全アプリ),"Sign out ends the session, at the identity provider too",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0111,E2E,共通 (全アプリ),a copy of the session cookie stops working at sign-out,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0112,E2E,共通 (全アプリ),signed out › a returned sign-in says why,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0113,E2E,共通 (全アプリ),signed out › a sign-in that finds another app's account asks for this app's password,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0114,E2E,共通 (全アプリ),signed out › a protected page keeps where it was going,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0115,E2E,共通 (全アプリ),signed out › /login leads straight to the identity provider's one page for the address and the password,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0116,E2E,共通 (全アプリ),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0117,E2E,共通 (全アプリ),every linked page of the app renders,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0118,E2E,共通 (全アプリ),phone width › every linked page at phone width in Malay is accessible and fits the screen,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0119,E2E,業務シナリオ,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
-E2E-0120,E2E,業務シナリオ,the owner asks for an installation and HQ declines it with a reason,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
-E2E-0121,E2E,業務シナリオ,"HQ adds a contractor company and its first contractor, who signs in to the partner app",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
-E2E-0122,E2E,業務シナリオ,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
-E2E-0123,E2E,業務シナリオ,a customer request reaches the partner's technician,実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
-E2E-0124,E2E,業務シナリオ,"HQ signs a client user out everywhere, and the password signs them in again",実施済み,2026-12-01,E2E 夜間 #393 0e8e5056,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
+E2E-0001,E2E,管理者 (HQ),the organization filter narrows the memberships; an unknown membership is not opened,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/access.e2e.ts
+E2E-0002,E2E,管理者 (HQ),Sign out everywhere asks for a reason and ends the member's sessions,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/access.e2e.ts
+E2E-0003,E2E,管理者 (HQ),"HQ adds a new person with a membership, and revoking it ends the membership",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/access.e2e.ts
+E2E-0004,E2E,管理者 (HQ),"HQ creates an alert policy for a customer, edits it and deletes it",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0005,E2E,管理者 (HQ),the unit page's new-policy link opens a draft for that customer,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0006,E2E,管理者 (HQ),"the Policies tab's scope, Show disabled and a scoped new policy with active hours",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0007,E2E,管理者 (HQ),"the default policy's rules, a customer's switch and a rule copied as a customer policy",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0008,E2E,管理者 (HQ),the notification preview and the demo test of a policy attached to a unit,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0009,E2E,管理者 (HQ),the default policy's demo test on a unit of the scoped customer,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alert-policies.e2e.ts
+E2E-0010,E2E,管理者 (HQ),the alerts tab filters in the URL and opens a job or the unit from an alert,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alerts.e2e.ts
+E2E-0011,E2E,管理者 (HQ),the Resolve dialog requires evidence for an alert without a policy,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/alerts.e2e.ts
+E2E-0012,E2E,管理者 (HQ),the audit log keeps its filters and the open entry in the URL,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/audit.e2e.ts
+E2E-0013,E2E,管理者 (HQ),device events load only for a picked device and link the event's audit trail,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/audit.e2e.ts
+E2E-0014,E2E,管理者 (HQ),"the policy editor's footer, Show disabled and a simulation with an added fact",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/automation.e2e.ts
+E2E-0015,E2E,管理者 (HQ),billing months filter the invoices and the related restriction is locked for a role without Restrictions,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/billing.e2e.ts
+E2E-0016,E2E,管理者 (HQ),"a manual payment takes only the full amount, a reference and a reason",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/billing.e2e.ts
+E2E-0017,E2E,管理者 (HQ),the payouts filters live in the URL and Generate drafts takes only an ended month,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/billing.e2e.ts
+E2E-0018,E2E,管理者 (HQ),"HQ adds a client user, listed as not signed in yet, and removes them",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/client-users.e2e.ts
+E2E-0019,E2E,管理者 (HQ),HQ adds a new contractor company with its profile; the same name again is refused,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/contractors.e2e.ts
+E2E-0020,E2E,管理者 (HQ),a contractor company added by mistake is deleted with its profile,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/contractors.e2e.ts
+E2E-0021,E2E,管理者 (HQ),"the contract scope, plan counts, eligibility and the restricted contract's editor",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/contracts.e2e.ts
+E2E-0022,E2E,管理者 (HQ),"a job created as requested shows its result, once, from the URL",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/created-job.e2e.ts
+E2E-0023,E2E,管理者 (HQ),a customer's row marks the overdue invoice and the active restriction,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/customers.e2e.ts
+E2E-0024,E2E,管理者 (HQ),the device list filters by state and the detail shows the device as Figma draws it,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0025,E2E,管理者 (HQ),the aircon model editor has the controls and no sensors or firmware,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0026,E2E,管理者 (HQ),"the IoT model editor marks a draft, adds a firmware version and discards it",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0027,E2E,管理者 (HQ),"a device is registered without a unit, and Bind searches the units on the server",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0028,E2E,管理者 (HQ),"a device is registered with its MQTT node ID, which Edit… changes and clears (IR635)",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0029,E2E,管理者 (HQ),"a device registered by mistake is deleted, and a bound device must be unbound first",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/devices.e2e.ts
+E2E-0030,E2E,管理者 (HQ),"a baseline names its dates, and an empty new one takes focus to the first field to fix",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/energy.e2e.ts
+E2E-0031,E2E,管理者 (HQ),"the delete dialog offers a forced delete that needs the name typed, and deletes a customer made here",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/force-delete.e2e.ts
+E2E-0032,E2E,管理者 (HQ),HQ plans a unit and creates its installation job,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/installation.e2e.ts
+E2E-0033,E2E,管理者 (HQ),a job-status row opens the Jobs tab for that period,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/jobs-period.e2e.ts
+E2E-0034,E2E,管理者 (HQ),the HQ overview in Malay keeps the period in Kuala Lumpur days,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/language.e2e.ts
+E2E-0035,E2E,管理者 (HQ),a new report's evidence comes from the photos of accepted work reports,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/mrv.e2e.ts
+E2E-0036,E2E,管理者 (HQ),the factor editor marks an edit and discards it,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/mrv.e2e.ts
+E2E-0037,E2E,管理者 (HQ),the offset record filters live in the URL,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/offsets.e2e.ts
+E2E-0038,E2E,管理者 (HQ),the overview speaks the business's words,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/overview.e2e.ts
+E2E-0039,E2E,管理者 (HQ),a page the role may not read names the permission it needs,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/overview.e2e.ts
+E2E-0040,E2E,管理者 (HQ),"Waiting for HQ opens the requests to book, with no period",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/overview.e2e.ts
+E2E-0041,E2E,管理者 (HQ),"HQ pins Home A on the map with a radius, and the property's page shows them",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/property-pin.e2e.ts
+E2E-0042,E2E,管理者 (HQ),a coordinate off the globe or a radius out of range keeps the dialog open with the field's message,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/property-pin.e2e.ts
+E2E-0043,E2E,管理者 (HQ),the HQ restriction screens in Malay with times in the display time zone,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/restrictions-language.e2e.ts
+E2E-0044,E2E,管理者 (HQ),the cause invoice filter and the units' Details links,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/restrictions.e2e.ts
+E2E-0045,E2E,管理者 (HQ),table rows that open a record work with Enter and Space,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/table-keyboard.e2e.ts
+E2E-0046,E2E,管理者 (HQ),"a room with a unit and a unit in use cannot be deleted, and say why in words",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/admin/units-delete.e2e.ts
+E2E-0047,E2E,顧客,"hovering the chart names the value, its unit and the time; metrics share one chart, three or more get one each",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/air-chart.e2e.ts
+E2E-0048,E2E,顧客,the air chart reads its whole window: nothing is left unloaded,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/air-quality.e2e.ts
+E2E-0049,E2E,顧客,an owner switches a default rule and back,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/alert-policies.e2e.ts
+E2E-0050,E2E,顧客,"a policy is created, edited, switched off and deleted",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/alert-policies.e2e.ts
+E2E-0051,E2E,顧客,"a schedule previews its next runs, is saved off and deleted",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/automations.e2e.ts
+E2E-0052,E2E,顧客,the command history names a restriction's command and who sent it,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/command-history.e2e.ts
+E2E-0053,E2E,顧客,"the energy page and its demo report say what they do, in words",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/energy.e2e.ts
+E2E-0054,E2E,顧客,a demo offset quote says why it has no price,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/energy.e2e.ts
+E2E-0055,E2E,顧客,the Filter care tab lists every AC and goes back to My requests,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0056,E2E,顧客,"reminder settings refuse too few hours, then are saved and put back",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0057,E2E,顧客,"Request cleaning opens New request for that AC, prefilled",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0058,E2E,顧客,the reminder previews offer only the channels that reach the customer,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/invoice-reminders.e2e.ts
+E2E-0059,E2E,顧客,the mock fleet's readings make a month of energy and a week of CO2,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/iot-demo.e2e.ts
+E2E-0060,E2E,顧客,"a request is validated, sent with three preferred times, noted and cancelled",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/maintenance-request.e2e.ts
+E2E-0061,E2E,顧客,a restricted AC links to its restriction's detail,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
+E2E-0062,E2E,顧客,the overview names what is overdue and the restriction it caused,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
+E2E-0063,E2E,顧客,reviews and approves a weekday suggestion from database history,スキップ,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/start-proposals.e2e.ts
+E2E-0064,E2E,顧客,the customer screens in Malay keep IDs and units and use the display time zone,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/unit-language.e2e.ts
+E2E-0065,E2E,顧客,the unit screen renames its AC and gives it back its name,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/unit-rename.e2e.ts
+E2E-0066,E2E,顧客,the owner's own row shows the last sign-in,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0067,E2E,顧客,"the add dialog refuses a missing name, a bad or existing address and adds nobody when cancelled",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0068,E2E,顧客,"the owner adds a user, changes the role and removes them",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0069,E2E,施工会社,a technician the contractor adds sets a password from the e-mail and signs in as themselves,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/added-technician-signs-in.e2e.ts
+E2E-0070,E2E,施工会社,an empty certificate takes focus to the first field to fix and the file picker shows its focus,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/certificates.e2e.ts
+E2E-0071,E2E,施工会社,an empty 90-day history leads to the jobs under all time,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/history.e2e.ts
+E2E-0072,E2E,施工会社,the status tabs keep the URL and open the jobs they list,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/jobs.e2e.ts
+E2E-0073,E2E,施工会社,the contractor screens in Malay keep Kuala Lumpur days and show instants in the display zone,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/language.e2e.ts
+E2E-0074,E2E,施工会社,an empty payouts page explains itself and clears its filters,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/payouts.e2e.ts
+E2E-0075,E2E,施工会社,"a delegated job's quality review opens, and one outside the delegation is not found",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/review.e2e.ts
+E2E-0076,E2E,施工会社,"the team shows the technicians, the week and the qualifications",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0077,E2E,施工会社,a Saturday has no available hours,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0078,E2E,施工会社,another company's roster reads as not found,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0079,E2E,施工会社,the unavailable days form checks its days before saving,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0080,E2E,施工会社,"unavailable days are listed, shortened and removed",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0081,E2E,施工会社,the Certifications tab counts the certificates and checks an upload before sending it,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0082,E2E,施工会社,"a contractor adds a technician, waits to resend the set-up e-mail, moves the access end and removes them, and cannot disable its booked technician",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0083,E2E,施工会社,a contractor cannot give a technician access for more than a year,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0084,E2E,施工会社,a row's dialog closed with Escape gives the focus back to the row's button,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0085,E2E,技術者,the jobs address opens all assigned jobs,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/addresses.e2e.ts
+E2E-0086,E2E,技術者,a refused test run names its fields and focuses the duration,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/diagnostics.e2e.ts
+E2E-0087,E2E,技術者,the technician overview in Malay keeps the timeline in Kuala Lumpur hours,不合格,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/language.e2e.ts
+E2E-0088,E2E,技術者,an unknown label is refused and a unit's label matches,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/qr-scan.e2e.ts
+E2E-0089,E2E,技術者,"the report autosaves once, 20 s after the last edit",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/report-autosave.e2e.ts
+E2E-0090,E2E,技術者,an incomplete report names its issues in words and focuses the first one,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/report-checks.e2e.ts
+E2E-0091,E2E,技術者,the job tabs and the device filters are touch-sized and filter,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/touch-chips.e2e.ts
+E2E-0092,E2E,技術者,"hovering the monitoring chart names the value, its unit and the time; a second metric joins it",スキップ,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/technician/unit-chart.e2e.ts
+E2E-0093,E2E,共通 (全アプリ),the panel is labelled demo and shows the Core API clock,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0094,E2E,共通 (全アプリ),the clock has a button for each jump,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0095,E2E,共通 (全アプリ),the clock moves forward by a minute,スキップ,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0096,E2E,共通 (全アプリ),a device loses its connection and gets it back,実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0097,E2E,共通 (全アプリ),Expire session asks to sign in again,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0098,E2E,共通 (全アプリ),the bare address opens the role's Overview,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
+E2E-0099,E2E,共通 (全アプリ),Forgot password leads to the identity provider's sign-in,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
+E2E-0100,E2E,共通 (全アプリ),a dialog opened by keyboard keeps focus inside and returns it to its trigger,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/keyboard.e2e.ts
+E2E-0101,E2E,共通 (全アプリ),the first Tab offers a skip link to the page content,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/keyboard.e2e.ts
+E2E-0102,E2E,共通 (全アプリ),Mark all as read empties the Unread tab,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/notifications.e2e.ts
+E2E-0103,E2E,共通 (全アプリ),"the screen shows the saved language when the toast does, without a reload",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0104,E2E,共通 (全アプリ),language and time zone are saved and read back,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0105,E2E,共通 (全アプリ),"Japanese is saved and read back, with the shell, the screen and the times in Japanese (IR639)",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0106,E2E,共通 (全アプリ),"Indonesian is saved and read back, with the shell and the screen in Indonesian (DEC-108)",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0107,E2E,共通 (全アプリ),a client's consent and monthly report e-mail are saved,実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0108,E2E,共通 (全アプリ),"HQ's two-step verification is required, with nothing to turn on or off (DEC-85, IR510)",実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0109,E2E,共通 (全アプリ),two-step verification turns on with the setup QR and off again,実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0110,E2E,共通 (全アプリ),pages carry the CSP with a fresh nonce and the static security headers,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0111,E2E,共通 (全アプリ),the BFF takes requests from the app's own pages only,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0112,E2E,共通 (全アプリ),"the shell names the signed-in user, not the demo persona",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0113,E2E,共通 (全アプリ),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0114,E2E,共通 (全アプリ),"Sign out ends the session, at the identity provider too",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0115,E2E,共通 (全アプリ),a copy of the session cookie stops working at sign-out,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0116,E2E,共通 (全アプリ),signed out › a returned sign-in says why,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0117,E2E,共通 (全アプリ),signed out › a sign-in that finds another app's account asks for this app's password,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0118,E2E,共通 (全アプリ),signed out › a protected page keeps where it was going,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0119,E2E,共通 (全アプリ),signed out › /login leads straight to the identity provider's one page for the address and the password,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0120,E2E,共通 (全アプリ),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,実施済み,2026-12-02,E2E #395 e895c924 (一部のアプリではスキップ),,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0121,E2E,共通 (全アプリ),every linked page of the app renders,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0122,E2E,共通 (全アプリ),phone width › every linked page at phone width in Malay is accessible and fits the screen,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0123,E2E,業務シナリオ,"the owner adds a property with a floor, a room and an aircon, then removes them",未実施,,,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
+E2E-0124,E2E,業務シナリオ,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
+E2E-0125,E2E,業務シナリオ,the owner asks for an installation and HQ declines it with a reason,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
+E2E-0126,E2E,業務シナリオ,"HQ adds a contractor company and its first contractor, who signs in to the partner app",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
+E2E-0127,E2E,業務シナリオ,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
+E2E-0128,E2E,業務シナリオ,a customer request reaches the partner's technician,実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
+E2E-0129,E2E,業務シナリオ,"HQ signs a client user out everywhere, and the password signs them in again",実施済み,2026-12-02,E2E #395 e895c924,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
