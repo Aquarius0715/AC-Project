@@ -87,6 +87,12 @@ describe("layout parts", () => {
     expect(screen.getByText("5").className).not.toMatch(/max-sm/);
   });
 
+  it("hides a compact KPI's badge on a phone, where it only repeats the label (IR922)", () => {
+    render(<><Kpi label="Unknown" value={3} badge={<span>Power unknown</span>} compact /><Kpi label="Running" value={0} badge={<span>Running badge</span>} /></>);
+    expect(screen.getByText("Power unknown").parentElement?.className).toBe("max-sm:hidden");
+    expect(screen.getByText("Running badge").parentElement?.className).not.toMatch(/hidden/);
+  });
+
   it("names a scrolling part as a region only when labelled", () => {
     render(<><ScrollX label="Jobs table"><p>wide</p></ScrollX><ScrollX><p>plain</p></ScrollX></>);
     expect(screen.getByRole("region", { name: "Jobs table" }).textContent).toBe("wide");

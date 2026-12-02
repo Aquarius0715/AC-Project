@@ -178,14 +178,15 @@ export function ScrollX({ label, className, children }: Readonly<{ label?: strin
   // of widening the page (IR501)
   return <div ref={ref} className={cx("scroll-x relative", className)} tabIndex={overflows ? 0 : undefined} role={label ? "region" : undefined} aria-label={label}>{children}</div>;
 }
-/** A key figure. `compact` keeps three of them on one row of a phone (IR888): smaller padding and number there, and the
-line under the number only for screen readers, since the list below the row names the same jobs. */
+/** A key figure. `compact` keeps three of them on one row of a phone (IR888), or two (IR922): smaller padding and number
+there, the line under the number only for screen readers, and no badge, which repeats the label. */
 export function Kpi({ label, value, icon, unit, badge, sub, href, link, tone, compact = false }: Readonly<{ label: string; value: React.ReactNode; icon?: IconName; unit?: string; badge?: React.ReactNode; sub?: React.ReactNode; href?: string; link?: string; tone?: "crit" | "warn" | "ok"; compact?: boolean }>) {
   return (
     <UICard className={cx("min-w-0 gap-1 px-4", compact && "max-sm:px-3 max-sm:py-3")}>
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{label}</span>
-        {badge}
+        {/* on a phone a compact figure's badge only repeats its label and ran out of the half-width card (IR922) */}
+        {compact ? <span className="max-sm:hidden">{badge}</span> : badge}
       </div>
       <div className={cx("text-[28px] font-bold leading-9", compact && "max-sm:text-2xl max-sm:leading-8", tone === "warn" && "text-warn", tone === "crit" && "text-crit", tone === "ok" && "text-ok")}>
         {value}
