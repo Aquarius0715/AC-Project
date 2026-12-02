@@ -11631,3 +11631,11 @@ UI/UX loop UX-109 (criteria 1, 4, 12). hq-operator at 1920×1080 opens Maintenan
 2. **Texts.** In ms, ja and id.
 3. **Tests.** `adminJobsRows.test.ts`: all times past (line and tone). The "book one" cases now use a time ahead, as only those can be booked.
 
+## IR924 An offline AC's banner offers Request repair (UX-110) — 2026-12-02
+
+UI/UX loop UX-110 (criteria 10, 6, 13). customer-b on a phone (390×844) opens Live · Daikin AC, which is offline (last seen 4:08 am). The page's first screen said "This AC is offline. Remote actions are disabled until the connection returns." and then showed the remote controls, disabled. The way forward, "Request repair", was only in the controls' own notice at the end of the card, about 1100 px down.
+
+1. **Banner.** The offline banner carries a "Request repair" link to `/customer/maintenance?new=<unit>`, the same href as the notice below, which stays. On a phone it is at y ≈ 385, in the first screen.
+2. **Unchanged.** Nothing is sent to an offline AC. The link only opens the new request with this AC chosen; the maintenance page takes `new` only for the customer's own active units.
+3. **Tests.** `unitView.test.tsx`: both links, and the banner's.
+

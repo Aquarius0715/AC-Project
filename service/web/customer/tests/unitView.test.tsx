@@ -161,7 +161,9 @@ describe("UnitView in API mode: locks and policies", () => {
   it("offline, HQ's check and a power-off restriction lock the controls", () => {
     const { rerender } = render(view({ connection: "offline" }));
     expect(screen.getByText("Controls disabled while offline")).toBeDefined();
-    expect(screen.getByRole("link", { name: "Request repair" }).getAttribute("href")).toBe("/customer/maintenance?new=u-a");
+    // the offline banner at the top offers it too, as the controls' notice does further down (IR924)
+    expect(screen.getAllByRole("link", { name: "Request repair" }).map((l) => l.getAttribute("href"))).toStrictEqual(["/customer/maintenance?new=u-a", "/customer/maintenance?new=u-a"]);
+    expect(screen.getByText(/This AC is offline/).closest("[role='status'], [role='alert']")?.querySelector("a")?.textContent).toBe("Request repair");
     expect(powerLocked()).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Raise the temperature" }).disabled).toBe(true);
     rerender(view({ controlAvailability: { state: "blocked", reasonKey: "control.reconciliation_required" } }));
