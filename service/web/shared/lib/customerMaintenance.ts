@@ -119,7 +119,7 @@ export function clientRows(rows: ApiClientRow[], unit: (id: string) => { name: s
 }
 
 /** The detail facts (Figma 07b): unit, origin and type, follow-up, request, the agreed time, the technician once accepted. */
-export function detailFacts(j: ApiClientJob, unit: { name: string; place: string }, i: I18n = EN): [string, string][] {
+export function detailFacts(j: ApiClientJob, unit: { name: string; place: string }, i: I18n = EN, now = NaN): [string, string][] {
   const { t } = i;
   const isPlan = j.origin === PERIODIC_PLAN;
   const out: [string, string][] = [[t("Unit"), `${unit.name}${wrapped(unit.place, " · ")}`], [t("Origin · type"), isPlan ? t("Periodic plan · visit {date}", { date: j.occurrenceAt ? showDate(j.occurrenceAt, i.display) : "" }) : t("Client request · {type}", { type: t(lookup(TYPE, j.type) ?? j.type) })]];
@@ -128,7 +128,10 @@ export function detailFacts(j: ApiClientJob, unit: { name: string; place: string
   const photos = (j.problemPhotos ?? []).filter((p) => p.status === "ready").length; // HQ and the technician see them too (IR437)
   if (photos) out.push([t("Your photos"), t(photos === 1 ? "1 photo sent with your report" : "{n} photos sent with your report", { n: photos })]);
   if (j.contactWindow) out.push([t("Contact window"), j.contactWindow]);
-  if (j.scheduledSlot && j.slotProposal?.status !== "pending") out.push([t(isPlan ? "Scheduled" : "Confirmed time"), isPlan ? t("{slot} · set by HQ from your plan", { slot: slotLong(j.scheduledSlot, i) }) : slotLong(j.scheduledSlot, i)]);
+  // a visit whose time is over while the job still waits for its start says so, as the list does (IR915, IR917)
+  const isPast = j.status === "assigned" && !!j.scheduledSlot && Date.parse(j.scheduledSlot.endAt) <= now;
+  const passed = (text: string) => (isPast ? t("{slot} · passed — no visit is recorded; contact HQ if nobody came", { slot: text }) : text);
+  if (j.scheduledSlot && j.slotProposal?.status !== "pending") out.push([t(isPlan ? "Scheduled" : "Confirmed time"), passed(isPlan ? t("{slot} · set by HQ from your plan", { slot: slotLong(j.scheduledSlot, i) }) : slotLong(j.scheduledSlot, i))]);
   if (!isPlan && !j.scheduledSlot && ["offered", "accepted"].includes(j.status)) out.push([t("Confirmed time"), t("being arranged — it will be one of your preferred times, and you are told when the service partner assigns a technician")]);
   const a = j.assignment;
   if (a?.acknowledgement === "accepted") out.push([t("Technician"), `${a.technicianName ?? t("your technician")} · ${t(j.contractorOrgId ? "service partner" : "HQ")}`]);
