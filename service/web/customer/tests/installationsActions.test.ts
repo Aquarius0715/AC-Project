@@ -36,7 +36,7 @@ import { RouteError, RouteLoading } from "@ac/web/components/RouteStates";
 
 const SLOTS = [{ startAt: "2026-09-20T02:00:00Z", endAt: "2026-09-20T04:00:00Z" }];
 const input = (over: Partial<NewRequest> = {}): NewRequest => ({
-  propertyId: "p-1", spaceId: "", quantity: 2, modelId: "", withIot: false, slots: SLOTS, contactWindow: "  ", note: "", ...over,
+  propertyId: "p-1", spaceId: "", quantity: 2, modelId: "", withIot: false, unitIds: [], slots: SLOTS, contactWindow: "  ", note: "", ...over,
 });
 
 beforeEach(() => {
@@ -53,6 +53,13 @@ describe("installation request actions", () => {
       propertyId: "p-1", quantity: 2, withIot: true, preferredSlots: SLOTS, spaceId: "s-1", modelId: "cap-1", contactWindow: "Weekdays 09:00-18:00", note: "two rooms",
     }, { write: true }]);
     expect(cache.refresh).toHaveBeenCalledTimes(2);
+  });
+
+  it("a request for existing aircons sends their IDs and count with an IoT device, never a model (DEC-113)", async () => {
+    await createInstallationRequest(input({ unitIds: ["u-1", "u-2"], quantity: 5, modelId: "cap-1", withIot: false }));
+    expect(dal.coreOp.mock.lastCall).toStrictEqual(["installationRequests.create", {
+      propertyId: "p-1", quantity: 2, withIot: true, preferredSlots: SLOTS, unitIds: ["u-1", "u-2"],
+    }, { write: true }]);
   });
 
   it("a cancel goes at the row version, and a refusal comes back with its code and fields after a re-read", async () => {
@@ -98,14 +105,21 @@ describe("installations page", () => {
     const models = [{ id: "cap-1", manufacturer: "Daikin", model: "FTKF" }];
     const request = {
       id: "req-12345678", version: 2, customerOrgId: "org-a", propertyId: "p-1", spaceId: "s-1", quantity: 2, modelId: "cap-1", withIot: true, status: "submitted",
-      preferredSlots: SLOTS, contactWindow: null, note: null, declineReason: null, jobIds: [],
+      preferredSlots: SLOTS, contactWindow: null, note: null, declineReason: null, jobIds: [], unitIds: [],
     };
-    const lists = new Map<string, unknown[]>([["installationRequests.list", [request]], ["properties.list", properties], ["spaces.list", spaces], ["capabilities.list", models]]);
+    const units = [
+      { id: "u-1", displayName: "Bedroom AC", propertyId: "p-1", spaceId: "s-1", archived: false, installState: "installed" },
+      { id: "u-plan", displayName: "Planned", propertyId: "p-1", spaceId: null, archived: false, installState: "planned" },
+      { id: "u-old", displayName: "Old", propertyId: "p-1", spaceId: null, archived: true, installState: "installed" },
+    ];
+    const lists = new Map<string, unknown[]>([["installationRequests.list", [request]], ["properties.list", properties], ["spaces.list", spaces], ["capabilities.list", models], ["units.list", units]]);
     dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
     const live = viewProps(await CustomerInstallationsPage(NO_QUERY));
     expect(live?.properties.map((p) => p.id)).toStrictEqual(["p-1"]);
     expect(live?.spaces.map((s) => s.id)).toStrictEqual(["s-1"]);
     expect(live?.models).toBe(models);
+    // only installed, active aircons can get an IoT device (DEC-113)
+    expect(live?.units).toStrictEqual([{ id: "u-1", name: "Bedroom AC", propertyId: "p-1", spaceId: "s-1" }]);
     expect(live?.rows).toMatchObject([{ id: "req-12345678", number: "req-1234", place: "Home › Bedroom", model: "Daikin FTKF", statusLabel: "Submitted" }]);
     expect(Number.isNaN(Date.parse(live?.now ?? ""))).toBe(false);
   });
@@ -118,10 +132,14 @@ describe("installations page", () => {
       ["installationRequests.list", []], ["capabilities.list", []],
       ["properties.list", [{ id: "p-1", name: "Home", archived: false }, { id: "p-2", name: "Office", archived: false }]],
       ["spaces.list", [{ id: "s-1", propertyId: "p-1", parentSpaceId: null, name: "Bedroom", archived: false }]],
+      ["units.list", [{ id: "u-1", displayName: "Bedroom AC", propertyId: "p-1", spaceId: "s-1", archived: false, installState: "installed" }]],
     ]);
     dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
-    expect(await startAt({ propertyId: "p-1", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-1", spaceId: "s-1" });
-    expect(await startAt({ propertyId: "p-2", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-2", spaceId: "" });
+    expect(await startAt({ propertyId: "p-1", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-1", spaceId: "s-1", unitIds: [] });
+    expect(await startAt({ propertyId: "p-2", spaceId: "s-1" })).toStrictEqual({ propertyId: "p-2", spaceId: "", unitIds: [] });
+    // existing aircons of the property are chosen; another property's or an unknown one is dropped
+    expect(await startAt({ propertyId: "p-1", unitIds: "u-1,u-x" })).toStrictEqual({ propertyId: "p-1", spaceId: "", unitIds: ["u-1"] });
+    expect(await startAt({ propertyId: "p-2", unitIds: "u-1" })).toStrictEqual({ propertyId: "p-2", spaceId: "", unitIds: [] });
     expect(await startAt({ propertyId: "p-gone" })).toBeNull();
     expect(await startAt({})).toBeNull();
   });

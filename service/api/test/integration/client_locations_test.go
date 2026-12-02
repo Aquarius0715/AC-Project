@@ -100,7 +100,7 @@ func addStructure(t *testing.T, srv *apiserver.Server, model string) clientStruc
 	built.unit, built.unitVer = added(t, "add a unit", code, res)
 
 	unit := data(res)
-	if unit["installState"] != "installed" || unit["iotModelId"] != nil ||
+	if unit["installState"] != installedJSON || unit["iotModelId"] != nil ||
 		unit["installedAt"] != nil ||
 		unit["spaceId"] != built.room {
 		t.Errorf("the unit as added: %v", unit)

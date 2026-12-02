@@ -1053,6 +1053,25 @@ func (*Module) PropertySite(
 	return org, archived, true, spaceOK, nil
 }
 
+// UnitsAtSite answers whether every unit is an installed, active unit of the property, and of the space when one is
+// given: the units an installation request names (DEC-113). The IDs are distinct (the request's validation).
+func (*Module) UnitsAtSite(
+	ctx context.Context,
+	call *ops.Call,
+	property uuid.UUID,
+	space *uuid.UUID,
+	units []uuid.UUID,
+) (bool, error) {
+	var count int
+
+	err := call.Tx.QueryRow(ctx, `SELECT count(*) FROM assets.units WHERE id = ANY($1) AND property_id = $2
+		AND ($3::uuid IS NULL OR space_id = $3) AND NOT archived AND install_state = 'installed'`,
+		units, property, space).
+		Scan(&count)
+
+	return count == len(units), apperr.Wrap(err, "select assets.units")
+}
+
 // UnitService returns the organization, property and service scope of a unit (Maintenance qualification checks).
 func (*Module) UnitService(
 	ctx context.Context,

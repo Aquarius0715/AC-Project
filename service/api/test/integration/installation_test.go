@@ -381,7 +381,7 @@ func TestInstallationFlow(t *testing.T) {
 
 	ownerScan(t, `SELECT installed_at FROM assets.units WHERE id = $1`, []any{unit}, &installedAt)
 
-	if got := installState(t, unit); got != "installed" || installedAt == nil {
+	if got := installState(t, unit); got != installedJSON || installedAt == nil {
 		t.Errorf("unit after acceptance: %s %v", got, installedAt)
 	}
 

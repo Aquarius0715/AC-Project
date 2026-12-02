@@ -1060,6 +1060,7 @@ CREATE TABLE maintenance.installation_requests (   -- a customer owner's request
   space_id          uuid,
   quantity          int NOT NULL CHECK (quantity BETWEEN 1 AND 10),
   model_id          uuid,                          -- null = model not decided
+  unit_ids          uuid[] NOT NULL DEFAULT '{}',  -- existing aircons named instead of new ones (DEC-113, IR931)
   with_iot          boolean NOT NULL DEFAULT false,
   preferred_slots   jsonb NOT NULL,                -- Slot[3] (IR113)
   contact_window    text,
@@ -1073,7 +1074,8 @@ CREATE TABLE maintenance.installation_requests (   -- a customer owner's request
   created_at        timestamptz NOT NULL DEFAULT platform.app_now(),
   updated_at        timestamptz NOT NULL DEFAULT platform.app_now(),
   UNIQUE (tenant_id, id),
-  CHECK ((status = 'declined') = (decline_reason IS NOT NULL))
+  CHECK ((status = 'declined') = (decline_reason IS NOT NULL)),
+  CONSTRAINT installation_requests_units CHECK (cardinality(unit_ids) = 0 OR (cardinality(unit_ids) = quantity AND model_id IS NULL AND with_iot))
 );
 CREATE INDEX installation_requests_customer ON maintenance.installation_requests (tenant_id, customer_org_id, created_at DESC);
 CREATE INDEX installation_requests_open ON maintenance.installation_requests (tenant_id, created_at) WHERE status = 'submitted';

@@ -5,7 +5,7 @@ import { declineError, quantityError, requestRows, type InstallationRequest } fr
 const slot = { startAt: "2026-09-15T02:00:00Z", endAt: "2026-09-15T04:00:00Z" };
 const request: InstallationRequest = {
   id: "11111111-aaaa-bbbb-cccc-000000000001", tenantId: "t", version: 1, createdAt: "2026-09-14T01:00:00Z", updatedAt: "2026-09-14T01:00:00Z",
-  customerOrgId: "org", propertyId: "p1", spaceId: "s2", quantity: 2, modelId: null, withIot: true, preferredSlots: [slot, slot, slot], contactWindow: null, note: null,
+  customerOrgId: "org", propertyId: "p1", spaceId: "s2", quantity: 2, modelId: null, unitIds: [], withIot: true, preferredSlots: [slot, slot, slot], contactWindow: null, note: null,
   status: "submitted", declineReason: null, decidedAt: null, jobIds: [],
 };
 const names = {
@@ -15,12 +15,17 @@ const names = {
     { id: "s2", version: 1, propertyId: "p1", parentSpaceId: "s1", kind: "room" as const, name: "Room 2.1", archived: false },
   ],
   models: [],
+  units: new Map([["u1", "Lobby AC"], ["u2", "Desk AC"]]),
 };
 
 describe("installation requests", () => {
   it("names the place, the model not decided and the state", () => {
     const [row] = requestRows([request], names, EN);
     expect(row).toMatchObject({ number: "11111111", place: "HQ tower › Level 2 › Room 2.1", model: "Not decided", statusLabel: "Submitted", tone: "warn", quantity: 2, withIot: true });
+  });
+  it("names the existing aircons a request names (DEC-113) and keeps their IDs", () => {
+    const [row] = requestRows([{ ...request, unitIds: ["u1", "u2", "u-gone"], quantity: 3 }], names, EN);
+    expect(row).toMatchObject({ model: "Existing: Lobby AC, Desk AC, —", unitIds: ["u1", "u2", "u-gone"] });
   });
   it("keeps a declined request's reason and the linked jobs", () => {
     const [row] = requestRows([{ ...request, status: "declined", declineReason: "No capacity", jobIds: ["j1"] }], names, EN);

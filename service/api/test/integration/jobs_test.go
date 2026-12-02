@@ -73,7 +73,7 @@ func TestJobsCreate(t *testing.T) {
 	)
 
 	job := data(resp)
-	if code != 200 || job["status"] != statusRequested || job["origin"] != "client_request" ||
+	if code != 200 || job["status"] != statusRequested || job["origin"] != originClientJS ||
 		len(asArr(t, job["preferredSlots"])) != 3 ||
 		job["dueAt"] != clock().Add(27*time.Hour).Format(time.RFC3339) ||
 		job["contactWindow"] != "Weekdays 09:00-18:00" ||

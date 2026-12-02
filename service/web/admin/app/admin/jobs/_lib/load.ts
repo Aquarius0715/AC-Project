@@ -253,7 +253,8 @@ export type SlaLive = Awaited<ReturnType<typeof loadSla>>;
 const REQUEST_STATUSES = ["submitted", "approved", "declined", "cancelled"] as const;
 
 /** The Installation requests tab (FR-C20, DEC-107): the customers' requests with the status from the URL (submitted
-unless asked otherwise, "all" for every one), the names of the place and the model, and what HQ needs to make the units. */
+unless asked otherwise, "all" for every one), the names of the place and the model, and what HQ needs to make the units,
+or, for a request that names existing aircons (DEC-113), the ones still without a job. */
 export async function loadInstallations(sp: SP) {
   const [{ i, properties, names, head }, perms] = await Promise.all([shared(sp), corePermissions()]);
   const asked = one(sp.status);
@@ -262,7 +263,18 @@ export async function loadInstallations(sp: SP) {
     coreAll<InstallationRequest>("installationRequests.list", { filters: status === "all" ? {} : { status } }),
     optional(coreAll<ApiSpaceRow>("spaces.list"), []), optional(coreAll<ApiCapability>("capabilities.list"), []),
   ]);
-  const rows = requestRows(requests, { properties, spaces, models }, i).map((r) => ({ ...r, customer: names.customers.get(r.customerOrgId) ?? "—" }));
+  // a request for existing aircons (DEC-113) gets a job per named unit: the units still without one, read from its jobs only
+  // when some were made (a refusal part-way)
+  const pendingOf = async (r: InstallationRequest): Promise<[string, string[]]> => {
+    if (r.unitIds.length === 0 || r.jobIds.length === 0) return [r.id, r.unitIds];
+    const made = await Promise.all(r.jobIds.map((jobId) => coreOp<ApiHqJob>("jobs.get", { jobId }).then((j) => j.unitId)));
+    return [r.id, r.unitIds.filter((id) => !made.includes(id))];
+  };
+  const pending = new Map(await Promise.all(requests.map((r) => pendingOf(r))));
+  const rows = requestRows(requests, { properties, spaces, models, units: names.units }, i).map((r) => ({
+    ...r, customer: names.customers.get(r.customerOrgId) ?? "—",
+    pendingUnits: (pending.get(r.id) ?? []).map((id) => ({ id, name: names.units.get(id) ?? "—" })),
+  }));
   return {
     ...head, q: {}, canDecline: perms.has("job.write"), canApprove: perms.has("job.write") && perms.has("asset.write"), status, statuses: ["all", ...REQUEST_STATUSES], rows, models: models.map((m) => ({ id: m.id, name: `${m.manufacturer} ${m.model}` })),
     spaceOf: Object.fromEntries(requests.map((r) => [r.id, r.spaceId])),

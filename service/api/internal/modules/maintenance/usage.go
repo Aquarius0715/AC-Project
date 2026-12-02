@@ -288,14 +288,14 @@ func (Usage) LocationRequested(
 	return out, apperr.Wrap(err, "delegate maintenance.locationRequested")
 }
 
-// locationRequested looks for a submitted request at the property or space; a request names no unit yet, so a unit
-// is never requested.
-func locationRequested(ctx context.Context, c *ops.Call, in *LocationInput) (bool, error) {
+// locationRequested looks for a submitted request at the property or space, or naming the unit (DEC-113).
+func locationRequested(ctx context.Context, c *ops.Call, input *LocationInput) (bool, error) {
 	var requested bool
 
 	err := c.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM maintenance.installation_requests WHERE status = $3
-		AND (($2 = 'property' AND property_id = $1) OR ($2 = 'space' AND space_id = $1)))`,
-		in.ID, in.Kind, requestSubmitted).
+		AND (($2 = 'property' AND property_id = $1) OR ($2 = 'space' AND space_id = $1)
+		OR ($2 = 'unit' AND $1 = ANY(unit_ids))))`,
+		input.ID, input.Kind, requestSubmitted).
 		Scan(&requested)
 
 	return requested, apperr.Wrap(err, "select maintenance.installation_requests")

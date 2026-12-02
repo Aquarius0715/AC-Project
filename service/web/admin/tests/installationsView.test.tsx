@@ -6,7 +6,7 @@ import type { ActionFailure } from "@ac/web/lib/actionMessage";
 
 // HQ makes the units and jobs of an installation request (FR-A06, DEC-107); the action makes them in parallel, so after
 // a refusal some pairs exist and the dialog must not offer the old number again (R835)
-const actions = vi.hoisted(() => ({ approveInstallationRequest: vi.fn(), declineInstallationRequest: vi.fn() }));
+const actions = vi.hoisted(() => ({ approveInstallationRequest: vi.fn(), approveExistingUnits: vi.fn(), declineInstallationRequest: vi.fn() }));
 vi.mock("../app/admin/jobs/actions", () => actions);
 vi.mock("../app/admin/jobs/_components/jobs-header", () => ({ JobsTabs: () => null }));
 vi.mock("@ac/web/lib/useUrlPatch", () => ({ useUrlPatch: () => vi.fn() }));
@@ -26,7 +26,7 @@ type Row = InstallationsLive["rows"][number];
 const row = (jobIds: string[]): Row => ({
   jobIds, id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", version: 1, number: "0193a1b2", place: "Home › Living", quantity: 3, model: "Daikin FTKF", withIot: false,
   status: "approved", statusLabel: "Approved", tone: "ok", firstTime: "—", note: null, declineReason: null, customerOrgId: "org-c",
-  propertyId: "prop-1", modelId: "model-1", slots: [{ startAt: "2026-12-01T01:00:00Z", endAt: "2026-12-01T03:00:00Z" }], contactWindow: null, customer: "Demo Customer A",
+  propertyId: "prop-1", modelId: "model-1", unitIds: [], pendingUnits: [], slots: [{ startAt: "2026-12-01T01:00:00Z", endAt: "2026-12-01T03:00:00Z" }], contactWindow: null, customer: "Demo Customer A",
 });
 const live = (r: Row): InstallationsLive => ({
   now: "2026-11-17T00:00:00Z", counts: { jobs: 0, plans: 0, contractors: 0 }, scope: scopeLists([], [], [], {}), units: [], q: {},
@@ -46,5 +46,32 @@ describe("Installation request approval", () => {
     fireEvent.click(screen.getByRole("button", { name: /Make units and jobs/ }));
     expect(screen.getByRole("button", { name: "Make 1 units" })).toBeTruthy();
     expect(screen.queryByText("The units could not be made; what was made stays in the list.")).toBeNull();
+  });
+
+  it("makes a job on each named existing aircon still without one, and no unit (DEC-113)", async () => {
+    actions.approveExistingUnits.mockResolvedValue({ ok: true, value: { made: 1 } });
+    const named: Row = { ...row(["job-1"]), quantity: 2, modelId: null, withIot: true, unitIds: ["u-1", "u-2"], pendingUnits: [{ id: "u-2", name: "Desk AC" }] };
+    render(<InstallationsView live={live(named)} />);
+    expect(screen.queryByRole("button", { name: /Make units and jobs/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Make jobs/ }));
+    expect(screen.getByText("Desk AC")).toBeTruthy();
+    expect(screen.queryByLabelText("Model")).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Work description/), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 jobs" }));
+    expect(screen.getByText("Symptoms must be 10–2000 characters")).toBeTruthy();
+    expect(actions.approveExistingUnits).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Work description/), { target: { value: "Fit the IoT device to the aircon" } });
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 jobs" }));
+    await vi.waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(actions.approveExistingUnits).toHaveBeenCalledWith({ symptom: "Fit the IoT device to the aircon", requestId: named.id, slots: named.slots, contactWindow: "", unitIds: ["u-2"] });
+  });
+
+  it("closes the existing-aircon dialog on a refusal with its reason", async () => {
+    actions.approveExistingUnits.mockResolvedValue({ ok: false, code: "CONFLICT", messageKey: "error.conflict", fieldErrors: {} });
+    render(<InstallationsView live={live({ ...row([]), quantity: 1, modelId: null, withIot: true, unitIds: ["u-1"], pendingUnits: [{ id: "u-1", name: "Lobby AC" }] })} />);
+    fireEvent.click(screen.getByRole("button", { name: /Make jobs/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Make 1 jobs" }));
+    await vi.waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
+    expect(screen.getByText("The units could not be made; what was made stays in the list.")).toBeTruthy();
   });
 });

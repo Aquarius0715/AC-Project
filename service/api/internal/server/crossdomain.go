@@ -397,6 +397,20 @@ func (v equipmentView) installSite(
 		Archived: archived,
 		SpaceOK:  spaceOK,
 		ModelOK:  true,
+		UnitsOK:  true,
+	}
+
+	if len(input.UnitIDs) > 0 {
+		site.UnitsOK, err = v.am.UnitsAtSite(
+			ctx,
+			call,
+			input.PropertyID,
+			input.SpaceID,
+			input.UnitIDs,
+		)
+		if err != nil {
+			return maintenance.InstallSite{}, apperr.Wrap(err, "assets.Module.UnitsAtSite")
+		}
 	}
 
 	if input.ModelID != nil {

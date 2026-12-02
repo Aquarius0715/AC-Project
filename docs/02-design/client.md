@@ -44,7 +44,7 @@ Always validate route parameters (values in URLs) as untrusted input. “Service
 | DD-C17 / FR-C17 | `/customer/maintenance?jobId=` / `MaintenanceView` | `jobs.get`, `jobs.rate`, `jobs.reportProblem` | 1–5 ★ required; editable 7 days; problem details 10–2000, up to 5 photos | Not completed → CONFLICT; ratings never shown to other customers |
 | DD-C18 / FR-C18 | `/customer/maintenance?tab=filter-care` / `FilterCareTab` | `filterCare.list`, `filterCare.markCleaned`, `filterCare.saveSettings`, `filterCare.getSettings` | Run time since cleaning per AC; threshold 50–2000 h or model default; fallback days 7–180 | Offline → unknown, never 0 |
 | DD-C19 / FR-C19 | `/customer/users` / `UsersView` | `clientUsers.list`, `clientUsers.save`, `clientUsers.remove`, `clientUsers.resendInvite` | Owner only; e-mail unique per customer (case-insensitive); the account is created when added and its e-mail is fixed (IR461); never the own account; the customer keeps an active owner (IR417) | A forgotten password is reset by its user with Forgot password? on the sign-in page (IR646, IR818); an owner does not reset another user's password |
-| DD-C20 / FR-C20 | `/customer/installations` / `InstallationsView` | `installationRequests.list`, `installationRequests.create`, `installationRequests.cancel`, `properties.list`, `spaces.list`, `capabilities.list` | Owner only; property (and space) of the customer; units 1–10; model or not decided; IoT yes/no; 3 distinct future slots ≥ 1 day ahead; note ≤ 2000 | The client creates no unit and no installation job; HQ decides (DD-A06) |
+| DD-C20 / FR-C20 | `/customer/installations` / `InstallationsView` | `installationRequests.list`, `installationRequests.create`, `installationRequests.cancel`, `properties.list`, `spaces.list`, `capabilities.list`, `units.list` | Owner only; property (and space) of the customer; units 1–10; model or not decided; IoT yes/no; or installed aircons of the place for an IoT device (IR931); 3 distinct future slots ≥ 1 day ahead; note ≤ 2000 | The client creates no unit and no installation job; HQ decides (DD-A06) |
 
 ## Shared Implementation Steps
 
@@ -703,16 +703,17 @@ Scope: FR-C19 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 **Source mapping**: user request 2026-11-13 (DEC-107, IR794) → FR-C20 → DD-C20, supporting SRC-06 BIZ-07, BIZ-12, BIZ-20.
 
-Scope: FR-C20 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `installationRequests.list, installationRequests.create, installationRequests.cancel, properties.list, spaces.list, capabilities.list`.
+Scope: FR-C20 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `installationRequests.list, installationRequests.create, installationRequests.cancel, properties.list, spaces.list, capabilities.list, units.list`.
 
-**Initial view and prerequisites**: clientRole=owner; sidebar Installations (`/customer/installations`), shown only for owners (Shell sidebar variant Active=installations). Units & locations' Request installation opens the page with `propertyId` and optionally `spaceId` (IR929): the new-request dialog opens at that property and space; an ID that is not one of the customer's active properties or spaces is ignored.
+**Initial view and prerequisites**: clientRole=owner; sidebar Installations (`/customer/installations`), shown only for owners (Shell sidebar variant Active=installations). Units & locations' Request installation opens the page with `propertyId` and optionally `spaceId` (IR929): the new-request dialog opens at that property and space; an ID that is not one of the customer's active properties or spaces is ignored. `unitIds` (comma-separated, IR931) opens it for existing aircons with those units chosen; a unit that is not an installed, active unit of that property is dropped.
 
 | Field | Type / required | Default / constraints | Purpose |
 |---|---|---|---|
 | propertyId | ID/required | A property of the customer, not archived | Where |
 | spaceId | ID/optional | A space of that property | Where in the property |
 | quantity | integer/required | 1–10 | Units to install |
-| modelId | ID/optional | An active model of the register; empty = not decided | Model |
+| modelId | ID/optional | An active model of the register; empty = not decided; none with unitIds | Model |
+| unitIds | ID[]/optional | IR931: 1–10 distinct installed, active units of the property (in the space when given), from `units.list`; then quantity = their count, no model, withIot true; empty = new aircons | Existing aircons for an IoT device (DEC-113) |
 | withIot | boolean | false; “Install an IoT device with each unit” | IoT choice, shown to HQ and the technician |
 | preferredSlots | Slot[3]/required | 3 distinct future slots, each starting ≥ 1 day ahead (IR113) | Visit time |
 | contactWindow | string/optional | As jobs.create | Contact |
@@ -724,11 +725,11 @@ Scope: FR-C20 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 **Steps**
 
 1. `installationRequests.list` (own customer) shows number, property, units, IoT, status, the first preferred time and the linked jobs.
-2. + New request opens a centered dialog; the property list comes from `properties.list`, the spaces from `spaces.list`, the models from `capabilities.list`. `installationRequests.create` answers the request with its number; an idempotency key is sent (D04).
+2. + New request opens a centered dialog; the property list comes from `properties.list`, the spaces from `spaces.list`, the models from `capabilities.list`. What to install chooses New air conditioners (number, model, IoT choice) or An IoT device on existing air conditioners (IR931: a checkbox per installed aircon of the property, or of the space when one is chosen, from `units.list`, at most 10; a change of the place keeps only the chosen ones still there; none chosen is refused before sending). `installationRequests.create` answers the request with its number; an idempotency key is sent (D04).
 3. Submitted: Cancel (`installationRequests.cancel`, expectedVersion). Approved: each job id opens `/customer/maintenance?jobId=` where the owner accepts or declines the time HQ offers (FR-C09). Declined: the reason is shown.
 4. No notification is sent in DEC-107: HQ finds the submitted requests in Jobs › Installation requests, the owner sees the state in the list.
 
-**Boundary cases and failures**: another customer's property or space → NOT_FOUND; an archived property → VALIDATION (`propertyId`); fewer than 3 slots, a duplicate, a past slot or one less than 1 day ahead → VALIDATION (`preferredSlots`); quantity outside 1–10 → VALIDATION (`quantity`); cancelling a request that is not submitted → CONFLICT; a member session → FORBIDDEN.
+**Boundary cases and failures**: another customer's property or space → NOT_FOUND; an archived property → VALIDATION (`propertyId`); fewer than 3 slots, a duplicate, a past slot or one less than 1 day ahead → VALIDATION (`preferredSlots`); quantity outside 1–10 → VALIDATION (`quantity`); named units that are not installed, active units of the place → VALIDATION (`unitIds`), a quantity other than their count, a model or no IoT device with them → VALIDATION (`quantity` / `modelId` / `withIot`), a unit another submitted request names → CONFLICT `error.unitRequested`; cancelling a request that is not submitted → CONFLICT; a member session → FORBIDDEN.
 
 **Verification**: Check the traceability entries under AT-C20 (N/E/B).
 

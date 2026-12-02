@@ -523,6 +523,7 @@
   "propertyId",
   "quantity",
   "spaceId",
+  "unitIds",
   "withIot"
  ],
  "installationRequests.decline": [

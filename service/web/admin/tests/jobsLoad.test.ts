@@ -256,7 +256,7 @@ describe("the SLA and Installation requests tabs", () => {
   it("lists the submitted requests by default, every one for all, and what HQ may do with them", async () => {
     const request = {
       id: "ir-1", tenantId: "t", version: 1, createdAt: "2026-09-14T01:00:00Z", updatedAt: "2026-09-14T01:00:00Z", customerOrgId: "org-a", propertyId: "p-1", spaceId: null, quantity: 2, modelId: "m-1", withIot: false,
-      preferredSlots: [later], contactWindow: null, note: null, status: "submitted", declineReason: null, decidedAt: null, jobIds: [],
+      preferredSlots: [later], contactWindow: null, note: null, status: "submitted", declineReason: null, decidedAt: null, jobIds: [], unitIds: [],
     };
     core({ requests: [request, { ...request, id: "ir-2", customerOrgId: "org-unknown" }] });
     const live = await loadInstallations({});
@@ -268,5 +268,21 @@ describe("the SLA and Installation requests tabs", () => {
     expect([all.status, all.canApprove]).toStrictEqual(["all", false]);
     const declined = await loadInstallations({ status: "declined" });
     expect(declined.status).toBe("declined");
+  });
+
+  it("offers a request for existing aircons only the named units without a job yet (DEC-113)", async () => {
+    const request = {
+      id: "ir-3", tenantId: "t", version: 1, createdAt: "2026-09-14T01:00:00Z", updatedAt: "2026-09-14T01:00:00Z", customerOrgId: "org-a", propertyId: "p-1", spaceId: null, quantity: 2, modelId: null, withIot: true,
+      preferredSlots: [later], contactWindow: null, note: null, status: "approved", declineReason: null, decidedAt: null, jobIds: ["job-1"], unitIds: ["u-1", "u-2"],
+    };
+    core({ requests: [request, { ...request, id: "ir-4", status: "submitted", jobIds: [] }, { ...request, id: "ir-5", unitIds: [], quantity: 1 }] });
+    const live = await loadInstallations({ status: "all" });
+    // job-1 (jobs.get) is on u-1, so only Annex AC is left; a request without jobs reads no job
+    expect(live.rows.map((r) => [r.id, r.model, r.pendingUnits])).toStrictEqual([
+      ["ir-3", "Existing: Lobby AC, Annex AC", [{ id: "u-2", name: "Annex AC" }]],
+      ["ir-4", "Existing: Lobby AC, Annex AC", [{ id: "u-1", name: "Lobby AC" }, { id: "u-2", name: "Annex AC" }]],
+      ["ir-5", "Not decided", []],
+    ]);
+    expect(dal.coreOp.mock.calls.filter(([op]) => op === "jobs.get")).toStrictEqual([["jobs.get", { jobId: "job-1" }]]);
   });
 });
