@@ -54,6 +54,33 @@ func scanFactor(r pgx.Row) (Factor, error) {
 	return factor, apperr.Wrap(err, "scan (scanFactor)")
 }
 
+// lockVersions locks every version row of a factor or a baseline FOR UPDATE before a new version is saved (IR765)
+// or the record is deleted (IR766):
+// factors.delete / baselines.delete lock the current version and remove them all, so a save at the same moment waits
+// for the delete and then finds no row (NOT_FOUND) instead of inserting a version that survives the delete; a save
+// after another save reads the new current version afresh and compares its expected version with it.
+func lockVersions(ctx context.Context, call *ops.Call, table string, id uuid.UUID) error {
+	rows, err := call.Tx.Query(
+		ctx,
+		"SELECT version FROM "+table+" WHERE id = $1 ORDER BY version FOR UPDATE",
+		id,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "select "+table)
+	}
+
+	versions, err := pgx.CollectRows(rows, pgx.RowTo[int])
+	if err != nil {
+		return apperr.Wrap(err, "select "+table)
+	}
+
+	if len(versions) == 0 {
+		return apperr.E(apperr.NotFound, apperr.KeyNotFound)
+	}
+
+	return nil
+}
+
 // LoadFactor returns a factor version (current when version is nil).
 func LoadFactor(
 	ctx context.Context,
@@ -228,6 +255,10 @@ type FactorInput struct {
 	IsDemo       bool       `json:"isDemo"`
 }
 
+// minFactor is the smallest factor the column can hold: kg_co2e_per_kwh is numeric(10,6) and positive, so a value
+// that rounds to zero at the sixth decimal (below half of 0.000001) would fail the database's check (IR660).
+const minFactor = 5e-7
+
 // Validate implements ops.Validator (DD-A14, IR147 item 1).
 func (in *FactorInput) Validate() map[string]string {
 	fieldErrs := map[string]string{}
@@ -241,7 +272,7 @@ func (in *FactorInput) Validate() map[string]string {
 		fieldErrs["year"] = apperr.KeyRange
 	}
 
-	if math.IsNaN(in.KgCO2ePerKWh) || in.KgCO2ePerKWh <= 0 || in.KgCO2ePerKWh > 10 {
+	if math.IsNaN(in.KgCO2ePerKWh) || in.KgCO2ePerKWh < minFactor || in.KgCO2ePerKWh > 10 {
 		fieldErrs["kgCO2ePerKWh"] = apperr.KeyRange
 	}
 
@@ -285,6 +316,11 @@ func saveFactor(ctx context.Context, call *ops.Call, input *FactorInput) (Factor
 	factorID, version := uuid.New(), 1
 
 	if input.ID != nil {
+		lockErr := lockVersions(ctx, call, "energy.emission_factors", *input.ID)
+		if lockErr != nil {
+			return Factor{}, lockErr
+		}
+
 		cur, err := LoadFactor(ctx, call, *input.ID, nil)
 		if err != nil {
 			return cur, err

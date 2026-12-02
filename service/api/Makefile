@@ -23,31 +23,38 @@ test-unit:
 # a fresh test database runs each suite in about a minute; one that kept every earlier run's rows took 12–20 minutes
 TEST_TIMEOUT ?= 30m
 
-# DB integration tests of the HTTP API (test/integration, black box through internal/server) on a fresh ac_test
-test-integration: testdb
-	$(GO) test -count=1 -timeout $(TEST_TIMEOUT) ./test/...
+# the integration suite runs in SHARDS processes at once, each on a fresh database of its own (scripts/test-shards.sh:
+# ac_test_s1 ... for one server, ac_test_cluster_s1 ... for the split services)
+SHARDS ?= 3
+shards = SHARDS=$(SHARDS) TIMEOUT=$(TEST_TIMEOUT) sh scripts/test-shards.sh
+
+# DB integration tests of the HTTP API (test/integration, black box through internal/server)
+test-integration:
+	$(shards)
 
 # the integration suite against the split services: one server per domain on its own database role behind the
-# gateway (IR194); any cross-domain table access fails. Its own fresh database ac_test_cluster, so it can run beside
-# make test (make test-all).
-test-cluster: testdb-cluster test-cluster-run
+# gateway (IR194); any cross-domain table access fails. Its own fresh databases (ac_test_cluster_s1 ...), so it can run
+# beside make test (make test-all).
+test-cluster: test-cluster-run
 
 # everything on a fresh ac_test (AC_TEST_DATABASE_URL / AC_TEST_OWNER_DATABASE_URL override it for the package tests)
 test: testdb test-run
 
+# the packages on ac_test, then the integration suite in its shards
 test-run:
 	$(GO) vet ./...
-	$(GO) test -count=1 -timeout $(TEST_TIMEOUT) ./...
+	$(GO) test -count=1 -timeout $(TEST_TIMEOUT) $$($(GO) list ./... | grep -v /test/)
+	RESET=$(RESET) $(shards)
 
 test-cluster-run:
-	AC_TEST_DB=ac_test_cluster AC_TEST_CLUSTER=1 $(GO) test -count=1 -timeout $(TEST_TIMEOUT) ./test/...
+	RESET=$(RESET) CLUSTER=1 $(shards)
 
 # both suites at once, each on its own database (about the time of the slower one). The databases are rebuilt one
 # after the other first: their migrations update the cluster-wide login roles. The full logs stay in .test-all/.
-test-all: testdb testdb-cluster
-	@mkdir -p .test-all; \
-	$(MAKE) test-run > .test-all/test.log 2>&1 & a=$$!; \
-	$(MAKE) test-cluster-run > .test-all/test-cluster.log 2>&1 & b=$$!; \
+test-all: testdb
+	@RESET=only $(shards) && RESET=only CLUSTER=1 $(shards) && mkdir -p .test-all; \
+	$(MAKE) test-run RESET=0 > .test-all/test.log 2>&1 & a=$$!; \
+	$(MAKE) test-cluster-run RESET=0 > .test-all/test-cluster.log 2>&1 & b=$$!; \
 	wait $$a; ra=$$?; wait $$b; rb=$$?; \
 	grep -E '^(FAIL|--- FAIL|panic)' .test-all/test.log; echo "make test: exit $$ra"; \
 	grep -E '^(FAIL|--- FAIL|panic)' .test-all/test-cluster.log; echo "make test-cluster: exit $$rb"; \
@@ -63,9 +70,10 @@ swagger:
 	$(GO) tool swag init -g cmd/gateway/main.go -d . --parseInternal --overridesFile .swaggo -o internal/gateway/swagger --outputTypes json
 	mkdir -p ../../docs/02-design/api && cp internal/gateway/swagger/swagger.json ../../docs/02-design/api/swagger.json
 
-# migrations copies the design schema into the first migration (until the first release freezes it)
+# migrations: 000001 is frozen (IR785); a schema change is a new internal/migrations/NNNNNN_name.up.sql with ALTERs,
+# and the same change in docs/02-design/db/schema.sql (TestMigrationsMatchSchema checks they agree)
 migrations:
-	cp ../../docs/02-design/db/schema.sql internal/migrations/000001_init.up.sql
+	@echo "000001_init.up.sql is frozen: add internal/migrations/NNNNNN_name.up.sql with the ALTERs, and the same change to docs/02-design/db/schema.sql"
 
 # resetdb rebuilds the development database "ac"; testdb / testdb-cluster rebuild the test databases (the suites
 # leave their rows behind, so every suite run starts from a fresh one)
@@ -83,11 +91,15 @@ testdb-exists:
 
 test-fresh: test
 
-# coverage of internal/... from every test package (unit + integration), merged into coverage.out
-cover: testdb-exists
+# coverage of internal/... from every test package (unit + integration), merged into coverage.out. The packages run on a
+# fresh ac_test; the integration suite runs on a fresh database of its own (ac_test_s1, as its first shard does), because
+# it expects the seed only and the package tests leave their rows behind (on one database it fails with 404s).
+cover: testdb
 	rm -rf .cover && mkdir -p .cover
-	for p in $$($(GO) list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./...); do \
+	for p in $$($(GO) list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./... | grep -v /test/integration); do \
 		$(GO) test -count=1 -coverpkg=./internal/... -coverprofile=.cover/$$(echo $$p | tr / _).out $$p >.cover/last.log 2>&1 || { cat .cover/last.log; exit 1; }; done
+	DB=ac_test_s1 sh scripts/resetdb.sh >.cover/last.log 2>&1 || { cat .cover/last.log; exit 1; }
+	AC_TEST_DB=ac_test_s1 $(GO) test -count=1 -timeout $(TEST_TIMEOUT) -coverpkg=./internal/... -coverprofile=.cover/integration.out ./test/integration >.cover/last.log 2>&1 || { cat .cover/last.log; exit 1; }
 	python3 scripts/covermerge.py coverage.out .cover/*.out
 
 # vuln checks the modules against the Go vulnerability database (govulncheck reports only what the code reaches;

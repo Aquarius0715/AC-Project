@@ -18,6 +18,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/platform/authz"
 	"github.com/pradita/ac-project/service/api/internal/platform/events"
 	"github.com/pradita/ac-project/service/api/internal/platform/paging"
+	"github.com/pradita/ac-project/service/api/internal/platform/unitscope"
 )
 
 // Target is what Control needs to know about a unit.
@@ -85,7 +86,7 @@ type Command struct {
 	ExpiresAt         time.Time       `json:"expiresAt"`
 	FailureCode       *string         `json:"failureCode"`
 	CorrelationID     string          `json:"correlationId"`
-	Source            string          `json:"source"` // ui | voice | automation | restriction | diagnostic | group (IR216)
+	Source            string          `json:"source"` // ui | automation | restriction | diagnostic | group (IR216)
 }
 
 const commandCols = `id, tenant_id, version, created_at, updated_at, unit_id, actor_membership_id, action, ` +
@@ -167,9 +168,7 @@ type CreateInput struct {
 	JobID               *uuid.UUID      `json:"jobId,omitempty"`
 	Reason              *string         `json:"reason,omitempty"`
 	ExpectedUnitVersion int             `json:"expectedUnitVersion"`
-	// the channel the user chose; ui when omitted (IR306)
-	Source string `enums:"ui,voice" json:"source,omitempty"`
-	action UnitAction
+	action              UnitAction
 }
 
 // Validate implements ops.Validator.
@@ -187,12 +186,6 @@ func (in *CreateInput) Validate() map[string]string {
 	in.action = a
 	if in.ExpectedUnitVersion < 1 {
 		fieldErrs["expectedUnitVersion"] = apperr.KeyRequired
-	}
-
-	if in.Source == "" {
-		in.Source = "ui"
-	} else if in.Source != "ui" && in.Source != sourceVoice {
-		fieldErrs[keySource] = apperr.KeyInvalid
 	}
 
 	if in.Reason != nil {
@@ -220,14 +213,14 @@ func inScope(p *ops.Principal, unit, property, org uuid.UUID) bool {
 //	@ID				commands.create
 //	@Description	Authorization: client:control.execute | technician:control.diagnose:job-required | \
 //	@Description	admin:control.execute
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR46 restriction action table; IR47 derived connection/powerSignal OFFLINE; IR74 client omits \
-//	@Description	reason; IR94 technician write table (assignment and work window, jobId required when typed); IR109 \
-//	@Description	group control sends one command per selected unit (owner only); IR306 source ui (default) or voice, \
-//	@Description	voice only from a client (the assistant of the Client app)
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR46 restriction action table; IR47 \
+//	@Description	derived connection/powerSignal OFFLINE; IR74 client omits reason; IR94 technician write table \
+//	@Description	(assignment and work window, jobId required when typed); IR109 group control sends one command per \
+//	@Description	selected unit (owner only); a command asked for here is always source ui (the voice channel was \
+//	@Description	withdrawn, IR648)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
-//	@Description	Design: DD-C03, DD-T10, DD-A11 through automations.fire, DD-C04, DD-C05, DD-A02, DD-C14 · Input \
-//	@Description	versions: expectedUnitVersion=UnitDetail.version
+//	@Description	Design: DD-C03, DD-T10, DD-A11 through automations.fire, DD-C04, DD-C05, DD-C14 · Input versions: \
+//	@Description	expectedUnitVersion=UnitDetail.version
 //	@Tags			commands
 //	@Accept			json
 //	@Produce		json
@@ -286,7 +279,7 @@ func (m Commands) create(ctx context.Context, call *ops.Call, input *CreateInput
 			`INSERT INTO control.commands (tenant_id, unit_id, device_id, actor_membership_id, source, action, job_id, reason,
 				status, delivery,
 		requested_at, sent_at, expires_at, correlation_id, created_at, updated_at)
-		VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $10, $4, $5, $6, 'requested', 'not_sent', $7, NULL, $8,
+		VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, 'ui', $4, $5, $6, 'requested', 'not_sent', $7, NULL, $8,
 		$9, $7, $7) RETURNING `+commandCols,
 			input.UnitID,
 			dev,
@@ -297,7 +290,6 @@ func (m Commands) create(ctx context.Context, call *ops.Call, input *CreateInput
 			call.Now,
 			call.Now.Add(CommandTTL),
 			call.CorrelationID,
-			input.Source,
 		),
 	)
 	if err != nil {
@@ -332,8 +324,8 @@ func (m Commands) create(ctx context.Context, call *ops.Call, input *CreateInput
 }
 
 // checkRequester checks who asks for a command: a client, for a unit of its own organization and without a reason; a
-// technician, never by voice, on a job of theirs that covers the unit and with a reason; HQ, never by voice (the
-// assistant is offered only in the Client app, IR115) and with a reason. A unit out of reach is NOT_FOUND.
+// technician on a job of theirs that covers the unit and with a reason; HQ with a reason. A unit out of reach is
+// NOT_FOUND.
 func (m Commands) checkRequester(
 	ctx context.Context,
 	call *ops.Call,
@@ -353,10 +345,6 @@ func (m Commands) checkRequester(
 			return apperr.Fields(map[string]string{keyReason: apperr.KeyNotAllowed})
 		}
 	case authz.RoleTechnician:
-		if input.Source == sourceVoice {
-			return apperr.Fields(map[string]string{keySource: apperr.KeyNotAllowed})
-		}
-
 		if !found {
 			return notFound
 		}
@@ -376,10 +364,6 @@ func (m Commands) checkRequester(
 	default:
 		if !found {
 			return notFound
-		}
-
-		if input.Source == sourceVoice { // the assistant is offered only in the Client app (IR115)
-			return apperr.Fields(map[string]string{keySource: apperr.KeyNotAllowed})
 		}
 
 		if input.Reason == nil {
@@ -457,7 +441,7 @@ func (in *GetInput) Validate() map[string]string {
 //	@Description	admin:restriction.override | admin:automation.policy.read
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-A09, DD-A12, DD-C03, DD-C12, DD-T10, DD-A02, DD-A16, DD-C14
+//	@Description	Design: DD-A09, DD-A12, DD-C03, DD-C12, DD-A16, DD-C14
 //	@Tags			commands
 //	@Accept			json
 //	@Produce		json
@@ -486,21 +470,57 @@ func (m Commands) get(ctx context.Context, call *ops.Call, in *GetInput) (Comman
 	}
 
 	if call.Principal.Role == authz.RoleClient || call.Principal.Role == authz.RoleTechnician {
-		target, found, err := m.Units.Target(ctx, call, command.UnitID)
+		readable, err := m.readsUnit(ctx, call, command.UnitID)
 		if err != nil {
-			return command, apperr.Wrap(err, "control.Units.Target")
+			return command, err
 		}
 
-		ok := found &&
-			((call.Principal.Role == authz.RoleClient && target.OrgID == call.Principal.OrgID) ||
-				(call.Principal.Role == authz.RoleTechnician &&
-					inScope(call.Principal, command.UnitID, target.PropertyID, target.OrgID)))
-		if !ok {
+		if !readable {
 			return Command{}, apperr.E(apperr.NotFound, apperr.KeyNotFound)
 		}
 	}
 
+	hideForeignReason(call, &command)
+
 	return command, nil
+}
+
+// readsUnit reports whether a client or a technician may read the commands of the unit: a client those of its
+// organization's units, a technician those of its scoped units — an external one only inside an assignment's work
+// window (IR774).
+func (m Commands) readsUnit(ctx context.Context, call *ops.Call, unit uuid.UUID) (bool, error) {
+	target, found, err := m.Units.Target(ctx, call, unit)
+	if err != nil {
+		return false, apperr.Wrap(err, "control.Units.Target")
+	}
+
+	if !found {
+		return false, nil
+	}
+
+	if call.Principal.Role == authz.RoleClient {
+		return target.OrgID == call.Principal.OrgID, nil
+	}
+
+	if !inScope(call.Principal, unit, target.PropertyID, target.OrgID) {
+		return false, nil
+	}
+
+	readable, err := unitscope.EquipmentReadable(ctx, call, []uuid.UUID{unit})
+	if err != nil {
+		return false, apperr.Wrap(err, "unitscope.EquipmentReadable")
+	}
+
+	return len(readable) == 1, nil
+}
+
+// hideForeignReason withholds from a client the reason of a command that someone else sent: a technician's or HQ's
+// reason is not the customer's (IR216). commands.list and commands.get both apply it.
+func hideForeignReason(call *ops.Call, command *Command) {
+	if call.Principal.Role == authz.RoleClient &&
+		command.ActorMembershipID != call.Principal.MembershipID {
+		command.Reason = nil
+	}
 }
 
 // ListInput is commands.list input (IR216).
@@ -526,8 +546,8 @@ func (in *ListInput) Validate() map[string]string {
 //
 //	@Summary		commands.list (read)
 //	@ID				commands.list
-//	@Description	Authorization: client:self | technician:control.diagnose:assigned-valid-job | admin:control.execute \
-//	@Description	| admin:job.read
+//	@Description	Authorization: client:self | technician:control.diagnose:assigned-history | admin:control.execute | \
+//	@Description	admin:job.read
 //	@Description	Validation: D01; SR08/SR09; IR216 the unit's history newest first; a client sees others' reasons \
 //	@Description	withheld; a technician sees one job it holds or held an Assignment of (jobId required)
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
@@ -623,10 +643,7 @@ func (m Commands) list(
 			return paging.Page[Command]{}, err
 		}
 
-		if call.Principal.Role == authz.RoleClient &&
-			command.ActorMembershipID != call.Principal.MembershipID {
-			command.Reason = nil // another actor's reason (a technician's or HQ's) is not the customer's
-		}
+		hideForeignReason(call, &command)
 
 		items = append(items, command)
 	}
@@ -684,7 +701,7 @@ func (m Commands) checkReader(ctx context.Context, call *ops.Call, input *ListIn
 	return nil
 }
 
-// AuditResult appends the final result of a command that a person asked for (commands.create: source ui or voice) under
+// AuditResult appends the final result of a command that a person asked for (commands.create: source ui) under
 // the request's correlation ID, after its pending entry: success when the device acknowledged it, failed when the
 // device refused it or its window passed, the failure code as the reason (IR90, IR604). actor is the system part that
 // saw it. Commands of a restriction, a diagnosis or an automation are recorded under their own operations.
@@ -707,7 +724,7 @@ func AuditResult(
 		return apperr.Wrap(err, "select control.commands")
 	}
 
-	if (source != "ui" && source != sourceVoice) || corr == nil || *corr == "" {
+	if source != sourceUI || corr == nil || *corr == "" {
 		return nil
 	}
 
@@ -785,6 +802,10 @@ func ExpireCommands(ctx context.Context, txn pgx.Tx, now time.Time) (int, error)
 
 // Acknowledge applies a device acknowledgement (IoT bridge / device simulator): before expiresAt the command becomes
 // acknowledged; later acknowledgements are only recorded (D04 timing). It returns whether the command was acknowledged.
+//
+// A requested command counts as sent: the answer shows it reached the device, and it can overtake the report that it
+// was sent, which then finds nothing to change. Taken for a late answer, it would leave the command sent with nothing
+// more to come, and the unit busy until it expired.
 func Acknowledge(
 	ctx context.Context,
 	txn pgx.Tx,
@@ -793,8 +814,9 @@ func Acknowledge(
 ) (bool, error) {
 	tag, err := txn.Exec(
 		ctx,
-		`UPDATE control.commands SET status = 'acknowledged', acknowledged_at = $2, version = version + 1, updated_at = $2
-		WHERE id = $1 AND status = 'sent' AND $2 < expires_at`,
+		`UPDATE control.commands SET status = 'acknowledged', acknowledged_at = $2, delivery = 'sent',
+		sent_at = COALESCE(sent_at, $2), version = version + 1, updated_at = $2
+		WHERE id = $1 AND status IN ('requested','sent') AND $2 < expires_at`,
 		command,
 		receivedAt,
 	)

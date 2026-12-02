@@ -1,5 +1,5 @@
 -- AC Project production database schema (PROPOSED, DOC 0.28.0, IR118)
--- Target: Amazon Aurora PostgreSQL 18 (ap-southeast-5; IR441). Design: docs/02-design/database-design.md
+-- Target: Amazon Aurora PostgreSQL 19 (ap-southeast-5; IR441, IR886). Design: docs/02-design/database-design.md
 -- Conventions
 --   * One schema per Core API module; a module only touches its own schema (database-design.md §2).
 --   * Every business table carries tenant_id and is protected by row-level security (RLS) on
@@ -59,6 +59,7 @@ CREATE TABLE platform.outbox (
 );
 CREATE INDEX outbox_unpublished ON platform.outbox (occurred_at) WHERE published_at IS NULL;
 CREATE INDEX outbox_type_seq ON platform.outbox (event_type, seq);  -- consumers poll their event types in order
+CREATE INDEX outbox_tenant_seq ON platform.outbox (tenant_id, seq);  -- a tenant's position (Meta.eventCursor, IR699)
 
 -- Generic change capture (IR188): AFTER row triggers publish RowChanged:<schema>.<table> {op, row} with the columns
 -- named in the trigger arguments. Consuming services keep reference copies (<schema>.ref_<table>) of exactly those
@@ -151,7 +152,7 @@ CREATE TABLE platform.demo_clock (             -- demo environment only (DEMO_OP
 -- ---------------------------------------------------------------------------------------------
 -- identity
 -- ---------------------------------------------------------------------------------------------
-CREATE TABLE identity.permissions (           -- reference data: the 38 Permission values (IR107)
+CREATE TABLE identity.permissions (           -- reference data: the 39 Permission values (IR107, IR690)
   code        text PRIMARY KEY,
   resource    text NOT NULL,
   kind        text NOT NULL CHECK (kind IN ('read','write','action'))
@@ -166,6 +167,7 @@ CREATE TABLE identity.users (
   status        text NOT NULL DEFAULT 'active' CHECK (status IN ('invited','active','disabled','anonymised')),
   last_sign_in_at timestamptz,             -- business time of the latest sign-in (IR268)
   sign_in_auth_time timestamptz,           -- the identity provider's auth_time of that sign-in (IR268)
+  sign_in_host  text,                      -- the host name of the issuer of that sign-in; e-mails link there (IR721)
   sign_in_membership_id uuid,              -- the membership the sign-in account's claims name; null = not provisioned (IR462)
   created_at    timestamptz NOT NULL DEFAULT platform.app_now(),
   updated_at    timestamptz NOT NULL DEFAULT platform.app_now(),
@@ -243,11 +245,12 @@ CREATE INDEX qualification_grants_membership ON identity.qualification_grants (m
 
 CREATE TABLE identity.preferences (
   user_id               uuid PRIMARY KEY REFERENCES identity.users(id),
-  locale                text NOT NULL DEFAULT 'en' CHECK (locale IN ('en','ms')),
+  locale                text NOT NULL DEFAULT 'en' CHECK (locale IN ('en','ms','ja','id')),
   timezone              text NOT NULL DEFAULT 'Asia/Kuala_Lumpur',
   currency              char(3) NOT NULL DEFAULT 'MYR' CHECK (currency = 'MYR'),
   monthly_report_email  boolean NOT NULL DEFAULT false,
   channels              text[] NOT NULL DEFAULT '{inApp}',
+  pinned_unit_ids       uuid[] NOT NULL DEFAULT '{}' CHECK (cardinality(pinned_unit_ids) <= 8), -- IR819: ACs pinned to the Overview
   version               int NOT NULL DEFAULT 1,
   updated_at            timestamptz NOT NULL DEFAULT platform.app_now()
 );
@@ -338,10 +341,14 @@ CREATE TABLE assets.properties (
   name                text NOT NULL CHECK (length(name) BETWEEN 1 AND 120),
   address             text,
   access_instructions text,
+  latitude            double precision CHECK (latitude BETWEEN -90 AND 90),     -- DEC-109: HQ's map pin (WGS 84)
+  longitude           double precision CHECK (longitude BETWEEN -180 AND 180),
+  geofence_radius_m   int CHECK (geofence_radius_m BETWEEN 50 AND 2000),        -- away/home radius; NULL = 150 m
   archived            boolean NOT NULL DEFAULT false,
   version             int NOT NULL DEFAULT 1,
   created_at          timestamptz NOT NULL DEFAULT platform.app_now(),
   updated_at          timestamptz NOT NULL DEFAULT platform.app_now(),
+  CONSTRAINT properties_location_pair CHECK ((latitude IS NULL) = (longitude IS NULL)),
   UNIQUE (tenant_id, id)
 );
 CREATE INDEX properties_customer ON assets.properties (tenant_id, customer_org_id) WHERE NOT archived;
@@ -374,11 +381,14 @@ CREATE TABLE assets.units (                      -- ACUnit
   display_name        text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 120),
   model_id            uuid NOT NULL,             -- devices.capabilities.id (other module: no FK)
   type                text NOT NULL DEFAULT 'split' CHECK (type = 'split'),
+  install_state       text NOT NULL DEFAULT 'installed' CHECK (install_state IN ('planned','installed')),  -- DEC-106: planned until an installation report is accepted
   installed_at        timestamptz,
   service_scope       text[] NOT NULL DEFAULT '{indoor,outdoor,electrical}',
   warranty_ends_at    timestamptz,
   archived            boolean NOT NULL DEFAULT false,
   capability_version  int NOT NULL,
+  iot_model_id        uuid,                      -- planned IoT model (devices.iot_models.id, optional; DEC-105)
+  iot_model_version   int,
   -- Repository-derived read model (written by Devices / Control events, IR47)
   connection          text NOT NULL DEFAULT 'unknown' CHECK (connection IN ('online','offline','unknown','connecting','error')),
   observed_state      jsonb NOT NULL DEFAULT '{"power":null,"celsius":null,"mode":null,"fanLevel":null,"observedAt":null}',
@@ -498,15 +508,33 @@ CREATE TABLE devices.capabilities (              -- model register (FR-A04); one
 CREATE UNIQUE INDEX capabilities_current ON devices.capabilities (id) WHERE is_current;
 CREATE UNIQUE INDEX capabilities_model ON devices.capabilities (tenant_id, lower(manufacturer), lower(model)) WHERE is_current;
 
+CREATE TABLE devices.iot_models (                -- IoT model register (DEC-105); one row per version; sensors and firmware candidates live here
+  id                  uuid NOT NULL,
+  version             int NOT NULL,
+  tenant_id           uuid NOT NULL,
+  manufacturer        text NOT NULL,
+  model               text NOT NULL,
+  sensors             jsonb NOT NULL DEFAULT '[]',
+  firmware_candidates text[] NOT NULL DEFAULT '{}',
+  is_current          boolean NOT NULL DEFAULT true,
+  created_at          timestamptz NOT NULL DEFAULT platform.app_now(),
+  PRIMARY KEY (id, version)
+);
+CREATE UNIQUE INDEX iot_models_current ON devices.iot_models (id) WHERE is_current;
+CREATE UNIQUE INDEX iot_models_model ON devices.iot_models (tenant_id, lower(manufacturer), lower(model)) WHERE is_current;
+
 CREATE TABLE devices.devices (
   id                        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id                 uuid NOT NULL,
   serial                    text NOT NULL,
   iot_thing_name            text UNIQUE,         -- AWS IoT Core thing
+  iot_model_id              uuid,                -- devices.iot_models: the model it was registered with (DEC-105)
+  iot_model_version         int,
+  mqtt_node                 text CHECK (mqtt_node ~ '^[A-Za-z0-9_-]{1,64}$'),   -- node_id of the ESP32 node: the <node> of smarthome/ac/<node>/... (IR635)
   certificate_arn           text,
   binding_id                uuid,
   unit_id                   uuid,                -- current binding (denormalised)
-  target_unit_id            uuid NOT NULL,
+  target_unit_id            uuid,
   created_by_membership_id  uuid NOT NULL,
   connection                text NOT NULL DEFAULT 'unknown' CHECK (connection IN ('online','offline','unknown','connecting','error')),
   last_seen_at              timestamptz,
@@ -519,6 +547,7 @@ CREATE TABLE devices.devices (
   UNIQUE (tenant_id, id)
 );
 CREATE UNIQUE INDEX devices_serial ON devices.devices (tenant_id, upper(btrim(serial)));   -- duplicate serial CONFLICT (AT-T11-E)
+CREATE UNIQUE INDEX devices_mqtt_node ON devices.devices (tenant_id, mqtt_node) WHERE mqtt_node IS NOT NULL;   -- one device per node
 CREATE INDEX devices_unit ON devices.devices (tenant_id, unit_id);
 
 CREATE TABLE devices.sensors (
@@ -662,7 +691,7 @@ CREATE TABLE control.commands (
   unit_id             uuid NOT NULL,
   device_id           uuid,
   actor_membership_id uuid NOT NULL,             -- system-restriction / automation memberships for system paths
-  source              text NOT NULL CHECK (source IN ('ui','voice','automation','restriction','diagnostic','group')),
+  source              text NOT NULL CHECK (source IN ('ui','automation','restriction','diagnostic','group')),
   action              jsonb NOT NULL,            -- UnitAction | RestrictionAction
   diagnostic_run_id   uuid,
   job_id              uuid,
@@ -686,6 +715,27 @@ CREATE TABLE control.commands (
 CREATE INDEX commands_unit ON control.commands (tenant_id, unit_id, requested_at DESC);
 CREATE UNIQUE INDEX commands_one_pending_per_unit ON control.commands (unit_id) WHERE status IN ('requested','sent') AND source <> 'restriction';
 CREATE INDEX commands_open_expiry ON control.commands (expires_at) WHERE status IN ('requested','sent');
+
+-- Independently measured AC power. Command acknowledgements and IR transmitter settings must never populate this table.
+CREATE TABLE control.power_observations (
+  tenant_id   uuid NOT NULL,
+  binding_id  uuid NOT NULL,
+  observed_at timestamptz NOT NULL,
+  received_at timestamptz NOT NULL CHECK (received_at >= observed_at),
+  power       boolean,                           -- NULL when the physical state could not be established
+  PRIMARY KEY (tenant_id, binding_id, observed_at)
+);
+
+-- Opt-in power ranges verified for one sensor on one binding. There are no default ranges.
+CREATE TABLE control.start_power_bands (
+  tenant_id       uuid NOT NULL,
+  binding_id      uuid NOT NULL,
+  sensor_id       uuid NOT NULL,
+  verified_from   timestamptz NOT NULL,
+  standby_max_kw  double precision NOT NULL CHECK (standby_max_kw >= 0),
+  running_min_kw  double precision NOT NULL CHECK (running_min_kw > standby_max_kw AND running_min_kw < 'Infinity'),
+  PRIMARY KEY (tenant_id, binding_id)
+);
 
 CREATE TABLE control.diagnostic_runs (           -- FR-T10
   id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -796,6 +846,17 @@ CREATE TABLE control.schedule_watermarks (       -- schedule automations evaluat
   evaluated_until timestamptz NOT NULL
 );
 
+CREATE TABLE control.presence_states (          -- DEC-109/IR826: a member's device inside a property's away/home radius; no position is kept
+  tenant_id     uuid NOT NULL,
+  membership_id uuid NOT NULL,                   -- the reporting client member (identity; consent location_automation)
+  property_id   uuid NOT NULL,                   -- assets.properties with a pin (read through Assets, no cross-schema FK)
+  inside        boolean NOT NULL,
+  changed_at    timestamptz NOT NULL,            -- when inside last changed
+  reported_at   timestamptz NOT NULL,            -- the last report that kept or changed it
+  PRIMARY KEY (tenant_id, membership_id, property_id)
+);
+CREATE INDEX presence_states_property ON control.presence_states (tenant_id, property_id) WHERE inside;
+
 -- ---------------------------------------------------------------------------------------------
 -- monitoring
 -- ---------------------------------------------------------------------------------------------
@@ -849,7 +910,7 @@ CREATE TABLE monitoring.alerts (
   customer_org_id     uuid NOT NULL,
   policy_id           uuid,
   rule_key            text,
-  type                text NOT NULL CHECK (type IN ('sensor','quality','maintenance','tamper','reconciliation_required')),
+  type                text NOT NULL CHECK (type IN ('sensor','quality','maintenance','tamper','reconciliation_required','restriction_bypass')),  -- restriction_bypass: DEC-110, IR844
   severity            text NOT NULL CHECK (severity IN ('critical','warning','normal')),
   status              text NOT NULL CHECK (status IN ('open','acknowledged','resolved')),
   cause_code          text NOT NULL CHECK (cause_code IN ('window_open','insulation_loss','unknown')),
@@ -861,6 +922,7 @@ CREATE TABLE monitoring.alerts (
   acknowledged_at     timestamptz,
   resolved_at         timestamptz,
   resolution_reason   text,
+  escalated_at        timestamptz,                -- when HQ was told nobody acknowledged it in the policy's escalation time (IR784)
   resolution_evidence_ids uuid[] NOT NULL DEFAULT '{}',   -- DD-T07 remeasurement / confirmation records
   acknowledged_by     uuid,
   resolved_by         uuid,
@@ -938,6 +1000,8 @@ CREATE TABLE monitoring.measurements (
 ) PARTITION BY RANGE (observed_at);
 CREATE INDEX measurements_unit_metric ON monitoring.measurements (unit_id, metric, observed_at DESC);
 CREATE INDEX measurements_observed_brin ON monitoring.measurements USING brin (observed_at);
+-- the duplicate check of an ingested event (event_id): without it every reading scans the table
+CREATE INDEX measurements_event ON monitoring.measurements (event_id);
 -- Example partitions; production partitions are created ahead by pg_partman (premake 7, retention 35 days).
 CREATE TABLE monitoring.measurements_default PARTITION OF monitoring.measurements DEFAULT;
 
@@ -988,6 +1052,34 @@ CREATE TABLE maintenance.plans (                 -- periodic plans (FR-A06)
   UNIQUE (tenant_id, id)
 );
 
+CREATE TABLE maintenance.installation_requests (   -- a customer owner's request for new aircons (DEC-107, FR-C20)
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id         uuid NOT NULL,
+  customer_org_id   uuid NOT NULL,
+  property_id       uuid NOT NULL,                 -- assets.properties of the customer (checked through the assets query interface, no cross-schema FK)
+  space_id          uuid,
+  quantity          int NOT NULL CHECK (quantity BETWEEN 1 AND 10),
+  model_id          uuid,                          -- null = model not decided
+  unit_ids          uuid[] NOT NULL DEFAULT '{}',  -- existing aircons named instead of new ones (DEC-113, IR931)
+  with_iot          boolean NOT NULL DEFAULT false,
+  preferred_slots   jsonb NOT NULL,                -- Slot[3] (IR113)
+  contact_window    text,
+  note              text CHECK (char_length(note) <= 2000),
+  status            text NOT NULL DEFAULT 'submitted' CHECK (status IN ('submitted','approved','declined','cancelled')),
+  decline_reason    text CHECK (char_length(decline_reason) BETWEEN 5 AND 500),
+  decided_by        uuid,
+  decided_at        timestamptz,
+  created_by        uuid NOT NULL,
+  version           int NOT NULL DEFAULT 1,
+  created_at        timestamptz NOT NULL DEFAULT platform.app_now(),
+  updated_at        timestamptz NOT NULL DEFAULT platform.app_now(),
+  UNIQUE (tenant_id, id),
+  CHECK ((status = 'declined') = (decline_reason IS NOT NULL)),
+  CONSTRAINT installation_requests_units CHECK (cardinality(unit_ids) = 0 OR (cardinality(unit_ids) = quantity AND model_id IS NULL AND with_iot))
+);
+CREATE INDEX installation_requests_customer ON maintenance.installation_requests (tenant_id, customer_org_id, created_at DESC);
+CREATE INDEX installation_requests_open ON maintenance.installation_requests (tenant_id, created_at) WHERE status = 'submitted';
+
 CREATE TABLE maintenance.jobs (
   id                     uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id              uuid NOT NULL,
@@ -995,9 +1087,9 @@ CREATE TABLE maintenance.jobs (
   customer_org_id        uuid NOT NULL,
   plan_id                uuid,
   occurrence_at          timestamptz,
-  type                   text NOT NULL CHECK (type IN ('periodic','reactive','preventive')),
+  type                   text NOT NULL CHECK (type IN ('periodic','reactive','preventive','installation')),
   status                 text NOT NULL CHECK (status IN ('requested','offered','accepted','assigned','in_progress','submitted','completed','rework_requested','cancelled','on_hold')),
-  origin                 text NOT NULL CHECK (origin IN ('client_request','periodic_plan')),
+  origin                 text NOT NULL CHECK (origin IN ('client_request','periodic_plan','hq_request')),
   symptom                text NOT NULL DEFAULT '',
   contact_window         text,
   requested_slot         tstzrange NOT NULL,
@@ -1019,18 +1111,22 @@ CREATE TABLE maintenance.jobs (
   customer_confirmed_at  timestamptz,
   warranty_claims        jsonb NOT NULL DEFAULT '[]',
   hold_reason            text,
+  installation_request_id uuid,                 -- DEC-107: the client request this installation job answers
   version                int NOT NULL DEFAULT 1,
   created_at             timestamptz NOT NULL DEFAULT platform.app_now(),
   updated_at             timestamptz NOT NULL DEFAULT platform.app_now(),
   FOREIGN KEY (tenant_id, plan_id) REFERENCES maintenance.plans(tenant_id, id),
+  FOREIGN KEY (tenant_id, installation_request_id) REFERENCES maintenance.installation_requests(tenant_id, id),
   UNIQUE (tenant_id, id),
   UNIQUE (plan_id, occurrence_at)
 );
+CREATE UNIQUE INDEX jobs_one_installation ON maintenance.jobs (tenant_id, unit_id) WHERE type = 'installation' AND status NOT IN ('completed','cancelled');
 CREATE INDEX jobs_status ON maintenance.jobs (tenant_id, status, due_at);
 CREATE INDEX jobs_unit ON maintenance.jobs (tenant_id, unit_id, created_at DESC);
 CREATE INDEX jobs_customer ON maintenance.jobs (tenant_id, customer_org_id, created_at DESC);
 CREATE INDEX jobs_contractor ON maintenance.jobs (tenant_id, contractor_org_id, status) WHERE contractor_org_id IS NOT NULL;
 CREATE INDEX jobs_follow_up_pending ON maintenance.jobs (tenant_id, created_at) WHERE follow_up_class = 'pending';
+CREATE INDEX jobs_installation_request ON maintenance.jobs (installation_request_id) WHERE installation_request_id IS NOT NULL;  -- IR839: the request's jobs
 
 CREATE TABLE maintenance.job_alerts (
   tenant_id uuid NOT NULL,
@@ -1064,7 +1160,7 @@ CREATE TABLE maintenance.offers (
   job_id             uuid NOT NULL,
   contractor_org_id  uuid NOT NULL,
   terms_version      text NOT NULL,
-  visit_slot         tstzrange NOT NULL,
+  candidate_slots    jsonb NOT NULL CHECK (jsonb_typeof(candidate_slots) = 'array' AND jsonb_array_length(candidate_slots) >= 1), -- Slot[]: the client's agreed times; the contractor picks one when it assigns a technician (IR636)
   offered_at         timestamptz NOT NULL,
   offer_expires_at   timestamptz NOT NULL,
   access_valid_from  timestamptz NOT NULL,
@@ -1161,6 +1257,7 @@ CREATE TABLE maintenance.work_reports (          -- one row per report version; 
   parts               jsonb NOT NULL DEFAULT '[]',
   refrigerant         jsonb NOT NULL DEFAULT '[]',
   sign_off            jsonb,
+  installation        jsonb,                         -- InstallationCheck of an installation job: confirmed model and serial (DEC-106)
   work_text           text NOT NULL DEFAULT '',
   next_action         jsonb,
   review_availability text NOT NULL DEFAULT 'pending',
@@ -1198,9 +1295,11 @@ CREATE TABLE maintenance.attachments (
   size_bytes  int NOT NULL CHECK (size_bytes BETWEEN 1 AND 10485760),
   status      text NOT NULL CHECK (status IN ('processing','ready','failed')),
   scan_result text,
+  tag         text CHECK (tag IN ('name_plate','indoor_unit','outdoor_unit')),  -- installation report photos (DEC-106)
   uploaded_by uuid NOT NULL,
   created_at  timestamptz NOT NULL DEFAULT platform.app_now(),
   updated_at  timestamptz NOT NULL DEFAULT platform.app_now(),
+  added_version int NOT NULL DEFAULT 1,           -- the report version it was added in: a version lists the files added in it and before (IR782)
   FOREIGN KEY (tenant_id, job_id) REFERENCES maintenance.jobs(tenant_id, id)
 );
 
@@ -1275,7 +1374,8 @@ CREATE TABLE maintenance.rate_cards (
   lines              jsonb NOT NULL,             -- [{workType, amountMinor, note}]
   version            int NOT NULL DEFAULT 1,
   created_at         timestamptz NOT NULL DEFAULT platform.app_now(),
-  UNIQUE (contractor_org_id, effective_from)
+  UNIQUE (contractor_org_id, effective_from),
+  UNIQUE (contractor_org_id, version)       -- two saves at once cannot store one version twice (IR778)
 );
 
 CREATE TABLE maintenance.certificates (          -- FR-P09
@@ -1336,7 +1436,8 @@ CREATE TABLE maintenance.sla_targets (           -- FR-A22
   first_time_fix_percent     numeric(5,2) NOT NULL,
   effective_from             timestamptz NOT NULL,
   version                    int NOT NULL DEFAULT 1,
-  UNIQUE (tenant_id, plan_type, effective_from)
+  UNIQUE (tenant_id, plan_type, effective_from),
+  UNIQUE (tenant_id, plan_type, version)    -- two saves at once cannot store one version twice (IR778)
 );
 
 CREATE TABLE maintenance.filter_care_settings (  -- FR-C18
@@ -1767,7 +1868,7 @@ CREATE TABLE notify.deliveries (
 CREATE TABLE notify.templates (
   key        text NOT NULL,
   channel    text NOT NULL CHECK (channel IN ('inApp','email','whatsapp')),
-  locale     text NOT NULL CHECK (locale IN ('en','ms')),
+  locale     text NOT NULL CHECK (locale IN ('en','ms','ja','id')),
   version    int NOT NULL,
   subject    text,
   body       text NOT NULL,
@@ -1979,7 +2080,7 @@ BEGIN
 END $$;
 -- Later migrations: ALTER DEFAULT PRIVILEGES in each schema grants the same rights on new tables.
 
--- Reference data: the 38 permissions (IR107)
+-- Reference data: the 39 permissions (IR107, IR690)
 INSERT INTO identity.permissions (code, resource, kind) VALUES
  ('dashboard.read','dashboard','read'),
  ('asset.read','asset','read'),('asset.write','asset','write'),
@@ -1997,4 +2098,7 @@ INSERT INTO identity.permissions (code, resource, kind) VALUES
  ('mrv.read','mrv','read'),('mrv.write','mrv','write'),('mrv.review','mrv','action'),('mrv.factors','mrv','action'),
  ('offset.read','offset','read'),('offset.write','offset','write'),
  ('audit.read','audit','read'),
- ('partner.accept','partner','action'),('partner.assign','partner','action'),('partner.review','partner','action');
+ ('partner.accept','partner','action'),('partner.assign','partner','action'),('partner.review','partner','action'),
+ ('data.forceDelete','data','action');
+
+REVOKE INSERT, UPDATE, DELETE ON control.power_observations, control.start_power_bands FROM ac_app, ac_worker, ac_svc_equipment;

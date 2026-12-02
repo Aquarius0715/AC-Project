@@ -14,6 +14,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/modules/maintenance"
 	"github.com/pradita/ac-project/service/api/internal/ops"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
+	"github.com/pradita/ac-project/service/api/internal/platform/money"
 	"github.com/pradita/ac-project/service/api/internal/platform/paging"
 )
 
@@ -186,7 +187,7 @@ func scanStatement(r pgx.Row) (Statement, error) {
 	return statement, apperr.Wrap(err, "scan (scanStatement)")
 }
 
-func (m Payouts) fill(ctx context.Context, call *ops.Call, statement *Statement) error {
+func (Payouts) fill(ctx context.Context, call *ops.Call, statement *Statement) error {
 	lines, err := payoutLines(ctx, call, statement.ID)
 	if err != nil {
 		return err
@@ -304,7 +305,9 @@ func (m Payouts) load(
 		return statement, err
 	}
 
-	return statement, m.fill(ctx, call, &statement)
+	err = m.fill(ctx, call, &statement)
+
+	return statement, err
 }
 
 // ---- payouts.generate ----
@@ -338,8 +341,8 @@ func (in *GenerateInput) Validate() map[string]string {
 //	@Summary		payouts.generate (write)
 //	@ID				payouts.generate
 //	@Description	Authorization: admin:billing.payment
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR111 period YYYY-MM already ended; approved or paid statements are untouched
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR111 period YYYY-MM already ended; \
+//	@Description	approved or paid statements are untouched
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A23
 //	@Tags			payouts
@@ -845,8 +848,9 @@ func (m Payouts) transition(
 			call.Now,
 		)
 	default:
-		today := call.Now.In(kualaLumpur()).Format("2006-01-02")
-		if statement.Status != statementApproved || today < statement.PayDate.Format("2006-01-02") {
+		today := call.Now.In(kualaLumpur()).Format(time.DateOnly)
+		if statement.Status != statementApproved ||
+			today < statement.PayDate.Format(time.DateOnly) {
 			return statement, apperr.E(apperr.Conflict, "errors.not_payable_yet")
 		}
 
@@ -1059,8 +1063,15 @@ func (in *ResolveInput) Validate() map[string]string {
 		fieldErrs["reply"] = apperr.KeyLength
 	}
 
-	if in.AdjustmentMinor != nil && *in.AdjustmentMinor == 0 {
-		fieldErrs["adjustmentMinor"] = "error.nonZero"
+	if in.AdjustmentMinor != nil {
+		switch {
+		case *in.AdjustmentMinor == 0:
+			fieldErrs["adjustmentMinor"] = "error.nonZero"
+		case !money.InRange(max(*in.AdjustmentMinor, -*in.AdjustmentMinor)):
+			// signed, but its size stays within the safe-integer range (IR647, IR659); -MinInt64 wraps to itself, which
+			// is negative and refused here too
+			fieldErrs["adjustmentMinor"] = apperr.KeyRange
+		}
 	}
 
 	return fieldErrs
@@ -1223,7 +1234,7 @@ func (in *PayoutIDInput) Validate() map[string]string {
 //	@Description	Authorization: admin:billing.read | contractor:own-company:approved-or-paid
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-A23, DD-P10
+//	@Description	Design: DD-A23
 //	@Tags			payouts
 //	@Accept			json
 //	@Produce		json

@@ -29,7 +29,8 @@
  "attachments.add": [
   "file",
   "jobId",
-  "reportId"
+  "reportId",
+  "tag"
  ],
  "attachments.getContent": [
   "attachmentId",
@@ -51,6 +52,11 @@
  ],
  "auth.previewPasswordReset": [
   "demoEmail"
+ ],
+ "automations.approveStartProposal": [
+  "id",
+  "proposalId",
+  "weekday"
  ],
  "automations.delete": [
   "id"
@@ -98,6 +104,11 @@
   "phase",
   "unitIds"
  ],
+ "automations.startProposals": [],
+ "baselines.delete": [
+  "id",
+  "reason"
+ ],
  "baselines.list": [
   "cursor",
   "filters",
@@ -115,6 +126,10 @@
   "source",
   "unitIds"
  ],
+ "capabilities.delete": [
+  "id",
+  "reason"
+ ],
  "capabilities.list": [
   "cursor",
   "filters",
@@ -126,13 +141,11 @@
   "control",
   "fanControl",
   "fanLevels",
-  "firmwareCandidates",
   "id",
   "manufacturer",
   "modeControl",
   "model",
   "modes",
-  "sensors",
   "temperature",
   "ventilation",
   "ventilationLevels"
@@ -192,7 +205,6 @@
   "expectedUnitVersion",
   "jobId",
   "reason",
-  "source",
   "unitId"
  ],
  "commands.get": [
@@ -209,6 +221,11 @@
  "consents.update": [
   "granted",
   "purpose"
+ ],
+ "contractors.delete": [
+  "force",
+  "id",
+  "reason"
  ],
  "contractors.list": [
   "cursor",
@@ -246,6 +263,11 @@
   "rulesVersion",
   "startAt",
   "unitIds"
+ ],
+ "customers.delete": [
+  "force",
+  "id",
+  "reason"
  ],
  "customers.list": [
   "cursor",
@@ -318,6 +340,7 @@
   "deviceId",
   "jobId",
   "reason",
+  "replaceDeviceId",
   "unitId"
  ],
  "devices.calibrate": [
@@ -338,6 +361,10 @@
   "id",
   "jobId"
  ],
+ "devices.delete": [
+  "deviceId",
+  "reason"
+ ],
  "devices.events": [
   "id",
   "query"
@@ -356,10 +383,20 @@
   "query"
  ],
  "devices.register": [
+  "iotModelId",
   "jobId",
+  "mqttNode",
   "sensorTypes",
   "serial",
   "unitId"
+ ],
+ "devices.setMqttNode": [
+  "deviceId",
+  "mqttNode"
+ ],
+ "devices.unbind": [
+  "deviceId",
+  "reason"
  ],
  "devices.updateFirmware": [
   "deviceId",
@@ -397,6 +434,10 @@
   "to",
   "unitIds"
  ],
+ "factors.delete": [
+  "id",
+  "reason"
+ ],
  "factors.list": [
   "cursor",
   "filters",
@@ -433,6 +474,10 @@
   "deviceId",
   "reason"
  ],
+ "firmwareCampaigns.delete": [
+  "id",
+  "reason"
+ ],
  "firmwareCampaigns.get": [
   "id"
  ],
@@ -467,6 +512,30 @@
   "limit",
   "sort"
  ],
+ "installationRequests.cancel": [
+  "id"
+ ],
+ "installationRequests.create": [
+  "contactWindow",
+  "modelId",
+  "note",
+  "preferredSlots",
+  "propertyId",
+  "quantity",
+  "spaceId",
+  "unitIds",
+  "withIot"
+ ],
+ "installationRequests.decline": [
+  "id",
+  "reason"
+ ],
+ "installationRequests.list": [
+  "cursor",
+  "filters",
+  "limit",
+  "sort"
+ ],
  "invoices.create": [
   "amountMinor",
   "contractId",
@@ -489,6 +558,24 @@
   "invoiceId",
   "reason",
   "recipientMembershipId"
+ ],
+ "iotModels.delete": [
+  "id",
+  "reason"
+ ],
+ "iotModels.list": [
+  "cursor",
+  "filters",
+  "limit",
+  "sort"
+ ],
+ "iotModels.save": [
+  "changeReason",
+  "firmwareCandidates",
+  "id",
+  "manufacturer",
+  "model",
+  "sensors"
  ],
  "jobs.accept": [
   "jobId",
@@ -518,9 +605,9 @@
   "jobId"
  ],
  "jobs.checkIn": [
-  "distanceMeters",
   "jobId",
   "method",
+  "position",
   "qrUnitId",
   "reason"
  ],
@@ -533,6 +620,7 @@
   "alternativeSlots",
   "contactWindow",
   "dueAt",
+  "installationRequestId",
   "requestedEnd",
   "requestedStart",
   "symptom",
@@ -576,8 +664,7 @@
   "contractorOrgId",
   "jobId",
   "offerExpiresAt",
-  "termsVersion",
-  "visitSlot"
+  "termsVersion"
  ],
  "jobs.pauseWork": [
   "jobId",
@@ -656,6 +743,7 @@
  ],
  "jobs.saveDraft": [
   "attachmentIds",
+  "installation",
   "items",
   "jobId",
   "measurements",
@@ -681,6 +769,26 @@
   "jobId",
   "proposalId"
  ],
+ "locations.addProperty": [
+  "address",
+  "kind",
+  "name"
+ ],
+ "locations.addSpace": [
+  "kind",
+  "name",
+  "parentSpaceId",
+  "propertyId"
+ ],
+ "locations.addUnit": [
+  "displayName",
+  "modelId",
+  "propertyId",
+  "spaceId"
+ ],
+ "locations.remove": [
+  "target"
+ ],
  "locations.rename": [
   "name",
   "target"
@@ -692,6 +800,11 @@
  "members.clearUnavailability": [
   "from",
   "id"
+ ],
+ "members.delete": [
+  "force",
+  "id",
+  "reason"
  ],
  "members.eligible": [
   "endAt",
@@ -734,6 +847,10 @@
   "filters",
   "limit",
   "sort"
+ ],
+ "mrv.deleteDraft": [
+  "id",
+  "reason"
  ],
  "mrv.get": [
   "id",
@@ -822,6 +939,10 @@
   "quoteVersion",
   "recordId"
  ],
+ "organizations.delete": [
+  "id",
+  "reason"
+ ],
  "organizations.list": [
   "cursor",
   "filters",
@@ -885,6 +1006,9 @@
   "paymentId",
   "paymentReference"
  ],
+ "payments.startCheckout": [
+  "invoiceId"
+ ],
  "payouts.generate": [
   "period"
  ],
@@ -913,6 +1037,10 @@
   "action",
   "reason",
   "statementId"
+ ],
+ "plans.delete": [
+  "id",
+  "reason"
  ],
  "plans.generateNext": [
   "id",
@@ -980,7 +1108,13 @@
  "preferences.update": [
   "locale",
   "monthlyReportEmail",
+  "pinnedUnitIds",
   "timezone"
+ ],
+ "presence.report": [
+  "accuracyMeters",
+  "latitude",
+  "longitude"
  ],
  "properties.archive": [
   "id",
@@ -996,9 +1130,15 @@
   "accessInstructions",
   "address",
   "customerOrgId",
+  "geofenceRadiusMeters",
   "id",
   "kind",
+  "location",
   "name"
+ ],
+ "rateCards.delete": [
+  "id",
+  "reason"
  ],
  "rateCards.list": [
   "cursor",
@@ -1187,7 +1327,9 @@
   "customerOrgId",
   "displayName",
   "id",
+  "installState",
   "installedAt",
+  "iotModelId",
   "modelId",
   "propertyId",
   "serviceScope",
@@ -1210,11 +1352,6 @@
   "method",
   "spaceId",
   "unitId"
- ],
- "voice.resolveIntent": [
-  "locale",
-  "selectedUnitId",
-  "text"
  ],
  "writes.getResult": [
   "idempotencyKey",

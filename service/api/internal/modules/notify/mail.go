@@ -2,12 +2,16 @@ package notify
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"mime"
+	"net"
 	"net/mail"
 	"net/smtp"
+	"net/url"
+	"slices"
 	"strings"
 	"time"
 
@@ -36,7 +40,10 @@ type SMTP struct {
 }
 
 // Send implements Sender.
-func (s SMTP) Send(_ context.Context, recipient, subject, body string) (string, error) {
+func (s SMTP) Send(
+	ctx context.Context,
+	recipient, subject, body string,
+) (string, error) { //nolint:unparam // Send implements Sender, whose caller reads the message ID
 	if strings.ContainsAny(recipient, "\r\n") ||
 		strings.ContainsAny(subject, "\r\n") { // no header injection
 		return "", errHeaderLineBreak
@@ -65,14 +72,113 @@ func (s SMTP) Send(_ context.Context, recipient, subject, body string) (string, 
 		return "", fmt.Errorf("mail: sender %q: %w", s.From, err)
 	}
 
-	return id, apperr.Wrap(
-		smtp.SendMail(s.Addr, nil, from.Address, []string{recipient}, []byte(msg)),
-		"smtp.SendMail",
-	)
+	return id, apperr.Wrap(s.deliver(ctx, from.Address, recipient, []byte(msg)), "smtp.SendMail")
 }
 
-// Apps are the sign-in addresses of the web apps that e-mails link to.
-type Apps struct{ Customer, Partner, Technician, Admin string }
+// smtpTimeout bounds one message when the context has no deadline of its own: the send runs inside a database
+// transaction, so a server that stops answering must not hold it (smtp.SendMail has no deadline at all).
+const smtpTimeout = 30 * time.Second
+
+// deliver is smtp.SendMail (STARTTLS when offered, no authentication) with a deadline: the connection is closed when
+// the context ends or smtpTimeout has passed.
+func (s SMTP) deliver(ctx context.Context, from, recipient string, msg []byte) error {
+	ctx, cancel := context.WithTimeout(ctx, smtpTimeout)
+	defer cancel()
+
+	var dialer net.Dialer
+
+	conn, err := dialer.DialContext(ctx, "tcp", s.Addr)
+	if err != nil {
+		return fmt.Errorf("dial %s: %w", s.Addr, err)
+	}
+
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
+
+	host, _, err := net.SplitHostPort(s.Addr)
+	if err != nil {
+		return fmt.Errorf("address %s: %w", s.Addr, err)
+	}
+
+	client, err := smtp.NewClient(conn, host)
+	if err != nil {
+		return fmt.Errorf("greeting: %w", err)
+	}
+	defer func() { _ = client.Close() }()
+
+	if ok, _ := client.Extension("STARTTLS"); ok {
+		err = client.StartTLS(tlsConfig(host))
+		if err != nil {
+			return fmt.Errorf("starttls: %w", err)
+		}
+	}
+
+	err = client.Mail(from)
+	if err == nil {
+		err = client.Rcpt(recipient)
+	}
+
+	if err != nil {
+		return fmt.Errorf("envelope: %w", err)
+	}
+
+	bodyWriter, err := client.Data()
+	if err != nil {
+		return fmt.Errorf("data: %w", err)
+	}
+
+	_, err = bodyWriter.Write(msg)
+	if err == nil {
+		err = bodyWriter.Close()
+	}
+
+	if err != nil {
+		return fmt.Errorf("write message: %w", err)
+	}
+
+	return apperr.Wrap(client.Quit(), "quit")
+}
+
+// tlsConfig verifies the server's certificate against its host name.
+func tlsConfig(host string) *tls.Config {
+	cfg := new(tls.Config)
+	cfg.MinVersion = tls.VersionTLS12
+	cfg.ServerName = host
+
+	return cfg
+}
+
+// Apps are the sign-in addresses of the web apps that e-mails link to, and the host names the deployment also answers
+// on (PUBLIC_HOSTS, IR651): an e-mail links to the address its recipient last signed in on when that one is listed
+// (IR721).
+type Apps struct {
+	Customer, Partner, Technician, Admin string
+	Hosts                                []string
+}
+
+// on is the app of the role at host, its port and scheme kept, when host is one of Hosts; the canonical address
+// otherwise (no listed host, a host that is not listed, or none recorded).
+func (a Apps) on(role, host string) string {
+	app := a.of(role)
+
+	host = strings.ToLower(host)
+	if host == "" || !slices.Contains(a.Hosts, host) {
+		return app
+	}
+
+	parsed, err := url.Parse(app)
+	if err != nil || parsed.Host == "" {
+		return app
+	}
+
+	if port := parsed.Port(); port != "" {
+		parsed.Host = net.JoinHostPort(host, port)
+	} else {
+		parsed.Host = host
+	}
+
+	return strings.TrimRight(parsed.String(), "/")
+}
 
 // of is the app of a membership role: a client's customer app, a contractor's partner app, a technician's app, HQ's.
 func (a Apps) of(role string) string {
@@ -117,7 +223,7 @@ const footer = "\n\n— AC Project (demo). This message was sent by the demo sta
 func notificationMail(
 	templateKey string,
 	params map[string]any,
-	role string,
+	role, host string,
 	apps Apps,
 ) (string, string) {
 	name, _ := params["targetName"].(string)
@@ -141,7 +247,7 @@ func notificationMail(
 		}
 	}
 
-	fmt.Fprintf(&builder, "\n\nOpen the app: %s/notifications", apps.of(role))
+	fmt.Fprintf(&builder, "\n\nOpen the app: %s/notifications", apps.on(role, host))
 	builder.WriteString(footer)
 
 	return subject, builder.String()
@@ -192,11 +298,31 @@ func Deliver(
 	return sent, nil
 }
 
+// maskedParams are the parameters of a notice's e-mail with the contractor's job label instead of the customer's unit
+// name (IR775); stored parameters of JSON null have no map to put it in.
+func maskedParams(params map[string]any, role, kind, id string) map[string]any {
+	label, masked := jobLabel(role, kind, id)
+	if !masked {
+		return params
+	}
+
+	if params == nil {
+		params = map[string]any{}
+	}
+
+	params["targetName"] = label
+
+	return params
+}
+
 // pendingMail is one e-mail notification waiting to be sent: its recipient's address and role, its template and
 // parameters, the attempts so far, and whether the recipient's membership has ended.
 type pendingMail struct {
 	id            uuid.UUID
 	to, key, role string
+	targetKind    string
+	targetID      string
+	host          string // the host the recipient last signed in on (IR721); empty when none was recorded
 	params        []byte
 	attempts      int
 	ended         bool
@@ -208,7 +334,7 @@ func dueMails(ctx context.Context, txn pgx.Tx, now time.Time, limit int) ([]pend
 	rows, err := txn.Query(
 		ctx,
 		`SELECT n.id, u.email::text, n.template_key, m.role, n.params, COALESCE(d.attempts, 0), m.valid_until IS NOT NULL AND
-			m.valid_until <= $3
+			m.valid_until <= $3, COALESCE(u.sign_in_host, ''), n.target->>'kind', n.target->>'id'
 		FROM notify.notifications n JOIN identity.memberships m ON m.id = n.recipient_membership_id JOIN identity.users u ON
 		u.id = m.user_id
 		LEFT JOIN notify.deliveries d ON d.notification_id = n.id AND d.channel = 'email'
@@ -241,6 +367,9 @@ func dueMails(ctx context.Context, txn pgx.Tx, now time.Time, limit int) ([]pend
 			&email.params,
 			&email.attempts,
 			&email.ended,
+			&email.host,
+			&email.targetKind,
+			&email.targetID,
 		)
 		if err != nil {
 			return nil, apperr.Wrap(err, "select notify.notifications")
@@ -273,7 +402,9 @@ func deliverOne(
 	case json.Unmarshal(email.params, &params) != nil:
 		state, reason = "suppressed", new("parameters do not decode")
 	default:
-		subject, body := notificationMail(email.key, params, email.role, apps)
+		params = maskedParams(params, email.role, email.targetKind, email.targetID)
+
+		subject, body := notificationMail(email.key, params, email.role, email.host, apps)
 
 		var err error
 
@@ -358,6 +489,7 @@ func DeliverAll(
 				Employment:        "",
 				Timezone:          "",
 				SessionsRevokedAt: nil,
+				IssuerHost:        "",
 			},
 			func(tx pgx.Tx) error {
 				n, err := Deliver(ctx, tx, sender, apps, now, limit)
@@ -430,6 +562,7 @@ func SweepAll(ctx context.Context, txm *db.TxManager, now time.Time) (int64, err
 				Employment:        "",
 				Timezone:          "",
 				SessionsRevokedAt: nil,
+				IssuerHost:        "",
 			},
 			func(tx pgx.Tx) error {
 				n, err := Sweep(ctx, tx, now)

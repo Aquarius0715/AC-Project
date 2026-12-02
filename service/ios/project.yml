@@ -1,0 +1,133 @@
+# The Xcode project of the iOS apps (DEC-112), written by XcodeGen (sh scripts/tools.sh, then
+# .tools/xcodegen/xcodegen/bin/xcodegen): AC.xcodeproj is generated and not committed. The apps are thin: their screens and
+# models are the ACKit package's CustomerFeature and TechnicianFeature.
+name: AC
+options:
+  deploymentTarget: { iOS: "17.4" }
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  ACKit: { path: ACKit }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: NO          # the texts are the generated catalog's (codegen/swift-strings.ts), not extracted
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic          # the team comes from Signing.xcconfig (a phone needs one, the simulator none)
+  configs:
+    # the servers the sign-in screen offers (IR887), `kind=<Core API> <issuer>` separated by `;`, the first by default:
+    # the dev stack on this Mac (the simulator shares its localhost; a phone leaves it out), then the shared test
+    # environment on the lab network's address and on its Tailscale address (deploy/test, PUBLIC_HOSTS, IR651)
+    Debug:
+      AC_SERVERS: >-
+        mac=http://127.0.0.1:8080 http://localhost:8081/realms/ac;
+        lab=http://10.100.1.17:3205 http://10.100.1.17:8281/realms/ac;
+        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac
+    Release:
+      AC_SERVERS: >-
+        lab=http://10.100.1.17:3205 http://10.100.1.17:8281/realms/ac;
+        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac
+configFiles:
+  Debug: Signing.xcconfig
+  Release: Signing.xcconfig
+targetTemplates:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - path: ${target_name}
+      - path: Shared
+    info:
+      path: ${target_name}/Info.plist
+      properties:
+        CFBundleDisplayName: ${display_name}
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleLocalizations: [en, ms, ja, id]
+        ACServers: $(AC_SERVERS)
+        ACClientID: ${client_id}
+        ACRedirectURI: ${scheme}://oauth/callback
+        # http only to the local networks (this Mac's dev stack, the lab network) and the test environment's Tailscale
+        # address, which ATS does not count as local (100.64.0.0/10); it must match AC_SERVERS' tailnet entry (IR887)
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true, NSExceptionDomains: { 100.99.169.116: { NSExceptionAllowsInsecureHTTPLoads: true } } }
+        # a phone asks before the lab network's address is reached (IR887): the text in each app's InfoPlist.xcstrings
+        NSLocalNetworkUsageDescription: The app reaches the test server on your network to sign you in and read your data.
+targets:
+  CustomerApp:
+    templates: [App]
+    templateAttributes: { display_name: AC Customer, client_id: ac-customer-ios, scheme: ac-customer }
+    info:
+      path: CustomerApp/Info.plist
+      properties:
+        CFBundleDisplayName: AC Customer
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleLocalizations: [en, ms, ja, id]
+        ACServers: $(AC_SERVERS)
+        ACClientID: ac-customer-ios
+        ACRedirectURI: ac-customer://oauth/callback
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true, NSExceptionDomains: { 100.99.169.116: { NSExceptionAllowsInsecureHTTPLoads: true } } }
+        # a phone asks before the lab network's address is reached (IR887): the text in each app's InfoPlist.xcstrings
+        NSLocalNetworkUsageDescription: The app reaches the test server on your network to sign you in and read your data.
+        # the geofence (DEC-109): the texts of the permission prompts, in four languages in CustomerApp/InfoPlist.xcstrings
+        NSLocationWhenInUseUsageDescription: Your position is compared with the map pins of your homes and offices; only home or away is kept.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Arriving at and leaving your homes and offices is reported also while the app is closed; only home or away is kept.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pradita.ac.customer
+    dependencies:
+      - package: ACKit
+        product: CustomerFeature
+      - package: ACKit
+        product: ACShared
+  TechnicianApp:
+    templates: [App]
+    templateAttributes: { display_name: AC Technician, client_id: ac-technician-ios, scheme: ac-technician }
+    info:
+      path: TechnicianApp/Info.plist
+      properties:
+        CFBundleDisplayName: AC Technician
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleLocalizations: [en, ms, ja, id]
+        ACServers: $(AC_SERVERS)
+        ACClientID: ac-technician-ios
+        ACRedirectURI: ac-technician://oauth/callback
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true, NSExceptionDomains: { 100.99.169.116: { NSExceptionAllowsInsecureHTTPLoads: true } } }
+        # a phone asks before the lab network's address is reached (IR887): the text in each app's InfoPlist.xcstrings
+        NSLocalNetworkUsageDescription: The app reaches the test server on your network to sign you in and read your data.
+        # the check-in (DD-T13): the texts of the permission prompts, in four languages in TechnicianApp/InfoPlist.xcstrings
+        NSCameraUsageDescription: The camera scans the QR label on the AC when you check in at the site.
+        NSLocationWhenInUseUsageDescription: When you check in, your position is compared with the site's map pin (within 200 m); it is not kept.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pradita.ac.technician
+    dependencies:
+      - package: ACKit
+        product: TechnicianFeature
+      - package: ACKit
+        product: ACShared
+  CustomerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [CustomerUITests, UITestsShared]
+    dependencies: [{ target: CustomerApp }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.pradita.ac.customer.uitests, GENERATE_INFOPLIST_FILE: YES } }
+  TechnicianUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TechnicianUITests, UITestsShared]
+    dependencies: [{ target: TechnicianApp }]
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.pradita.ac.technician.uitests, GENERATE_INFOPLIST_FILE: YES } }
+schemes:
+  CustomerApp:
+    build: { targets: { CustomerApp: all, CustomerUITests: [test] } }
+    test: { targets: [CustomerUITests], gatherCoverageData: false }
+  TechnicianApp:
+    build: { targets: { TechnicianApp: all, TechnicianUITests: [test] } }
+    test: { targets: [TechnicianUITests], gatherCoverageData: false }

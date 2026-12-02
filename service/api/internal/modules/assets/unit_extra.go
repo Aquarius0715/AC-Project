@@ -80,6 +80,17 @@ func (m *Module) unitsDelete(
 	call *ops.Call,
 	input *DeleteInput,
 ) (DeletedResource, error) {
+	return m.deleteUnit(ctx, call, "units.delete", input)
+}
+
+// deleteUnit physically deletes a unit at the expected version unless a module still holds records of it
+// (UnitUsage: CONFLICT error.unitInUse); action names the operation in the audit log.
+func (m *Module) deleteUnit(
+	ctx context.Context,
+	call *ops.Call,
+	action string,
+	input *DeleteInput,
+) (DeletedResource, error) {
 	var version int
 
 	err := call.Tx.QueryRow(ctx, `SELECT version FROM assets.units WHERE id = $1 FOR UPDATE`, input.ID).
@@ -131,7 +142,7 @@ func (m *Module) unitsDelete(
 	)
 	call.Audit(
 		ops.AuditEntry{
-			Action:          "units.delete",
+			Action:          action,
 			TargetKind:      kindUnit,
 			TargetID:        input.ID.String(),
 			PreviousVersion: call.ExpectedVersion,
@@ -182,7 +193,7 @@ func (in *SetPoliciesInput) Validate() map[string]string {
 //	@Description	IR108 only policies of the unit customer; the default policy is implicit and cannot be listed or \
 //	@Description	removed
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
-//	@Description	Design: DD-C03, DD-C15, DD-A02, DD-A05
+//	@Description	Design: DD-C03, DD-C15, DD-A02
 //	@Tags			units
 //	@Accept			json
 //	@Produce		json

@@ -2,6 +2,8 @@ package control
 
 // The values the control module compares and writes by name: kinds, condition types, phases, decisions and keys.
 const (
+	condWeekday           = "weekday"
+	fieldStartLocal       = "startLocal"
 	condBattery           = "battery"
 	condLocation          = "location"
 	condOccupancy         = "occupancy"
@@ -30,11 +32,12 @@ const (
 	phaseScheduleEnd      = "schedule_end"
 	phaseScheduleStart    = "schedule_start"
 	qualityStale          = "stale"
+	qualityValid          = "valid"
 	reasonMissingData     = "missing_data"
 	reasonNoMatch         = "no_match"
 	reasonOffline         = "offline"
 	reasonSuperseded      = "superseded"
-	sourceVoice           = "voice"
+	sourceUI              = "ui"    // the source of a command a person asked for (commands.create)
 	unitEvent             = "event" // the unit of a location fact (an arrival or a departure)
 	valueBoolean          = "boolean"
 	valueLocation         = "location"

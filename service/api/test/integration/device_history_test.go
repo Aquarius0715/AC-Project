@@ -67,8 +67,15 @@ func TestDeviceHistory(t *testing.T) {
 	}
 
 	code, resp := post(srv, hq(), "devices.events", `{"id":"`+dev+`","query":{"limit":10}}`)
-	if code != 200 || len(items(t, resp)) != 1 || items(t, resp)[0]["eventType"] != "tamper" {
+	if code != 200 || len(items(t, resp)) != 1 || items(t, resp)[0]["eventType"] != kindTamper {
 		t.Fatalf("events: %d %v", code, resp)
+	}
+
+	// the events period is [from, to): an empty or reversed period is refused
+	for _, from := range []string{"2026-09-02T00:00:00Z", "2026-09-03T00:00:00Z"} {
+		body := `{"id":"` + dev + `","query":{"filters":{"from":"` + from + `","to":"2026-09-02T00:00:00Z"}}}`
+		code, m := post(srv, hq(), "devices.events", body)
+		refusal(t, body, code, m, refusedFiltersToRange)
 	}
 	// customer-b (owner of the bound unit) reads events; customer-a gets NOT_FOUND
 	if code, res := post(
@@ -185,6 +192,37 @@ func TestDeviceHistory(t *testing.T) {
 	if code, m := note(techInt(), "tech note", 2); code != 200 {
 		t.Fatalf("assigned technician note: %d %v", code, m)
 	}
+	// writes.getResult rechecks the device as the caller (IR724, round 140): the note while the technician may read
+	// the device, only that it succeeded once the assignment and the unit scope are gone
+	result := func() map[string]any {
+		return storedResult(t, srv, techInt(), "devices.addResponseNote", "id", eventID)
+	}
+	if r := result(); r["state"] != stateSucceeded ||
+		len(asArr(t, asObj(t, r["result"])["responseNotes"])) != 2 {
+		t.Fatalf("assigned: %v", r)
+	}
+
+	owner(
+		t,
+		`DELETE FROM maintenance.assignments WHERE technician_membership_id = $1 AND job_id IN (SELECT id FROM
+			maintenance.jobs WHERE unit_id = $2)`,
+		seed.ID("tech-internal-a"),
+		unit,
+	)
+	owner(
+		t,
+		`DELETE FROM identity.membership_scopes WHERE membership_id = $1 AND kind = 'unit' AND ref_id = $2`,
+		seed.ID("tech-internal-a"),
+		unit,
+	)
+
+	if code, _ := post(srv, techInt(), "devices.get", `{"id":"`+dev+`"}`); code != 404 {
+		t.Fatalf("the technician without assignment reads the device: %d", code)
+	}
+
+	if r := result(); r["state"] != stateSucceeded || r["result"] != nil {
+		t.Fatalf("unassigned: %v, want succeeded without the result", r)
+	}
 }
 
 // A unit holds one device at a time (error.unitHasDevice), and only a bound device is calibrated
@@ -242,5 +280,19 @@ func TestDeviceBindingRefusals(t *testing.T) {
 	); code != 409 ||
 		res["messageKey"] != "error.unitHasDevice" {
 		t.Errorf("a second device on the unit: %d %v", code, res)
+	}
+	// a replacement takes over only from the device bound to the target unit (error.notOnUnit)
+	if code, res := write(
+		srv,
+		hq(),
+		"devices.bind",
+		`{"deviceId":"`+asStr(t, second["id"])+`","unitId":"`+unit+`","replaceDeviceId":"`+asStr(
+			t,
+			register("BC")["id"],
+		)+`","reason":"replace"}`,
+		1,
+	); code != 409 ||
+		res["messageKey"] != "error.notOnUnit" {
+		t.Errorf("replace a device that is not on the unit: %d %v", code, res)
 	}
 }

@@ -1,4 +1,4 @@
-// HQ alerts (FR-A05, DD-A05 items 5 and 11, Figma Admin 256:2, IR318): the scope, severity, status and selected alert
+// HQ alerts (FR-A05, FR-X03, DD-A05 items 5 and 11, Figma Admin 256:2, IR318): the scope, severity, status and selected alert
 // live in the URL; the detail explains why the alert was raised and its activity, and offers Request maintenance (New
 // job for the unit, its symptom from the alert) and Open unit. The seed has two open alerts on Demo Customer A: the
 // warning "Possible open window" and the Info filter cleaning reminder. Nothing is acknowledged, resolved or created.
@@ -37,7 +37,7 @@ test("the alerts tab filters in the URL and opens a job or the unit from an aler
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: /New maintenance job/ })).toBeVisible();
   await expect(dialog.locator("textarea")).toHaveValue(/^Alert [0-9a-f]{8}: Possible open window — /); // the symptom from the alert
-  expect(await dialog.locator("select").first().evaluate((s: HTMLSelectElement) => s.options[s.selectedIndex].text)).toContain("Bedroom AC");
+  expect(await dialog.locator("select").first().evaluate((s: HTMLSelectElement) => s.options[s.selectedIndex]?.text ?? "")).toContain("Bedroom AC");
   await dialog.getByRole("button", { name: "Cancel" }).click(); // nothing is created
   await expect(dialog).toHaveCount(0);
   await page.waitForURL((u) => !u.searchParams.has("new"));

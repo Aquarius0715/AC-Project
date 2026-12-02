@@ -16,6 +16,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/modules/notify"
 	"github.com/pradita/ac-project/service/api/internal/ops"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
+	"github.com/pradita/ac-project/service/api/internal/platform/money"
 	"github.com/pradita/ac-project/service/api/internal/platform/paging"
 )
 
@@ -43,6 +44,7 @@ type Restrictions interface {
 // Recipients checks reminder recipients (Identity).
 type Recipients interface {
 	ActiveClientOf(ctx context.Context, c *ops.Call, membership, org uuid.UUID) (bool, error)
+	Reachable(ctx context.Context, c *ops.Call, membership uuid.UUID, channel string) (bool, error)
 }
 
 // Billing is the contract and invoice operation set (IR135).
@@ -52,6 +54,10 @@ type Billing struct {
 	Recipients   Recipients
 	Notify       notify.Store
 	Releases     Releases
+	// Checkout starts Stripe payments; nil when Stripe is not configured (DEC-68).
+	Checkout Checkout
+	// CustomerBase is the customer app's origin; the Checkout return pages are built on it.
+	CustomerBase string
 }
 
 // The caller roles billing tells apart.
@@ -241,7 +247,19 @@ func (m Billing) loadContract(
 	lock bool,
 ) (Contract, error) {
 	stmt := "SELECT " + contractCols + " FROM billing.contracts k WHERE k.id = $1 AND k.is_current"
+
 	if lock {
+		// every version first (IR766): a write that waited for a new version saved meanwhile reads that version
+		// and answers a version conflict, instead of NOT_FOUND for the row that is no longer current
+		_, err := call.Tx.Exec(
+			ctx,
+			`SELECT 1 FROM billing.contracts WHERE id = $1 ORDER BY version FOR UPDATE`,
+			contractID,
+		)
+		if err != nil {
+			return Contract{}, apperr.Wrap(err, "select billing.contracts")
+		}
+
 		stmt += sqlForUpdate
 	}
 
@@ -254,7 +272,9 @@ func (m Billing) loadContract(
 		return contract, err
 	}
 
-	return contract, m.decorate(ctx, call, &contract)
+	err = m.decorate(ctx, call, &contract)
+
+	return contract, err
 }
 
 // listContracts serves contracts.list.
@@ -456,7 +476,7 @@ func (in *ContractInput) Validate() map[string]string {
 		fieldErrs["endAt"] = apperr.KeyRange
 	}
 
-	if in.PriceMinor < 0 {
+	if !money.InRange(in.PriceMinor) {
 		fieldErrs["priceMinor"] = apperr.KeyRange
 	}
 
@@ -734,15 +754,17 @@ func (k Contract) fields() map[string]any {
 
 // Payment is Payment of service-contracts.ts.
 type Payment struct {
-	ID               uuid.UUID  `json:"id"`
-	TenantID         uuid.UUID  `json:"tenantId"`
-	Version          int        `json:"version"`
-	CreatedAt        time.Time  `json:"createdAt"`
-	UpdatedAt        time.Time  `json:"updatedAt"`
-	AmountMinor      int64      `json:"amountMinor"`
-	Currency         string     `json:"currency"`
-	InvoiceID        uuid.UUID  `json:"invoiceId"`
-	Method           *string    `json:"method"`
+	ID          uuid.UUID `json:"id"`
+	TenantID    uuid.UUID `json:"tenantId"`
+	Version     int       `json:"version"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+	AmountMinor int64     `json:"amountMinor"`
+	Currency    string    `json:"currency"`
+	InvoiceID   uuid.UUID `json:"invoiceId"`
+	Method      *string   `json:"method"`
+	// Channel is how the payment is taken: demo, stripe_checkout (DEC-68) or manual (recorded by HQ).
+	Channel          string     `json:"channel"`
 	Status           string     `json:"status"`
 	PaymentReference *string    `json:"paymentReference"`
 	ConfirmedAt      *time.Time `json:"confirmedAt"`
@@ -775,8 +797,9 @@ type Invoice struct {
 const invoiceCols = `i.id, i.tenant_id, i.version, i.created_at, i.updated_at, i.amount_minor, i.currency, i.number, ` +
 	`i.contract_id, i.contract_version, lower(i.period), upper(i.period),
 	i.due_at, i.status, i.paid_at, (SELECT p.method FROM billing.payments p WHERE p.invoice_id = i.id ORDER BY ` +
-	`p.created_at DESC LIMIT 1),
-	(SELECT p.status FROM billing.payments p WHERE p.invoice_id = i.id ORDER BY p.created_at DESC LIMIT 1),
+	`p.created_at DESC, p.status IN ('initiated','processing','confirmed') DESC LIMIT 1),
+	(SELECT p.status FROM billing.payments p WHERE p.invoice_id = i.id
+		ORDER BY p.created_at DESC, p.status IN ('initiated','processing','confirmed') DESC LIMIT 1),
 	(SELECT k.customer_org_id FROM billing.contracts k WHERE k.id = i.contract_id AND k.version = i.contract_version)`
 
 func scanInvoice(r pgx.Row) (Invoice, error) {
@@ -819,7 +842,7 @@ type InvoiceInput struct {
 // Validate implements ops.Validator.
 func (in *InvoiceInput) Validate() map[string]string {
 	fieldErrs := map[string]string{}
-	if in.AmountMinor < 1 {
+	if in.AmountMinor < 1 || in.AmountMinor > money.MaxMinor {
 		fieldErrs["amountMinor"] = apperr.KeyRange
 	}
 
@@ -843,9 +866,8 @@ func (in *InvoiceInput) Validate() map[string]string {
 //	@Summary		invoices.create (write)
 //	@ID				invoices.create
 //	@Description	Authorization: admin:billing.write
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR90 dueAt must be after now; no period overlapping an invoice of the contract (CONFLICT \
-//	@Description	errors.invoice_period_exists; IR469)
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR90 dueAt must be after now; no period \
+//	@Description	overlapping an invoice of the contract (CONFLICT errors.invoice_period_exists; IR469)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A08 · Input versions: contractVersion=Contract.version
 //	@Tags			invoices
@@ -993,7 +1015,7 @@ func nextInvoiceSeq(ctx context.Context, call *ops.Call) (int, error) {
 	return seq, nil
 }
 
-func (m Billing) loadInvoice(
+func (Billing) loadInvoice(
 	ctx context.Context,
 	call *ops.Call,
 	invoiceID uuid.UUID,
@@ -1084,8 +1106,8 @@ func (m Billing) getInvoice(
 func paymentRefs(ctx context.Context, call *ops.Call, invoiceID uuid.UUID) ([]Payment, error) {
 	rows, err := call.Tx.Query(
 		ctx,
-		`SELECT id, tenant_id, version, created_at, updated_at, amount_minor, currency, invoice_id, method, status,
-			payment_reference, confirmed_at, confirmation_reason
+		`SELECT id, tenant_id, version, created_at, updated_at, amount_minor, currency, invoice_id, method, channel,
+			status, payment_reference, confirmed_at, confirmation_reason
 		FROM billing.payments WHERE invoice_id = $1 ORDER BY created_at DESC, id`,
 		invoiceID,
 	)
@@ -1108,6 +1130,7 @@ func paymentRefs(ctx context.Context, call *ops.Call, invoiceID uuid.UUID) ([]Pa
 			&payment.Currency,
 			&payment.InvoiceID,
 			&payment.Method,
+			&payment.Channel,
 			&payment.Status,
 			&payment.PaymentReference,
 			&payment.ConfirmedAt,
@@ -1507,6 +1530,15 @@ func (m Billing) remindable(
 		return apperr.Fields(
 			map[string]string{"recipientMembershipId": "errors.recipient_not_eligible"},
 		)
+	}
+
+	reachable, err := m.Recipients.Reachable(ctx, call, input.RecipientMembershipID, input.Channel)
+	if err != nil {
+		return apperr.Wrap(err, "billing.Recipients.Reachable")
+	}
+
+	if !reachable { // IR779: a WhatsApp reminder needs the client's phone number
+		return apperr.Fields(map[string]string{"channel": "errors.channel_not_allowed"})
 	}
 
 	return nil

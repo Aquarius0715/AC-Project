@@ -86,7 +86,7 @@ type OfferSummary struct {
 	OfferExpiresAt         time.Time `json:"offerExpiresAt"`
 	TermsVersion           string    `json:"termsVersion"`
 	Origin                 string    `json:"origin"`
-	VisitSlot              Slot      `json:"visitSlot"`
+	CandidateSlots         []Slot    `json:"candidateSlots"`   // the times the contractor may pick from (IR636)
 	OfferedAt              time.Time `json:"offeredAt"`        // when HQ sent the offer (IR226)
 	AccessValidFrom        time.Time `json:"accessValidFrom"`  // the delegation (access) period if accepted (IR226)
 	AccessValidUntil       time.Time `json:"accessValidUntil"` //
@@ -119,16 +119,28 @@ type History struct {
 	RedactedReportSummary map[string]any `json:"redactedReportSummary"`
 }
 
-// SiteAddresses resolves IR25 site addresses (Assets).
+// SiteAddresses resolves IR25 site addresses and the site's map pin (Assets).
 type SiteAddresses interface {
 	SiteAddress(ctx context.Context, c *ops.Call, unit uuid.UUID) (*string, []string, error)
+	// SiteLocation is the map pin of the unit's property (DEC-109); found is false when HQ set none.
+	SiteLocation(
+		ctx context.Context,
+		c *ops.Call,
+		unit uuid.UUID,
+	) (pin SitePoint, found bool, err error)
+}
+
+// SitePoint is a site's map pin in WGS 84 degrees.
+type SitePoint struct {
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
 }
 
 // offers returns the contractor's JobOfferSummary rows valid now (IR124 item 2); job limits the result to one job.
 func (m Jobs) offers(ctx context.Context, call *ops.Call, job *uuid.UUID) ([]OfferSummary, error) {
 	stmt := `SELECT j.id, j.version, j.type, j.unit_id, lower(j.requested_slot), upper(j.requested_slot), j.due_at,
 		j.origin,
-		o.id, o.decision, o.offer_expires_at, o.terms_version, lower(o.visit_slot), upper(o.visit_slot), o.offered_at,
+		o.id, o.decision, o.offer_expires_at, o.terms_version, o.candidate_slots, o.offered_at,
 		o.access_valid_from, o.access_valid_until
 		FROM maintenance.offers o JOIN maintenance.jobs j ON j.id = o.job_id
 		WHERE o.contractor_org_id = $1 AND ((o.decision IS NULL AND $2 < o.offer_expires_at AND j.status = 'offered') OR
@@ -171,8 +183,7 @@ func (m Jobs) offers(ctx context.Context, call *ops.Call, job *uuid.UUID) ([]Off
 			&decision,
 			&offerSummary.OfferExpiresAt,
 			&offerSummary.TermsVersion,
-			&offerSummary.VisitSlot.StartAt,
-			&offerSummary.VisitSlot.EndAt,
+			&offerSummary.CandidateSlots,
 			&offerSummary.OfferedAt,
 			&offerSummary.AccessValidFrom,
 			&offerSummary.AccessValidUntil,
@@ -418,6 +429,10 @@ func (m Jobs) extraProjections(
 				},
 			)
 		}
+	}
+
+	if filters.CurrentOnly != nil && *filters.CurrentOnly {
+		return out, nil // only the jobs the caller still holds: no history rows (IR797)
 	}
 
 	hs, err := m.histories(ctx, call, nil)

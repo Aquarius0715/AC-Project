@@ -3,10 +3,13 @@
 // finally block in a timed-out test only runs once the page is gone (R256 left a user in Malay that way).
 import { expect, type Page } from "@playwright/test";
 
-export const ENGLISH = /English|Inggeris/;
+// the English choice as each language names it: "Bahasa Inggeris" (ms), "Bahasa Inggris" (id), "英語" (ja)
+export const ENGLISH = /English|Inggeris|Inggris|英語/;
 export const MALAY = /^Bahasa Melayu$/;
-const SAVE = /Save preferences|Simpan keutamaan/;
-const SAVED = /Preferences saved|Keutamaan disimpan/;
+export const JAPANESE = /^日本語$/;
+export const INDONESIAN = /^Bahasa Indonesia$/;
+const SAVE = /Save preferences|Simpan keutamaan|Simpan preferensi|^設定を保存$/;
+const SAVED = /Preferences saved|Keutamaan disimpan|Preferensi disimpan|設定を保存しました/;
 
 /** Saves Preferences and waits for the Server Action's answer and its toast (Save is also disabled while pending). */
 export async function savePreferences(page: Page) {

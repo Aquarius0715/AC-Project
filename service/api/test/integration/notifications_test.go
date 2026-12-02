@@ -1,6 +1,7 @@
 package integration_test
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 	"github.com/pradita/ac-project/service/api/internal/seed"
+	apiserver "github.com/pradita/ac-project/service/api/internal/server"
 )
 
 //nolint:paralleltest // the integration tests share one server and the seeded test database
@@ -502,7 +504,7 @@ func TestNotificationRecipientsPreview(t *testing.T) {
 
 	if code, m := alertPreview(
 		`,"severity":"critical"`,
-	); code != 200 || data(m)["severity"] != "critical" ||
+	); code != 200 || data(m)["severity"] != severityCritical ||
 		data(m)["deliveryState"] != deliveryPreview {
 		t.Errorf("critical alert preview: %d %v", code, m)
 	}
@@ -653,6 +655,40 @@ func TestPreferencesAndConsents(t *testing.T) {
 		data(res)["locale"] != "ms" {
 		t.Fatalf("update: %d %v", code, res)
 	}
+
+	// Japanese is a display language too (IR639)
+	if code, res := write(
+		srv,
+		customerB(),
+		"preferences.update",
+		`{"locale":"ja","timezone":"Asia/Tokyo"}`,
+		0,
+	); code != 200 ||
+		data(res)["locale"] != "ja" {
+		t.Fatalf("update to Japanese: %d %v", code, res)
+	}
+
+	if _, m := post(srv, customerB(), "preferences.get", `{}`); data(m)["locale"] != "ja" {
+		t.Error("the saved Japanese preference")
+	}
+
+	// and so is Bahasa Indonesia (DEC-108)
+	if code, res := write(
+		srv,
+		customerB(),
+		"preferences.update",
+		`{"locale":"id","timezone":"Asia/Jakarta"}`,
+		0,
+	); code != 200 ||
+		data(res)["locale"] != "id" {
+		t.Fatalf("update to Indonesian: %d %v", code, res)
+	}
+
+	if _, m := post(srv, customerB(), "preferences.get", `{}`); data(m)["locale"] != "id" {
+		t.Error("the saved Indonesian preference")
+	}
+
+	preferencePins(t, srv)
 
 	if code, res := write(
 		srv,
@@ -981,16 +1017,12 @@ func TestWithdrawnOfferNoticeHasNoLink(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			0,
 		)+`","accessValidUntil":"`+stamp(
-			60,
+			100,
 		)+`","termsVersion":"t"}`,
 		1,
 	); code != 200 {
@@ -1019,6 +1051,39 @@ func TestWithdrawnOfferNoticeHasNoLink(t *testing.T) {
 	if n := notice(); n == nil || n["targetOpen"] != true {
 		t.Fatalf("the open offer's notice links the offer: %v", n)
 	}
+	// the notice names the job, never the customer's unit (IR775)
+	if params, _ := notice()["params"].(map[string]any); params["targetName"] != "Job "+job[:8] {
+		t.Errorf("the contractor's notice names %v, want Job %s", params["targetName"], job[:8])
+	}
+
+	// a preview shown to the contractor names the job too (IR775)
+	code, res := post(
+		srv,
+		contrA(),
+		"notifications.recipients",
+		`{"target":{"kind":"job","id":"`+job+`"},"templateKey":"job_update","channel":"inApp","query":{}}`,
+	)
+	if code != 200 || len(items(t, res)) == 0 {
+		t.Fatalf("contractor recipients: %d %v", code, res)
+	}
+
+	code, res = post(
+		srv,
+		contrA(),
+		"notifications.preview",
+		`{"target":{"kind":"job","id":"`+job+`"},"templateKey":"job_update","channel":"inApp","recipientMembershipId":"`+
+			asStr(
+				t,
+				items(t, res)[0]["id"],
+			)+`"}`,
+	)
+	if code != 200 {
+		t.Fatalf("contractor preview: %d %v", code, res)
+	}
+
+	if name := asObj(t, data(res)["params"])["targetName"]; name != "Job "+job[:8] {
+		t.Errorf("the contractor's preview names %v, want Job %s (IR775)", name, job[:8])
+	}
 
 	if code, res := write(
 		srv,
@@ -1042,4 +1107,161 @@ func TestWithdrawnOfferNoticeHasNoLink(t *testing.T) {
 	if code, _ := post(srv, contrA(), "jobs.get", `{"jobId":"`+job+`"}`); code != 404 {
 		t.Errorf("the withdrawn offer's job opens for the company: %d", code)
 	}
+}
+
+// TestExternalTechnicianUnitNotificationScope: an external technician's notice about a unit is listed only while an
+// assignment of a job at that unit lets them in — active and inside its work window — as for the unit's other data
+// (IR774); an internal technician reads it by scopes.
+//
+//nolint:paralleltest // the integration tests share one server and the seeded test database
+func TestExternalTechnicianUnitNotificationScope(t *testing.T) {
+	srv := server(t)
+	tenant, tech, unit := seed.ID(
+		"tenant-a",
+	), seed.ID(
+		"tech-external-a",
+	), seed.ID(
+		"unit-online-rto",
+	)
+	nid, jid, aid := uuid.NewString(), uuid.NewString(), uuid.NewString()
+
+	owner(
+		t,
+		`INSERT INTO notify.notifications (id, tenant_id, recipient_membership_id, scope_version_at_creation, type,
+			template_key, target, params, severity, occurred_at)
+		VALUES ($1,$2,$3,1,'schedule_change','schedule_change',$4,'{}','normal',$5)`,
+		nid,
+		tenant,
+		tech,
+		`{"kind":"unit","id":"`+unit.String()+`"}`,
+		clock(),
+	)
+	// the seed's own assignments of this technician are put aside, so that only the one below counts
+	owner(
+		t,
+		`UPDATE notify.ref_assignments SET status = 'aside' WHERE technician_membership_id = $1 AND status = 'active'`,
+		tech,
+	)
+	owner(
+		t,
+		`INSERT INTO notify.ref_jobs (id, tenant_id, unit_id) VALUES ($1,$2,$3)`,
+		jid,
+		tenant,
+		unit,
+	)
+	owner(
+		t,
+		`INSERT INTO notify.ref_assignments (id, tenant_id, job_id, technician_membership_id, status, scheduled)
+		VALUES ($1,$2,$3,$4,'active',tstzrange($5,$6))`,
+		aid,
+		tenant,
+		jid,
+		tech,
+		clock().Add(-time.Hour),
+		clock().Add(time.Hour),
+	)
+	t.Cleanup(func() {
+		owner(t, `DELETE FROM notify.notifications WHERE id = $1`, nid)
+		owner(t, `DELETE FROM notify.ref_assignments WHERE id = $1`, aid)
+		owner(t, `DELETE FROM notify.ref_jobs WHERE id = $1`, jid)
+		owner(
+			t,
+			`UPDATE notify.ref_assignments SET status = 'active' WHERE technician_membership_id = $1 AND status = 'aside'`,
+			tech,
+		)
+	})
+
+	listed := func() bool {
+		_, res := post(
+			srv,
+			techA(),
+			"notifications.list",
+			`{"filters":{"type":"schedule_change"},"limit":100}`,
+		)
+		for _, it := range items(t, res) {
+			if it["id"] == nid {
+				return true
+			}
+		}
+
+		return false
+	}
+	if !listed() {
+		t.Fatal("assignment inside its window: the unit notice is not listed")
+	}
+
+	owner(t, `UPDATE notify.ref_assignments SET status = 'revoked' WHERE id = $1`, aid)
+
+	if listed() {
+		t.Error("revoked assignment: the unit notice is still listed")
+	}
+
+	owner(
+		t,
+		`UPDATE notify.ref_assignments SET status = 'active', scheduled = tstzrange($2,$3) WHERE id = $1`,
+		aid,
+		clock().Add(-3*time.Hour),
+		clock().Add(-time.Hour),
+	)
+
+	if listed() {
+		t.Error("assignment window over: the unit notice is still listed")
+	}
+}
+
+// preferencePins checks the pinned ACs (IR819): they are saved and read back in order, kept when an update leaves
+// them out, and refused beyond eight, repeated or empty.
+func preferencePins(t *testing.T, srv *apiserver.Server) {
+	t.Helper()
+
+	first, second := "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"
+	if code, res := write(
+		srv,
+		customerB(),
+		opPreferencesUpdate,
+		`{"locale":"en","timezone":"Asia/Kuala_Lumpur","pinnedUnitIds":["`+first+`","`+second+`"]}`,
+		0,
+	); code != 200 {
+		t.Fatalf("pin: %d %v", code, res)
+	}
+
+	if code, res := write(
+		srv,
+		customerB(),
+		opPreferencesUpdate,
+		`{"locale":"en","timezone":"Asia/Kuala_Lumpur"}`,
+		0,
+	); code != 200 {
+		t.Fatalf("update without pins: %d %v", code, res)
+	}
+
+	_, got := post(srv, customerB(), "preferences.get", `{}`)
+	if pins, ok := data(got)["pinnedUnitIds"].([]any); !ok || len(pins) != 2 || pins[0] != first ||
+		pins[1] != second {
+		t.Errorf("pins after an update without them: %v", data(got)["pinnedUnitIds"])
+	}
+
+	nine := make([]string, 9)
+	for i := range nine {
+		nine[i] = `"` + uuidOf(i+1) + `"`
+	}
+
+	for _, body := range []string{
+		`{"locale":"en","timezone":"UTC","pinnedUnitIds":[` + strings.Join(nine, ",") + `]}`,
+		`{"locale":"en","timezone":"UTC","pinnedUnitIds":["` + first + `","` + first + `"]}`,
+		`{"locale":"en","timezone":"UTC","pinnedUnitIds":["00000000-0000-0000-0000-000000000000"]}`,
+	} {
+		code, m := write(srv, customerB(), opPreferencesUpdate, body, 0)
+		refusal(t, body, code, m, "pinnedUnitIds=error.invalid")
+	}
+
+	if code, res := write(srv, customerB(), opPreferencesUpdate,
+		`{"locale":"en","timezone":"Asia/Kuala_Lumpur","pinnedUnitIds":[]}`, 0); code != 200 {
+		t.Fatalf("unpin all: %d %v", code, res)
+	}
+}
+
+// uuidOf is a version-4 shaped id whose last digits are n.
+func uuidOf(n int) string {
+	return fmt.Sprintf("33333333-3333-4333-8333-%012d", n)
 }

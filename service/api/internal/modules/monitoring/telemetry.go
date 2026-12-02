@@ -744,8 +744,8 @@ func (m Telemetry) readableUnits(ctx context.Context, call *ops.Call, units []uu
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot; IR98 \
 //	@Description	allergenObservation source rows
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-C07, DD-T03, DD-A05, DD-A12, DD-C01 · Query: filters none · sort observedAt (default \
-//	@Description	observedAt asc;sensorId asc;id asc)
+//	@Description	Design: DD-C07, DD-T03, DD-C01 · Query: filters none · sort observedAt (default observedAt \
+//	@Description	asc;sensorId asc;id asc)
 //	@Tags			telemetry
 //	@Accept			json
 //	@Produce		json
@@ -909,23 +909,24 @@ func (m Telemetry) seriesUnits(
 	call *ops.Call,
 	input *SeriesInput,
 ) ([]uuid.UUID, error) {
-	units := input.UnitIDs
-	if input.SpaceID != nil {
-		var err error
+	if input.SpaceID == nil {
+		return input.UnitIDs, m.readableUnits(ctx, call, input.UnitIDs)
+	}
 
-		units, err = m.Units.UnitsInSpace(ctx, call, *input.SpaceID)
-		if err != nil {
-			return nil, apperr.Wrap(err, "monitoring.TelemetryUnits.UnitsInSpace")
-		}
+	units, err := m.Units.UnitsInSpace(ctx, call, *input.SpaceID)
+	if err != nil {
+		return nil, apperr.Wrap(err, "monitoring.TelemetryUnits.UnitsInSpace")
+	}
 
-		if len(units) == 0 {
-			return nil, apperr.E(apperr.NotFound, apperr.KeyNotFound)
-		}
-	} else {
-		err := m.readableUnits(ctx, call, units)
-		if err != nil {
-			return nil, err
-		}
+	if len(units) == 0 {
+		return nil, apperr.E(apperr.NotFound, apperr.KeyNotFound)
+	}
+
+	// the units come from the List scope, so the work window of an external technician is still to be checked
+	// (IR49(b), IR673)
+	err = unitscope.Gate(ctx, call, units)
+	if err != nil {
+		return nil, apperr.Wrap(err, "unitscope.Gate")
 	}
 
 	return units, nil
@@ -960,7 +961,7 @@ func withAllergen(
 //	@Description	admin:dashboard.read | admin:automation.policy.read
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-P04, DD-T03
+//	@Description	Design:
 //	@Tags			telemetry
 //	@Accept			json
 //	@Produce		json
@@ -1027,9 +1028,9 @@ func (m Telemetry) summary(
 //	@Summary		ventilation.log (write)
 //	@ID				ventilation.log
 //	@Description	Authorization: client:self
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR110 manual record only; never creates a Command; duration 1–240 minutes; IR213 co2AtLog: latest \
-//	@Description	CO₂ reading when valid at logging time, never an older one
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR110 manual record only; never creates \
+//	@Description	a Command; duration 1–240 minutes; IR213 co2AtLog: latest CO₂ reading when valid at logging time, \
+//	@Description	never an older one
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-C07
 //	@Tags			ventilation
@@ -1359,28 +1360,4 @@ func (m Telemetry) ventWhere(
 	}
 
 	return strings.Join(conds, " AND "), nil
-}
-
-// LatestMeasurement returns the most recent measurement of a unit for a metric (highest observedAt, then sequence),
-// and whether the unit has one (voice temperature reads, IR65).
-func LatestMeasurement(
-	ctx context.Context,
-	c *ops.Call,
-	unit uuid.UUID,
-	metric string,
-) (Measurement, bool, error) {
-	measurement, err := scanMeasurement(
-		c.Tx.QueryRow(
-			ctx,
-			`SELECT `+measurementCols+` FROM monitoring.measurements m WHERE m.unit_id = $1 AND m.metric = $2
-		ORDER BY m.observed_at DESC, m.sequence DESC LIMIT 1`,
-			unit,
-			metric,
-		),
-	)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return measurement, false, nil
-	}
-
-	return measurement, err == nil, err
 }

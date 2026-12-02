@@ -1,6 +1,6 @@
 ---
 document_id: DD-C
-version: 0.37.0
+version: 0.39.0
 status: draft
 owner: design-agent
 consumers: [implementation-agent, test-agent, review-agent]
@@ -17,7 +17,7 @@ This document defines client (customer) screen features, fields, states, and err
 
 The primary source is the [Original Company Requirements (SRC-06)](../00-prepare/sources/company-requirements-original.txt). Screens, inputs, states, and acceptance criteria follow the requirements reorganized from this source. Inputs are the [Role Requirements](../01-requirements/client.md) and [Common Requirements](../01-requirements/common.md). Read the [Common Detailed Design](common.md) and [UIUX Specification](../03-uiux/UIUXSpecification.md) before designing.
 
-This document designs frontend fields, displays, and mock behavior. Registration, assignment, payment receipt, restrictions, and audit on the screen only change state in shared mock memory (temporary example data). This does not request server implementation or database design.
+This document designs frontend fields, displays, and mock behavior. Registration, assignment, payment receipt, restrictions, and audit on the screen only change state in shared mock memory (temporary example data). This does not request server implementation or database design. As built (IR257) the apps run against the Core API (`DATA_SOURCE=api`): these changes are writes of the Core API, stored in its database with their events and audit ([backend architecture](backend-architecture.md), [database design](database-design.md)); the shared mock memory is the Phase 1A demo mode only.
 
 Always validate route parameters (values in URLs) as untrusted input. “Service name” in the table means an operation in the shared Repository (data service). Rows with the same route describe different functions on one screen. Every row supports loading, empty, error, forbidden, and not-found states. Show retry only for recoverable errors. For forbidden and not-found, follow IR57 and do not show retry.
 
@@ -25,31 +25,32 @@ Always validate route parameters (values in URLs) as untrusted input. “Service
 
 | Design ID / requirement | Route / main component | Read and action contracts | Input, processing, validation | Errors and prohibited actions |
 |---|---|---|---|---|
-| DD-C01 / FR-C01 | `/customer` / `Overview` | `units.list`, `properties.list`, `spaces.list`, `summaries.get`, `alerts.list`, `automations.list`, `automations.nextRuns`, `consents.get`, `baselines.list`, `energy.summary`, `telemetry.series` | Filter by property and period. Store filters in the URL and summarize only permitted units | Distinguish missing data from 0. Show update time for old values |
-| DD-C02 / FR-C02 | `/customer/properties` / `PropertyExplorer` | `properties.list`, `spaces.list`, `units.list`, `locations.rename` | Read-only tree property→floor/area→room→units; rename a location only (1–120 characters, unique among siblings). HQ creates, moves, and deletes the structure | No add/move/delete controls. Deleted URLs show not-found. Breadcrumbs return to parent levels |
-| DD-C03 / FR-C03 | `/customer/units/:id` / `UnitControl` | `units.get`, `commands.create`, `commands.get`, `locations.rename`, `units.setAlertPolicies`, `policies.list`, `commands.list`, `units.list` | Build temperature min/max/step, mode, and fan options from capabilities. Mutate after confirmation. Show room temperature separately from settings | Show rejection, expiry, and failure reasons. Recheck state before manual retry |
-| DD-C04 / FR-C04 | `/customer/automations` / `AutomationEditor` | `automations.list`, `automations.save`, `automations.simulate`, `automations.fire`, `automations.nextRuns`, `units.list`, `units.get`, `automations.delete`, `properties.list`, `spaces.list`, `preferences.get` | Require at least one weekday, start/end times, timezone, target units, and actions. Explicitly confirm overnight settings | Warn on overlapping conditions and show priorities. Reject triggered automation under restrictions and show the reason |
-| DD-C05 / FR-C05 | `/customer/automations` / `AutomationEditor` | `automations.save`, `automations.simulate`, `automations.fire`, `consents.get`, `consents.update`, `units.list`, `units.get` | Change fields by condition type (discriminated union). Explain the purpose of location consent. The demo does not collect real location; users enter arrival/departure events | If consent is denied or location unavailable, use manual or scheduled control. Clearly label lifestyle-pattern inference as a demo |
-| DD-C06 / FR-C06 | `/customer/energy` / `EnergyExplorer` | `energy.summary`, `baselines.list`, `units.list` | Require start<end and at most 366 days (provisional). Show currency, tariff version, comparison period, and data reliability | Show usable data coverage when data is missing. Do not treat estimated replacements as measurements |
-| DD-C07 / FR-C07 | `/customer/air-quality` / `AirQuality` | `telemetry.series`, `units.get`, `units.list`, `ventilation.log`, `ventilation.list`, `properties.list`, `spaces.list` | Select metric and period. Log a manual ventilation (method, 1–240 minutes); no device command | Show “Unsupported” when no sensor exists. A log does not imply CO₂ fell |
-| DD-C08 / FR-C08 | `/customer/alerts` / `AlertInbox` | `alerts.list`, `notifications.markAllRead`, `notifications.list`, `summaries.get`, `units.list`, `properties.list`, `spaces.list` | Filter by severity or unread status. Keep notificationId separate from alertId | Do not show a healthy “No alerts” summary when fetching fails |
-| DD-C09 / FR-C09 | `/customer/maintenance` / `MaintenanceRequest` | `jobs.list`, `jobs.create`, `jobs.get`, `jobs.cancel`, `jobs.addNote`, `reports.get`, `attachments.getContent`, `units.list`, `jobs.respondProposal`, `jobs.requestReschedule`, `jobs.events`, `properties.list`, `spaces.list` | Require unitId, type, symptom description (10–2000 characters), and 3 preferred times (IR113). Preferred times are not confirmed bookings; a time outside them is booked only after the client accepts it | Prevent duplicate requests. Ask users to reselect unavailable times. Customers may cancel only requests with no assignee yet |
-| DD-C10 / FR-C10 | `/customer/payments` / `BillingOverview` | `contracts.list`, `invoices.list` | Filter by contract ID and invoice state. Store amounts in minor currency units (such as yen or cents) | Deny data outside permitted scope. Do not present “No invoices yet” as overdue payment |
-| DD-C11 / FR-C11 | `/customer/payments/:id` / `PaymentDemo` | `invoices.get`, `payments.simulate`, `notifications.preview`, `notifications.recipients` | Enter invoice ID, demo payment method, and confirmation. Provide no real card-number fields | Do not transfer real money. Do not show completion before processing ends. Reuse the same idempotency key on retry |
-| DD-C12 / FR-C12 | `/customer/payments/:id` / `RestrictionNotice` | `restrictions.forInvoice`, `commands.get`, `inquiries.create`, `inquiries.list` | Restrictions are read-only. Provide inquiry and payment paths. Show target units and applied rule version | Hold processing when offline. Provide no customer forced-release feature |
-| DD-C13 / FR-C13 | `/customer/energy/offsets` / `OffsetPreview` | `energy.summary`, `offsets.preview`, `offsets.simulate`, `offsets.list`, `units.list` | Enter requested quantity (>0), period, and demo confirmation. Issue no proof numbers for real trades or certification | Show actual CO2 reductions separately from retired credits. Prevent duplicate requests after failure |
-| DD-C14 / FR-C14 | `/customer/properties?mode=group` / `GroupControl` | `units.list`, `units.get`, `commands.create`, `commands.get` | Owner only; one room/area; review per-unit change and skips; one Command per AC | Offline/restricted ACs skipped or clamped before sending; retry failed ACs one by one |
-| DD-C15 / FR-C15 | `/customer/alerts?tab=policies` / `AlertPolicyList` | `policies.list`, `policies.get`, `policies.save`, `policies.delete`, `policies.setDefaultRule`, `units.setAlertPolicies`, `units.list`, `preferences.get` | Default policy rules on/off per customer; own policies with one condition; recovery direction and fixed units | Default policy cannot be edited or deleted; delete detaches first |
-| DD-C16 / FR-C16 | `/customer/energy` / `EnergyReportExport` | `energy.exportReport` | Completed month, at least one section, PDF/CSV | Same tariff and estimation labels as the screen |
-| DD-C17 / FR-C17 | `/customer/maintenance?jobId=` / `JobCompletionFeedback` | `jobs.get`, `jobs.rate`, `jobs.reportProblem` | 1–5 ★ required; editable 7 days; problem details 10–2000, up to 5 photos | Not completed → CONFLICT; ratings never shown to other customers |
-| DD-C18 / FR-C18 | `/customer/maintenance?tab=filter-care` / `FilterCare` | `filterCare.list`, `filterCare.markCleaned`, `filterCare.saveSettings`, `filterCare.getSettings` | Run time since cleaning per AC; threshold 50–2000 h or model default; fallback days 7–180 | Offline → unknown, never 0 |
-| DD-C19 / FR-C19 | `/customer/users` / `ClientUsers` | `clientUsers.list`, `clientUsers.save`, `clientUsers.remove`, `clientUsers.resendInvite` | Owner only; e-mail unique per customer (case-insensitive); the account is created when added and its e-mail is fixed (IR461); never the own account; the customer keeps an active owner (IR417) | Password resets stay with HQ (DD-A17) |
+| DD-C01 / FR-C01 | `/customer` / `OverviewView` | `units.list`, `properties.list`, `spaces.list`, `summaries.get`, `alerts.list`, `automations.list`, `automations.nextRuns`, `consents.get`, `baselines.list`, `energy.summary`, `telemetry.series` | Filter by property and period. Store filters in the URL and summarize only permitted units | Distinguish missing data from 0. Show update time for old values |
+| DD-C02 / FR-C02 | `/customer/properties` / `PropertiesView` | `properties.list`, `spaces.list`, `units.list`, `locations.rename`, `locations.addProperty`, `locations.addSpace`, `locations.addUnit`, `locations.remove`, `capabilities.list` | Tree property→floor/area→room→units; rename a location (1–120 characters, unique among siblings); owners add properties, locations and aircons and remove empty ones without history (DEC-113). HQ alone moves units and sets service data | Members see no add/remove controls. Deleted URLs show not-found. Breadcrumbs return to parent levels |
+| DD-C03 / FR-C03 | `/customer/units/:id` / `UnitView` | `units.get`, `commands.create`, `commands.get`, `locations.rename`, `units.setAlertPolicies`, `policies.list`, `commands.list`, `units.list` | Build temperature min/max/step, mode, and fan options from capabilities. Mutate after confirmation. Show room temperature separately from settings | Show rejection, expiry, and failure reasons. Recheck state before manual retry |
+| DD-C04 / FR-C04 | `/customer/automations` / `AutomationsView`, `ScheduleProposals` | `automations.list`, `automations.startProposals`, `automations.approveStartProposal`, `automations.save`, `automations.simulate`, `automations.nextRuns`, `units.list`, `units.get`, `automations.delete`, `properties.list`, `spaces.list`, `preferences.get` | Require at least one weekday, start/end times, timezone, target units, and actions. Explicitly confirm overnight settings | Warn on overlapping conditions and show priorities. Reject triggered automation under restrictions and show the reason |
+| DD-C05 / FR-C05 | `/customer/automations` / `AutomationsView`, `PresenceSwitch` | `automations.save`, `automations.simulate`, `consents.get`, `consents.update`, `units.list`, `units.get`, `presence.report` | Change fields by condition type (discriminated union). Explain the purpose of location consent. As built (DEC-109, IR826) the presence switch sends the device's own position while the page is open (`presence.report`); the server compares it with the property's pin and stores no position | If consent is denied or location unavailable, use manual or scheduled control. Clearly label lifestyle-pattern inference as a demo |
+| DD-C06 / FR-C06 | `/customer/energy` / `EnergyView` | `energy.summary`, `baselines.list`, `units.list` | Require start<end and at most 366 days (provisional). Show currency, tariff version, comparison period, and data reliability | Show usable data coverage when data is missing. Do not treat estimated replacements as measurements |
+| DD-C07 / FR-C07 | `/customer/air-quality` / `AirQualityView` | `telemetry.series`, `units.get`, `units.list`, `ventilation.log`, `ventilation.list`, `properties.list`, `spaces.list` | Select metric and period. Log a manual ventilation (method, 1–240 minutes); no device command | Show “Unsupported” when no sensor exists. A log does not imply CO₂ fell |
+| DD-C08 / FR-C08 | `/customer/alerts` / `AlertsLiveView` | `alerts.list`, `notifications.markAllRead`, `notifications.list`, `summaries.get`, `units.list`, `properties.list`, `spaces.list` | Filter by severity or unread status. Keep notificationId separate from alertId | Do not show a healthy “No alerts” summary when fetching fails |
+| DD-C09 / FR-C09 | `/customer/maintenance` / `MaintenanceView` | `jobs.list`, `jobs.create`, `jobs.get`, `jobs.cancel`, `jobs.addNote`, `reports.get`, `attachments.getContent`, `units.list`, `jobs.respondProposal`, `jobs.requestReschedule`, `jobs.events`, `properties.list`, `spaces.list` | Require unitId, type, symptom description (10–2000 characters), and 3 preferred times (IR113). Preferred times are not confirmed bookings; a time outside them is booked only after the client accepts it | Prevent duplicate requests. Ask users to reselect unavailable times. Customers may cancel only requests with no assignee yet |
+| DD-C10 / FR-C10 | `/customer/payments` / `PaymentsView` | `contracts.list`, `invoices.list` | Filter by contract ID and invoice state. Store amounts in minor currency units (such as yen or cents) | Deny data outside permitted scope. Do not present “No invoices yet” as overdue payment |
+| DD-C11 / FR-C11 | `/customer/payments/:id` / `InvoiceView` | `invoices.get`, `payments.simulate`, `notifications.preview`, `notifications.recipients` | Enter invoice ID, demo payment method, and confirmation. Provide no real card-number fields | Do not transfer real money. Do not show completion before processing ends. Reuse the same idempotency key on retry |
+| DD-C12 / FR-C12 | `/customer/payments/:id` / `InvoiceView` (`RestrictionTab`) | `restrictions.forInvoice`, `commands.get`, `inquiries.create`, `inquiries.list` | Restrictions are read-only. Provide inquiry and payment paths. Show target units and applied rule version | Hold processing when offline. Provide no customer forced-release feature |
+| DD-C13 / FR-C13 | `/customer/energy/offsets` / `OffsetsView` | `energy.summary`, `offsets.preview`, `offsets.simulate`, `offsets.list`, `units.list` | Enter requested quantity (>0), period, and demo confirmation. Issue no proof numbers for real trades or certification | Show actual CO2 reductions separately from retired credits. Prevent duplicate requests after failure |
+| DD-C14 / FR-C14 | `/customer/properties?mode=group` / `PropertiesView`, `GroupControl` | `units.list`, `units.get`, `commands.create`, `commands.get` | Owner only; one room/area; review per-unit change and skips; one Command per AC | Offline/restricted ACs skipped or clamped before sending; retry failed ACs one by one |
+| DD-C15 / FR-C15 | `/customer/alerts?tab=policies` / `PoliciesLive` | `policies.list`, `policies.save`, `policies.delete`, `policies.setDefaultRule`, `units.setAlertPolicies`, `units.list`, `preferences.get` | Default policy rules on/off per customer; own policies with one condition; recovery direction and fixed units | Default policy cannot be edited or deleted; delete detaches first |
+| DD-C16 / FR-C16 | `/customer/energy` / `EnergyView` (Export report dialog) | `energy.exportReport` | Completed month, at least one section, PDF/CSV | Same tariff and estimation labels as the screen |
+| DD-C17 / FR-C17 | `/customer/maintenance?jobId=` / `MaintenanceView` | `jobs.get`, `jobs.rate`, `jobs.reportProblem` | 1–5 ★ required; editable 7 days; problem details 10–2000, up to 5 photos | Not completed → CONFLICT; ratings never shown to other customers |
+| DD-C18 / FR-C18 | `/customer/maintenance?tab=filter-care` / `FilterCareTab` | `filterCare.list`, `filterCare.markCleaned`, `filterCare.saveSettings`, `filterCare.getSettings` | Run time since cleaning per AC; threshold 50–2000 h or model default; fallback days 7–180 | Offline → unknown, never 0 |
+| DD-C19 / FR-C19 | `/customer/users` / `UsersView` | `clientUsers.list`, `clientUsers.save`, `clientUsers.remove`, `clientUsers.resendInvite` | Owner only; e-mail unique per customer (case-insensitive); the account is created when added and its e-mail is fixed (IR461); never the own account; the customer keeps an active owner (IR417) | A forgotten password is reset by its user with Forgot password? on the sign-in page (IR646, IR818); an owner does not reset another user's password |
+| DD-C20 / FR-C20 | `/customer/installations` / `InstallationsView` | `installationRequests.list`, `installationRequests.create`, `installationRequests.cancel`, `properties.list`, `spaces.list`, `capabilities.list`, `units.list` | Owner only; property (and space) of the customer; units 1–10; model or not decided; IoT yes/no; or installed aircons of the place for an IoT device (IR931); 3 distinct future slots ≥ 1 day ahead; note ≤ 2000 | The client creates no unit and no installation job; HQ decides (DD-A06) |
 
 ## Shared Implementation Steps
 
 1. Check the session and permitted scope. Validate IDs and URL filters against schemas (data format rules).
 2. Read in the route's Server Component through the DAL (API mode) or from the demo fixtures (Phase 1A); pure mappers in `shared/lib` turn the results into display data.
-3. Forms use controlled inputs with a pure validator per form in `shared/lib`; the validators also check unit capabilities and periods, and the Core API checks again. Forms move to React Hook Form with Zod in their DEC-75 phase.
+3. Forms use controlled inputs with a pure validator per form in `shared/lib`; the validators also check unit capabilities and periods, and the Core API checks again. As built no form uses React Hook Form yet; the move named in DEC-75 has not been made.
 4. Immediately before a mutation, check the target version, permissions, and current state. For major actions, show the target and reason in a confirmation view.
 5. Write through the route's Server Action with the row version and an Idempotency-Key; the Core API records the event and audit with a correlation ID, and the route renders again with the latest state (`refresh()`). The Phase 1A demo changes the tab's shared demo store instead.
 6. Keep a pending indicator visible while awaiting a response. Show success, denial, and failure separately. Keep form inputs when submission fails.
@@ -85,8 +86,11 @@ Scope: FR-C01 / Main display pattern: **UI-OVERVIEW**. Service boundary: `units.
    - Show temperature and humidity for the selected unit or each room's measurement point.
    - Show total energy for the period and current power at the latest observation time.
    - As built (IR610, DEC-90): while an invoice is overdue, a notice above the tiles names it — or how many are overdue and their total — with Pay now (or View invoices). It also names the restriction the invoice caused and on how many units, with View restriction details, the restriction's own detail as the unit page links it (IR583). A scheduled restriction says when it starts. The notice reads `invoices.list` (overdue), `contracts.list` and `restrictions.forInvoice`, as the payments page does. A member without billing access, or a customer with nothing overdue, sees no notice (Figma Client 01c).
-3. Viewing does not change business state. Keep filters in the URL and restore them on Back.
-4. Queries to update: `units / telemetry / alerts (only on subscribed events)`.
+3. Viewing does not change business state. Keep filters in the URL and restore them on Back. Beside the Viewing selects, "Find a room or AC…" takes a room or AC name; Enter opens Units & locations with that search (`?search=`, IR801), where each AC found opens its control (IR901). It does not scope this page's figures.
+   - As built (IR816): on a phone (below `sm`), the most severe open warning or fault is a banner under the overdue notice, with its unit and time, “+n more” and View alerts. On a phone the Needs attention tile is the fourth card, two screens down. Wider screens keep the tile in the first row and show no banner.
+4. Queries to update: `units / telemetry / alerts`. As built the overview subscribes to nothing: it shows “Updated {time}” with a Live badge that turns Stale two minutes after the page was read, and Refresh reads it again (§6 of the [common design](common.md)).
+   - As built: the unit table groups the units by property and shows the first five of each with “Show all {total}”. Needs attention lists the three most severe open critical and warning alerts of the units shown (critical first, newest first) with “+n more”. The automations card shows three of the units' automations, enabled ones first, with “{on} on · {off} off”. The Unknown tile links to the units that are offline.
+   - As built (IR814): ACs pinned on their own pages (“Pin to Overview”, kept with the user's preferences, IR819/IR820) appear first as “Pinned ACs” with place, room temperature and power and connection badges, each with Unpin.
 
 **Boundary cases and failures**: If one unit cannot be measured, count it as unknown rather than normal. Do not include another customer's unit in summaries even if its ID is supplied as a filter.
 
@@ -94,9 +98,9 @@ Scope: FR-C01 / Main display pattern: **UI-OVERVIEW**. Service boundary: `units.
 
 ### DD-C02 Details
 
-**Source mapping**: SRC-06 BIZ-07 → FR-C02 → DD-C02. Source category: original company requirements SRC-06 + Figma-confirmed screen specification (Client 02a–02d, 2026-10-01). Design additions: read-only structure with rename.
+**Source mapping**: SRC-06 BIZ-07 → FR-C02 → DD-C02. Source category: original company requirements SRC-06 + Figma-confirmed screen specification (Client 02a–02d, 2026-10-01). Design additions: rename for every client user; owner-managed structure since DEC-113 (IR929).
 
-Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties.list, spaces.list, units.list, locations.rename`.
+Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties.list, spaces.list, units.list, locations.rename, locations.addProperty, locations.addSpace, locations.addUnit, locations.remove, capabilities.list`.
 
 **Initial view and prerequisites**: Client Membership with access to the customer's properties. Display in this order: validate route/conditions → check session scope → fetch the required Queries. Distinguish “not yet loaded” from “zero results.”
 
@@ -105,16 +109,22 @@ Scope: FR-C02 / Main display pattern: **UI-LIST**. Service boundary: `properties
 | propertyId / spaceId | ID/optional URL keys | Selected tree node | Selection |
 | target | LocationTarget/required on rename | property, space, or unit of the customer | Rename target |
 | name | string/required on rename | 1–120 characters after trim, unique among siblings | New name |
-| expectedVersion | integer/required on rename | Fetched version | Conflict detection |
+| expectedVersion | integer/required on rename and remove | Fetched version | Conflict detection |
+| kind | 'home'\|'office' on add property; 'floor'\|'area'\|'room'\|'space' on add location | Room under a floor or area; floor or area under the property | The new location's type |
+| address | string/optional on add property | ≤500 characters | Shown to HQ and technicians |
+| propertyId / parentSpaceId / spaceId | ID/required property, optional parent or space | The selected property and space; null is the property itself | Where a location or aircon is added |
+| displayName / modelId | string 1–120 / ID of HQ's model register, required on add aircon | Unique name in the space | The aircon |
 
 **Steps**
 
 1. Show the property list (with type and unit counts) and the selected property's floors/areas and rooms. Selecting a room lists every AC in it with power/connection badges; opening one goes to Unit Control. Unassigned units appear under the property with the note “placed by HQ” (IR62).
-2. The structure is read-only (IR109): no add, move, archive, or delete controls. ✎ / Rename opens a centered modal showing the location, its type, and the new name; saving calls `locations.rename`.
+2. ✎ / Rename opens a centered modal showing the location, its type, and the new name; saving calls `locations.rename` (every client user, IR109).
+   - Owner-managed structure (DEC-113, IR929): for an owner, the tree's card has **Add property** (kind, name, optional address: `locations.addProperty`), and a property's or space's panel has **Add location** (floor or area under a property, room or space under a floor or area: `locations.addSpace`), **Add aircon** (name and model from `capabilities.list`: `locations.addUnit`, an installed unit with no device), **Remove** (`locations.remove` at the shown version, after a confirmation naming the item) and **Request installation**, which opens Installations (FR-C20) with the property and room filled in. Each aircon row of a property or space panel has its own Remove beside Open control. Remove is off, with the reason beside it, while the location holds a unit or a child space; the server also refuses a unit with history and a location named by a submitted request, and the dialog shows the reason. After a write the tree is read again and the new or parent location is selected. Members see none of these controls.
 3. After a rename, update tree and breadcrumbs; IDs and parents never change. For navigation from KPIs, show the unit list filtered by powerState/connections (IR50).
+   - As built (IR801): “Find a room or AC…” searches by name; it stands above both columns, so on a phone it stays above its results, which come before the tree there (IR899). The URL key `search` lists the units whose name or place (property › floor › room) contains the text, case-insensitively, in the same filtered list as the KPI links. Each row has its state and Open control. Typing waits 300 ms before it asks. A tree row or Clear filter clears the search. With no match, the list says no room or AC name contains the text. Beside the search, **Show running ACs (n)** opens the same list as the Overview's Running tile (`?powerState=on`), with Turn off running ACs… for an owner. It shows while at least one AC runs and the list is not that one already (IR909).
 4. Queries to update: `properties / spaces / units / customer summary`.
 
-**Boundary cases and failures**: Empty or 121-character names return VALIDATION with the input kept; a duplicate sibling name is CONFLICT `error.duplicateSiblingName` (IR208) and a stale version CONFLICT `error.versionConflict`, both keeping the input. Direct structural writes from a client session return FORBIDDEN.
+**Boundary cases and failures**: Empty or 121-character names return VALIDATION with the input kept; a duplicate sibling name is CONFLICT `error.duplicateSiblingName` (IR208) and a stale version CONFLICT `error.versionConflict`, both keeping the input. HQ's structural writes (`properties.save`, `spaces.save`, `units.save`, the archives, `units.delete`) from a client session return FORBIDDEN; the client's own (`locations.add*`, `locations.remove`) from a member return FORBIDDEN, and from another customer's location NOT_FOUND. Remove refuses a location with a unit or child space (CONFLICT `error.notEmpty`), a unit with any contract, job or IoT history (CONFLICT `error.unitInUse`) and a property or space named by a submitted installation request (CONFLICT `error.locationRequested`); nothing changes. A removed property or space is archived; a removed unit is deleted.
 
 **Verification**: Check the traceability entries under AT-C02 (N/E/B) and the relevant S scenarios.
 
@@ -136,24 +146,29 @@ Scope: FR-C03 / Main display pattern: **UI-DETAIL**. Service boundary: `units.ge
 
 **Steps**
 
-1. View room temperature and current confirmed settings. Edit power, temperature, mode, or fan level. Confirm the change and follow request acceptance, sending, and device acknowledgement.
+1. View room temperature and current confirmed settings. Edit power, temperature, mode, or fan level. Confirm the change and follow request acceptance, sending, and device acknowledgement. The back link goes to the room's place in Units & locations, or to the alerts when the AC was opened from one (`?from=alerts`, the only value read, IR903).
 2. Apply the following business rules to both reads and actions.
    - Each confirmed submission is one Action. Change power, temperature, mode, and fan level separately.
    - Temperature must match the model's min/max/step; choose mode and fan level from listed options.
    - Offer only what the model supports (IR524, IR530; Figma 02o, 02p).
      - A model without control shows "No remote control on this model" and that settings are changed on the AC itself.
      - The temperature row needs a temperature range. The mode and fan rows need their control and list only the model's own values.
-     - A model with the power only sends it at once, with no change summary or review bar.
+     - A model with the power only has no change summary or review bar. The power switch, on any model, asks first (target and change) and sends after the confirmation.
    - A change is only what the user changed: a setting the AC has not reported is no change from the screen's default (IR524).
    - Devices in this room show each AC's latest valid room temperature and power draw, never its setting (IR527).
    - A power-OFF request does not set measured temperature to 0.
    - Disable new requests to a unit while a request for that unit is pending.
 3. Create one Command and show the requested value separately. Update confirmed settings only after the device returns acknowledged. Keep the request and reason in history even on failure.
+   - As built (IR810): once every command of a send is acknowledged, its result banner offers Undo beside Dismiss. Undo sends, at once and without a second confirmation, the commands that put each changed setting back to the confirmed value it replaced. That value is the observed state before the send; a setting without one is left out. The undo itself offers no Undo, and a send that failed part-way offers none.
+   - As built (IR809): the unit page re-reads its data every 30 s while the tab is shown, so a change made by another user, an automation or the device appears without a reload. The header says “Updates every 30 s while this page is open”. Re-reading pauses (“Updates paused while you change settings”) while a setting is edited, a confirmation or the rename or attach dialog is open, or a command is awaited, because a newer report resets the controls.
+   - As built (IR808): in Cool, a setpoint below 22 °C shows a hint under the temperature control, before Review & send. A lower setting does not cool the room faster; the AC runs longer and uses more power, and 24–26 °C is a common comfortable range. Nothing is blocked, and other modes show no hint. The outdoor temperature is not available to the web apps, so the hint uses the setpoint alone.
+   - As built (IR806): while a command waits for the device, the banner counts down the seconds it has left. The count runs from its request to its expiry, 30 s when unknown, and on the browser's clock from the moment it appears. At zero it reads “No answer yet — checking the result…”. The sentence stays the same for screen readers, and only the seconds, which are not read out, change.
+   - As built (IR804): a history row of a command sent by hand (`source` ui) ends “· by you” when the reader sent it (`actorMembershipId` is the reader's membership) and “· by someone else” otherwise. Several people share one customer account, and the AC that “changed by itself” was often changed by another of them. No name is shown. Automation, restriction and test-run commands keep their own source.
 4. Queries to update: `commands / unit detail / telemetry summary / audit`。
 
-**Boundary cases and failures**: For demo capability 16–30 degrees in 1-degree steps, reject 15, 31, and 24.5 degrees. Offline units, other customers' units, restriction violations, and late acknowledgements are not successes. Follow IR46 for actions under restrictions and IR47 for connection/power-signal rejection. An offline AC sends nothing; below the disabled controls the screen offers Request repair, a new repair request for the AC (Figma 02h, IR315).
+**Boundary cases and failures**: For demo capability 16–30 degrees in 1-degree steps, reject 15, 31, and 24.5 degrees. Offline units, other customers' units, restriction violations, and late acknowledgements are not successes. Follow IR46 for actions under restrictions and IR47 for connection/power-signal rejection. An offline AC sends nothing; below the disabled controls the screen offers Request repair, a new repair request for the AC (Figma 02h, IR315), and the offline banner at the top offers the same link, so a phone shows it on the first screen (IR924). As built, the unit page reads every alert policy of the customer (all pages, by kind), so a policy past the first hundred shows under "Alert policies on this AC" and in the Attach dialog.
 
-**Alert policies on this AC (IR108)**: A card lists the default policy (always attached, “n of 6 rules on”, View) and the customer policies attached to the AC (`ACUnit.alertPolicyIds`, details from `policies.list` with `unitId`) with Detach. “+ Attach policy” opens a centered modal listing the customer’s other policies with checkboxes (“Already attached” disabled) and a link to create a new policy in Alerts › Alert policies; saving calls `units.setAlertPolicies` with the full list. ✎ Rename renames the AC (`locations.rename`, kind=unit).
+**Alert policies on this AC (IR108)**: A card lists the default policy (always attached; as built “{n} rules · ventilation (CO₂, PM2.5) + fault causes · Always attached · {on} of {n} rules on”, with no View link) and the customer policies attached to the AC (`ACUnit.alertPolicyIds`, details from `policies.list` with `unitId`) with Detach. “+ Attach policy” opens a centered modal listing the customer’s other policies with checkboxes (“Already attached” disabled) and a link to create a new policy in Alerts › Alert policies; saving calls `units.setAlertPolicies` with the full list. ✎ Rename renames the AC (`locations.rename`, kind=unit).
 
 **Verification**: Check the traceability entries under AT-C03 (N/E/B and applicable SRC/R01) and the relevant S scenarios.
 
@@ -161,7 +176,7 @@ Scope: FR-C03 / Main display pattern: **UI-DETAIL**. Service boundary: `units.ge
 
 **Source mapping**: SRC-06 BIZ-14 → FR-C04 → DD-C04. Source category: original company requirements SRC-06 + design additions. Design additions: weekdays and time-overlap rules. Field types, required status, defaults, and action order are implementation proposals.
 
-Scope: FR-C04 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `automations.list, automations.save, automations.simulate, automations.fire, automations.nextRuns, units.list, units.get, automations.delete, properties.list, spaces.list, preferences.get`.
+Scope: FR-C04 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `automations.list, automations.startProposals, automations.approveStartProposal, automations.save, automations.simulate, automations.nextRuns, units.list, units.get, automations.delete, properties.list, spaces.list, preferences.get`.
 
 **Initial view and prerequisites**: Target units support schedule control, and a timezone can be fixed for display and storage. Display in this order: validate route/conditions → check session scope → fetch the required Queries. Distinguish “not yet loaded” from “zero results.”
 
@@ -184,10 +199,20 @@ Scope: FR-C04 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
    - Weekdays refer to the start day.
    - Treat an end time at or before start as next day only with the overnight flag.
    - Reject equal start/end times; do not infer 24-hour operation.
-   - Require an end action; do not silently turn power OFF.
+   - Require an end action; do not silently turn power OFF. Choosing the end's setting does not choose its value either: the value stays empty ("Choose a value", neither ON nor OFF pressed) until the customer picks it, and the rule cannot be saved before (IR894). Before the target AC is chosen, the summary shows no action at either time ("(not chosen yet)"), as the setting fields are empty until then (IR913).
 3. Save timezone, start/end actions, and enabled in Automation. Creation alone does not send a Command. The equipment scheduler job evaluates demo-clock start/end occurrences internally, rechecks owner permissions at trigger time, and creates Commands, once per occurrence (IR214). When another schedule of the AC starts in the same minute as one ends and its start would run, the end is not sent; the ended rule's last run says it was superseded (IR504). Screens do not call automations.fire for these triggers (IR54). The editor previews an unsaved schedule with automations.nextRuns draft; Delete (⋯ menu, confirmation) is automations.delete and keeps the rule's Commands (IR214).
 4. Queries to update: `automations / next-run preview / audit`。
 5. Delete (`automations.delete`, Figma 03g–03i): the owner confirms in a dialog; the rule leaves the list and the screen shows the removed state. As with disabling, its scheduled events create no new Commands.
+6. Schedule suggestions show the affected AC and weekday, old and proposed start, end time, and confirmed dates. The
+   app reads them through `automations.startProposals`. Each card requires explicit approval through
+   `automations.approveStartProposal` with the displayed rule version. A stale version refreshes the proposals for
+   review. Approval saves the chosen weekday and sends no command. Full automation is Coming Soon.
+
+7. After-hours preset (IR811). `automationId=new&preset=off&unitIds=…` opens a new rule named “Switch off after hours” with those ACs: the first is the target, the rest go under Also apply, up to 50. It starts on weekdays at 19:00 with Power OFF, ends at 23:00 with the end action left to choose (never assumed), and is saved off. The Running list's Turn off panel links to it with the ACs still ticked. Closing the editor drops `preset` and `unitIds`, so a later Create starts blank.
+8. Several ACs in one rule (IR802). The API already took 1–50 `unitIds`, but the editor offered one Target AC only, so "the office off at 19:00" took one rule per AC.
+   - Under Target AC, a folded "Also apply to other ACs" lists the other ACs with their place, with "All ACs in {property}" and Clear. It opens by itself when the rule already has more.
+   - The setting and value lists offer only the actions every chosen AC supports (`commonActionOptions`). An action that one of them does not take reads "Not supported by every chosen AC".
+   - Step 3 says "Action for {n} ACs". The card keeps "(+n more ACs)". The list header no longer says "each rule controls one AC".
 
 **Boundary cases and failures**: Reject zero weekdays, missing end actions, and ambiguous or nonexistent times (such as daylight-saving changes). After disabling a rule, its scheduled events must not create new requests.
 
@@ -197,7 +222,7 @@ Scope: FR-C04 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 **Source mapping**: SRC-06 BIZ-14, BIZ-15, BIZ-17 → FR-C05 → DD-C05. Source category: original company requirements SRC-06 + design additions. Design additions: withdrawing consent and condition priority. Field types, required status, defaults, and action order are implementation proposals.
 
-Scope: FR-C05 / Main display pattern: **UI-FORM**. Service boundary: `automations.save, automations.simulate, automations.fire, consents.get, consents.update, units.list, units.get`.
+Scope: FR-C05 / Main display pattern: **UI-FORM**. Service boundary: `automations.save, automations.simulate, consents.get, consents.update, units.list, units.get, presence.report`.
 
 **Initial view and prerequisites**: Automation targets and condition types can be selected. Location conditions require purpose-specific consent. Display in this order: validate route/conditions → check session scope → fetch the required Queries. Distinguish “not yet loaded” from “zero results.”
 
@@ -206,7 +231,7 @@ Scope: FR-C05 / Main display pattern: **UI-FORM**. Service boundary: `automation
 | condition.type | enum/required | occupancy/location/pattern/weather | Condition type |
 | condition (Condition type) | discriminated union/required | Occupancy, arrival/departure, scheduled time (pattern evaluation: IR52), weather comparison | Condition details |
 | consentPurpose | enum/required for location | location_automation | Purpose |
-| granted | boolean/required for location | Default: false | Consent |
+| granted | boolean/required for location | Default: false; on the list the consent card stands above the rules when granted (it holds the home/away switch), after a withdrawal that turned rules off, or with a location rule, and under the list otherwise (IR896) | Consent |
 | action | UnitAction/required | Within unit capabilities | Action |
 | priority | integer/required | 0–100; default: 50 | Priority within a level |
 | onlyIf | ExtraCondition array/optional | 0–3, distinct types: weekday / occupancy / weather, not the type of the condition itself (IR215) | Extra conditions, all must hold (Figma 03e “Only if …”) |
@@ -217,7 +242,7 @@ Scope: FR-C05 / Main display pattern: **UI-FORM**. Service boundary: `automation
 1. Select occupancy, arrival/departure, lifestyle pattern, or weather conditions. Check required consent and save actions. Use simulated events to check condition matches.
 2. Apply the following business rules to both reads and actions.
    - Manage location consent only for location_automation; do not record consent to use the app itself (IR102).
-   - Phase 1A uses only synthetic events for location data.
+   - Phase 1A uses only synthetic events for location data. As built (DEC-109, IR826): with the consent granted, the consent card has "Use this device's location". While the page is open and the switch is on, the browser reports its position (`presence.report`) when it has moved 50 m, and every 5 minutes otherwise; it sends no fix coarser than 100 m. The Core API compares the position with the pin and radius HQ set for each of the customer's homes and offices (default 150 m; beyond the radius plus 50 m counts as away, and in between nothing changes). It keeps only home or away per member and property (`control.presence_states`), never the position. A property's household arrives when its first member comes inside and departs when its last one leaves. That change is a location fact for the property's installed units, decided as a schedule tick is, so each rule's owner must still hold the consent. The card names the change ("Arrived at Home A — 1 automation ran"). A browser does not report in the background, and the card says so; withdrawing the consent deletes the member's states.
    - Lifestyle-pattern inference is a demo; do not collect real personal behavior histories.
    - Missing condition data does not count as a match. Every “Only if” condition must hold too; when a rule's own trigger held but it could not run, the run log keeps the reason and the list shows the last skip (IR215).
 3. Withdrawing consent disables related condition rules. Do not show already issued Commands as cancelled. Manual actions remain available within permissions. As built (IR619): the list's consent card warns, with the count, only when a withdrawal turned location automations off. Otherwise it says plainly that location automations cannot run until consent is given again, and Grant consent is a secondary button beside the page's Create automation.
@@ -254,8 +279,10 @@ Scope: FR-C06 / Main display pattern: **UI-ANALYSIS**. Service boundary: `energy
    - Round money to the currency's decimal places only at the end.
 3. Changing conditions updates the URL and Query key. This screen only displays data; it does not change contract tariffs or emission factors.
 4. Queries to update: `energy (only when search conditions change)`.
+5. Highest use (IR803). Below the daily chart, "Highest use in this period" ranks the customer's ACs by measured energy. The page runs one `energy.summary` per unit for the period and keeps the five highest; units without measured energy are left out. Each row gives kWh, its share of the measured total and its data coverage, which reads as a warning under 80%. Show opens that AC in the charts above, Compare adds it to the selection (up to four), and Open control goes to that AC's screen to change its setting or schedule it (IR900). The card shows only when two or more ACs have measured energy.
+6. Default AC (IR815). With no AC in the URL, the page opens on the period's highest-use AC from the same ranking, instead of the first by name, and the Units row says so. A link or a choice that names ACs is kept as it is.
 
-**Boundary cases and failures**: A 100kWh baseline, 80kWh actual use, and 0.5MYR unit price produce 10MYR savings. Do not show a reduction rate for baseline 0. For actual use 120kWh, the DTO has reduction -20kWh and reduction rate -20; display “Increase 20.0 kWh” and “Increase 20.0%” (IR68/IR80). Show missing data with coverage.
+**Boundary cases and failures**: A 100kWh baseline, 80kWh actual use, and 0.5MYR unit price produce 10MYR savings. Do not show a reduction rate for baseline 0. For actual use 120kWh, the DTO has reduction -20kWh and reduction rate -20; display “Increase 20.0 kWh” and “Increase 20.0%” (IR68/IR80). Show missing data with coverage. As built, a hand-edited `from` / `to` in the URL that is not a date counts as missing (the period's default start and the current minute), and a `baselineId` is sent to `energy.summary` only when `baselines.list` has it for the chosen units, on Energy & cost and on Carbon offsets.
 
 **Verification**: Check the traceability entries under AT-C06 (N/E/B and applicable SRC/R01) and the relevant S scenarios.
 
@@ -322,18 +349,19 @@ Scope: FR-C08 / Main display pattern: **UI-LIST**. Service boundary: `alerts.lis
 
 **Steps**
 
-1. Filter by severity or unread status. Open notification text, then unit evidence or maintenance requests. Finally, mark only the notification as read.
+1. Filter by severity or unread status. Open notification text, then unit evidence or maintenance requests. Finally, mark only the notification as read. An alert's title is its suspected cause ("Possible open window"); else, for a sensor alert, the rule that raised it (a default rule's fixed name in the display language such as "AC offline", or the customer's own policy name as given); else its type ("Filter cleaning reminder"). The same title shows in every app (IR905).
    - As built (IR379): opening an alert marks the membership's unread notifications about it read in one `notifications.markAllRead` write. One already read meanwhile is skipped.
 2. Apply the following business rules to both reads and actions.
    - critical and warning indicate response priority.
    - normal is a health notice, not an unresolved problem.
    - Use type to distinguish cleaning/replacement reminders from problem alerts.
 3. Save read time on Notification. Do not change Alert.status. Restore filters and page position when returning from another screen.
+   - As built (IR800): every unresolved alert names what to do, as a "What to do" line in its Needs attention row and a row of its detail. The step depends on the suspected cause: an open window says check the windows and doors, and turn the AC off if nobody is in the room. Then it depends on the type: tamper, or the restriction check (nothing to do). Last comes the kind: cleaning, air quality, inspection record or fault (request a repair). A resolved alert shows none. An air-quality alert also links to Air quality.
 4. Queries to update: `notifications / unread count`。
 
-**Boundary cases and failures**: Do not show zero alerts after a fetch failure. If the referenced unit is unavailable, show only “Unavailable” without details.
+**Boundary cases and failures**: Do not show zero alerts after a fetch failure. If the referenced unit is unavailable, show only “Unavailable” without details. As built, a `unitId` in the URL that is not one of the customer's units does not filter the inbox (the Unit select shows "All units"), and a list filtered by unit or severity says "Nothing in this filter." when it is empty.
 
-**Tabs (Figma 06a–06g)**: Alerts (this design) and Alert policies (DD-C15). The Unit filter is a search-select (first 20 units, type to search the rest). Clients never resolve alerts.
+**Tabs (Figma 06a–06g)**: Alerts (this design) and Alert policies (DD-C15). As built the Unit filter is a plain select listing every unit of the customer with its place (“Unit: All units” first). Clients never resolve alerts.
 
 **Verification**: Check the traceability entries under AT-C08 (N/E/B and applicable SRC/R01) and the relevant S scenarios.
 
@@ -360,7 +388,7 @@ Scope: FR-C09 / Main display pattern: **UI-LIST / UI-FORM / UI-DETAIL**. Service
 
 **Steps**
 
-1. Enter unit, maintenance type, symptoms, and 3 preferred times (1st–3rd). Confirm and receive a request number. From the list (tabs My requests / Filter care; status tabs All / Needs your reply / Requested / Scheduled / In progress / Completed / Cancelled; Origin filter), view confirmed schedules, progress, and past reports. Every row and the detail show the Origin badge (Client request / Periodic plan, IR113). Their status badge reads “Scheduled” for a booked visit (offered, accepted and assigned alike), the word of its tab; the row's line says whether the technician is still being booked or has confirmed (IR574).
+1. Enter unit, maintenance type, symptoms, and 3 preferred times (1st–3rd). Confirm and receive a request number. From the list (tabs My requests / Filter care; status tabs All / Needs your reply / Requested / Scheduled / In progress / Completed / Cancelled; Origin filter), view confirmed schedules, progress, and past reports. Every row and the detail show the Origin badge (Client request / Periodic plan, IR113; as built also HQ request for a job HQ raised, such as an approved installation, DEC-107). As built the Needs your reply tab shows only while a proposal waits for the customer, the Origin filter offers All / Client request / Periodic plan (an HQ request shows under All), and the list is sorted by status in business order. Their status badge reads “Scheduled” for a booked visit (offered, accepted and assigned alike), the word of its tab; the row's line says whether the technician is still being booked or has confirmed (IR574). A row whose times are over says so in the warning tone: a scheduled visit whose time ended while the job still waits for its start reads "The visit time … has passed and no visit is recorded — contact HQ if nobody came", and a request whose preferred times are all over reads "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request" (IR915). Below the xl breakpoint the list and the opened request stack with the request first, so a tapped row opens on the first screen; its × returns to the list (IR916). In the opened request, the Confirmed time (or a plan visit's Scheduled) of a visit whose time ended before it started reads "… · passed — no visit is recorded; contact HQ if nobody came", as its row does (IR917).
 2. Apply the following business rules to both reads and actions.
    - Preferred times are not confirmed bookings. HQ books one of them, or proposes another time.
    - “Time proposed” (pending SlotProposal): the detail shows the proposed time, who comes, HQ's message and the reply deadline with **Accept this time** / **Decline…** (`jobs.respondProposal`). Decline asks for a reason, an optional comment and (recommended) 3 new preferred times. A proposal from the service partner is shown the same way (“asks for another time, via HQ”). Accept books the time; the detail then shows the confirmed time and, once the technician has accepted, the technician's name.
@@ -401,7 +429,7 @@ Scope: FR-C10 / Main display pattern: **UI-LIST / UI-DETAIL**. Service boundary:
 3. For non-RTO general/energy/environment contracts, show contract type, period, and invoices. This screen is read-only. Only when there are zero contracts, show “No contract — general maintenance” with a path back to monitoring.
 4. Queries to update: `contracts / invoices (read-only)`.
 
-**Boundary cases and failures**: Customer A cannot fetch customer B's invoiceId. Do not show “Start payment” for paid invoices.
+**Boundary cases and failures**: Customer A cannot fetch customer B's invoiceId. Do not show “Pay now” for paid invoices.
 
 **Verification**: Check the traceability entries under AT-C10 (N/E/B and applicable SRC/R01) and the relevant S scenarios.
 
@@ -410,6 +438,8 @@ Scope: FR-C10 / Main display pattern: **UI-LIST / UI-DETAIL**. Service boundary:
 **Card Type and Payment Instruction Selection (BIZ-22)**
 
 The screen's paymentChoice is demo_credit_card/demo_debit_card/demo_instructions. Pass only the two card choices as method to payments.simulate(event=initiate). For demo_instructions, pass event=instructions with only invoiceId/demoConfirmed; do not create Payment or change Invoice method/state. Credit and debit cards use the same state flow; keep the selected type in confirmation and results. An invoice takes one card attempt at a time: while one is initiated or processing, or once one is confirmed, initiate is CONFLICT `errors.invoice_has_payment`; after a failed attempt a new one starts (IR474). Viewing instructions alone does not set paid. notifications.preview shows invoice ID, contact channel, and selected payment method. Provide no real card or bank information fields.
+
+**Stripe Checkout (DEC-68, IR827).** With a Stripe secret key configured, `payments.startCheckout` (invoiceId, expectedVersion) creates one Checkout Session for the whole unpaid invoice in MYR and returns its hosted page. The payment is stored first, in state `initiated` with channel `stripe_checkout`, and the invoice is paid only by the signed webhook; Stripe returns the payer to this invoice's page, which shows the state the webhook has reached and re-reads itself until then. A payer who left Stripe's page starts again: the earlier session is expired at Stripe and its payment shows as Expired; a completed one is not replaced. Card and bank entry happen on Stripe's page only. Without a key the demo path above applies and `startCheckout` answers UNAVAILABLE.
 
 Verification: AT-C11-SRC. Reproduce processing, success, and failure for each card type. Check that history records the selected type. Opening payment instructions alone leaves the invoice unpaid.
 
@@ -463,7 +493,7 @@ Scope: FR-C12 / Main display pattern: **UI-DETAIL**. Service boundary: `restrict
 2. Apply the following business rules to both reads and actions.
    - Show scheduled restriction, apply request, per-unit result, release request, and released separately.
    - For partial application, show each unit's state. A summary badge must not hide details.
-3. This screen does not change restrictions; it only passes relevant IDs to payment or inquiry actions. Inquiries are accepted in the demo app and are not sent externally.
+3. This screen does not change restrictions; it only passes relevant IDs to payment or inquiry actions. Inquiries are not sent outside the system. As built `inquiries.create` stores the inquiry and gives every HQ membership with billing.write an in-app `inquiry.received` notification (IR95); HQ answers on the billing pages.
 4. Queries to update: `inquiries / inquiry events (only on submission)`.
 
 **Boundary cases and failures**: Do not show released if offline units still have unknown application results. Confirmed non-application under D03 is not_required. Customers cannot override restrictions by changing URLs or calling services directly.
@@ -522,12 +552,14 @@ Scope: FR-C14 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 **Steps**
 
 1. Toggle Single AC / Group control. Cards show each AC with power/connection badges; “Select all online” and Clear.
-2. Choose the change; Review & send opens a centered modal listing each AC: change (before → after), Will send, Skipped (offline), or clamped value under a restriction (IR46).
+2. Choose the change. Power, temperature, mode and fan each start on Keep (every AC keeps its own setting), and Review & send stays disabled until one is chosen; Power Off sends only the power. Review & send opens a centered modal listing each AC: change (before → after), Will send, Skipped (offline), or clamped value under a restriction (IR46).
 3. Send calls `commands.create` per AC that will be sent and per changed setting (a Command carries one UnitAction, as in single control), each with its own idempotency key and expectedUnitVersion (IR109, IR211); an AC's settings go one after another and stop at its first failure. Each card follows its Command with `commands.get` (Sending → Confirmed / Failed); Retry resends one AC.
    - As built (IR380): a command refused by the member's write limit (RATE_LIMITED, IR375) changed nothing, so it waits the advised seconds and is sent again, up to five times. Meanwhile its card shows Waiting with the seconds. Any other refusal shows the shared wording on the card.
 4. Queries to update: `units / commands`.
 
-**Boundary cases and failures**: Mixed spaces → VALIDATION before sending. A failure of one AC never rolls back others.
+5. Turn off running ACs (IR798): on the Running list (`powerState=on`, no connection filter, 2 or more ACs) an owner gets “Turn off running ACs…”. The same panel opens with Power Off as the only change and every online AC selected; each card also shows its place (property › floor › room), as the list spans properties. Review & turn off and the sending follow steps 2–3. On a phone (below `sm`) the selected count and Review & turn off stay in a bar at the bottom of the screen while the list scrolls, instead of under the last card (IR890). The panel stays open after the list is re-read: ACs confirmed off are gone from it, and one line says how many were turned off; failed ones keep their card and Retry. “Back to the list” returns to the rows.
+
+**Boundary cases and failures**: Mixed spaces → VALIDATION before sending, except Turn off running ACs (power off only). A failure of one AC never rolls back others.
 
 **Verification**: Check the traceability entries under AT-C14 (N/E/B).
 
@@ -535,7 +567,7 @@ Scope: FR-C14 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 **Source mapping**: SRC-06 BIZ-08, BIZ-17, BIZ-18 → FR-C15 → DD-C15. Source category: Figma-confirmed screen specification (Client 06e–06g, 02e, 02l, 2026-10-01).
 
-Scope: FR-C15 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `policies.list, policies.get, policies.save, policies.delete, policies.setDefaultRule, units.setAlertPolicies, units.list, preferences.get`.
+Scope: FR-C15 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `policies.list, policies.save, policies.delete, policies.setDefaultRule, units.setAlertPolicies, units.list, preferences.get`.
 
 **Initial view and prerequisites**: Client of the customer. `policies.list` with kind alert returns the default policy (kind=default_alert) and the customer’s policies.
 
@@ -553,7 +585,7 @@ Scope: FR-C15 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 
 **Steps**
 
-1. Alert policies tab: the default policy card (“Limits set by HQ · on/off is set by the account owner”) lists six rules with condition, type, severity, and an On toggle; toggling calls `policies.setDefaultRule` for the customer (applies to all its ACs). Only clientRole=owner can toggle (IR115); members see disabled toggles with “Only the account owner can change this”.
+1. Alert policies tab: the default policy card (“Limits set by HQ · on / off is set by the account owner”) lists six rules with condition, type, severity, and an On toggle; toggling calls `policies.setDefaultRule` for the customer (applies to all its ACs). Only clientRole=owner can toggle (IR115); members see disabled toggles with “Only the account owner can change this”.
 2. “Your policies” lists each policy with its When/Then sentences, attached ACs, Edit and ⋯ (Delete). “+ Create policy” and Edit open the editor (centered panel) with a live summary sentence.
 3. Save calls `policies.save` (kind=alert, customerId=own customer). Attaching happens on each AC (DD-C03) via `units.setAlertPolicies`; the editor shows “Attached to” read-only.
 4. Delete confirms with the attached AC names; `policies.delete` detaches from every unit and deletes (IR108).
@@ -606,7 +638,7 @@ Scope: FR-C17 / Main display pattern: **UI-FORM**. Service boundary: `jobs.get, 
 
 **Steps**
 
-1. Completed jobs show a banner “Confirm & rate” (also on Overview for 7 days). The modal saves with `jobs.rate`; the job shows “Rated n★” and the rating stays editable until editableUntil (7 days).
+1. Completed jobs show a banner “Confirm & rate” for 7 days (as built on Maintenance › My requests only; the Overview shows no rating banner). The modal saves with `jobs.rate`; the job shows “Rated n★” and the rating stays editable until editableUntil (7 days).
 2. ≤ 2★ asks “What went wrong?” and offers Report a problem; `jobs.reportProblem` creates a requested follow-up job (followUpOfJobId) shown as “Under HQ review”. HQ classifies it (DD-A06, `jobs.classifyFollowUp`).
 3. Queries to update: `jobs / summaries`.
 
@@ -663,9 +695,43 @@ Scope: FR-C19 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `
 3. Not signed in yet: Resend set-up e-mail (`clientUsers.resendInvite`; at most every 5 minutes per user, sooner → RATE_LIMITED `errors.invite_recently_sent` with the seconds to wait, IR423), Change role and Remove (reason → `clientUsers.remove`; the sign-in account is turned off).
 4. On a user who has signed in: Change role, Disable / Enable (reason → `clientUsers.save` with clientRole / status; the sign-in account is turned off / on) and Remove (reason → `clientUsers.remove`; the membership ends now and the sign-in account is turned off).
 
-**Boundary cases and failures**: Duplicate e-mail → VALIDATION (fieldErrors.email, input kept, 11c); an address someone with access holds → VALIDATION `errors.email_taken` (a person removed here is added again instead, IR462). A refused add or change takes the focus to the first field to fix, and a field the Core API refuses shows its message under that field as well as in the toast (IR620); a changed e-mail → VALIDATION `error.immutable`; a 31st account the owner adds to the customer within 24 hours → RATE_LIMITED `errors.too_many_accounts` with the seconds to wait (IR464; HQ is not limited). The own account → CONFLICT `errors.own_account`; demoting, disabling or removing the last active owner → CONFLICT `errors.last_owner`; a user whose access HQ revoked → CONFLICT `errors.revoked_by_hq` on any change but disabling, and adding the person again → VALIDATION `email` `errors.revoked_by_hq` (the row shows “Access ended by HQ” and offers only Remove; DEC-83, IR508); a stale version → CONFLICT, the list refetches. Member sessions have no sidebar item; the direct URL shows Page unavailable (FORBIDDEN). Password resets stay with HQ (DD-A17).
+**Boundary cases and failures**: Duplicate e-mail → VALIDATION (fieldErrors.email, input kept, 11c); an address someone with access holds → VALIDATION `errors.email_taken` (a person removed here is added again instead, IR462). A refused add or change takes the focus to the first field to fix, and a field the Core API refuses shows its message under that field as well as in the toast (IR620); a changed e-mail → VALIDATION `error.immutable`; a 31st account the owner adds to the customer within 24 hours → RATE_LIMITED `errors.too_many_accounts` with the seconds to wait (IR464; HQ is not limited). The own account → CONFLICT `errors.own_account`; demoting, disabling or removing the last active owner → CONFLICT `errors.last_owner`; a user whose access HQ revoked → CONFLICT `errors.revoked_by_hq` on any change but disabling, and adding the person again → VALIDATION `email` `errors.revoked_by_hq` (the row shows “Access ended by HQ” and offers only Remove; DEC-83, IR508); a stale version → CONFLICT, the list refetches. Member sessions have no sidebar item; the direct URL shows Page unavailable (FORBIDDEN). A forgotten password is reset by its user with Forgot password? on the sign-in page (IR646, IR818); an owner does not reset another user's password.
 
 **Verification**: Check the traceability entries under AT-C19 (N/E/B).
+
+### DD-C20 Details
+
+**Source mapping**: user request 2026-11-13 (DEC-107, IR794) → FR-C20 → DD-C20, supporting SRC-06 BIZ-07, BIZ-12, BIZ-20.
+
+Scope: FR-C20 / Main display pattern: **UI-LIST / UI-FORM**. Service boundary: `installationRequests.list, installationRequests.create, installationRequests.cancel, properties.list, spaces.list, capabilities.list, units.list`.
+
+**Initial view and prerequisites**: clientRole=owner; sidebar Installations (`/customer/installations`), shown only for owners (Shell sidebar variant Active=installations). Units & locations' Request installation opens the page with `propertyId` and optionally `spaceId` (IR929): the new-request dialog opens at that property and space; an ID that is not one of the customer's active properties or spaces is ignored. `unitIds` (comma-separated, IR931) opens it for existing aircons with those units chosen; a unit that is not an installed, active unit of that property is dropped.
+
+| Field | Type / required | Default / constraints | Purpose |
+|---|---|---|---|
+| propertyId | ID/required | A property of the customer, not archived | Where |
+| spaceId | ID/optional | A space of that property | Where in the property |
+| quantity | integer/required | 1–10 | Units to install |
+| modelId | ID/optional | An active model of the register; empty = not decided; none with unitIds | Model |
+| unitIds | ID[]/optional | IR931: 1–10 distinct installed, active units of the property (in the space when given), from `units.list`; then quantity = their count, no model, withIot true; empty = new aircons | Existing aircons for an IoT device (DEC-113) |
+| withIot | boolean | false; “Install an IoT device with each unit” | IoT choice, shown to HQ and the technician |
+| preferredSlots | Slot[3]/required | 3 distinct future slots, each starting ≥ 1 day ahead (IR113) | Visit time |
+| contactWindow | string/optional | As jobs.create | Contact |
+| note | string/optional | 0–2000 | Free text |
+| status | enum, read-only | submitted / approved / declined / cancelled | State |
+| declineReason | string, read-only | 5–500 | Why HQ declined |
+| jobIds | ID[], read-only | Unfinished and finished installation jobs of the request | Link to FR-C09 |
+
+**Steps**
+
+1. `installationRequests.list` (own customer) shows number, property, units, IoT, status, the first preferred time and the linked jobs.
+2. + New request opens a centered dialog; the property list comes from `properties.list`, the spaces from `spaces.list`, the models from `capabilities.list`. What to install chooses New air conditioners (number, model, IoT choice) or An IoT device on existing air conditioners (IR931: a checkbox per installed aircon of the property, or of the space when one is chosen, from `units.list`, at most 10; a change of the place keeps only the chosen ones still there; none chosen is refused before sending). `installationRequests.create` answers the request with its number; an idempotency key is sent (D04).
+3. Submitted: Cancel (`installationRequests.cancel`, expectedVersion). Approved: each job id opens `/customer/maintenance?jobId=` where the owner accepts or declines the time HQ offers (FR-C09). Declined: the reason is shown.
+4. No notification is sent in DEC-107: HQ finds the submitted requests in Jobs › Installation requests, the owner sees the state in the list.
+
+**Boundary cases and failures**: another customer's property or space → NOT_FOUND; an archived property → VALIDATION (`propertyId`); fewer than 3 slots, a duplicate, a past slot or one less than 1 day ahead → VALIDATION (`preferredSlots`); quantity outside 1–10 → VALIDATION (`quantity`); named units that are not installed, active units of the place → VALIDATION (`unitIds`), a quantity other than their count, a model or no IoT device with them → VALIDATION (`quantity` / `modelId` / `withIot`), a unit another submitted request names → CONFLICT `error.unitRequested`; cancelling a request that is not submitted → CONFLICT; a member session → FORBIDDEN.
+
+**Verification**: Check the traceability entries under AT-C20 (N/E/B).
 
 Convert condition forms to the Condition type's discriminated union. occupancy is {type,occupied}, location is {type,event}, pattern is {type,localTime}, weather is {type,metric:"temperature",operator,value}, tariff is {type,operator,value,unit:"MYR_per_kWh"}, peak is {type,active}, and solar/battery is {type,operator,value,unit:"kW"}. A customer automation takes ClientCondition (occupancy, location, pattern, weather); tariff, peak, solar and battery are HQ automation policy conditions (PolicyCondition, IR314). Do not send an extra params wrapper. Use weather_temperature for weather Fact.metric; do not confuse it with the room-temperature Fact temperature.
 
@@ -675,4 +741,4 @@ Convert condition forms to the Condition type's discriminated union. occupancy i
 
 Additional contracts: every IR in the [Re-review Correction Contracts](review-resolution-contracts.md) applies, the newest included. They take priority over older text on the same topic; follow IR72 for conflict precedence.
 
-Apply IR34 to job-list and jobs.list sorting. When URL sort is absent, use status:asc. Changing the selection discards cursor, keeps filters, and fetches page one of a new snapshot. Allow ascending/descending sorting by state, severity, or deadline.
+Apply IR34 to job-list and jobs.list sorting. As built the customer's request list (DD-C09) has no sort control and no URL sort: it reads `jobs.list` sorted by status ascending (business order).

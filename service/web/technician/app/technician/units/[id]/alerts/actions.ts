@@ -4,26 +4,26 @@
 // alert version. The DAL verifies the session; the Core API lets a technician on the unit acknowledge with alert.read and
 // resolve with alert.resolve, inside the work window (IR94, IR284), citing candidates of alerts.evidence (IR327).
 import { refresh } from "next/cache";
-import { coreOp, type CoreOptions, CoreError } from "@ac/web/lib/dal";
-import type { OpCall , OpArgs } from "@ac/web/lib/opTypes";
+import { coreOp } from "@ac/web/lib/dal";
+import { actionFailure } from "@ac/web/lib/actionFailure";
 
 export type ActionResult = { ok: true } | { ok: false; messageKey: string; code: string; fieldErrors: Record<string, string>; retryAfterSeconds?: number | null };
 
-async function run(call: OpCall, version: number): Promise<ActionResult> {
+async function run(write: () => Promise<unknown>): Promise<ActionResult> {
   try {
-    await coreOp(...([...call, { write: true, expectedVersion: version }] as OpArgs<CoreOptions>));
+    await write();
     return { ok: true };
   } catch (error) {
-    return error instanceof CoreError ? { ok: false, messageKey: error.error.messageKey, code: error.error.code, fieldErrors: error.error.fieldErrors ?? {}, retryAfterSeconds: error.error.retryAfterSeconds } : { ok: false, messageKey: "error.unavailable", code: "UNAVAILABLE", fieldErrors: {} };
+    return actionFailure(error);
   } finally {
     refresh();
   }
 }
 
 export async function acknowledgeAlert(alertId: string, version: number) {
-  return run(["alerts.acknowledge", { alertId }], version);
+  return run(() => coreOp("alerts.acknowledge", { alertId }, { write: true, expectedVersion: version }));
 }
 
 export async function resolveAlert(alertId: string, version: number, resolutionReason: string, resolutionEvidenceIds: string[]) {
-  return run(["alerts.resolve", { alertId, resolutionReason, resolutionEvidenceIds }], version);
+  return run(() => coreOp("alerts.resolve", { alertId, resolutionReason, resolutionEvidenceIds }, { write: true, expectedVersion: version }));
 }

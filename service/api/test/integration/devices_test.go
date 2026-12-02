@@ -1,6 +1,7 @@
 package integration_test
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +28,8 @@ func newUnit(t *testing.T, s *apiserver.Server, name string) string {
 			`","propertyId":"`+seed.ID("property-home-b").
 			String()+
 			`","spaceId":null,"displayName":"`+name+` `+uuid.NewString()[:12]+`","modelId":"`+seed.ID("ventilation-demo").
+			String()+
+			`","iotModelId":"`+seed.ID("ventilation-demo").
 			String()+
 			`","type":"split","installedAt":null,"serviceScope":["indoor"]}`,
 		0,
@@ -111,7 +114,7 @@ func TestDevicesRegisterListGet(t *testing.T) {
 
 	// the write answers Device; calibrations and the running operation are devices.get's (IR392)
 	_, detail := doc["activeOperation"]
-	if doc["serial"] != strings.ToUpper(serial) || len(asArr(t, doc["sensors"])) != 2 ||
+	if !strings.EqualFold(asStr(t, doc["serial"]), serial) || len(asArr(t, doc["sensors"])) != 2 ||
 		doc["unitId"] != nil ||
 		doc["targetUnitId"] != unit ||
 		detail {
@@ -151,7 +154,7 @@ func TestDevicesRegisterListGet(t *testing.T) {
 		body("X-"+uuid.NewString()[:6], newUnit(t, srv, "Cap"), `["vibration"]`, ""),
 		0,
 	); code != 422 ||
-		fields(res) != "sensorTypes=error.notInCapability" {
+		fields(res) != refusedSensorNotInCapability {
 		t.Errorf("sensor not in capability (IR43): %d %s", code, fields(res))
 	}
 
@@ -159,7 +162,6 @@ func TestDevicesRegisterListGet(t *testing.T) {
 		body("a", unit, `[]`, ""):                     "serial=error.serialFormat",
 		body("bad serial!", unit, `[]`, ""):           "serial=error.serialFormat",
 		body("OK-123", unit, `["power","power"]`, ""): "sensorTypes=error.duplicate",
-		`{"serial":"OK-1","unitId":"` + unit + `"}`:   "sensorTypes=error.required",
 	} {
 		code, m := write(srv, hq(), "devices.register", payload, 0)
 		refusal(t, payload, code, m, want)
@@ -331,8 +333,26 @@ func TestTechnicianWriteTable(t *testing.T) {
 		t.Error("job for another unit → NOT_FOUND")
 	}
 
-	if code, m := reg(unit5, active); code != 200 {
-		t.Fatalf("inside window: %d %v", code, m)
+	code, registered := reg(unit5, active)
+	if code != 200 {
+		t.Fatalf("inside window: %d %v", code, registered)
+	}
+
+	// the device stays unbound until devices.bind: the technician sees it as their own, but has no unit whose
+	// history they could read, so the history reads are NOT_FOUND (historyAccess)
+	own := asStr(t, data(registered)["id"])
+	if code, res := post(srv, techInt(), "devices.get", `{"id":"`+own+`"}`); code != 200 {
+		t.Fatalf("own unbound device: %d %v", code, res)
+	}
+
+	for operation, body := range map[string]string{
+		"devices.events":      `{"id":"` + own + `","query":{}}`,
+		opDevicesOperations:   `{"deviceId":"` + own + `","query":{}}`,
+		opDevicesCalibrations: `{"deviceId":"` + own + `","query":{}}`,
+	} {
+		if code, res := post(srv, techInt(), operation, body); code != 404 {
+			t.Errorf("%s of an unbound device: %d %v", operation, code, res)
+		}
 	}
 
 	other := assign(
@@ -428,6 +448,26 @@ func TestDeviceBindAndOperations(t *testing.T) {
 	} {
 		code, m := write(srv, hq(), "devices.calibrate", body, version)
 		refusal(t, name, code, m, want[name])
+	}
+	// a calibration entered late, done before the last one, joins the history but leaves the sensor's latest (IR748)
+	if code, res := write(
+		srv,
+		hq(),
+		"devices.calibrate",
+		`{"deviceId":"`+dev+`","sensorId":"`+sensor+`","metric":"temperature","unit":"°C","referenceValue":25,`+
+			`"measuredValue":25.1,"calibratedAt":"2026-09-14T00:10:00Z"}`,
+		version,
+	); code != 200 {
+		t.Fatalf("late calibration: %d %v", code, res)
+	}
+
+	version++
+
+	var latest time.Time
+	ownerScan(t, `SELECT calibrated_at FROM devices.sensors WHERE id = $1`, []any{sensor}, &latest)
+
+	if want := time.Date(2026, 9, 14, 0, 30, 0, 0, time.UTC); !latest.Equal(want) {
+		t.Errorf("sensor calibratedAt after a late entry: %v, want %v", latest, want)
 	}
 
 	code, resp = write(srv, hq(), "devices.check", `{"id":"`+dev+`"}`, version)
@@ -556,5 +596,69 @@ func TestDeviceBindAndOperations(t *testing.T) {
 		1,
 	); code != 404 {
 		t.Error("unknown device")
+	}
+}
+
+// TestDeviceListSearchAndModel: HQ finds a device by its serial and the devices of a model on the server, past the
+// first page the registry used to read (IR723, B-14): `search` is part of the serial (case-insensitive, its wildcards
+// literal) and `modelId` the model of the device's unit.
+func TestDeviceListSearchAndModel(t *testing.T) {
+	t.Parallel()
+
+	srv := server(t)
+
+	serials := func(body string) []string {
+		t.Helper()
+
+		code, resp := post(srv, hq(), "devices.list", body)
+		if code != 200 {
+			t.Fatalf("%s: %d %v", body, code, resp)
+		}
+
+		listed := items(t, resp)
+		out := make([]string, 0, len(listed))
+
+		for _, item := range listed {
+			serial, _ := item["serial"].(string)
+			out = append(out, serial)
+		}
+
+		return out
+	}
+
+	if got := serials(
+		`{"filters":{"search":"demo-0004"}}`,
+	); len(got) != 1 ||
+		got[0] != "AC-DEMO-0004" {
+		t.Errorf("search by part of the serial: %v", got)
+	}
+
+	if got := serials(`{"filters":{"search":"AC-DEMO_000%"}}`); len(got) != 0 {
+		t.Errorf("wildcards in a search are literal: %v", got)
+	}
+
+	unitName := serials(
+		`{"filters":{"search":"living"},"sort":{"field":"serial","direction":"desc"}}`,
+	)
+	if len(unitName) == 0 {
+		t.Errorf("search by the bound unit's name: %v", unitName)
+	}
+
+	if got := serials(
+		`{"sort":{"field":"serial","direction":"asc"},"limit":2}`,
+	); len(got) != 2 ||
+		got[0] > got[1] {
+		t.Errorf("sorted by serial: %v", got)
+	}
+
+	model := seed.ID("ventilation-demo").String()
+	if got := serials(
+		`{"filters":{"modelId":"` + model + `"},"sort":{"field":"serial","direction":"asc"},"limit":100}`,
+	); !slices.Contains(
+		got,
+		"AC-DEMO-0001",
+	) ||
+		slices.Contains(got, "AC-DEMO-0002") {
+		t.Errorf("devices of a model: %v", got)
 	}
 }

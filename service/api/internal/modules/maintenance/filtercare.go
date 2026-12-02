@@ -258,7 +258,7 @@ func (m FilterCare) Remind(ctx context.Context, call *ops.Call) (int, error) {
 	return count, nil
 }
 
-func (m FilterCare) settings(
+func (FilterCare) settings(
 	ctx context.Context,
 	call *ops.Call,
 	customer uuid.UUID,
@@ -535,7 +535,7 @@ func sortFilterStatuses(out []FilterStatus, sortBy *paging.SortSpec, desc bool) 
 //	@Summary		filterCare.markCleaned (write)
 //	@ID				filterCare.markCleaned
 //	@Description	Authorization: client:self
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates
+//	@Description	Validation: D01; input constraints in the corresponding DD
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-C18
 //	@Tags			filterCare
@@ -626,8 +626,8 @@ func (m FilterCare) markCleaned(
 //	@Summary		filterCare.saveSettings (write)
 //	@ID				filterCare.saveSettings
 //	@Description	Authorization: client:self-customer:owner
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR110 thresholdHours 50–2000 or null (model default); fallbackDays 7–180
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR110 thresholdHours 50–2000 or null \
+//	@Description	(model default); fallbackDays 7–180
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-C18
 //	@Tags			filterCare
@@ -905,4 +905,20 @@ func RegisterFilterCare(r *ops.Registry, m FilterCare) {
 	ops.Register(r, "filterCare.getSettings", m.getSettings)
 	ops.Register(r, "filterCare.markCleaned", m.markCleaned)
 	ops.Register(r, "filterCare.saveSettings", m.saveSettings)
+}
+
+// CustomerHandlers apply CustomerDeleted (consumer maintenance, IR739, DEC-103): a deleted customer's filter care
+// settings go with it.
+func CustomerHandlers() map[string]events.Handler {
+	return map[string]events.Handler{
+		events.CustomerDeleted: func(ctx context.Context, txn pgx.Tx, event events.Event) error {
+			_, err := txn.Exec(
+				ctx,
+				`DELETE FROM maintenance.filter_care_settings WHERE customer_id = $1`,
+				event.AggregateID,
+			)
+
+			return apperr.Wrap(err, "delete maintenance.filter_care_settings")
+		},
+	}
 }

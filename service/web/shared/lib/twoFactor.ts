@@ -2,11 +2,12 @@
 // setup key in the key URI format of authenticator apps, the key in groups of four, and the 6-digit code as typed.
 import { encode } from "uqr";
 
-export const ISSUER = "AC Project";
+const ISSUER = "AC Project";
 
 /** otpauth://totp/AC%20Project:<account>?secret=<key>&issuer=AC%20Project&algorithm=SHA1&digits=6&period=30 */
 export function otpauthUri(setupKey: string, account: string): string {
-  const label = encodeURIComponent(`${ISSUER}:${account}`).replace("%3A", ":");
+  // the label is "issuer:account" with only the separator a colon; a colon of the account stays encoded (Key URI format)
+  const label = `${encodeURIComponent(ISSUER)}:${encodeURIComponent(account)}`;
   return `otpauth://totp/${label}?secret=${setupKey.replaceAll(/\s/g, "").toUpperCase()}&issuer=${encodeURIComponent(ISSUER)}&algorithm=SHA1&digits=6&period=30`;
 }
 
@@ -21,9 +22,9 @@ export function qrPath(text: string): QrPath {
   let path = "";
   for (const [y, row] of data.entries()) {
     for (let x = 0; x < size; x++) {
-      if (!row[x]) continue;
+      if (!row.at(x)) continue;
       let w = 1;
-      while (x + w < size && row[x + w]) w++;
+      while (x + w < size && row.at(x + w)) w++;
       path += `M${String(x)} ${String(y)}h${String(w)}v1h-${String(w)}z`;
       x += w - 1;
     }

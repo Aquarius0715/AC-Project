@@ -105,6 +105,7 @@ func tenantPrincipal(tenant uuid.UUID) *ops.Principal {
 		Employment:        "",
 		Timezone:          "",
 		SessionsRevokedAt: nil,
+		IssuerHost:        "",
 	}
 }
 
@@ -454,6 +455,71 @@ func TestHousekeep(t *testing.T) {
 	execAs(t, runner, nil, `DELETE FROM platform.outbox WHERE id = $1`, rows.needed)
 }
 
+// An event the consumer it was split from applied (IR511) counts as applied by the split consumer: it leaves the outbox
+// after its retention instead of staying for ever (IR428, IR760).
+//
+//nolint:paralleltest // shares the test database with the other DB tests
+func TestHousekeepCountsTheEventsOfASplitConsumer(t *testing.T) {
+	runner := testDB(t)
+	tenant := firstTenant(t, runner)
+	typ := "Split" + uuid.NewString()[:8]
+	before, split := "test-"+uuid.NewString(), "test-"+uuid.NewString()
+	event := uuid.New()
+
+	execAs(
+		t,
+		runner,
+		nil,
+		`INSERT INTO platform.outbox (id, tenant_id, aggregate_type, aggregate_id, event_type, payload, correlation_id,
+			occurred_at)
+		VALUES ($1, $2, 'test', $1, $3, '{}', 'corr', $4)`,
+		event,
+		tenant,
+		typ,
+		housekeepDay(10),
+	)
+	execAs(
+		t,
+		runner,
+		nil,
+		`INSERT INTO platform.processed_events (consumer, event_id, processed_at) VALUES ($1, $2, $3)`,
+		before,
+		event,
+		housekeepDay(10),
+	)
+
+	t.Cleanup(func() {
+		execAs(t, runner, nil, `DELETE FROM platform.processed_events WHERE event_id = $1`, event)
+		execAs(t, runner, nil, `DELETE FROM platform.outbox WHERE id = $1`, event)
+	})
+
+	noop := func(context.Context, pgx.Tx, Event) error { return nil }
+	consumers := []*Consumer{{
+		Name:      split,
+		Handlers:  map[string]Handler{typ: noop},
+		DB:        nil,
+		Batch:     0,
+		Logf:      nil,
+		Now:       nil,
+		SplitFrom: before,
+	}}
+
+	_, err := Housekeep(context.Background(), runner, housekeepDay(20), consumers)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if left := countAs(
+		t,
+		runner,
+		nil,
+		`SELECT count(*) FROM platform.outbox WHERE id = $1`,
+		event,
+	); left != 0 {
+		t.Errorf("an event applied before the split stays in the outbox: %d", left)
+	}
+}
+
 // housekeepDay is day d of January 2000, the clock of TestHousekeep.
 func housekeepDay(d int) time.Time { return time.Date(2000, 1, d, 0, 0, 0, 0, time.UTC) }
 
@@ -583,5 +649,56 @@ func checkSwept(t *testing.T, runner testRunner, tenant uuid.UUID, rows sweptRow
 		rows.key,
 	); left != 0 {
 		t.Errorf("expired idempotency key: %d", left)
+	}
+}
+
+// An idempotency key expires on the database's time, the clock the store writes and checks it with (IR36), not on the
+// business clock of the sweep: with a demo clock moved days ahead, a key written a moment ago stays for its 24 hours,
+// so a retry with it still gets the stored response instead of running the write again (D04, IR761).
+//
+//nolint:paralleltest // shares the test database with the other DB tests
+func TestHousekeepKeepsAnIdempotencyKeyByTheDatabaseTime(t *testing.T) {
+	runner := testDB(t)
+	tenant := firstTenant(t, runner)
+	key := "hk-clock-" + uuid.NewString()
+
+	execAs(
+		t,
+		runner,
+		tenantPrincipal(tenant),
+		`INSERT INTO platform.idempotency_keys (tenant_id, membership_id, key, operation, request_hash, status, created_at,
+			expires_at)
+		VALUES ($1, $2, $3, 'test', '\x00', 'completed', now(), now() + interval '1 hour')`,
+		tenant,
+		uuid.New(),
+		key,
+	)
+
+	t.Cleanup(func() {
+		execAs(
+			t,
+			runner,
+			tenantPrincipal(tenant),
+			`DELETE FROM platform.idempotency_keys WHERE key = $1`,
+			key,
+		)
+	})
+
+	_, err := Housekeep(context.Background(), runner, time.Now().Add(72*time.Hour), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if left := countAs(
+		t,
+		runner,
+		tenantPrincipal(tenant),
+		`SELECT count(*) FROM platform.idempotency_keys WHERE key = $1`,
+		key,
+	); left != 1 {
+		t.Errorf(
+			"a key with an hour left, swept with the business clock 3 days ahead: %d left",
+			left,
+		)
 	}
 }

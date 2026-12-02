@@ -15,6 +15,7 @@ import (
 const (
 	fieldOfferExpiresAt  = "offerExpiresAt"
 	refusedSlotNotAgreed = "startAt=errors.slot_not_agreed"
+	refusedAccessCover   = "accessValidFrom=error.accessMustCoverVisit"
 )
 
 //nolint:paralleltest // the integration tests share one server and the seeded test database
@@ -37,12 +38,11 @@ func TestOfferAcceptAssign(t *testing.T) {
 	stamp := func(h int) string { return clock().Add(time.Duration(h) * time.Hour).Format(time.RFC3339) }
 	_, resp := write(srv, customerA(), "jobs.create", jobBody(unit, nil), 0)
 	job := asStr(t, data(resp)["id"])
-	slot2 := slotJSON(49, 2)
+	slot2 := slotJSON(49, 2) // the client's second preferred time (jobBody)
 	offerBody := func(extra map[string]string) string {
 		bodyFields := map[string]string{
 			fieldJobID:           `"` + job + `"`,
 			fieldContractorOrgID: `"` + seed.ID("org-contractor-a").String() + `"`,
-			fieldVisitSlot:       slot2,
 			fieldOfferExpiresAt: `"` + stamp(
 				12,
 			) + `"`,
@@ -64,11 +64,11 @@ func TestOfferAcceptAssign(t *testing.T) {
 		return out + "}"
 	}
 	refused := map[string]string{ // the field each VALIDATION case is refused for
-		"access does not cover": "accessValidFrom=error.accessMustCoverVisit",
+		"access does not cover": refusedAccessCover,
 		"blank terms":           "termsVersion=error.length",
 		"expiry after access":   "offerExpiresAt=error.afterAccess",
 		"expiry in the past":    "offerExpiresAt=error.past",
-		"slot not agreed":       "visitSlot=errors.slot_not_agreed",
+		"access starts late":    refusedAccessCover,
 	}
 
 	for name, testCase := range map[string]struct {
@@ -78,7 +78,7 @@ func TestOfferAcceptAssign(t *testing.T) {
 		"expiry in the past":    {map[string]string{fieldOfferExpiresAt: `"` + stamp(-1) + `"`}, 422},
 		"expiry after access":   {map[string]string{fieldOfferExpiresAt: `"` + stamp(101) + `"`}, 422},
 		"access does not cover": {map[string]string{fieldAccessValidUntil: `"` + stamp(50) + `"`}, 422},
-		"slot not agreed":       {map[string]string{fieldVisitSlot: slotJSON(30, 2)}, 422},
+		"access starts late":    {map[string]string{"accessValidFrom": `"` + stamp(30) + `"`}, 422},
 		"blank terms":           {map[string]string{fieldTermsVersion: `""`}, 422},
 		"customer organization": {
 			map[string]string{fieldContractorOrgID: `"` + seed.ID("org-customer-a").String() + `"`},
@@ -118,6 +118,13 @@ func TestOfferAcceptAssign(t *testing.T) {
 	); code != 409 {
 		t.Error("suspended contractor")
 	}
+
+	// a suspended contractor-b left in the shard would refuse every later test that holds or offers to it
+	owner(
+		t,
+		`DELETE FROM maintenance.contractors WHERE organization_id = $1`,
+		seed.ID("org-contractor-b"),
+	)
 
 	if code, _ := write(srv, customerA(), "jobs.offer", offerBody(nil), 1); code != 403 {
 		t.Error("client offer")
@@ -227,12 +234,12 @@ func TestOfferAcceptAssign(t *testing.T) {
 		contrA(),
 		job,
 		"tech-external-a",
-		slotJSON(25, 2),
+		slotJSON(30, 2),
 		3,
 		"",
 	); code != 422 ||
 		fields(res) != refusedSlotNotAgreed {
-		t.Errorf("contractor slot must be the visit slot: %d %s", code, fields(res))
+		t.Errorf("contractor slot must be one of the offer's candidates: %d %s", code, fields(res))
 	}
 
 	if code, _ := asg(contrB(), job, "tech-external-b", slot2, 3, ""); code != 404 {
@@ -459,7 +466,7 @@ func TestOfferAcceptAssign(t *testing.T) {
 		`{"jobId":"`+job+`","offerId":"`+offer+`","reason":"no capacity"}`,
 		2,
 	); code != 200 ||
-		data(res)["decision"] != "decline" {
+		data(res)["decision"] != decisionDecline {
 		t.Fatalf("decline: %d %v", code, res)
 	}
 
@@ -592,9 +599,8 @@ func TestAgreedSlotsAndInputs(t *testing.T) {
 		fields []string
 	}{
 		"jobs.offer": {`{"jobId":"` + job + `","contractorOrgId":"` + seed.ID("org-contractor-a").String() +
-			`","visitSlot":{"startAt":"` + stamp(3) + `","endAt":"` + stamp(2) +
-			`"},"offerExpiresAt":"` + stamp(5) + `","accessValidFrom":"` + stamp(6) + `","accessValidUntil":"` + stamp(4) +
-			`","termsVersion":"t"}`, []string{fieldVisitSlot, fieldAccessValidUntil}},
+			`","offerExpiresAt":"` + stamp(5) + `","accessValidFrom":"` + stamp(6) + `","accessValidUntil":"` + stamp(4) +
+			`","termsVersion":"t"}`, []string{fieldAccessValidUntil}},
 		opJobsAccept:  {`{"jobId":"` + job + `","offerId":"` + uuid.NewString() + `","reason":"x"}`, []string{"_"}},
 		opJobsDecline: {`{"jobId":"` + job + `","offerId":"` + uuid.NewString() + `","termsVersion":"t"}`, []string{"_"}},
 		opJobsAssign: {`{"jobId":"` + job + `","technicianMembershipId":"` + seed.ID("tech-internal-a").String() +
@@ -697,10 +703,7 @@ func TestAgreedSlotsAndInputs(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job2+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			1,
@@ -981,11 +984,7 @@ func TestReleaseEndedAccessContractor(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			0,
@@ -1132,6 +1131,35 @@ func TestReleaseQualificationEnded(t *testing.T) {
 		)
 	})
 
+	// the member's own certificates of the code cover the visit too, so they are put aside: what is left is what the
+	// test approves (IR781)
+	var aside []string
+
+	ownerScan(
+		t,
+		`SELECT coalesce(array_agg(id::text), '{}') FROM maintenance.certificates WHERE membership_id = $1 AND code =
+			'demo_indoor' AND status IN ('valid', 'expiring')`,
+		[]any{tech},
+		&aside,
+	)
+	owner(
+		t,
+		`UPDATE maintenance.certificates SET status = 'expired' WHERE id::text = ANY($1)`,
+		aside,
+	)
+	t.Cleanup(func() {
+		owner(
+			t,
+			`UPDATE maintenance.certificates SET status = 'valid' WHERE id::text = ANY($1)`,
+			aside,
+		)
+		owner(
+			t,
+			`DELETE FROM maintenance.certificates WHERE membership_id = $1 AND number = 'N-2'`,
+			tech,
+		)
+	})
+
 	stamp := func(h int) string { return clock().Add(time.Duration(h) * time.Hour).Format(time.RFC3339) }
 
 	code, resp := write(
@@ -1152,11 +1180,7 @@ func TestReleaseQualificationEnded(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			0,
@@ -1251,13 +1275,8 @@ func TestReleaseQualificationEnded(t *testing.T) {
 	}
 	before := countNotes(t, job, "contractor-a", "job_update")
 
-	approve(100) // still covers the visit
-
-	if status, assignment, _ := state(); status != statusAssigned || assignment == nil {
-		t.Fatalf("a covering certificate released the job: %s %v", status, assignment)
-	}
-
-	approve(50) // ends during the visit
+	// the member's first valid certificate ends during the visit: nothing else covers it, so the visit is released
+	approve(50)
 
 	if status, assignment, reason := state(); status != statusAccepted || assignment != nil ||
 		reason == nil ||
@@ -1284,6 +1303,148 @@ func TestReleaseQualificationEnded(t *testing.T) {
 
 	if events != 1 {
 		t.Errorf("job.qualification_released events: %d", events)
+	}
+
+	// a longer certificate approved beside it covers the visit again, and a shorter one approved after that never
+	// cuts what the longer one still proves (IR781)
+	approve(100)
+
+	_, detail := post(srv, hq(), "jobs.get", `{"jobId":"`+job+`"}`)
+	if code, res := write(
+		srv,
+		contrA(),
+		"jobs.assign",
+		`{"jobId":"`+job+`","technicianMembershipId":"`+tech.String()+`","startAt":"`+stamp(
+			49,
+		)+`","endAt":"`+stamp(
+			51,
+		)+`"}`,
+		ver(t, detail),
+	); code != 200 {
+		t.Fatalf("assign again: %d %v", code, res)
+	}
+
+	// a certificate that ran out but still reads "valid" is no part of what the new one joins (IR785)
+	owner(
+		t,
+		`INSERT INTO maintenance.certificates (tenant_id, membership_id, organization_id, code, name, number, issued_at,
+			expires_at, status) VALUES ($1, $2, $3, 'demo_indoor', 'Old', 'N-0', $4, $5, 'valid')`,
+		seed.ID("tenant-a"),
+		tech,
+		seed.ID("org-contractor-a"),
+		clock().Add(-500*time.Hour),
+		clock().Add(-10*time.Hour),
+	)
+	approve(
+		60,
+	) // shorter than the one before, and it ends after the visit began: the 100 h certificate still covers it
+
+	if status, assignment, _ := state(); status != statusAssigned || assignment == nil {
+		t.Errorf("a shorter certificate cut the qualification: %s %v", status, assignment)
+	}
+
+	var grantStarts, grantEnds time.Time
+	ownerScan(
+		t,
+		`SELECT valid_from, valid_until FROM identity.qualification_grants WHERE membership_id = $1 AND code = 'demo_indoor'`,
+		[]any{tech},
+		&grantStarts,
+		&grantEnds,
+	)
+
+	if !grantStarts.Equal(clock().Add(-240 * time.Hour)) {
+		t.Errorf("the grant starts %v: the expired certificate was joined", grantStarts)
+	}
+
+	if !grantEnds.Equal(clock().Add(100 * time.Hour)) {
+		t.Errorf("the grant ends %v, want the longest certificate's end", grantEnds)
+	}
+
+	// a valid certificate that began earlier and still runs widens the grant back to its start, and one that begins
+	// after the grant ends leaves a gap, so it is not joined (IR781)
+	insertCert := func(from, until int) {
+		t.Helper()
+		owner(
+			t,
+			`INSERT INTO maintenance.certificates (tenant_id, membership_id, organization_id, code, name, number, issued_at,
+				expires_at, status) VALUES ($1, $2, $3, 'demo_indoor', 'Indoor AC', 'N-2', $4, $5, 'valid')`,
+			seed.ID("tenant-a"),
+			tech,
+			seed.ID("org-contractor-a"),
+			clock().Add(time.Duration(from)*time.Hour),
+			clock().Add(time.Duration(until)*time.Hour),
+		)
+	}
+	insertCert(-300, 20)
+	insertCert(150, 300)
+	approve(100)
+	ownerScan(
+		t,
+		`SELECT valid_from, valid_until FROM identity.qualification_grants WHERE membership_id = $1 AND code = 'demo_indoor'`,
+		[]any{tech},
+		&grantStarts,
+		&grantEnds,
+	)
+
+	if !grantStarts.Equal(clock().Add(-300 * time.Hour)) {
+		t.Errorf("the grant starts %v, want the earlier certificate's start", grantStarts)
+	}
+
+	if !grantEnds.Equal(clock().Add(100 * time.Hour)) {
+		t.Errorf("the grant ends %v: the certificate after the gap was joined", grantEnds)
+	}
+
+	// an approved certificate of the catch-all code "other" is valid but grants no work
+	code, res := write(
+		srv,
+		contrA(),
+		"certificates.submit",
+		`{"membershipId":"`+tech.String()+`","code":"other","name":"First aid","number":"N-2","issuedAt":"`+stamp(
+			-240,
+		)+`","expiresAt":"`+stamp(
+			100,
+		)+`","file":`+pdf+`}`,
+		0,
+	)
+	if code != 200 {
+		t.Fatalf("submit other: %d %v", code, res)
+	}
+
+	other := asStr(t, data(res)["id"])
+	if code, reply := write(
+		srv,
+		hq(),
+		"certificates.verify",
+		`{"certificateId":"`+other+`","decision":"approve"}`,
+		1,
+	); code != 200 {
+		t.Fatalf("approve other: %d %v", code, reply)
+	}
+
+	var (
+		otherStatus string
+		otherGrants int
+	)
+
+	ownerScan(
+		t,
+		`SELECT status FROM maintenance.certificates WHERE id = $1`,
+		[]any{other},
+		&otherStatus,
+	)
+	ownerScan(
+		t,
+		`SELECT count(*) FROM identity.qualification_grants WHERE membership_id = $1 AND code = 'other'`,
+		[]any{tech},
+		&otherGrants,
+	)
+
+	if otherStatus != "valid" || otherGrants != 0 {
+		t.Errorf(
+			"approved other: status %s, grants %d, want valid and none",
+			otherStatus,
+			otherGrants,
+		)
 	}
 }
 
@@ -1328,19 +1489,14 @@ func TestPastSlotsRefused(t *testing.T) {
 		fields(res) != "endAt=error.past" {
 		t.Errorf("assign a time that is over: %d %s", code, fields(res))
 	}
-	// an offer must be answered by the visit's start (IR457), so a visit that has begun cannot be offered either
+	// a job with no preferred time left has nothing to offer (IR636 item 1): HQ proposes another time
 	if code, res := write(
 		srv,
 		hq(),
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":{"startAt":"`+stamp(
-			-3,
-		)+`","endAt":"`+stamp(
-			-1,
-		)+`"}`+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			-4,
@@ -1349,10 +1505,10 @@ func TestPastSlotsRefused(t *testing.T) {
 		)+`","termsVersion":"t"}`,
 		1,
 	); code != 422 ||
-		fields(res) != "offerExpiresAt=error.afterVisit" {
-		t.Errorf("offer a visit that is over: %d %s", code, fields(res))
+		fields(res) != "candidateSlots=error.past" {
+		t.Errorf("offer a job whose times are over: %d %s", code, fields(res))
 	}
-	// IR457: a future visit whose offer could still be answered after it begins
+	// IR457: an offer that could still be answered after the last candidate time began
 	_, resp = write(
 		srv,
 		customerA(),
@@ -1368,12 +1524,8 @@ func TestPastSlotsRefused(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+later+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
-			50,
+			`","offerExpiresAt":"`+stamp(
+			80,
 		)+`","accessValidFrom":"`+stamp(
 			0,
 		)+`","accessValidUntil":"`+stamp(
@@ -1382,7 +1534,7 @@ func TestPastSlotsRefused(t *testing.T) {
 		1,
 	); code != 422 ||
 		fields(res) != "offerExpiresAt=error.afterVisit" {
-		t.Errorf("offer answered after the visit began: %d %s", code, fields(res))
+		t.Errorf("offer answered after the last visit began: %d %s", code, fields(res))
 	}
 }
 

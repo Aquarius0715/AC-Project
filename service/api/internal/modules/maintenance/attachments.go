@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -20,6 +21,9 @@ type Files struct {
 	Reports Reports
 	Blobs   blob.Store
 }
+
+// attachmentReady is the status of a stored report file.
+const attachmentReady = "ready"
 
 // MaxReportAttachments is the provisional DD-T09 limit per report.
 const MaxReportAttachments = 10
@@ -62,12 +66,33 @@ func (m Files) lockDraft(
 	return &draft, nil
 }
 
-// store saves one file as a ready Attachment of the report and returns its ID.
+// dropSignOffFiles removes the files of the sign-off of one version of the report (a draft), which is being replaced or
+// cleared: the signature or site photo belongs to that sign-off alone, so it is no part of the report any more. Left in
+// place it would show among the technician's photos and count toward the 10 attachments of a report (DD-T09). A frozen
+// version keeps its sign-off and its files.
+func dropSignOffFiles(ctx context.Context, call *ops.Call, report uuid.UUID, version int) error {
+	_, err := call.Tx.Exec(
+		ctx,
+		`DELETE FROM maintenance.attachments WHERE id IN (
+			SELECT (sign_off->>'signatureAttachmentId')::uuid FROM maintenance.work_reports WHERE id = $1 AND version = $2
+			UNION
+			SELECT (sign_off->>'sitePhotoAttachmentId')::uuid FROM maintenance.work_reports WHERE id = $1 AND version = $2)`,
+		report,
+		version,
+	)
+
+	return apperr.Wrap(err, "delete maintenance.attachments")
+}
+
+// store saves one file as a ready Attachment of the report, added in the report version it is made in (a later
+// version lists it, an earlier one does not, IR782), and returns its ID.
 func (m Files) store(
 	ctx context.Context,
 	call *ops.Call,
 	job, report uuid.UUID,
+	version int,
 	blobInput BlobInput,
+	tag *string,
 ) (uuid.UUID, error) {
 	attachmentID := uuid.New()
 
@@ -81,8 +106,8 @@ func (m Files) store(
 	_, err := call.Tx.Exec(
 		ctx,
 		`INSERT INTO maintenance.attachments (id, tenant_id, job_id, report_id, object_key, name, mime, size_bytes, status,
-			uploaded_by, created_at, updated_at)
-		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, 'ready', $8, $9, $9)`,
+			uploaded_by, created_at, updated_at, added_version, tag)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, 'ready', $8, $9, $9, $10, $11)`,
 		attachmentID,
 		job,
 		report,
@@ -92,6 +117,8 @@ func (m Files) store(
 		blobInput.Size,
 		call.Principal.UserID,
 		call.Now,
+		version,
+		tag,
 	)
 
 	return attachmentID, apperr.Wrap(err, "insert maintenance.attachments")
@@ -104,6 +131,8 @@ type AddInput struct {
 	JobID    uuid.UUID `json:"jobId"`
 	ReportID uuid.UUID `json:"reportId"`
 	File     BlobInput `json:"file"`
+	// Tag says what a photo of an installation report shows (name plate, indoor unit, outdoor unit; DEC-106).
+	Tag *string `json:"tag,omitempty"`
 }
 
 // Validate implements ops.Validator.
@@ -115,6 +144,11 @@ func (in *AddInput) Validate() map[string]string {
 
 	if !ValidBlob(in.File, photoMaxBytes) {
 		fieldErrs["file"] = apperr.KeyInvalidFile
+	}
+
+	if in.Tag != nil &&
+		!slices.Contains([]string{"name_plate", "indoor_unit", "outdoor_unit"}, *in.Tag) {
+		fieldErrs["tag"] = apperr.KeyInvalid
 	}
 
 	return fieldErrs
@@ -158,6 +192,16 @@ func (m Files) add(ctx context.Context, call *ops.Call, input *AddInput) (Attach
 		return AttachmentRef{}, apperr.E(apperr.Conflict, apperr.KeyVersionConflict)
 	}
 
+	dropErr := dropSignOffFiles(
+		ctx,
+		call,
+		input.ReportID,
+		draft.Version,
+	) // adding a file clears the sign-off below
+	if dropErr != nil {
+		return AttachmentRef{}, dropErr
+	}
+
 	var count int
 
 	scanErr := call.Tx.QueryRow(ctx, `SELECT count(*) FROM maintenance.attachments WHERE report_id = $1`, input.ReportID).
@@ -170,7 +214,15 @@ func (m Files) add(ctx context.Context, call *ops.Call, input *AddInput) (Attach
 		return AttachmentRef{}, apperr.E(apperr.Conflict, "errors.too_many_attachments")
 	}
 
-	attachmentID, err := m.store(ctx, call, input.JobID, input.ReportID, input.File)
+	attachmentID, err := m.store(
+		ctx,
+		call,
+		input.JobID,
+		input.ReportID,
+		draft.Version,
+		input.File,
+		input.Tag,
+	)
 	if err != nil {
 		return AttachmentRef{}, err
 	}
@@ -220,12 +272,13 @@ func (m Files) add(ctx context.Context, call *ops.Call, input *AddInput) (Attach
 		JobID:     input.JobID,
 		ReportID:  input.ReportID,
 		BlobID:    attachmentID,
+		Tag:       input.Tag,
 		Name: strings.TrimSpace(
 			input.File.Name,
 		),
 		Mime:   input.File.Mime,
 		Size:   input.File.Size,
-		Status: "ready",
+		Status: attachmentReady,
 	}, nil
 }
 
@@ -317,6 +370,16 @@ func (m Files) signOff(ctx context.Context, call *ops.Call, input *SignOffInput)
 		return Report{}, apperr.E(apperr.Conflict, "errors.report_version_changed")
 	}
 
+	dropErr := dropSignOffFiles(
+		ctx,
+		call,
+		input.ReportID,
+		draft.Version,
+	) // the new sign-off replaces the earlier one
+	if dropErr != nil {
+		return Report{}, dropErr
+	}
+
 	signOff := SignOff{
 		SignerName:    input.SignerName,
 		SignedAt:      call.Now,
@@ -324,14 +387,30 @@ func (m Files) signOff(ctx context.Context, call *ops.Call, input *SignOffInput)
 		ReportVersion: draft.Version, SignatureAttachmentID: nil, SitePhotoAttachmentID: nil,
 	}
 	if input.Signature != nil {
-		id, err := m.store(ctx, call, input.JobID, input.ReportID, *input.Signature)
+		id, err := m.store(
+			ctx,
+			call,
+			input.JobID,
+			input.ReportID,
+			draft.Version,
+			*input.Signature,
+			nil,
+		)
 		if err != nil {
 			return Report{}, err
 		}
 
 		signOff.SignatureAttachmentID = &id
 	} else {
-		id, err := m.store(ctx, call, input.JobID, input.ReportID, *input.SitePhoto)
+		id, err := m.store(
+			ctx,
+			call,
+			input.JobID,
+			input.ReportID,
+			draft.Version,
+			*input.SitePhoto,
+			nil,
+		)
 		if err != nil {
 			return Report{}, err
 		}
@@ -439,7 +518,7 @@ type BlobOut struct {
 //	@Security		BearerAuth
 //	@Router			/v1/jobs/{jobId}/reports/{reportId}/attachments/{attachmentId}/content [get]
 func (m Files) content(ctx context.Context, call *ops.Call, input *ContentInput) (BlobOut, error) {
-	_, getErr := m.Reports.get(
+	report, getErr := m.Reports.get(
 		ctx,
 		call,
 		&GetReportInput{
@@ -458,8 +537,8 @@ func (m Files) content(ctx context.Context, call *ops.Call, input *ContentInput)
 	)
 
 	err := call.Tx.QueryRow(ctx, `SELECT object_key, name, mime, size_bytes FROM maintenance.attachments WHERE id = $1 AND
-		report_id = $2 AND job_id = $3 AND status = 'ready'`,
-		input.AttachmentID, input.ReportID, input.JobID).
+		report_id = $2 AND job_id = $3 AND status = 'ready' AND added_version <= $4`,
+		input.AttachmentID, input.ReportID, input.JobID, report.Version).
 		Scan(&key, &out.Name, &out.Mime, &out.Size)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return out, apperr.E(apperr.NotFound, apperr.KeyNotFound)

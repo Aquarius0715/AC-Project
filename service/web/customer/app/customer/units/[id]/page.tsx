@@ -5,27 +5,23 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { apiMode, coreAll, coreDisplay, coreNow, coreOp, corePrincipal, CoreError } from "@ac/web/lib/dal";
-import { i18nOf } from "@ac/web/lib/i18n";
-import { conditionText, defaultRuleRows, type ApiDefaultPolicy } from "@ac/web/lib/customerPolicies";
-import type { Operator } from "@ac/web/lib/adminAlerts";
+import { restrictionFor } from "@ac/web/lib/restrictionLookup";
+import { i18nOf, textOf } from "@ac/web/lib/i18n";
+import { conditionText, defaultRuleRows, type ApiAlertPolicy, type ApiDefaultPolicy } from "@ac/web/lib/customerPolicies";
 import { unitRowFromApi, type ApiUnit } from "@ac/web/lib/client";
 import type { ApiCommand, ApiUnitDetail } from "@ac/web/lib/units";
-import type { ApiRestriction } from "@ac/web/lib/restrictions";
 import { UnitView, type PolicyOption } from "./_components/unit-view";
-
-interface ApiPolicy { id: string; name: string; kind: string; metric?: string; operator?: string; threshold?: number; durationSeconds?: number; severity?: string }
+import { orNull } from "@ac/web/lib/promises";
 
 /** The detail of the unit's active restriction, found as Contracts & payments finds it — the contract with an active
 restriction, one of its invoices, restrictions.forInvoice (the customer has no restriction list) — or null (IR583). */
 async function restrictionHref(unitId: string): Promise<string | null> {
   const contracts = await coreAll<{ id: string; activeRestrictionIds?: string[] }>("contracts.list", { filters: { unitId } });
-  for (const k of contracts.filter((c) => c.activeRestrictionIds?.length)) {
-    const invoices = await coreAll<{ id: string; status: string }>("invoices.list", { filters: { contractId: k.id } });
-    for (const i of [...invoices].sort((a, b) => Number(a.status === "paid") - Number(b.status === "paid")).slice(0, 3)) {
-      const page = await coreOp<{ items: ApiRestriction[] }>("restrictions.forInvoice", { invoiceId: i.id, query: { limit: 10 } });
-      const r = page.items.find((x) => k.activeRestrictionIds!.includes(x.id) && x.unitIds.includes(unitId));
-      if (r) return `/customer/payments/${i.id}?tab=restriction&restrictionId=${r.id}`;
-    }
+  for (const k of contracts) {
+    if (!k.activeRestrictionIds?.length) continue;
+    const invoices = await coreAll<{ id: string; status: string; dueAt: string }>("invoices.list", { filters: { contractId: k.id } });
+    const found = await restrictionFor(invoices, (x) => (k.activeRestrictionIds ?? []).includes(x.id) && x.unitIds.includes(unitId)); // causes first (IR715)
+    if (found) return `/customer/payments/${found.invoice.id}?tab=restriction&restrictionId=${found.r.id}`;
   }
   return null;
 }
@@ -42,23 +38,24 @@ export default async function CustomerUnitPage({ params }: Readonly<PageProps<"/
     if (error instanceof CoreError && (error.error.code === "NOT_FOUND" || error.error.fieldErrors.id)) notFound();
     throw error;
   }
-  const [room, policies, history, display, restriction, now, me] = await Promise.all([
+  const [room, alertPolicies, defaultPolicies, history, display, restriction, now, me, prefs] = await Promise.all([
     coreOp<{ items: ApiUnit[] }>("units.list", { limit: 100, filters: detail.spaceId ? { spaceId: detail.spaceId } : { unitIds: [id] } }),
-    coreOp<{ items: ApiPolicy[] }>("policies.list", { limit: 100 }),
+    // every page, as the Alerts screen reads them: a policy attached to this AC past the first 100 still shows
+    coreAll<ApiAlertPolicy>("policies.list", { filters: { kind: "alert" } }), coreAll<ApiDefaultPolicy>("policies.list", { filters: { kind: "default_alert" } }),
     coreOp<{ items: ApiCommand[] }>("commands.list", { unitId: id, query: { limit: 20 } }),
     coreDisplay(),
-    detail.effectiveControlPolicy.state === "restricted" ? restrictionHref(id).catch(() => null) : Promise.resolve(null), // a link only, never a failure
+    detail.effectiveControlPolicy.state === "restricted" ? orNull(restrictionHref(id)) : Promise.resolve(null), // a link only, never a failure
     coreNow(), // the scenario's now: a time of another day keeps its date (IR613)
     corePrincipal(),
+    orNull(coreOp<{ pinnedUnitIds?: string[] }>("preferences.get", {})), // the pins (IR819)
   ]);
   const i = i18nOf(display), { t } = i;
   const severity: Record<string, string> = { critical: "Critical", warning: "Warning", normal: "Info" };
-  const options: PolicyOption[] = policies.items
-    .filter((p) => p.kind === "alert")
+  const options: PolicyOption[] = alertPolicies
     // in words, as the Alert policies tab says it (IR623): "Room temperature ≥ 30 °C for 10 min → Warning"
-    .map((p) => ({ id: p.id, name: p.name, rule: `${conditionText({ metric: p.metric ?? "", operator: (p.operator ?? "gte") as Operator, threshold: p.threshold ?? 0, durationSeconds: p.durationSeconds ?? 0 }, t)} → ${p.severity && severity[p.severity] ? t(severity[p.severity]) : p.severity}` }));
+    .map((p) => ({ id: p.id, name: p.name, rule: `${conditionText(p, t)} → ${textOf(severity, p.severity, t) ?? p.severity}` }));
   // the default policy's rules on for this customer, as the owner switched them (IR623)
-  const def = policies.items.find((p) => p.kind === "default_alert") as unknown as ApiDefaultPolicy | undefined;
-  const defaults = def ? { on: defaultRuleRows(def, me.customerId, me.membershipId, i).on, n: def.rules.length } : null;
-  return <UnitView id={id} detail={detail} room={room.items.map(unitRowFromApi)} policies={options} defaults={defaults} history={history.items} restrictionHref={restriction} nowMs={now.getTime()} />;
+  const defaultPolicy = defaultPolicies.at(0);
+  const defaults = defaultPolicy ? { on: defaultRuleRows(defaultPolicy, me.customerId, me.membershipId, i).on, n: defaultPolicy.rules.length } : null;
+  return <UnitView id={id} detail={detail} room={room.items.map((item) => unitRowFromApi(item))} policies={options} defaults={defaults} history={history.items} restrictionHref={restriction} nowMs={now.getTime()} me={me.membershipId} pins={prefs?.pinnedUnitIds ?? []} />;
 }

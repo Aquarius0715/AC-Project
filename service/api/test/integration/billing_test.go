@@ -78,7 +78,21 @@ func TestContractsAndInvoices(t *testing.T) {
 		t.Error("unknown customer")
 	}
 
+	// a customer that is no longer active gets no contract
+	owner(t, `UPDATE assets.customers SET status = 'inactive' WHERE id = $1`, seed.ID("cust-b"))
+
 	code, resp := write(srv, hq(), "contracts.save", body(nil), 0)
+
+	owner(t, `UPDATE assets.customers SET status = 'active' WHERE id = $1`, seed.ID("cust-b"))
+	refusal(t, "inactive customer", code, resp, "customerId=error.inactiveCustomer")
+
+	// a nil invoice or statement id is refused for its field, not looked up
+	for _, op := range []string{"invoices.get", "payouts.get"} {
+		code, resp = post(srv, hq(), op, `{"id":"`+uuid.Nil.String()+`"}`)
+		refusal(t, op+" nil id", code, resp, "id=error.required")
+	}
+
+	code, resp = write(srv, hq(), "contracts.save", body(nil), 0)
 	if code != 200 || asNum(t, data(resp)["version"]) != 1 ||
 		len(asArr(t, data(resp)["unitIds"])) != 1 ||
 		data(resp)["customerOrgId"] != seed.ID("org-customer-b").String() {
@@ -210,6 +224,48 @@ func TestContractsAndInvoices(t *testing.T) {
 	}
 
 	owner(t, `UPDATE restrictions.restrictions SET state = 'cancelled' WHERE id = $1`, rid)
+
+	// an unresolved recovery case of an ended restriction also blocks revisions (IR135 item 1), until it is resolved
+	recovering := func(state string) bool {
+		t.Helper()
+
+		owner(
+			t,
+			`UPDATE restrictions.restrictions SET recovery_cases = jsonb_build_array(jsonb_build_object('id', $2::text,
+				'unitId', $3::text, 'state', $4::text)) WHERE id = $1`,
+			rid,
+			uuid.NewString(),
+			unit,
+			state,
+		)
+
+		_, res := post(
+			srv,
+			hq(),
+			"contracts.list",
+			`{"filters":{"customerId":"`+cust+`","unitId":"`+unit+`"}}`,
+		)
+
+		return items(t, res)[0]["hasUnresolvedRecovery"] == true
+	}
+
+	if !recovering("pending") {
+		t.Error("an unresolved recovery case is not listed")
+	}
+
+	if code, _ := write(
+		srv,
+		hq(),
+		"contracts.save",
+		body(map[string]string{"id": `"` + key + `"`}),
+		2,
+	); code != 409 {
+		t.Errorf("revision with an unresolved recovery case: %d", code)
+	}
+
+	if recovering("resolved") {
+		t.Error("a resolved recovery case is listed as unresolved")
+	}
 
 	// invoices
 	inv := func(extra map[string]string) (int, map[string]any) {
@@ -394,6 +450,22 @@ func TestContractsAndInvoices(t *testing.T) {
 	); code != 422 ||
 		fields(res) != "channel=error.invalid" {
 		t.Errorf("bad channel: %d %s", code, fields(res))
+	}
+
+	// a WhatsApp reminder needs the client's phone number, as the recipients list says (IR779)
+	owner(
+		t,
+		`UPDATE identity.users SET phone = NULL WHERE id = (SELECT user_id FROM identity.memberships WHERE id = $1)`,
+		seed.ID("customer-b"),
+	)
+
+	if code, res := remind(
+		seed.ID("customer-b").String(),
+		"whatsapp",
+		1,
+	); code != 422 ||
+		fields(res) != "channel=errors.channel_not_allowed" {
+		t.Errorf("whatsapp without a phone number: %d %s", code, fields(res))
 	}
 
 	code, resp = remind(seed.ID("customer-b").String(), "email", 1)

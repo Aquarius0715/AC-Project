@@ -17,15 +17,28 @@ import (
 // Models answers model-register questions for other modules (assets.Models).
 type Models struct{}
 
-// CurrentVersion returns the current capability version of modelID, or ok=false when the model does not exist.
+// CurrentVersion returns the current capability version of modelID, or ok=false when the model does not exist. The row
+// is read with a share lock: capabilities.delete and a new version of the model wait for the unit save, or are waited
+// for and seen, so a unit is never saved with a model that is deleted or has moved on at the same moment.
 func (Models) CurrentVersion(
 	ctx context.Context,
-	c *ops.Call,
+	call *ops.Call,
 	modelID uuid.UUID,
 ) (int, bool, error) {
 	var version int
+	// every version first (IR767): a unit save that waited for a new version of the model reads that version, instead
+	// of finding the row it waited for no longer current and taking the model for unknown
+	_, lockErr := call.Tx.Exec(
+		ctx,
+		`SELECT 1 FROM devices.capabilities WHERE id = $1 ORDER BY version FOR SHARE`,
+		modelID,
+	)
+	if lockErr != nil {
+		return 0, false, apperr.Wrap(lockErr, "select devices.capabilities")
+	}
 
-	err := c.Tx.QueryRow(ctx, `SELECT version FROM devices.capabilities WHERE id = $1 AND is_current`, modelID).
+	err := call.Tx.QueryRow(ctx, `SELECT version FROM devices.capabilities WHERE id = $1 AND is_current
+		FOR SHARE`, modelID).
 		Scan(&version)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -33,6 +46,28 @@ func (Models) CurrentVersion(
 		}
 
 		return 0, false, apperr.Wrap(err, "select devices.capabilities")
+	}
+
+	return version, true, nil
+}
+
+// IoTCurrentVersion is CurrentVersion of an IoT model (DEC-105): the current version of devices.iot_models, read with
+// a share lock so that iotModels.delete and a new version wait for the unit save, or are waited for and seen.
+func (Models) IoTCurrentVersion(
+	ctx context.Context,
+	c *ops.Call,
+	modelID uuid.UUID,
+) (int, bool, error) {
+	var version int
+
+	err := c.Tx.QueryRow(ctx, `SELECT version FROM devices.iot_models WHERE id = $1 AND is_current FOR SHARE`, modelID).
+		Scan(&version)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return 0, false, nil
+		}
+
+		return 0, false, apperr.Wrap(err, "select devices.iot_models")
 	}
 
 	return version, true, nil

@@ -1,4 +1,4 @@
-// AT-X01-N ③ for HQ (FR-X01, FR-A01, FR-A03, FR-A06, FR-A07, FR-A08, FR-A11, FR-A13, FR-A14, FR-A15, FR-A16, FR-A23, IR44, IR289, IR290): with Malay and Asia/Tokyo saved in Preferences, the
+// AT-X01-N ③ for HQ (FR-X01, FR-A01, FR-A03, FR-A06, FR-A07, FR-A08, FR-A11, FR-A13, FR-A14, FR-A15, FR-A16, FR-A22, FR-A23, IR44, IR289, IR290): with Malay and Asia/Tokyo saved in Preferences, the
 // HQ overview speaks Malay — the scope and period filters, the KPI tiles, the forecast, the power and connection axes,
 // the job statuses and the billing card — and its as-of time is in GMT+9 while the period stays Kuala Lumpur days, named
 // so; the Jobs tab speaks Malay too — tabs, scope, filters, the list and one job's detail with its times in GMT+9 — and
@@ -18,6 +18,8 @@
 import { test, expect } from "../../fixtures/test";
 import { displayZone, ENGLISH, MALAY, setDisplay } from "../../fixtures/display";
 import { expectAccessible } from "../../fixtures/a11y";
+import { pickDateTime } from "../../fixtures/time";
+const MALAY_PICKER = { date: "Tarikh", hour: "Jam", minute: "Minit" };
 
 let zoneBefore: string | null = null;
 
@@ -109,8 +111,8 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   await expect(main.getByRole("heading", { name: "Unit mengikut tamat liputan", exact: true })).toBeVisible();
   // the device registry (IR295): models, IoT devices, firmware campaigns and the new-campaign dialog, closed unsaved
   await page.goto("/admin/devices");
-  await expect(main.getByRole("tab", { name: /^Model/ })).toHaveAttribute("aria-selected", "true");
-  for (const name of ["Identiti", "Kawalan", "Penderia"]) await expect(main.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(main.getByRole("tab", { name: /^Model penyaman udara/ })).toHaveAttribute("aria-selected", "true"); // the aircon models; the IoT models are the next tab (DEC-105)
+  for (const name of ["Identiti", "Kawalan"]) await expect(main.getByRole("heading", { name, exact: true })).toBeVisible();
   await main.getByRole("tab", { name: /^Peranti IoT/ }).click();
   await page.waitForURL(/tab=devices/);
   await expect(main.getByRole("heading", { name: "Peristiwa peranti", exact: true })).toBeVisible();
@@ -155,8 +157,8 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   for (const text of ["Pilih organisasi pelanggan", "Pilih versi garis dasar", "Pilih versi faktor pelepasan"]) await expect(report).toContainText(text);
   await report.getByLabel("Organisasi pelanggan").selectOption({ label: "Demo Customer A" });
   await report.getByRole("checkbox").first().check();
-  await report.getByLabel("Mula (Kuala Lumpur)").fill("2026-09-01T00:00");
-  await report.getByLabel("Tamat", { exact: true }).fill("2026-09-08T00:00");
+  await pickDateTime(report.getByRole("group", { name: "Mula (Kuala Lumpur)" }), "2026-09-01T00:00", MALAY_PICKER);
+  await pickDateTime(report.getByRole("group", { name: "Tamat", exact: true }), "2026-09-08T00:00", MALAY_PICKER);
   await report.getByLabel("Versi garis dasar").selectOption({ index: 1 });
   await report.getByLabel("Versi faktor pelepasan").selectOption({ index: 1 });
   await report.getByLabel("Penerangan sempadan").fill("AC input electricity (E2E preview)");
@@ -209,12 +211,12 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
     await expect(pay).toBeHidden();
   }
   await main.getByRole("button", { name: "Cipta invois" }).click();
-  const newInvoice = page.getByRole("dialog", { name: "Cipta invois" });
-  await expect(newInvoice).toContainText("Tarikh ialah hari Kuala Lumpur (Asia/Kuala_Lumpur).");
-  await newInvoice.getByRole("button", { name: "Cipta", exact: true }).click();
-  await expect(newInvoice).toContainText("Diperlukan");
-  await newInvoice.getByRole("button", { name: "Batal", exact: true }).click();
-  await expect(newInvoice).toBeHidden();
+  const invoiceDialog = page.getByRole("dialog", { name: "Cipta invois" });
+  await expect(invoiceDialog).toContainText("Tarikh ialah hari Kuala Lumpur (Asia/Kuala_Lumpur).");
+  await invoiceDialog.getByRole("button", { name: "Cipta", exact: true }).click();
+  await expect(invoiceDialog).toContainText("Diperlukan");
+  await invoiceDialog.getByRole("button", { name: "Batal", exact: true }).click();
+  await expect(invoiceDialog).toBeHidden();
   await main.getByRole("tab", { name: /^Pertanyaan/ }).click();
   await page.waitForURL(/tab=inquiries/);
   await expect(main.getByRole("heading", { name: "Pertanyaan pelanggan", exact: true })).toBeVisible();
@@ -236,12 +238,16 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   // restrictions (IR301): this account holds no restriction permission, so the screen says so in Malay
   // (restrictions-language.e2e.ts opens them as the restriction manager)
   await page.goto("/admin/restrictions");
-  await expect(main).toContainText("Sekatan memerlukan restriction.read, restriction.write atau restriction.override.");
+  await expect(main).toContainText("memerlukan kebenaran “Lihat sekatan”"); // the permission in words (IR821)
   // access & roles (IR302): the memberships, the selected one's valid period in GMT+9 and its form typed in Asia/Tokyo,
   // and the new-membership checks, which stop before any call
   await page.goto("/admin/settings/access");
   for (const name of ["Semua peranan", "Pentadbir", "Kontraktor", "Juruteknik"]) await expect(main.getByRole("button", { name, exact: true }).first()).toBeVisible();
-  await expect(main.getByRole("heading", { name: "Keahlian", exact: true })).toBeVisible();
+  // "Membership" (the chosen one's card) and "Memberships" (the list) are both "Keahlian" in Malay
+  await expect(main.getByRole("heading", { name: "Keahlian", exact: true }).first()).toBeVisible();
+  // no membership is open until one is chosen: open HQ's own
+  await main.getByRole("button", { name: /^hq-operator / }).click();
+  await page.waitForURL(/membershipId=/);
   await expect(main).toContainText(/GMT\+9 → /); // the valid period in the display zone
   await expect(main).toContainText("Masa dalam Asia/Tokyo");
   await expect(main.getByRole("columnheader", { name: "Baca" })).toBeVisible();
@@ -256,7 +262,9 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   await expect(main.getByRole("heading", { name: "Polisi automasi HQ", exact: true })).toBeVisible();
   await main.getByRole("button", { name: "Polisi baharu" }).click();
   await page.waitForURL(/policyId=new/);
-  for (const name of ["Penghunian", "Tarif", "Puncak", "Solar", "Bateri"]) await expect(main.getByRole("button", { name, exact: true })).toBeVisible();
+  // Occupancy carries its "coming soon" badge in its name
+  await expect(main.getByRole("button", { name: "Penghunian Akan datang", exact: true })).toBeDisabled();
+  for (const name of ["Tarif", "Puncak", "Solar", "Bateri"]) await expect(main.getByRole("button", { name, exact: true })).toBeVisible();
   await expect(main).toContainText("Apabila tarif elektrik > 0.6 MYR/kWh → tetapkan suhu kepada 26 °C.");
   await expect(main.getByRole("heading", { name: "Cara konflik diselesaikan", exact: true })).toBeVisible();
   await main.getByRole("button", { name: "Cipta polisi" }).click();

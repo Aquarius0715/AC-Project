@@ -7,23 +7,41 @@
 // build time, when there is no API (IR248).
 import "server-only";
 import { connection } from "next/server";
-import { apiMode, coreDisplay, coreIdentity, coreOp } from "@ac/web/lib/dal";
-import type { Role, ShellLive } from "@ac/web/lib/nav";
+import { apiMode, coreDisplay, coreIdentity, coreOp, corePermissions } from "@ac/web/lib/dal";
+import { lockedNav, type Role, type ShellLive } from "@ac/web/lib/nav";
 import type { OpCall } from "@ac/web/lib/opTypes";
+import { orNull } from "@ac/web/lib/promises";
 
-const total = (...call: OpCall) => coreOp<{ total: number }>(...call).then((p) => p.total);
-const quiet = (p: Promise<number>) => p.catch(() => null);
+const total = async (...call: OpCall) => { const p = await coreOp<{ total: number }>(...call); return p.total; };
+/** badge is a sidebar count for `href`, or null when the count cannot be read. */
+const badge = async (href: string, count: Promise<number>): Promise<[string, number | null]> => [href, await orNull(count)];
+const alertCount = async () => {
+  const summary = await coreOp<{ counts: { alertCount: number } }>("summaries.get", { kind: "customer", filters: {} });
+  return summary.counts.alertCount;
+};
+const offerCount = async () => {
+  const summary = await coreOp<{ counts: { offerCount: number } }>("summaries.get", { kind: "partner", filters: {} });
+  return summary.counts.offerCount;
+};
+const openAlerts = async () => {
+  const parts = (["critical", "warning"] as const).flatMap((severity) => (["open", "acknowledged"] as const).map((status) => total("alerts.list", { filters: { severity, status }, limit: 1 })));
+  const totals = await Promise.all(parts);
+  return totals.reduce((a, b) => a + b, 0);
+};
+const identityOrBlank = async () => (await orNull(coreIdentity())) ?? { displayName: "", organizationName: "" };
 
 export async function loadShell(role: Role): Promise<ShellLive | undefined> {
   await connection();
   if (!apiMode()) return undefined;
-  const counts: Promise<[string, number | null]>[] = [quiet(total("notifications.list", { filters: { unreadOnly: true }, limit: 1 })).then((n) => ["/notifications", n])];
-  if (role === "client") counts.push(quiet(coreOp<{ counts: { alertCount: number } }>("summaries.get", { kind: "customer", filters: {} }).then((s) => s.counts.alertCount)).then((n) => ["/customer/alerts", n]));
-  if (role === "contractor") counts.push(quiet(coreOp<{ counts: { offerCount: number } }>("summaries.get", { kind: "partner", filters: {} }).then((s) => s.counts.offerCount)).then((n) => ["/partner/jobs", n]));
-  if (role === "admin") {
-    const parts = (["critical", "warning"] as const).flatMap((severity) => (["open", "acknowledged"] as const).map((status) => total("alerts.list", { filters: { severity, status }, limit: 1 })));
-    counts.push(quiet(Promise.all(parts).then((ns) => ns.reduce((a, b) => a + b, 0))).then((n) => ["/admin/alerts", n]));
+  const counts: Promise<[string, number | null]>[] = [badge("/notifications", total("notifications.list", { filters: { unreadOnly: true }, limit: 1 }))];
+  switch (role) {
+    case "client": { counts.push(badge("/customer/alerts", alertCount())); break; }
+    case "contractor": { counts.push(badge("/partner/jobs", offerCount())); break; }
+    case "admin": { counts.push(badge("/admin/alerts", openAlerts())); break; }
+    case "technician": { break; } // the technician shell counts the notifications only
   }
-  const [who, display, ...badges] = await Promise.all([coreIdentity().catch(() => ({ displayName: "", organizationName: "" })), coreDisplay(), ...counts]);
-  return { user: who.displayName, organization: who.organizationName, badges: Object.fromEntries(badges.filter((b): b is [string, number] => b[1] !== null)), display };
+  // HQ roles differ: the menu marks the screens this one cannot open (no permissions read → no marks)
+  const locked = role === "admin" ? orNull(corePermissions()).then((p) => (p ? lockedNav(p) : [])) : Promise.resolve([]);
+  const [who, display, lockedHrefs, ...badges] = await Promise.all([identityOrBlank(), coreDisplay(), locked, ...counts]);
+  return { user: who.displayName, organization: who.organizationName, badges: Object.fromEntries(badges.filter((b): b is [string, number] => b[1] !== null)), locked: lockedHrefs, display };
 }

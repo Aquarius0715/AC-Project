@@ -6,6 +6,7 @@
 // English and the earlier zone come back at the end, or in afterEach when the test fails.
 import { test, expect } from "../../fixtures/test";
 import { displayZone, ENGLISH, MALAY, setDisplay } from "../../fixtures/display";
+import { must } from "../../fixtures/must";
 
 let zoneBefore: string | null = null;
 
@@ -38,7 +39,8 @@ test("the contractor screens in Malay keep Kuala Lumpur days and show instants i
   await page.goto("/partner/jobs?tab=completed");
   const done = main.locator("a[href^='/partner/jobs/']").first(); // a completed job inside its delegation: its quality review
   if (await done.count()) {
-    await page.goto(`${(await done.getAttribute("href"))!.split("?", 1)[0]}/review`);
+    const jobPath = must(must(await done.getAttribute("href")).split("?", 1)[0]);
+  await page.goto(`${jobPath}/review`);
     await expect(main.getByRole("heading", { name: /^(Semakan bukti|Tiada laporan untuk disemak)$/ })).toBeVisible();
   }
   await page.goto("/partner/schedule");
@@ -61,7 +63,7 @@ test("the contractor screens in Malay keep Kuala Lumpur days and show instants i
   await expect(main.getByRole("region", { name: "Menunggu pengesahan HQ" })).toBeVisible(); // a KPI
   await page.goto("/partner/history");
   await expect(main.getByRole("heading", { name: /^Kerja anda — .+ sahaja · pilih kerja untuk membuka sejarahnya$/ })).toBeVisible();
-  await expect(page.getByRole("tab", { name: /^Semua \(\d+\)$/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: /^Semua \d+$/ })).toHaveAttribute("aria-selected", "true");
   await expect(main.getByRole("combobox", { name: "Isih" })).toContainText("Isih: Peristiwa terkini dahulu");
   const history = main.locator("a[href^='/partner/history?jobId=']").first();
   if (await history.count()) {
@@ -71,9 +73,8 @@ test("the contractor screens in Malay keep Kuala Lumpur days and show instants i
     await expect(main).toContainText(/GMT\+9/); // the events in the display zone
   }
   await page.goto("/partner/payouts");
-  await expect(main.getByRole("combobox", { name: "Tempoh" })).toContainText("Tempoh: Semua");
-  await expect(main.getByRole("combobox", { name: "Status" })).toContainText("Status: Diluluskan");
   await expect(main.getByRole("heading", { name: "Penyata", exact: true }).first()).toBeVisible();
+  await expect(main.getByRole("heading", { name: "Belum ada penyata" })).toBeVisible(); // the seed has no statement yet
   await setDisplay(page, ENGLISH, zone);
   zoneBefore = null;
   await page.goto("/partner");

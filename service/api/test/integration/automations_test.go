@@ -4,11 +4,17 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 	"github.com/pradita/ac-project/service/api/internal/seed"
 )
 
-const fieldEndsNextDay = "endsNextDay"
+const (
+	fieldEndsNextDay = "endsNextDay"
+	fieldEndAction   = "endAction"
+	fieldOnlyIf      = "onlyIf"
+)
 
 func scheduleRule(u string, extra map[string]string) string {
 	bodyFields := map[string]string{
@@ -23,7 +29,7 @@ func scheduleRule(u string, extra map[string]string) string {
 		fieldEndLocal:    `"18:00"`,
 		fieldEndsNextDay: jsonFalse,
 		fieldStartAction: actionPowerOn,
-		"endAction":      actionPowerOff,
+		fieldEndAction:   actionPowerOff,
 	}
 
 	for key, value := range extra {
@@ -72,7 +78,7 @@ func TestAutomationSchedules(t *testing.T) {
 		"same start and end":   {fieldEndLocal: `"08:00"`},
 		"overnight not marked": {fieldStartLocal: `"22:00"`, fieldEndLocal: `"06:00"`},
 		"over 24 hours":        {fieldEndsNextDay: jsonTrue},
-		"no end action":        {"endAction": ""},
+		"no end action":        {fieldEndAction: ""},
 		"bad time":             {fieldStartLocal: `"8:00"`},
 		caseBadZone:            {fieldTimezone: `"Moon/Base"`},
 		casePriorityOver100:    {fieldPriority: "101"},
@@ -92,6 +98,30 @@ func TestAutomationSchedules(t *testing.T) {
 		0,
 	); code != 404 {
 		t.Error("another customer's unit")
+	}
+	// an archived unit of the customer's own takes no new rule: it is out of the client's scope, so NOT_FOUND
+	// (review-resolution-contracts.md: the 409 errors.unit_archived shows only while a cached scope still holds it)
+	archivedUnit := newUnit(t, srv, "Auto archived")
+	_, detail := post(srv, hq(), "units.get", `{"id":"`+archivedUnit+`"}`)
+
+	if code, archived := write(
+		srv,
+		hq(),
+		"units.archive",
+		`{"id":"`+archivedUnit+`","reason":"decommission"}`,
+		ver(t, detail),
+	); code != 200 {
+		t.Fatalf("archive: %d %v", code, archived)
+	}
+
+	if code, refused := write(
+		srv,
+		customerB(),
+		"automations.save",
+		scheduleRule(archivedUnit, nil),
+		0,
+	); code != 404 || refused["code"] != string(apperr.NotFound) {
+		t.Errorf("an archived unit: %d %v", code, refused)
 	}
 	// nonexistent local time (America/New_York 2027-03-14 02:30) and ambiguous (2026-11-01 01:30)
 	want = map[string]string{ // the field each case is refused for
@@ -354,6 +384,60 @@ func TestAutomationEvents(t *testing.T) {
 		0,
 	); code != 200 {
 		t.Fatalf("location rule: %d %v", code, res)
+	}
+}
+
+// TestAutomationLocationNeedsOwnersConsent (SR02, IR742): a location condition needs the consent of the rule's owner,
+// who the rule acts for, not of the member who saves it. A member of the customer who consented cannot turn another
+// member's rule into a location rule while that owner has not consented; the owner's own rule still saves.
+//
+//nolint:paralleltest // the integration tests share one server and the seeded test database
+func TestAutomationLocationNeedsOwnersConsent(t *testing.T) {
+	srv := server(t)
+	u := newUnit(t, srv, "Owner consent AC")
+	body := func(id, cond string) string {
+		return `{` + id + `"name":"When home","unitIds":["` + u + `"],"timezone":"Asia/Kuala_Lumpur","enabled":true,` +
+			`"priority":10,"kind":"event","condition":` + cond + `,"action":{"kind":"set_temperature","celsius":24}}`
+	}
+
+	owner(
+		t,
+		`UPDATE identity.consents SET granted = true, granted_at = $2 WHERE membership_id = $1`,
+		seed.ID("customer-b"),
+		clock(),
+	)
+	t.Cleanup(func() {
+		owner(
+			t,
+			`UPDATE identity.consents SET granted = false WHERE membership_id = $1`,
+			seed.ID("customer-b"),
+		)
+	})
+
+	code, resp := write(
+		srv,
+		customerB(),
+		"automations.save",
+		body("", `{"type":"occupancy","occupied":true}`),
+		0,
+	)
+	if code != 200 {
+		t.Fatalf("occupancy rule: %d %v", code, resp)
+	}
+
+	id, version := asStr(t, data(resp)["id"]), ver(t, resp)
+	// the rule is another member's, who never consented to location automation
+	owner(
+		t,
+		`UPDATE control.automations SET owner_membership_id = $2 WHERE id = $1`,
+		id,
+		uuid.New(),
+	)
+
+	code, resp = write(srv, customerB(), "automations.save",
+		body(`"id":"`+id+`",`, `{"type":"location","event":"arrival"}`), version)
+	if code != 422 || fields(resp) != "condition=errors.consent_required" {
+		t.Errorf("another member's rule turned into a location rule: %d %s", code, fields(resp))
 	}
 }
 

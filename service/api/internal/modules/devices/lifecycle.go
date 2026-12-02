@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/pradita/ac-project/service/api/internal/modules/identity"
+	"github.com/pradita/ac-project/service/api/internal/modules/notify"
 	"github.com/pradita/ac-project/service/api/internal/ops"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 )
@@ -21,6 +24,14 @@ type OperationGuard interface {
 // AlertOpener opens the Alert of a device fault in the transition of its event (SR23; monitoring.Alerts).
 type AlertOpener interface {
 	TamperAlert(
+		ctx context.Context,
+		tx pgx.Tx,
+		unit, org uuid.UUID,
+		text string,
+		at time.Time,
+	) (uuid.UUID, error)
+	// BypassAlert opens the unit's restriction_bypass Alert (DEC-110, IR844).
+	BypassAlert(
 		ctx context.Context,
 		tx pgx.Tx,
 		unit, org uuid.UUID,
@@ -134,6 +145,11 @@ func expireOperations(ctx context.Context, call *ops.Call) (int, error) {
 		}
 
 		operationFailed(call, operation, "TIMEOUT")
+
+		err := NotifyOperationFailed(ctx, call, operation.id)
+		if err != nil {
+			return 0, err
+		}
 	}
 
 	return len(expired), nil
@@ -204,7 +220,7 @@ func (l Lifecycle) startDue(ctx context.Context, call *ops.Call, operation pendi
 
 		operationFailed(call, operation, failure)
 
-		return nil
+		return NotifyOperationFailed(ctx, call, operation.id)
 	}
 
 	_, execErr := call.Tx.Exec(
@@ -697,7 +713,82 @@ func signalEvidence(
 		alertIDs = []uuid.UUID{alertID}
 	}
 
+	if FaultAxis(signal.Kind) != "" && device.unit != nil && device.binding != nil {
+		alertID, opened, err := openBypassAlert(
+			ctx,
+			txn,
+			alerts,
+			*device.binding,
+			*device.unit,
+			device.serial,
+			signal,
+		)
+		if err != nil {
+			return "", nil, err
+		}
+
+		if opened {
+			alertIDs = append(alertIDs, alertID)
+		}
+	}
+
 	return evidence, alertIDs, nil
+}
+
+// bypassFault is how the restriction_bypass Alert names a fault kind.
+func bypassFault(kind string) string {
+	switch kind {
+	case signalCommunicationLost:
+		return "stopped reporting"
+	case signalPowerLost:
+		return "lost power"
+	}
+
+	return "reported its cover opened"
+}
+
+// openBypassAlert opens the unit's restriction_bypass Alert for a fault while the unit observes a restriction (its
+// observedRestriction, set when the restriction is applied and cleared when it is released; DEC-110, IR844): the
+// restriction is infrared from this device, so the fault may mean it no longer holds. opened is false for a unit that
+// observes no restriction.
+func openBypassAlert(
+	ctx context.Context,
+	txn pgx.Tx,
+	alerts AlertOpener,
+	binding, unit uuid.UUID,
+	serial string,
+	signal Signal,
+) (uuid.UUID, bool, error) {
+	var (
+		policy *string
+		org    uuid.UUID
+	)
+
+	err := txn.QueryRow(ctx, `SELECT u.observed_restriction->'policy'->>'kind', b.customer_org_id FROM assets.units u,
+		devices.device_bindings b WHERE u.id = $1 AND b.id = $2`, unit, binding).
+		Scan(&policy, &org)
+	if err != nil {
+		return uuid.Nil, false, apperr.Wrap(err, "select assets.units")
+	}
+
+	if policy == nil {
+		return uuid.Nil, false, nil
+	}
+
+	alertID, err := alerts.BypassAlert(
+		ctx,
+		txn,
+		unit,
+		org,
+		"Device "+serial+" "+bypassFault(signal.Kind)+" while the unit is under a "+*policy+
+			" restriction: the restriction may no longer hold",
+		signal.OccurredAt,
+	)
+	if err != nil {
+		return uuid.Nil, false, apperr.Wrap(err, "devices.AlertOpener.BypassAlert")
+	}
+
+	return alertID, true, nil
 }
 
 // restoreFault gives the current unresolved fault of the axis its restoredAt (CONFLICT unless the restored signal
@@ -802,4 +893,65 @@ func applySignal(ctx context.Context, txn pgx.Tx, signal Signal, axis string, no
 	}
 
 	return apperr.Wrap(err, "update devices.devices")
+}
+
+// NotifyOperationFailed sends IR95's device_operation.failed notice of a failed operation (IR753): one notification
+// to the member who started it and to each HQ device.write holder, targeting the device. An operation a firmware
+// campaign started is reported by the campaign (its results and auto-pause), not one notice per device.
+func NotifyOperationFailed(ctx context.Context, call *ops.Call, operationID uuid.UUID) error {
+	var (
+		device      uuid.UUID
+		actor       *uuid.UUID
+		campaign    *uuid.UUID
+		kind        string
+		failureCode *string
+	)
+
+	err := call.Tx.QueryRow(ctx, `SELECT device_id, actor_membership_id, campaign_id, kind, failure_code FROM
+		devices.device_operations WHERE id = $1`, operationID).
+		Scan(&device, &actor, &campaign, &kind, &failureCode)
+	if err != nil {
+		return apperr.Wrap(err, "select devices.device_operations")
+	}
+
+	if campaign != nil {
+		return nil
+	}
+
+	hq, err := identity.Members(ctx, call, identity.MembersInput{
+		Role:           roleAdmin,
+		Permission:     "device.write",
+		IDs:            nil,
+		OrganizationID: nil,
+		ClientRole:     "",
+	})
+	if err != nil {
+		return apperr.Wrap(err, "identity.Members")
+	}
+
+	recipients := hq
+	if actor != nil && !slices.Contains(recipients, *actor) {
+		recipients = append(recipients, *actor)
+	}
+
+	for _, recipient := range recipients {
+		_, err := (notify.Store{}).Create(ctx, call, notify.New{
+			RecipientMembershipID: recipient,
+			Type:                  noticeDeviceOp,
+			TemplateKey:           noticeDeviceOp,
+			TargetKind:            entityDevice,
+			TargetID:              device,
+			Severity:              "warning",
+			Params: map[string]any{
+				fieldKind:     kind,
+				fieldStatus:   statusFailed,
+				"failureCode": failureCode,
+			}, Channel: "", SourceAlertID: nil,
+		})
+		if err != nil {
+			return apperr.Wrap(err, "notify.Store.Create")
+		}
+	}
+
+	return nil
 }

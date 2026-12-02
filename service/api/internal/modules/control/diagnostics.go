@@ -188,8 +188,8 @@ func (m Diagnostics) checkRun(
 //	@Summary		diagnosticRuns.create (write)
 //	@ID				diagnosticRuns.create
 //	@Description	Authorization: technician:control.diagnose:assigned-valid-job
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR94 technician write table (assignment and work window, jobId required when typed)
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR94 technician write table (assignment \
+//	@Description	and work window, jobId required when typed)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-T10 · Input versions: \
 //	@Description	expectedUnitVersion=UnitDetail.version;expectedJobVersion=JobDetail.version
@@ -314,11 +314,10 @@ func (in *RunIDInput) Validate() map[string]string {
 //
 //	@Summary		diagnosticRuns.get (read)
 //	@ID				diagnosticRuns.get
-//	@Description	Authorization: technician:control.diagnose:assigned-valid-job | admin:job.read | \
-//	@Description	admin:control.execute
+//	@Description	Authorization: technician:control.diagnose:assigned-history | admin:job.read | admin:control.execute
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-T10, DD-A02
+//	@Description	Design:
 //	@Tags			diagnosticRuns
 //	@Accept			json
 //	@Produce		json
@@ -334,7 +333,7 @@ func (in *RunIDInput) Validate() map[string]string {
 //	@Failure		504				{object}	apperr.DomainError	"TIMEOUT"
 //	@Security		BearerAuth
 //	@Router			/v1/diagnostic-runs/{diagnosticRunId} [get]
-func (m Diagnostics) get(ctx context.Context, call *ops.Call, in *RunIDInput) (Run, error) {
+func (Diagnostics) get(ctx context.Context, call *ops.Call, in *RunIDInput) (Run, error) {
 	run, err := scanRun(
 		call.Tx.QueryRow(
 			ctx,
@@ -382,11 +381,10 @@ func (in *RunListInput) Validate() map[string]string {
 //
 //	@Summary		diagnosticRuns.list (read)
 //	@ID				diagnosticRuns.list
-//	@Description	Authorization: technician:control.diagnose:assigned-valid-job | admin:job.read | \
-//	@Description	admin:control.execute
+//	@Description	Authorization: technician:control.diagnose:assigned-history | admin:job.read | admin:control.execute
 //	@Description	Validation: D01; SR08/SR09
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-T10, DD-A02 · Query: filters none · sort id,createdAt (default createdAt desc;id asc)
+//	@Description	Design: DD-T10 · Query: filters none · sort id,createdAt (default createdAt desc;id asc)
 //	@Tags			diagnosticRuns
 //	@Accept			json
 //	@Produce		json
@@ -406,7 +404,7 @@ func (in *RunListInput) Validate() map[string]string {
 //	@Failure		504		{object}	apperr.DomainError	"TIMEOUT"
 //	@Security		BearerAuth
 //	@Router			/v1/diagnostic-runs [get]
-func (m Diagnostics) list(
+func (Diagnostics) list(
 	ctx context.Context,
 	call *ops.Call,
 	input *RunListInput,
@@ -512,6 +510,40 @@ func runAcknowledged(ctx context.Context, txn pgx.Tx, command uuid.UUID, when ti
 		`UPDATE control.diagnostic_runs SET state = 'completed', version = version + 1, updated_at = $2 WHERE end_command_id =
 			$1 AND state = 'end_requested'`,
 		command,
+		when,
+	)
+
+	return apperr.Wrap(err, "update control.diagnostic_runs")
+}
+
+// RunCommandFailed moves a run when the device rejects its start or end command: the start becomes start_failed and
+// the end end_failed, both with the device's code, and the unit is free again (implementation-contracts.md, the
+// DiagnosticRun table: "Start failure" and "Failure or expiry").
+func RunCommandFailed(
+	ctx context.Context,
+	txn pgx.Tx,
+	command uuid.UUID,
+	code string,
+	when time.Time,
+) error {
+	_, err := txn.Exec(
+		ctx,
+		`UPDATE control.diagnostic_runs SET state = 'start_failed', failure_code = $2, version = version + 1,
+			updated_at = $3 WHERE start_command_id = $1 AND state = 'awaiting_start'`,
+		command,
+		code,
+		when,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "update control.diagnostic_runs")
+	}
+
+	_, err = txn.Exec(
+		ctx,
+		`UPDATE control.diagnostic_runs SET state = 'end_failed', failure_code = $2, version = version + 1,
+			updated_at = $3 WHERE end_command_id = $1 AND state = 'end_requested'`,
+		command,
+		code,
 		when,
 	)
 

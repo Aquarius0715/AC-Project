@@ -1,8 +1,8 @@
 # AC Project Frontend Development Documents
 
-Version: 0.496.0 / Created: 2026-09-14 / Updated: 2026-11-04 / Status: Draft for review / Language: English
+Version: 0.633.0 / Created: 2026-09-14 / Updated: 2026-11-13 / Status: Draft for review / Language: English
 
-These documents cover a clickable frontend demo (1A) for monitoring, controlling, maintaining, and managing contracts for Split Unit AC. The 1A specification covers frontend design only; API specifications, HTTP contracts, databases, server processing, and production operations are not 1A inputs, and the frontend defines replaceable interfaces for them. The production backend and network are designed separately as PROPOSED targets on AWS (DEC-68, IR117) in the [backend architecture](02-design/backend-architecture.md) and [network architecture](02-design/network-architecture.md) (IR116). Application implementation is also outside the scope of this documentation work.
+These documents cover a clickable frontend demo (1A) for monitoring, controlling, maintaining, and managing contracts for Split Unit AC. The 1A specification covers frontend design only; API specifications, HTTP contracts, databases, server processing, and production operations are not 1A inputs, and the frontend defines replaceable interfaces for them. The production backend and network are designed separately as PROPOSED targets on AWS (DEC-68, IR117) in the [backend architecture](02-design/backend-architecture.md) and [network architecture](02-design/network-architecture.md) (IR116). Application implementation is also outside the scope of this documentation work. As built, the application is implemented in `service/` against the Core API, and the documents describe it (see the implementation status below).
 
 Document authors and final decision makers for the 1A specification: **Masaki Kitano and Yuma Wakai**. See [DEC-12](00-prepare/internal/decision-record-2026-09-16.md) for decisions on the mock demo scope and business rules. People and external reviewers perform the final check before deployment.
 
@@ -20,9 +20,10 @@ Document authors and final decision makers for the 1A specification: **Masaki Ki
 | 8 | [Reference design analysis](00-prepare/reference-design-analysis.md) / [Frontend input/output contracts](02-design/implementation-contracts.md) / [Operation catalog](02-design/operation-catalog.csv) | Visual values from the source and detailed input/output definitions |
 | 9 | [Verification plan](04-agentic-sdlc/verification.md) / [Traceability matrix](00-prepare/traceability.csv) | Check the links from requirements to design and tests |
 | 10 | [Backend architecture](02-design/backend-architecture.md) / [Network architecture](02-design/network-architecture.md) | Production target (PROPOSED; AWS, Stripe and HQ company-network access per DEC-68 / IR117): BFF, Core API modules, data, IoT, integrations, zones and traffic flows; not Phase 1A acceptance inputs (IR116) |
-| 11 | [Backend Go design](02-design/backend-go-design.md) / [Database design](02-design/database-design.md) / [db/schema.sql](02-design/db/schema.sql) / [Operation persistence map](02-design/operation-persistence-map.csv) | Production target implementation (PROPOSED): Go + Echo service layout, request pipeline, workers, tests; PostgreSQL schemas, constraints, RLS, partitions, migrations (IR118) |
+| 11 | [Backend Go design](02-design/backend-go-design.md) / [Database design](02-design/database-design.md) / [db/schema.sql](02-design/db/schema.sql) / [Operation persistence map](02-design/operation-persistence-map.csv) / [Load test](02-design/load-test.md) | Production target implementation (PROPOSED): Go + Echo service layout, request pipeline, workers, tests; PostgreSQL schemas, constraints, RLS, partitions, migrations (IR118) |
 | 12 | [Container design](02-design/container-design.md) / `compose.yaml` | Everything runs in Docker: images, Dockerfile standards, Compose profiles with local stand-ins for AWS services, ECS Fargate runtime (IR119) |
 | 13 | [Service contracts](02-design/service-contracts.ts) / [Deterministic contracts](02-design/deterministic-contracts.md) / [Strict review contracts](02-design/strict-review-contracts.md) / [Review resolution contracts](02-design/review-resolution-contracts.md) (the IR log) / [Write version catalog](02-design/write-version-catalog.csv) / [Query catalog](02-design/query-catalog.csv) / [API description](02-design/api/swagger.json) / [Demo fixture](04-agentic-sdlc/fixture-contract.json) | The binding contracts behind the documents above: types, the D / SR / IR rules (the newest IR applies, IR72), the expected version of each write, the filters and sorts of each list, the REST API generated from the handlers, and the fixture the tests and the local stack load |
+| 14 | [Test checklist](06-test/README.md) | Every test of the repository (Go, Vitest, E2E, iOS, load, static checks) with its last result, the run it comes from, and the coverage; `scripts/test_checklist.py` writes it |
 
 The four main document types are PrepareDocument, requirements, detailed design, and the UIUX specification. Requirements and design are split into four roles. Shared information is in separate files to avoid duplication. Agentic SDLC documents support execution; they are not a fifth product specification.
 
@@ -42,7 +43,7 @@ The four main document types are PrepareDocument, requirements, detailed design,
 
 Keep the original requirement IDs. Update the PrepareDocument decision table, affected requirements and designs, traceability matrix, and acceptance criteria together in the same change. Do not reuse retired IDs. Record evidence using the [artifact templates](04-agentic-sdlc/templates/artifacts.md).
 
-Current approver: not assigned / Implementation: not started / Application behavior checks: not run. Document consistency checks and application acceptance tests are separate activities.
+Current approver: not assigned / Implementation: built in `service/` (see `README.md` at the repository root); the application's unit, integration and end-to-end tests run in CI (container design §6). Where these documents and the implementation differed, the documents were brought to the implementation on 2026-11-24. Document consistency checks and application acceptance tests are separate activities.
 
 0.5.0 (2026-09-15): Organized 26 items from the [company original](00-prepare/sources/company-requirements-original.txt) and revised the common and four-role requirements, detailed designs, and UIUX specification. The [company requirement map](00-prepare/company-requirement-map.csv), [requirement origins](00-prepare/requirement-origins.csv), and [traceability matrix](00-prepare/traceability.csv) show the original text, added design details, and acceptance criteria. Clarified the display of open windows, poor insulation, allergens, card categories, Scope 2, and the market integration concept. Preserved visual values from the reference HTML/CSS.
 
@@ -100,6 +101,255 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 
 0.29.0 (2026-10-07): Everything runs in Docker ([container design](02-design/container-design.md), DEC-70, IR119): `web/Dockerfile` (Next.js standalone, distroless, read-only), backend image design (Go 1.25, distroless static, healthcheck subcommand), repository-root `compose.yaml` with profiles demo / infra / schema / backend / full / obs / stripe and local stand-ins for AWS services. The demo and infra profiles were started and checked. Phase 1A scope and counts unchanged.
 
+0.656.0 (2026-11-16): IR813: an alert's Book cleaning opens Filter care on that AC.
+0.655.0 (2026-11-16): IR812: a demo alert's evidence names its metric and comparison in words (Heartbeat gap at or above its alert threshold).
+0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
+0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
+0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.748.0 (2026-12-03): IR937: a black-box vulnerability scan (OWASP ZAP, dast.yml) of the whole stack on a throwaway GitHub runner, its alerts in the test checklist.
+0.747.0 (2026-12-03): IR936: the test checklist has a page for each security test (CodeQL, gosec, ESLint security, zizmor, hadolint, Dependabot, govulncheck, npm audit, secret scanning).
+0.746.0 (2026-12-03): IR935: the checklist's test-title patterns no longer backtrack exponentially (CodeQL ReDoS), minimatch is 11.0.8 (Dependabot #7), and Go is 1.26.11 (govulncheck GO-2026-6859).
+0.745.0 (2026-12-02): IR934: E2E runs on a GitHub-hosted runner, on each pull request, every night and by hand, instead of the lab server.
+0.744.0 (2026-12-02): IR933: the E2E suite counts the controls it operates and the test checklist the requirements its specs name; 75 of the 77 requirements are tested by E2E, up from 56, and new tests raise the controls operated from 30–37 % to 40–51 %.
+0.743.0 (2026-12-02): IR932: the E2E suite counts the screens it opens, and new specs open the 10 screens none opened (E2E coverage 100 % of the screens).
+0.742.0 (2026-12-02): IR931 (DEC-113): an installation request may name the customer's installed aircons for an IoT device; HQ makes an installation job on each, and a named aircon is not removed or named twice.
+0.741.0 (2026-12-02): IR929 (DEC-113): customer owners add properties, floors, rooms and aircons and remove empty ones without history; control still needs an installation request and a contract.
+0.740.0 (2026-12-02): IR930: a test checklist lists every test with its last result and the coverage (docs/06-test, scripts/test_checklist.py).
+0.739.0 (2026-12-02): IR927 (continued): the UI tests' accessibility audit waits for the light appearance to be drawn, so the next tap is not lost.
+0.738.0 (2026-12-02): IR928: the development tools' minimatch moves from 11.0.5 to 11.0.7 (GHSA-cf2h-pxjq-68xw, quadratic compile time for long wildcard patterns).
+0.737.0 (2026-12-02): IR927: the iOS coverage runs Swift Testing one test at a time, and the UI tests wait for a tab before tapping it, ending the random check.sh failures.
+0.736.0 (2026-12-02): IR926: a read-only contract lists only its own units instead of every unit of the customer unticked.
+0.735.0 (2026-12-02): IR925: on HQ's IoT devices, a bound device's unit name opens the unit under its customer.
+0.734.0 (2026-12-02): IR924: an offline AC's banner offers Request repair at the top of its page.
+0.733.0 (2026-12-02): IR923: HQ's job list says when a request's preferred times are all over and a new time must be proposed.
+0.732.0 (2026-12-02): IR922: the customer Overview's four figures sit two by two on a phone, so the ACs start about 400 px higher.
+0.731.0 (2026-12-02): IR921: the contractor's ended job shows "not shown after the delegation" as its unit, not the job type.
+0.730.0 (2026-12-02): IR920: the technician's device list says it holds the units in scope and that device work needs an assigned job, instead of "your jobs only".
+0.729.0 (2026-12-02): IR919: HQ's Emissions tile says its sub-line is the saving against the baseline, or that there is none.
+0.728.0 (2026-12-02): IR918: HQ's Energy analysis ranks the scope's ACs by measured energy, each opening its unit.
+0.727.0 (2026-12-02): IR917: the opened maintenance request says when its confirmed visit time has passed without a visit, as the list does.
+0.726.0 (2026-12-02): IR916: on a phone the opened maintenance request comes before the list instead of about 2000 px below it.
+0.725.0 (2026-12-02): IR915: the customer's maintenance list says when a visit time or the preferred times are over, instead of a past "Confirmed …".
+0.724.0 (2026-12-02): IR914: HQ's register says why no customer is listed (and points to the matching ACs) instead of "No data".
+0.723.0 (2026-12-02): IR913: a new automation's summary names no action before the target AC is chosen, matching its empty setting fields.
+0.722.0 (2026-12-02): IR912: HQ's Customers & units search also finds an AC by its name or room, across customers.
+0.721.0 (2026-12-02): IR911: the contractor's assignment form quotes the client's request above the technicians.
+0.720.0 (2026-12-02): IR910: the contractor job list words a history row's last status ("Assigned") instead of the raw code.
+0.719.0 (2026-12-02): IR909: Units & locations shows "Show running ACs (n)" beside the search, opening the running list without the Overview.
+0.718.0 (2026-12-02): IR908: the bars of the technician's timeline name the unit instead of the job's short ID.
+0.717.0 (2026-12-02): IR907: JobSummary carries the job's symptom, and the technician Overview row quotes it under the title.
+0.716.0 (2026-12-02): IR906: the technician job workspace shows the Job & unit card (request, site, access, window) first, above the checklist.
+0.715.0 (2026-12-01): IR905: a sensor alert is titled by the rule that raised it ("AC offline", "Dust / filter") instead of "Sensor alert", in every app.
+0.714.0 (2026-12-01): IR904: the HQ sidebar names /admin/alerts "Alerts", as the customer app does; the page opens on the alerts, with the policies as a tab.
+0.713.0 (2026-12-01): IR903: an AC opened from an alert leads back to the alerts, not to Units & locations.
+0.712.0 (2026-12-01): IR902: the contractor Overview warns when technicians' qualifications end within 30 days, so the renewals are uploaded before assignments fail.
+0.711.0 (2026-12-01): IR901: the customer Overview has "Find a room or AC…"; Enter opens Units & locations with the search, so a complaint starts from the first page.
+0.710.0 (2026-12-01): IR900: Energy & cost's Highest use links each AC to its control screen, so a review ends where the AC is changed.
+0.709.0 (2026-12-01): IR899: Units & locations' "Find a room or AC…" stands above both columns, so on a phone it stays above its results (it was about 900 px below them).
+0.708.0 (2026-12-01): IR898: the HQ Overview uses up to 1600 px and shows units small beside the figures, so the nine figures fit one row at 1920 px and the dashboard one screen.
+0.707.0 (2026-12-01): IR897: Automations puts its schedule suggestions above the rules only when one is shown; "No schedule suggestions yet" waits under the list.
+0.706.0 (2026-12-01): IR896: Automations puts the location consent under the list until it matters (granted, withdrawn or a location rule), so a first visit on a phone starts with Create automation.
+0.705.0 (2026-12-01): IR895: the contractor Overview's Recent activity puts each time above its line, so the side column no longer wraps each line into four or five.
+0.704.0 (2026-12-01): IR894: a schedule's end action takes no value until the customer picks it (choosing Power filled in ON, so an evening "turn off" was saved as power ON).
+0.703.0 (2026-12-01): IR893: the contractor's offer shows "Can your team take it?" beside the offer and Accept job first; Decline asks for its reason in its confirmation.
+0.702.0 (2026-12-01): IR892: HQ New job's "Next: choose delivery" always opens step 2 (it did not open when the new job's detail was on screen before the dialog handed the job over: 2 of 5 tries).
+0.701.0 (2026-12-01): IR891: HQ Maintenance jobs fits a 1280 px screen: the stage counts and the client's preferred times no longer scroll sideways, so Use this time is not cut off.
+0.700.0 (2026-12-01): IR890: on a phone, Turn off running ACs keeps the selected count and Review & turn off in sight at the bottom of the screen while the ACs are unticked.
+0.699.0 (2026-12-01): IR889: selectable cards keep their layout on a touch screen (name, place, readings and badges stood side by side in one row on a phone, the turn-off list among them).
+0.698.0 (2026-12-01): IR888: the technician Overview keeps its three figures on one row of a phone, so today's jobs start on the first screen (they started below 590 px).
+0.697.0 (2026-12-01): IR887 (DEC-112): the iOS apps sign in to the server chosen on the sign-in screen (this Mac's dev stack on the simulator, the test environment on the lab network or Tailscale), and build for a phone with a signing team kept out of the repository.
+0.696.0 (2026-12-01): IR886: PostgreSQL 19 in the stack and CI; scripts/pg-upgrade.sh moves the data of PostgreSQL 18 by dump and restore (row counts compared), which the shared test environment's first deployment on 19 runs.
+0.695.0 (2026-11-27): IR885 (DEC-112): AC Technician has one primary button per job state with the other steps in a menu, one Unit link, open jobs with a Job history link, a check-in that takes the fix by itself, an autosaved report without Save draft, one Add menu, and segmented choices.
+0.694.0 (2026-11-27): IR884 (DEC-112): the iOS apps' design system: colour, spacing, symbol and tone tokens of both appearances, shared components and button kinds, SwiftLint rules that refuse raw values, and the accessibility audit in Dark Mode too ([iOS design system](03-uiux/ios-design-system.md)).
+0.693.0 (2026-11-26): IR883 (DEC-112): the iOS apps' UI tests run every night and by hand (ios-ui.yml) instead of in each CI run, which keeps the iOS lint and unit tests.
+0.692.0 (2026-11-26): IR881 (DEC-112): AC Customer sends a change a moment after the last tap without a confirmation (with its undo), switches the power with one tap, folds the command history, and has a Settings tab with one location switch (it also records the consent) and Sign out.
+0.691.0 (2026-11-21): IR870 (DEC-112): AC Technician shows the overview over its jobs (tiles, alerts on its units, reports by state), the report's versions with their reviews, and opens a report photo.
+0.690.0 (2026-11-21): IR869 (DEC-112): AC Technician lists the devices of the assigned units, registers one on a unit without, and checks, updates, calibrates and rebinds a device, with notes and alert acknowledgements on its events.
+0.689.0 (2026-11-21): IR868 (DEC-112): AC Technician sends a diagnostic command or starts a test run for a job and follows them until the device answers.
+0.688.0 (2026-11-21): IR867 (DEC-112): AC Technician shows an alert's evidence, acknowledges it and resolves it with a reason and the evidence it cites.
+0.687.0 (2026-11-21): IR866 (DEC-112): AC Technician shows the job's unit: the register and components, the latest values, a chart of one or two metrics over 1 h, 24 h or 7 days, the period's events, the open alerts and the technician's jobs on it.
+0.686.0 (2026-11-21): IR865 (DEC-112): AC Technician fills the work report on the phone (checklist, readings, parts and refrigerant, work text and next action, photos, the equipment check of an installation), takes the customer's sign-off and submits; a report's reading keeps its component in the contract (ReportMeasurement).
+0.685.0 (2026-11-20): IR864 (DEC-112): AC Technician lists the assigned jobs as the overview does and opens one: accepting the assignment or saying the time does not work, the check-in with the phone's fix and the unit's QR label or manually, pausing and resuming, resuming rework; texts whose key was not a literal are translated.
+0.684.0 (2026-11-20): IR863 (DEC-112): AC Customer reports home or away with the phone's geofence, also while the app is closed, once the location consent is granted; both apps have the notifications.
+0.683.0 (2026-11-20): IR862 (DEC-112): AC Customer controls an AC (power after a confirmation; setpoint, mode and fan reviewed and sent; each command followed until the AC answers; undo; command history) and shows the membership's language and time zone; the contract names the failure codes of a command (CommandFailureCode: DEVICE_REJECTED, which the API already wrote).
+0.682.0 (2026-11-20): IR861 (DEC-112): the iOS apps' project: service/ios (ACKit package, two SwiftUI apps from project.yml), Swift contract types, operations and texts generated from the contract, the catalog and the web dictionaries, tests at 100 % of lines and functions with UI tests and the accessibility audit, CI job ios.
+0.681.0 (2026-11-20): IR860 (DEC-112): the iOS apps' foundation: Keycloak public clients ac-customer-ios and ac-technician-ios (PKCE), the Core API accepts their tokens, and the shared test environment publishes the gateway's /v1/ on web-edge port 3205.
+0.675.0 (2026-11-19): IR859: an HQ installation job shows the HQ request badge on the technician overview and the contractor's Jobs, job offer and Job history screens (it read Client request).
+0.676.0 (2026-11-24): IR876: a sign-in whose single sign-on holds another app's account asks for this app's password at once (that session is ended) instead of the role error, and each app's sign-in fills in the e-mail address last used there.
+0.677.0 (2026-11-24): IR877: the technician's alert evidence says what to do on site (check the windows and doors, clean the filter, find the cause …), and its resolution note matches the Resolve alert button and the technician's permission.
+0.678.0 (2026-11-25): IR878: the Overview's Unresolved alerts, Overdue billing and Energy links keep the customer and property the KPIs count.
+0.679.0 (2026-11-25): IR879: the restriction exception screen names the permissions by their word labels (Edit restrictions, Override restrictions, View the audit log), not their codes.
+0.680.0 (2026-11-25): IR880: Propose another time refuses one of the client's own preferred times (it compared the times as text, so the check never applied).
+0.674.0 (2026-11-19): IR858: the technician's Refrigerant dialog refuses an emptied kilogram field instead of recording it as 0 kg.
+0.673.0 (2026-11-18): IR857: the portal keeps port 3204 behind web-edge (the server's environment file names no PORTAL_WEB_PORT).
+0.672.0 (2026-11-18): IR855, IR856 (DEC-111): the shared test environment deploys without downtime (API services and apps replaced one container at a time behind web-edge; migrations only add unless marked -- migrate:breaking), and an open page offers a reload after a deployment.
+0.671.0 (2026-11-17): IR828: the shared test environment runs Stripe test mode when its environment file sets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET (deploy.sh adds the Stripe CLI, forwarding to the gateway); otherwise demo payments as before.
+0.670.0 (2026-11-16): IR827: Stripe Checkout for invoice payments (DEC-68): `payments.startCheckout` (DD-C11) creates one hosted MYR Checkout Session for the whole unpaid invoice; the payment is stored first (channel `stripe_checkout`) and paid only by the signed webhook, which `POST /stripe` on the billing service receives through the gateway (signature checked, stored once, applied in one transaction). Operations 234, routes 256. Phase 1A unchanged.
+0.669.0 (2026-11-16): IR826: a customer's device reports its position on the automations page, and the household's arrival or departure at a pinned home or office runs the location automations (presence.report, DEC-109, stage 4).
+0.668.0 (2026-11-16): IR825: the technician's site check-in reads the device's location, and the server measures it against the property's pin (DEC-109, stage 3).
+0.667.0 (2026-11-16): IR824: HQ sets the pin of a Home or Office on a map in Admin (address search, own location, typed coordinates) with its away/home radius (DEC-109, stage 2).
+0.666.0 (2026-11-16): IR823: a Home or Office keeps a map pin and an away/home radius set by HQ, for GPS check-in and location automations (DEC-109, stage 1: API and DB).
+0.665.0 (2026-11-16): IR822: every text that named a permission by its code names it in words, and so does the page shown when a role lacks one.
+0.664.0 (2026-11-16): IR821: permissions are named in words (labels in four languages; Access & roles shows them with the code beside), replacing the rule that kept codes.
+0.663.0 (2026-11-16): IR820: pinned ACs are kept with the user's account, so they follow the user to another device.
+0.662.0 (2026-11-16): IR819: the user's pinned ACs are stored with their preferences (preferences.pinnedUnitIds), stage 1 of server-side pins.
+0.661.0 (2026-11-16): IR818: customer Users says a forgotten password is reset with Forgot password? on the sign-in page.
+0.660.0 (2026-11-16): IR817: "already signed in as another user" on the sign-in page says where to sign out.
+0.659.0 (2026-11-16): IR816: on a phone the customer Overview names the most severe open alert on the first screen.
+0.653.0 (2026-11-16): IR810: after a confirmed change, the customer unit page offers Undo, which puts back the previous confirmed setting.
+0.652.0 (2026-11-16): IR809: the customer unit page refreshes every 30 s while open (paused while editing), so others' changes appear.
+0.651.0 (2026-11-16): IR808: a cooling setpoint below 22 °C gets a hint that a lower setting only uses more power.
+0.650.0 (2026-11-16): IR807: HQ's Unresolved alerts tile opens its list on critical and warning alerts, so the counts agree.
+0.649.0 (2026-11-16): IR806: waiting for the AC to confirm a command counts down the seconds it has left.
+0.648.0 (2026-11-16): IR805: on a phone, the partner Jobs cards and the customer Overview rows name each value.
+0.647.0 (2026-11-16): IR804: the customer's command history says whether you or someone else sent each command.
+0.646.0 (2026-11-16): IR803: Energy & cost ranks the ACs by measured use (Highest use in this period), each with Show and Compare.
+0.645.0 (2026-11-16): IR802: one automation can switch several ACs (Also apply to other ACs, All ACs in a property), offering only the actions all of them take.
+0.644.0 (2026-11-16): IR801: Units & locations finds a room or AC by name or place.
+0.643.0 (2026-11-16): IR800: every unresolved customer alert says what to do (close the windows, book a cleaning, request a repair …).
+0.642.0 (2026-11-16): IR798: on the Running list an owner turns the running ACs off at once, unticking those that should keep running.
+0.641.0 (2026-11-16): IR799: a failed command says why in words (the AC refused it, no answer in time, offline …), never with its failure code, for customers, HQ and technicians.
+0.640.0 (2026-11-16): IR797: `jobs.list` `currentOnly` leaves out the history rows of ended access; the partner Jobs list's Offered, Active and Review tabs ask with it, so a delegation that ended unfinished no longer counts under Active. Phase 1A unchanged.
+0.639.0 (2026-11-15): IR796: auto-merge pull requests keep moving into `main`: every five minutes `keep-prs-current.yml` brings the oldest behind one up to date and starts its CI (and CI on `main` when a merge started none). Phase 1A unchanged.
+0.638.0 (2026-11-13): client installation requests (DEC-107, IR794): FR-C20 and DD-C20, the customer owner asks HQ to install 1–10 new aircons (property, model or not decided, IoT device yes/no, 3 preferred times); HQ approves into planned units and installation jobs (`jobs.create` with `installationRequestId`, origin `client_request`) or declines with a reason; `installationRequests.create/list/cancel/decline` (232 operations), `maintenance.installation_requests` (migration 000006). Replaces the DEC-106 rule that a client cannot ask for an installation; a client still cannot create the job itself. Figma not updated (open item).
+0.637.0 (2026-11-13): IR793: air quality shows all four metrics at once — one or two share a chart (axis per unit, IR689), three or more get a chart each on the same time axis; an All chip. Phase 1A unchanged.
+0.636.0 (2026-11-13): IR792: the test deployment waits for CI inside its own run (gate job on a hosted runner, then the deploy job); no `workflow_run` trigger. Phase 1A unchanged.
+0.635.0 (2026-11-13): IR790: one sign-in screen (the identity provider's; the app's e-mail step is removed, DEC-100 replaced), one Keycloak client per app (ac-customer-web, ac-partner-web, ac-technician-web, ac-admin-web) so the screen names the service, and (IR791) a portal that lists every service address, with the API documentation relayed from the gateway. Phase 1A unchanged.
+0.634.0 (2026-11-12): new aircon installation (DEC-106, IR789): FR-T16 and DD-T16, `installation` job type created by HQ for a planned unit, installation checklist and equipment check in the work report, HQ acceptance installs the unit (85 requirement IDs, 228 operations; the contract types, API and web follow in later PRs).
+0.633.0 (2026-11-11): the IoT model is a register of its own beside the aircon model; a unit takes an optional IoT model and a device can be registered with the unit (228 operations, 250 routes; DEC-105, IR788).
+0.633.0 (2026-11-13): Bahasa Indonesia is a fourth display language beside English, Malay and Japanese: every translated text, the sign-in pages and the date and time formats (DEC-108, IR795).
+0.632.0 (2026-11-12): IR787: a cursor's offset is bounded (an edited cursor with an offset near the largest integer made a list slice panic). Phase 1A unchanged.
+
+0.631.0 (2026-11-12): IR786: the migration versions must be 1, 2, 3 … without a gap (`migrate.Load` refuses a hole, which a database already past it would never fill). Phase 1A unchanged.
+
+0.630.0 (2026-11-11): IR785: a schema change is a numbered migration with ALTERs (000001 is frozen, a test compares the migrations with schema.sql), the test deployment applies new migrations without rebuilding the data, and four findings of the review of IR768–IR784 are fixed (a signed-in demo command result must name its device, the e-mail worker's null params, a retried scheduler tick, an expired certificate joined to a new one).
+0.629.0 (2026-11-11): IR782–IR784 (B-38, B-34, B-35): a submitted report version lists only the photos and sign-off files added up to it, not those of a later rework draft; the time-proposal and acknowledgement notices of IR113 item 9 are sent; and an alert nobody acknowledges within its policy's escalation time is escalated to HQ once.
+0.628.0 (2026-11-11): IR777–IR781 (B-24, B-37, B-31, B-36, B-33, B-28): a write's response is stored in the write's own transaction, SLA targets and rate cards never store one version number twice, a reminder checks that the client can be reached on its channel, a customer record needs a customer organization, and approving a shorter certificate no longer cuts a qualification another valid one still covers.
+0.627.0 (2026-11-11): IR773–IR776 (B-23, B-25, B-26, B-27): HQ cannot execute a restriction while a payment of its cause is processing, a contractor's job notice names the job instead of the customer's unit, one failing scheduler job no longer stops the tenant's other jobs, and an external technician reads a unit's commands and notices only inside an assignment's work window.
+0.626.0 (2026-11-11): IR769–IR772 (B-32, B-39, B-40, B-41): the inspection measurement rule and the dead-letter replay rule describe what runs, a technician's history of a job's diagnostic runs and commands is catalogued as assigned-history, and the nightly end-to-end run fails instead of skipping when its inbox does not answer.
+0.625.0 (2026-11-11): IR768 (B-30): the demo operations (moving the scenario clock, the device and command triggers) answer only a signed-in session or the IoT bridge's service token; an anonymous request, through the web apps' relay or directly, is refused.
+0.624.0 (2026-11-11): IR767: saving a unit at the same moment as its device model gets a new version now waits and saves the unit with that version, instead of refusing the model as unknown.
+0.623.0 (2026-11-11): IR766: saving or deleting a device model, a contract, an emission factor or a baseline at the same moment as someone saves a new version of it now answers "changed meanwhile" instead of "no longer exists".
+0.622.0 (2026-11-11): IR765: saving a new version of an emission factor or baseline while HQ deletes it now waits and answers not found, instead of bringing the record back as a lone new version.
+0.621.0 (2026-11-11): IR764: a new version or review of an MRV draft saved while the draft is being deleted now waits and refuses, instead of surviving the delete on its own.
+0.620.0 (2026-11-11): IR763: saving an MRV draft at the same moment as HQ deletes the emission factor or baseline it cites now waits for the delete and refuses (or makes the delete refuse), instead of keeping a report that cites a deleted record (B-29).
+0.619.0 (2026-11-11): IR762: IR428's housekeeping text no longer lists the invitation e-mails of a table that IR479 dropped.
+0.618.0 (2026-11-11): IR761: the hourly sweep removes idempotency keys by the database time they are written with, so moving the demo clock forward no longer ends a key early and lets a retry run its write twice.
+0.617.0 (2026-11-11): IR760: the hourly housekeeping also removes the account and session events that the identity consumer applied before IR511 split them off, instead of keeping them in the outbox for ever.
+0.616.0 (2026-11-11): IR759: 24 operations that take no expected version (preferences.update, invoices.create, commands.create and others) no longer say "expectedVersion required for updates" in the catalog and the API description.
+0.615.0 (2026-11-11): IR758: the refusals named by shared keys (a state that no longer allows the action, a clash with another record or change, a timeout, an offline device and five more) say why in the display language instead of "CONFLICT: Invalid state" or "TIMEOUT: Timeout".
+0.614.0 (2026-11-11): IR757: re-sending an invitation waits for a disable of the account or HQ's end of its access happening at the same moment and then refuses, instead of sending the set-up e-mail of an account that was just turned off.
+0.613.0 (2026-11-11): IR756: fifteen more refusals (archiving or deleting what is in use, undoing an import, binding devices, a reused Idempotency-Key) say why in the display language instead of "CONFLICT: …" in English.
+0.612.0 (2026-11-11): IR755: a contractor holding only an offer, or one whose access window ended (and a technician after the viewing window), no longer opens a job's problem photos: they open only with the job's detail, the projection that lists them.
+0.611.0 (2026-11-11): IR754: an import refused because the customer is inactive or the checked file expired says so in the display language, instead of "CONFLICT: …" in English.
+0.610.0 (2026-11-11): IR753: a failed device operation (a check or firmware update that timed out, could not start or failed on the device) notifies the member who started it and HQ's device writers, as the IR95 table says.
+0.609.0 (2026-11-11): IR752: a job generated from a maintenance plan notifies the customer's clients and HQ as a new request, as the IR95 table says.
+0.608.0 (2026-11-11): IR751: committing a unit import reads the customer with a share lock, as property and unit saves do (IR667), so a customer delete or deactivation and the commit never both pass.
+0.607.0 (2026-11-11): IR750: an accepted proposal that hands a job to a contractor ends what the job still had — the technician who could not make it, another contractor's open offer (which made the acceptance fail with CONFLICT) and its accepted access.
+0.606.0 (2026-11-11): IR749: the client's reschedule of a plan visit also ends the proposals still open on the job (the client proposal and the contractor's time change), as a cancellation does.
+0.605.0 (2026-11-11): IR748: a calibration entered late, done before the sensor's latest one, joins the history without moving the sensor's calibratedAt back.
+0.604.0 (2026-11-11): IR747: an offer closed by jobs.cancel records the cancelling user as decidedBy, not the user's membership.
+0.603.0 (2026-11-11): IR746: a problem reported on a unit archived after the visit is refused (CONFLICT `error.unitArchived`) instead of opening a follow-up job on it.
+0.602.0 (2026-11-11): IR745: the auto-confirmation of unrated jobs wraps its database error with where it happened (lint constitution §2); found by an AST scan that wrapcheck missed.
+0.601.0 (2026-11-11): IR743: a refused demo operation reads "Not done: Try again", not "Not done: Not done — try again".
+0.633.0 (2026-11-11): IR742: a location rule needs its owner's consent also when another member of the customer edits it (SR02).
+0.599.0 (2026-11-10): IR741: a chart with several lines scales its axes to the size of its values (a power of 0.4–1.2 kW gets 0.2–1.4, not −1–3) and never below zero for values that are all zero or more.
+0.598.0 (2026-11-10): IR740: a report review's job event names its decision (job.review_accepted / job.review_returned, B-22), so a return no longer reads as a green "Report reviewed".
+0.597.0 (2026-11-10): IR739: a deleted customer's alert policies, default rule switches and filter care settings are deleted with it (B-21, DEC-103 changed).
+0.596.0 (2026-11-10): IR738: the contractor's payout statement PDF continues on further pages, so a long statement keeps every line and its totals.
+0.595.0 (2026-11-10): IR737: a reading measured twice is one re-measure item in the return dialogs (HQ and contractor), so its checkbox no longer ticks both.
+0.594.0 (2026-11-10): IR736: the bridge answers the connection checks of the live nodes' devices (devices.mqttChecks), so a check no longer leaves them in error.
+0.593.0 (2026-11-10): IR735: the live AC follows firmware 0.4.0 (DEC-104): setpoint, mode, fan, real results and settings, last will, PM2.5, replayed readings.
+0.592.0 (2026-11-10): IR734: CodeQL twoFactor label; minimatch 11.0.5 override.
+0.591.0 (2026-11-10): IR726, IR728, IR730, IR731, IR733: overview comparison, command answers, E2E fixes, Keycloak 26.8.2, internal values to secrets.
+0.590.0 (2026-11-10): IR724: writes.getResult rechecks the target as the caller (B-13).
+0.589.0 (2026-11-10): IR723: HQ device registry pages on the server (B-14).
+0.588.0 (2026-11-10): IR732: public repository: hosted CI, lab-server workflows guarded, zizmor.
+0.587.0 (2026-11-10): IR722: technician registers, then binds (planned unit, Bind…).
+0.586.0 (2026-11-10): IR721: e-mail links follow the recipient's last sign-in address (B-16).
+0.585.0 (2026-11-10): IR727: no auto-merge for Dependabot; scripts read the broker image from compose.yaml.
+0.584.0 (2026-11-10): IR729: E2E Mailpit back on 8025; ac-test keeps 8225 from its environment file.
+0.583.0 (2026-11-10): IR725: CI PostgreSQL in tmpfs; image and build-cache clean-up after deploy, E2E and load runs.
+0.582.0 (2026-11-10): IR720: the shared test environment keeps Mailpit on the server and its own demo passwords (B-15).
+0.581.0 (2026-11-10): IR719: the sign-in callback reads a token exchange without a usable answer as its token error.
+0.580.0 (2026-11-10): IR718: every screen that runs a Server Action itself keeps the screen when the call gets no answer.
+0.579.0 (2026-11-10): IR717: a Server Action that cannot be reached keeps the screen (unavailable toast).
+0.578.0 (2026-11-10): IR716: the app shell takes API mode from the layout, not from the session read in the browser.
+0.577.0 (2026-11-10): IR715: the customer finds the active restriction through every invoice of the contract (causes first).
+0.576.0 (2026-11-10): IR714: the HQ restrictions screen counts every state of its scope (list totals per state).
+0.575.0 (2026-11-10): IR713: HQ billing reads every inquiry waiting for a reply (no longer cut behind answered ones).
+0.574.0 (2026-11-10): IR712: the unit pages read every unresolved alert of the unit (no longer cut behind resolved ones).
+0.573.0 (2026-11-10): IR711: the technician overview reads each unresolved alert status on its own (open alerts no longer cut behind resolved ones).
+0.572.0 (2026-11-10): IR710: the HQ alerts screen reads each alert status on its own (open alerts no longer cut behind resolved ones).
+0.571.0 (2026-11-10): IR709: a technician binds an unbound device only to its planned unit unless they registered it, and device writes answer NOT_FOUND for an unbound device the caller does not read.
+0.570.0 (2026-11-10): IR707: overdue totals are per currency on the customer overview and HQ's customer standing, never added across currencies.
+0.569.0 (2026-11-10): IR706: a twice-renewed other certificate stays in one row on the contractor's certifications tab.
+0.568.0 (2026-11-10): IR705: the unit list counts a unit's alerts only while the caller may read them (an external technician before the work window sees none).
+0.567.0 (2026-11-10): IR704: a repeated automation Fire reuses its event only for the same evaluation, so changing the condition type makes a new event.
+0.566.0 (2026-11-10): IR703: revoking access sends the saved membership (scopes and start unchanged), not the form's unsaved edits.
+0.565.0 (2026-11-10): IR702: the technician overview reads every page of the jobs list, so today's work shows past 100 jobs.
+0.564.0 (2026-11-10): IR701: two technician forms send what their selects show (test-run actions the unit offers; the register device form opens afresh).
+0.563.0 (2026-11-10): IR700: a contract's unresolved recovery case is read from the case's state, so contracts.save refuses it again (IR135 item 1).
+0.562.0 (2026-11-10): IR699: Meta.eventCursor is the tenant's own outbox position (the outbox has no row level security), with the index outbox_tenant_seq; corrects IR697.
+0.561.0 (2026-11-09): IR698: the scheduler ticks every tenant even when one of them fails; the failures are reported together and the failing tenant is tried again at the next tick.
+0.560.0 (2026-11-09): IR697: Meta.eventCursor is the outbox's highest position, not a count of it: the count fell when old events were removed and read the whole outbox on every request.
+0.559.0 (2026-11-09): IR696: clearing a preferred time's date in Admin's New job no longer takes the screen down: a time that is not complete is a field error, and Add another time starts empty.
+0.558.0 (2026-11-09): IR695: a set-up or invitation e-mail links to the address the invitation came from (the verified token's issuer), so people on the Tailnet can open what is sent from there; admin tokens are cached per address (DEC-102).
+0.557.0 (2026-11-09): IR694: the IoT path at the design rate: demo.trigger no longer waits for its own connections, an acknowledgement that overtakes the sent report counts, the bridge works in parallel per device and reuses its connections, an index for the duplicate check; iot-design passes for 10 minutes on a developer's Mac (the rate of messages, not of rows).
+0.556.0 (2026-11-09): IR693: load test of the IoT path: 3,000 devices on the stack's own broker and bridge, the iot-smoke, iot and iot-design scenarios (telemetry freshness, command round trip), the generator cmd/iotload; the broker's drops are reported.
+0.555.0 (2026-11-09): IR692: load test of the web layer (sign-in, BFF, server-rendered pages): web-smoke, web, spike and soak scenarios, the web apps in the ac-load stack; the customer accounts get the location consent.
+0.554.0 (2026-11-09): IR691: load test of the Core API at the launch size (cmd/loadseed, deploy/load, service/web/load k6 smoke/load/stress, load.yml) and the test sufficiency measured; results are lab measurements, §13 stays PROPOSED.
+0.553.0 (2026-11-09): IR690: data.forceDelete — force delete of a customer or contractor company with its accounts; units, jobs, contracts, invoices and reports still stop it.
+0.552.0 (2026-11-09): IR689: LineChart tooltip with the name, unit and time of each value; air quality and unit monitoring take several metrics (metric=a,b), two units at most on two axes.
+0.551.0 (2026-11-09): IR688: policyErrors checks the cooldown and the escalation as whole minutes 1–1440, as the Core API's integers.
+0.550.0 (2026-11-09): IR687: runText and runClock fall back to Kuala Lumpur only for another zone; what is no instant is shown as it came.
+0.549.0 (2026-11-09): IR686: notifications, preferences and the demo panel use actionFailure, so the sign-in redirect is not swallowed and an unreachable Core API keeps the page.
+0.548.0 (2026-11-09): IR685: useAction takes { reload: false } for a change that removes the screen; the partner offer decline uses it.
+0.547.0 (2026-11-09): IR684: passwd.sh's stamp keeps the hash of the file it wrote; a shell test runs in check.sh and CI.
+0.546.0 (2026-11-09): IR683: the 24 Server Action files that worded UNAVAILABLE by hand use actionFailure; the guard test requires it.
+0.545.0 (2026-11-09): IR682: useRefreshThen runs the waiting notice when its component is removed by the new read, so a delete still shows its notice.
+0.544.0 (2026-11-09): the report export's last month is the Kuala Lumpur month (IR679; no operation changes).
+0.543.0 (2026-11-09): the screens with their own transition read the page again and show saved with the new screen (IR681; no operation changes).
+0.542.0 (2026-11-09): after a change that succeeded the screen is read again, and the saved notice shows with the new screen (IR680; no operation changes).
+0.541.0 (2026-11-09): the one-time code input keeps the digits of a code pasted with a space (IR678; no operation changes).
+0.540.0 (2026-11-09): a unit is given an alert policy, and a default rule is switched, only under a lock (IR677; no operation changes).
+0.539.0 (2026-11-09): every Server Action answers unavailable when the Core API gives no answer (IR676; no operation changes).
+0.538.0 (2026-11-09): a technician job workspace action answers unavailable when the Core API gives no answer (IR675; no operation changes).
+0.537.0 (2026-11-09): the unit QR scan dialog answers a failed scan when a call gets no answer (IR674; no operation changes).
+0.536.0 (2026-11-09): telemetry.series by space waits for the work window of an external technician (IR673; no operation changes).
+0.535.0 (2026-11-09): a unit is saved with a model only while the model row is read with a share lock (IR672; no operation changes).
+0.534.0 (2026-11-09): a serial or MQTT node_id that another device takes at the same moment answers the specific duplicate conflict (IR671; no operation changes).
+0.533.0 (2026-11-09): units.coverage sorted by id follows the direction (IR670; no operation changes).
+0.532.0 (2026-11-09): a rename refused by the unique index of sibling names answers the sibling-name conflict, as a save does (IR669; no operation changes).
+0.531.0 (2026-11-09): a CSV import commit keeps unit names unique among siblings and an import is undone only while the places it created hold nothing else (IR666; no operation changes).
+0.530.0 (2026-11-09): a new CSV import preview removes the previews that have expired, as the database design says (IR665; no operation changes).
+0.529.0 (2026-11-09): the adjustment HQ enters when it answers a payout question stays within the safe-integer range, like every other amount (IR659; no operation changes).
+0.528.0 (2026-11-09): a customer is deactivated only after its row is locked, so a unit being added at the same moment is seen (IR668; no operation changes).
+0.527.0 (2026-11-09): a property or unit is saved into a customer only after a delete of the customer has finished or never starts (IR667; no operation changes).
+0.523.0 (2026-11-09): a write that PostgreSQL runs again after a deadlock records its events and audit entries once, not once per attempt (IR663; no operation changes).
+0.522.0 (2026-11-09): a membership names each scope once, as it names each permission once; a repeated scope no longer slips past the scope-version check (IR661; no operation changes).
+0.521.0 (2026-11-09): a customer's owner cannot send a user the set-up e-mail again once the access has ended, as a contractor cannot (IR664; no operation changes).
+0.517.0 (2026-11-09): saving a customer's user without changing its status keeps the end HQ gave the membership instead of clearing it (IR662; no operation changes).
+0.516.0 (2026-11-09): an emission factor too small for the six-decimal column is refused on its field instead of failing the database check (IR660; no operation changes).
+0.515.0 (2026-11-09): a device that rejects the start or the end Command of a diagnostic test run ends the run as `start_failed` / `end_failed` with the device's code, so the unit is free again (IR658; no operation changes).
+0.514.0 (2026-11-09): HQ deletes an account made by mistake that never acted, has no assignment or certificate and is its person's only account (`members.delete`): the person and the provider account go with it; any other account is ended by revoking the access (225 operations, 246 routes; DEC-103 phase 3, IR657).
+0.513.0 (2026-11-09): HQ deletes a baseline and an emission factor that no MRV report cites (`baselines.delete`, `factors.delete`) and an MRV report no review touched (`mrv.deleteDraft`); the default factor and reviewed reports stay (224 operations, 245 routes; DEC-103 phase 5, IR656).
+0.512.0 (2026-11-08): HQ deletes a maintenance plan that has made no job (`plans.delete`) and a rate card that has not started (`rateCards.delete`); a plan with jobs and a rate card in effect stay (221 operations, 242 routes; DEC-103 phase 4, IR655).
+0.511.0 (2026-11-08): HQ deletes a customer or a contractor company that has no record anywhere: the profile (`customers.delete`, `contractors.delete`) and then its organization (`organizations.delete`); one with units, jobs, contracts, invoices, reports, certificates, payouts or users is refused with the reason (219 operations, 240 routes; DEC-103 phase 2, IR654).
+0.510.0 (2026-11-08): HQ deletes a firmware campaign that has ended (aborted or completed) with its device results (`firmwareCampaigns.delete`: 216 operations, 237 routes); one that has not is refused with the reason (DEC-103 phase 1b, IR653).
+0.509.0 (2026-11-08): HQ deletes a device or a model that is in no use, and takes a device off its unit (`devices.unbind`, `devices.delete`, `capabilities.delete`: 215 operations, 236 routes); a thing in use is refused with the reason (DEC-103, IR652).
+0.508.0 (2026-11-08): The shared test environment answers on several addresses listed in `PUBLIC_HOSTS`: the sign-in goes to Keycloak on the address it started on and returns to it (DEC-102, IR651).
+0.507.0 (2026-11-08): The AI assistant is removed: the Client header button and panel, `voice.resolveIntent` (212 operations, 233 routes), the microphone consent and the `voice` source of a command; FR-X02 is withdrawn and BIZ-03 is out of scope (DEC-101, IR648).
+0.506.0 (2026-11-08): The sign-in pages are product pages: the e-mail address, then the identity provider's own AC Project pages for the password, the one-time code and a reset, in the language chosen on the page; the demo-account button is gone (DEC-100, IR646).
+0.505.0 (2026-11-08): Japanese is a third display language beside English and Malay: every translated text, the voice assistant's grammar and the date and time formats (DEC-99, IR639).
+0.504.0 (2026-11-07): The visit time is settled when the contractor assigns a technician: an offer carries every time the client agreed, and the client is told the confirmed time (DEC-98, IR636).
+0.503.0 (2026-11-07): A device is registered with its ESP32's MQTT node ID in Admin, and the IoT bridge takes readings and sends commands by the IDs in the database, so a new node needs no release (DEC-97, IR635).
+0.502.0 (2026-11-04): The shared test environment shows the fixture's accounts and the real devices only: customer-a's two real units, on the real clock, without the mock fleet (DEC-96, IR633).
+0.501.0 (2026-11-04): CI and E2E run on the lab server's runner too, so the private repository's Actions minutes stay unused (DEC-95, IR632).
+0.500.0 (2026-11-04): Test deployments run on the lab server's runner, with their build and deploy logs on the Actions tab (DEC-94, IR631).
+0.499.0 (2026-11-04): A test deployment's progress shows on GitHub, step by step (DEC-93, IR630).
+0.498.0 (2026-11-04): A tag such as test1.0.0r0 deploys the stack to the lab server, where others open it (DEC-93, IR629).
+0.497.0 (2026-11-04): The default clients split demo and real: customer-a has the demo data and the mock fleet, customer-b the real devices, all from the seed (DEC-92, IR628).
 0.496.0 (2026-11-04): node_2's room readings have a unit of their own, "Live · node_2 sensors", beside the live Daikin air conditioner (DEC-91, IR627).
 0.495.0 (2026-11-03): Every screen speaks in words — no error codes, spec IDs, status codes or code names (IR626).
 0.494.0 (2026-11-03): Parts and refrigerant name the field to fix, and pausing keeps the technician where they were (IR625).

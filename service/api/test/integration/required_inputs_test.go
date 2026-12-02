@@ -5,12 +5,15 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/pradita/ac-project/service/api/internal/ops"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 )
 
 const (
 	fieldDecision      = "decision"
+	fieldDisplayName   = "displayName"
 	fieldInvoiceID     = "invoiceId"
 	fieldProposalID    = "proposalId"
 	fieldReportVersion = "reportVersion"
@@ -56,7 +59,7 @@ func TestRequiredInputs(t *testing.T) {
 		{"jobs.resolvePartnerSlot", `{"decision":"maybe"}`, map[string]string{fieldProposalID: req, fieldDecision: inv}},
 		{
 			"jobs.offer", `{}`,
-			map[string]string{fieldJobID: req, fieldContractorOrgID: req, fieldVisitSlot: rng, fieldAccessValidUntil: rng},
+			map[string]string{fieldJobID: req, fieldContractorOrgID: req, fieldAccessValidUntil: rng},
 		},
 		{opJobsAccept, `{"termsVersion":` + long(65) + `}`, map[string]string{fieldTermsVersion: length}},
 		{opJobsAssign, `{}`, map[string]string{fieldJobID: req, "technicianMembershipId": req}},
@@ -148,7 +151,7 @@ func TestRequiredInputs(t *testing.T) {
 		{"units.importCommit", `{}`, map[string]string{"previewId": req, fieldCustomerID: req}},
 		{"units.importUndo", `{"reason":` + long(1001) + `}`, map[string]string{"importId": req, fieldReason: length}},
 		// devices
-		{"devices.register", `{}`, map[string]string{fieldUnitID: req}},
+		{"devices.register", `{}`, map[string]string{"serial": "error.serialFormat"}},
 		{"devices.bind", `{}`, map[string]string{fieldDeviceID: req, fieldUnitID: req}},
 		{"devices.calibrate", `{}`, map[string]string{fieldDeviceID: req, "sensorId": req, "calibratedAt": req}},
 		{"devices.updateFirmware", `{}`, map[string]string{fieldDeviceID: req, "firmwareVersion": req}},
@@ -195,7 +198,7 @@ func TestRequiredInputs(t *testing.T) {
 			"baselines.save", `{"unitIds":["00000000-0000-0000-0000-000000000000"]}`,
 			map[string]string{fieldUnitIDs: inv, fieldBoundaryID: inv},
 		},
-		{"factors.save", `{}`, map[string]string{"region": length}},
+		{opFactorsSave, `{}`, map[string]string{"region": length}},
 		{opOffsetsPreview, `{"unitIds":["00000000-0000-0000-0000-000000000000"],"period":{"from":"2026-09-02T00:00:00Z",` +
 			`"to":"2026-09-01T00:00:00Z"}}`, map[string]string{"purpose": length, fieldPeriod: rng, fieldUnitIDs: inv}},
 		{opOffsetsPreview, `{"unitIds":[]}`, map[string]string{fieldUnitIDs: inv}},
@@ -207,13 +210,27 @@ func TestRequiredInputs(t *testing.T) {
 		{"mrv.saveDraft", `{}`, map[string]string{"evidenceIds": inv}},
 		{"energy.summary", `{"unitIds":["00000000-0000-0000-0000-000000000000"]}`, map[string]string{fieldUnitIDs: inv}},
 		{opClientUsersSave, `{}`, map[string]string{fieldCustomerID: req}},
+		// identity: a new user is named within 120 characters; an existing user's name is not changed here
+		{opClientUsersSave, `{"displayName":" "}`, map[string]string{fieldDisplayName: length}},
+		{opClientUsersSave, `{"id":"` + uuid.NewString() + `","displayName":"X"}`, map[string]string{
+			fieldDisplayName: apperr.KeyNotAllowed,
+		}},
+		{opPartnerUsersSave, `{"displayName":` + long(121) + `}`, map[string]string{fieldDisplayName: length}},
+		{opPartnerUsersSave, `{"id":"` + uuid.NewString() + `","displayName":"X"}`, map[string]string{
+			fieldDisplayName: apperr.KeyNotAllowed,
+		}},
+		{"organizations.delete", `{"reason":" "}`, map[string]string{"id": req, fieldReason: length}},
+		{opConsentsUpdate, `{"purpose":"marketing"}`, map[string]string{"purpose": inv}},
 		{"members.save", `{"role":"technician","scopes":[{"kind":"tenant",` +
 			`"id":"00000000-0000-0000-0000-000000000001"}]}`, map[string]string{fieldScopes: inv}},
 		{opJobsAcknowledgeAssignment, `{"decision":"cant_make","reason":"busy",` +
 			`"alternativeSlot":{"startAt":"2026-09-20T03:00:00Z",` +
 			`"endAt":"2026-09-20T01:00:00Z"}}`, map[string]string{"alternativeSlot": rng}},
-		{opJobsCheckIn, `{"method":"manual",` +
-			`"distanceMeters":-1}`, map[string]string{fieldReason: req, "distanceMeters": rng}},
+		{
+			opJobsCheckIn, `{"method":"manual",` +
+				`"position":{"latitude":91,"longitude":0,"accuracyMeters":5}}`,
+			map[string]string{fieldReason: req, "position": rng},
+		},
 		{opJobsSaveDraft, `{"items":[],"measurements":[],"parts":[],"refrigerant":[],"attachmentIds":[],` +
 			`"nextAction":{"kind":"follow_up"}}`, map[string]string{fieldNextAction: inv}},
 		{opReportsSignOff, `{"signerName":"Tan","absentReason":"not at home","sitePhoto":{"name":"p.png",` +

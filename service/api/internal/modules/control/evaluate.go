@@ -149,7 +149,7 @@ func (in *EvaluationInput) Validate() map[string]string {
 func validFact(fact Fact) bool {
 	spec, ok := factSpecs()[fact.Metric]
 	if !ok || fact.Unit != spec.unit ||
-		!slices.Contains([]string{"valid", "missing", qualityStale, "suspect"}, fact.Quality) {
+		!slices.Contains([]string{qualityValid, "missing", qualityStale, "suspect"}, fact.Quality) {
 		return false
 	}
 
@@ -243,7 +243,7 @@ func extrasMatch(
 		}
 
 		_ = json.Unmarshal(rawMessage, &extra)
-		if extra.Type == "weekday" {
+		if extra.Type == condWeekday {
 			loc, err := time.LoadLocation(timezone)
 			if err != nil {
 				return reasonNoMatch
@@ -285,7 +285,7 @@ func factState(
 ) (json.RawMessage, string) {
 	fact, ok := facts[unit.String()+"/"+metric]
 	if !ok || string(fact.Value) == jsonNull || fact.ObservedAt.After(now) ||
-		(fact.Quality != "valid" && fact.Quality != qualityStale) {
+		(fact.Quality != qualityValid && fact.Quality != qualityStale) {
 		return nil, reasonMissingData
 	}
 
@@ -474,7 +474,7 @@ func (m Automations) Notify(
 	return out, nil
 }
 
-func (m Automations) candidates(
+func (Automations) candidates(
 	ctx context.Context,
 	call *ops.Call,
 	unit uuid.UUID,
@@ -1337,10 +1337,10 @@ func (m Automations) simulate(
 //	@ID				automations.fire
 //	@Description	Authorization: client:control.execute:self | admin:automation.policy.write | \
 //	@Description	admin:alert.policy.write
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR215 records skips whose own trigger held (reason in automation_runs)
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR215 records skips whose own trigger \
+//	@Description	held (reason in automation_runs)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
-//	@Description	Design: DD-A11, DD-A12, DD-C04, DD-C05, DD-A05
+//	@Description	Design: DD-A11
 //	@Tags			automations
 //	@Accept			json
 //	@Produce		json

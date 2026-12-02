@@ -5,11 +5,12 @@
 import { test, expect } from "../../fixtures/test";
 import { APPS } from "../../fixtures/apps";
 import { signIn } from "../../fixtures/auth";
+import { must } from "../../fixtures/must";
 
 test.describe.configure({ timeout: 180_000 });
 
 test("the report autosaves once, 20 s after the last edit", async ({ browser }) => {
-  const app = APPS.find((a) => a.id === "technician")!;
+  const app = must(APPS.find((a) => a.id === "technician"));
   const ctx = await browser.newContext({ baseURL: app.url, storageState: { cookies: [], origins: [] }, viewport: { width: 1920, height: 1080 } });
   const page = await ctx.newPage();
   try {
@@ -25,10 +26,10 @@ test("the report autosaves once, 20 s after the last edit", async ({ browser }) 
     if (await start.count()) {
       await start.first().click();
       const checkIn = page.getByRole("dialog", { name: "Check in at site" });
-      // the demo location service and the camera scan fill these a moment after the dialog opens: checking in before
-      // that is refused (a fast CI runner did)
-      await expect(checkIn.getByLabel("Distance to the site (m)")).toHaveValue(/\d/);
-      await expect(checkIn.getByLabel("Scanned unit QR")).not.toHaveValue("");
+      // a manual check-in: the location check-in measures the device's GPS fix against the site's map pin (DEC-109,
+      // IR825), and the seed's sites have no pin
+      await checkIn.getByRole("button", { name: "Manual (reason)" }).click();
+      await checkIn.getByRole("textbox", { name: /^Reason/ }).fill("E2E: the seed's site has no map pin");
       await checkIn.getByRole("button", { name: "Check in & start" }).click();
       await expect(page.getByText("Checked in — the job has started").first()).toBeVisible();
     }
@@ -39,7 +40,7 @@ test("the report autosaves once, 20 s after the last edit", async ({ browser }) 
     const edited = Date.now();
     await result.selectOption({ label: "Normal" });
     await page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname.startsWith("/technician/jobs/") && r.request().postData() !== null, { timeout: 60_000 });
-    const firstSave = saves[0];
+    const firstSave = must(saves[0], "the first save");
     expect(firstSave - edited).toBeGreaterThanOrEqual(18_000);
     await page.waitForTimeout(3000);
     expect(saves).toHaveLength(1);

@@ -1,32 +1,39 @@
-// HQ IoT devices (FR-A04, DD-A04, Figma Admin 246:2, IR319): the list is sorted by serial with the state chips — All,
+// HQ IoT devices (FR-A04, FR-A20, DD-A04, Figma Admin 246:2, IR319): the list is sorted by serial with the state chips — All,
 // Online, Offline, Tamper, No sensors — and a search; the detail shows the tiles, the bound unit, the actions, sensors
 // with Calibrate, the operation and calibration history and the events. In the seed AC-DEMO-0003 (Meeting room AC)
 // is offline and AC-DEMO-0005 (Bedroom AC B) has no sensors; the state checks look at the seed's AC-DEMO devices, since
 // the IoT demo's mock fleet (AC-MOCK-…, SEED_MOCK_FLEET) adds a device for every state. Nothing is sent to a device.
 import { test, expect } from "../../fixtures/test";
+import { expectAccessible } from "../../fixtures/a11y";
 
 test("the device list filters by state and the detail shows the device as Figma draws it", async ({ page }) => {
   await page.goto("/admin/devices?tab=devices");
   const main = page.getByRole("main");
   const list = main.getByRole("heading", { name: "Devices", exact: true }).locator('xpath=ancestor::*[self::section or @data-slot="card"][1]');
-  const serials = async () => (await list.getByRole("button").allInnerTexts()).map((x) => x.split("\n", 1)[0].trim());
+  const serials = async () => {
+    const texts = await list.getByRole("button").allInnerTexts();
+    return texts.map((x) => (x.split("\n", 1)[0] ?? "").trim());
+  };
   await expect(list.getByRole("button").first()).toBeVisible();
-  const seed = async () => (await serials()).filter((x) => x.startsWith("AC-DEMO-"));
+  const seed = async () => {
+    const all = await serials();
+    return all.filter((x) => x.startsWith("AC-DEMO-"));
+  };
   const all = await serials();
-  expect(all).toEqual([...all].sort()); // sorted by serial
+  expect(all).toEqual([...all].toSorted((a, b) => a.localeCompare(b))); // sorted by serial
   await main.getByRole("button", { name: /^Offline\s*\d+$/ }).click();
   expect(await seed()).toEqual(["AC-DEMO-0003"]);
   await main.getByRole("button", { name: /^No sensors\s*\d+$/ }).click();
   expect(await seed()).toEqual(["AC-DEMO-0005"]);
   await main.getByRole("button", { name: /^All\s*\d+$/ }).click();
   await main.getByPlaceholder("Search serial, device or unit…").fill("DEMO-0004");
-  expect(await serials()).toEqual(["AC-DEMO-0004"]);
+  await expect.poll(serials).toEqual(["AC-DEMO-0004"]); // the search runs on the server
   await main.getByPlaceholder("Search serial, device or unit…").fill("");
 
   await list.getByRole("button", { name: /AC-DEMO-0001/ }).click();
   await page.waitForURL(/deviceId=/);
   for (const label of ["Connection", "Power signal", "Tamper", "Firmware", "Bound to unit"]) await expect(main).toContainText(label);
-  for (const name of [/^Sensors \(\d+\) · from the unit’s capability$/, "Operation history", "Calibration history", "Device events"]) await expect(main.getByRole("heading", { name })).toBeVisible();
+  for (const name of [/^Sensors \(\d+\) · from the IoT model$/, "Operation history", "Calibration history", "Device events"]) await expect(main.getByRole("heading", { name })).toBeVisible();
   await expect(main.getByRole("button", { name: "Calibrate…", exact: true }).first()).toBeVisible(); // a small button like Rebind… (IR576)
   for (const name of [/^Check connection/, /^Calibrate sensor/, /^Update firmware/]) await expect(main.getByRole("button", { name })).toBeVisible();
 
@@ -39,15 +46,28 @@ test("the device list filters by state and the detail shows the device as Figma 
   await expect(dialog).toHaveCount(0);
 });
 
-// The model editor (DD-A04, Figma Admin 106:3, IR350): a saved model shows its capability version; an edit marks the
-// draft "Editing → v<next>" and names what changed; the firmware candidates are chips with "Add version" (a listed
-// version is refused); Discard puts the saved capability back. Nothing is saved.
-test("the model editor marks a draft, adds a firmware version and discards it", async ({ page }) => {
+// The aircon model editor (DD-A04, DEC-105): a saved model shows its capability version and only the controls of the
+// air conditioner; the sensors and firmware are in the IoT models. Nothing is saved.
+test("the aircon model editor has the controls and no sensors or firmware", async ({ page }) => {
   await page.goto("/admin/devices?tab=models");
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: /Capability v\d+/ })).toBeVisible();
   await expect(main).toContainText("No unsaved changes");
   await expect(main.getByRole("button", { name: /^Save as capability v\d+$/ })).toBeDisabled();
+  await expect(main.getByRole("heading", { name: "Controls" })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Firmware candidates" })).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Sensors", exact: true })).toHaveCount(0);
+});
+
+// The IoT model editor (DD-A04, DEC-105, Figma Admin 106:3, IR350): a saved model shows its version; an edit marks the
+// draft "Editing → v<next>" and names what changed; the firmware candidates are chips with "Add version" (a listed
+// version is refused); Discard puts the saved model back. Nothing is saved.
+test("the IoT model editor marks a draft, adds a firmware version and discards it", async ({ page }) => {
+  await page.goto("/admin/devices?tab=iot");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { name: /IoT model v\d+/ })).toBeVisible();
+  await expect(main).toContainText("No unsaved changes");
+  await expect(main.getByRole("button", { name: /^Save as IoT model v\d+$/ })).toBeDisabled();
   const firmware = main.getByRole("region", { name: "Firmware candidates" });
   await expect(firmware.getByRole("button", { name: "Remove v1" })).toBeVisible();
 
@@ -61,7 +81,7 @@ test("the model editor marks a draft, adds a firmware version and discards it", 
   await expect(firmware.getByRole("button", { name: "Remove v9-e2e" })).toBeVisible();
   await expect(main.getByRole("heading", { name: /Editing → v\d+/ })).toBeVisible();
   await expect(main).toContainText("1 change · firmware candidates");
-  await expect(main.getByRole("button", { name: /^Save as capability v\d+$/ })).toBeEnabled();
+  await expect(main.getByRole("button", { name: /^Save as IoT model v\d+$/ })).toBeEnabled();
 
   await main.getByRole("button", { name: "Discard" }).click();
   await expect(main).toContainText("No unsaved changes");
@@ -69,24 +89,101 @@ test("the model editor marks a draft, adds a firmware version and discards it", 
   await expect(main.getByRole("heading", { name: /Editing → v\d+/ })).toHaveCount(0);
 });
 
-// Registering reserves a device for its planned unit; it is bound only by Bind (D05, business operation review
-// 2026-10-15, IR467): the detail says "Not bound yet", and Bind opens with the planned unit chosen. Nothing is bound
-// here (Cancel); the registered device stays, under a serial of its own per run.
-test("a registered device is not bound yet, and Bind starts from its planned unit", async ({ page }) => {
+// A device can be registered on its own (no unit: a spare, or one not installed yet) and connected later: Bind searches
+// every unit on the server, shows the old and the new unit side by side and replaces the device a unit already has.
+// Nothing is bound here (Cancel); the registered device stays, under a serial of its own per run.
+test("a device is registered without a unit, and Bind searches the units on the server", async ({ page }) => {
   await page.goto("/admin/devices?tab=devices");
   const main = page.getByRole("main");
   await main.getByRole("button", { name: "Register device" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("textbox", { name: /^Serial/ }).fill(`AC-E2E-${String(Date.now())}`);
-  const planned = dialog.getByRole("combobox", { name: /^Planned unit/ });
-  await planned.selectOption({ index: 1 });
-  const unit = (await planned.locator("option:checked").innerText()).trim();
+  await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(`AC-E2E-${String(Date.now())}`);
+  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
   await dialog.getByRole("button", { name: "Register", exact: true }).click();
-  await expect(page.getByText("Device registered — bind it to the unit once it is installed").first()).toBeVisible();
+  await expect(page.getByText("Device registered — connect it to a unit when it is installed").first()).toBeVisible();
   await page.waitForURL(/deviceId=/);
-  await expect(main).toContainText("Not bound yet");
   await main.getByRole("button", { name: "Bind…" }).click();
   await expect(dialog.getByRole("heading", { name: "Bind device" })).toBeVisible();
-  await expect(dialog.getByRole("combobox", { name: /^Unit/ }).locator("option:checked")).toHaveText(unit);
+  await dialog.getByRole("combobox", { name: "AC unit" }).click();
+  const option = page.getByRole("option").first();
+  await expect(option).toBeVisible(); // the first page of the server's search
+  await option.click();
+  await expect(dialog.getByText("Not connected")).toBeVisible(); // From
   await dialog.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("a device is registered with its MQTT node ID, which Edit… changes and clears (IR635)", async ({ page }) => {
+  await page.goto("/admin/devices?tab=devices");
+  const main = page.getByRole("main");
+  const stamp = String(Date.now());
+  const node = `e2e_${stamp}`;
+  await main.getByRole("button", { name: "Register device" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(`AC-E2E-${stamp}`);
+  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
+  const nodeBox = dialog.getByRole("textbox", { name: /^MQTT node ID/ });
+  await nodeBox.fill("bad node");
+  await dialog.getByRole("button", { name: "Register", exact: true }).click();
+  await expect(dialog).toContainText("Use 1–64 letters, digits, hyphens or underscores");
+  await nodeBox.fill(node);
+  await dialog.getByRole("button", { name: "Register", exact: true }).click();
+  await page.waitForURL(/deviceId=/);
+  await expect(main.getByText(node, { exact: true })).toBeVisible();
+  const renamed = `${node}_b`;
+  await main.getByRole("button", { name: "Edit…" }).click();
+  await dialog.getByRole("textbox", { name: "Node ID" }).fill(renamed);
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("MQTT node ID saved").first()).toBeVisible();
+  await expect(main.getByText(renamed, { exact: true })).toBeVisible();
+  await main.getByRole("button", { name: "Edit…" }).click();
+  await dialog.getByRole("textbox", { name: "Node ID" }).fill("");
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("MQTT node ID cleared").first()).toBeVisible();
+  await expect(main.getByText("Not set", { exact: true })).toBeVisible();
+});
+
+// A registered device that is in no use is deleted from its detail, with a reason (DEC-103, IR652); a bound one is not
+// offered for deletion until it is unbound.
+test("a device registered by mistake is deleted, and a bound device must be unbound first", async ({ page }) => {
+  await page.goto("/admin/devices?tab=devices");
+  const main = page.getByRole("main");
+  const dialog = page.getByRole("dialog");
+  const serial = `AC-E2E-${String(Date.now())}`;
+  await main.getByRole("button", { name: "Register device" }).click();
+  await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(serial);
+  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: "Register", exact: true }).click();
+  await page.waitForURL(/deviceId=/);
+  await expect(main.getByRole("heading", { name: serial })).toBeVisible();
+
+  await main.getByRole("button", { name: "Delete…", exact: true }).click();
+  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(dialog.getByText("A reason is required")).toBeVisible(); // nothing is deleted without one
+  await dialog.getByRole("textbox", { name: "Reason" }).fill("E2E: registered by mistake");
+  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("Device deleted").first()).toBeVisible();
+  await expect(main.getByRole("button", { name: new RegExp(serial) })).toHaveCount(0);
+
+  // a bound device: Unbind… is offered, Delete… is not
+  await main.getByRole("button", { name: /AC-DEMO-0001/ }).click();
+  await page.waitForURL(/deviceId=/);
+  await expect(main.getByRole("button", { name: "Unbind…" })).toBeVisible();
+  await expect(main.getByRole("button", { name: "Delete…", exact: true })).toBeDisabled();
+  await expect(main).toContainText("A bound device cannot be deleted: unbind it first.");
+});
+
+test("a new firmware campaign is refused under its fields until it has a version, devices and a start a day ahead", async ({ page }) => {
+  // FR-A20: nothing is scheduled; the dialog is cancelled
+  await page.goto("/admin/devices?tab=firmware");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("tab", { name: /^Firmware campaigns/ })).toHaveAttribute("aria-selected", "true");
+  await main.getByRole("button", { name: "New campaign" }).click();
+  const dialog = page.getByRole("dialog", { name: "New firmware campaign" });
+  await dialog.getByLabel("Waves (ascending %, ends at 100)").fill("50, 10");
+  await dialog.getByRole("button", { name: "Schedule" }).click();
+  for (const error of ["Choose a target version", "Ascending percentages ending at 100, e.g. 10, 50, 100", "At least 24 hours ahead"]) await expect(dialog).toContainText(error);
+  await expect(dialog).toContainText("Devices with an active diagnostic run, firmware operation or open tamper are skipped with a reason.");
+  await expectAccessible(page, '[role="dialog"]');
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toHaveCount(0);
 });

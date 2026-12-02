@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/google/uuid"
@@ -29,9 +29,19 @@ type JobUnits interface {
 		c *ops.Call,
 		unit uuid.UUID,
 	) (org uuid.UUID, archived bool, found bool, err error)
+	// UnitInstall is the install state, "planned" or "installed" ("" for no such unit), and the model of the unit: only a
+	// planned unit has an installation job.
+	UnitInstall(
+		ctx context.Context,
+		c *ops.Call,
+		unit uuid.UUID,
+	) (state string, model uuid.UUID, err error)
 	UnitsOfProperty(ctx context.Context, c *ops.Call, property uuid.UUID) ([]uuid.UUID, error)
 	OrgOfCustomer(ctx context.Context, c *ops.Call, customer uuid.UUID) (uuid.UUID, bool, error)
 	UnitsOfOrg(ctx context.Context, c *ops.Call, org uuid.UUID) ([]uuid.UUID, error)
+	// InstallSite answers whether the property, space and model of an installation request exist, and who owns the
+	// property (DEC-107).
+	InstallSite(ctx context.Context, c *ops.Call, in InstallSiteInput) (InstallSite, error)
 }
 
 // UnitSeverity returns the IR23 job severity per unit (highest open/acknowledged alert, normal without one).
@@ -253,10 +263,12 @@ func completeScan(job Job, preferred []byte, schedStart, schedEnd *time.Time) (J
 
 // The roles of the callers (Principal.Role).
 const (
-	roleAdmin      = "admin"
-	roleClient     = "client"
-	roleContractor = "contractor"
-	roleTechnician = "technician"
+	roleAdmin       = "admin"
+	roleClient      = "client"
+	jobInstallation = "installation"
+	installPlanned  = "planned"
+	roleContractor  = "contractor"
+	roleTechnician  = "technician"
 )
 
 // employmentInternal is the employment of HQ's own technicians (Principal.Employment, identity.Technician.Employment).
@@ -281,11 +293,16 @@ const (
 	fieldFrom           = "from"
 	fieldHold           = "hold"
 	fieldItems          = "items"
+	fieldEndAt          = "endAt"
 	fieldJobID          = "jobId"
 	fieldName           = "name"
 	fieldNextAction     = "nextAction"
+	fieldInstallation   = "installation"
+	fieldWorkText       = "workText"
 	fieldOrganizationID = "organizationId"
 	fieldReason         = "reason"
+	fieldPosition       = "position"
+	fieldRefrigerant    = "refrigerant"
 	fieldReportVersion  = "reportVersion"
 	fieldSlot           = "slot"
 	fieldStatus         = "status"
@@ -347,34 +364,55 @@ type CreateInput struct {
 	AlternativeSlots []Slot     `json:"alternativeSlots"`
 	ContactWindow    *string    `json:"contactWindow,omitempty"`
 	DueAt            *time.Time `json:"dueAt,omitempty"`
+	// InstallationRequestID links an installation job to the client request it answers (HQ only, DEC-107).
+	InstallationRequestID *uuid.UUID `json:"installationRequestId,omitempty"`
 }
 
 // jobTypes are the types of a job (MaintenanceJob.type).
 func jobTypes() map[string]bool {
-	return map[string]bool{"periodic": true, "reactive": true, "preventive": true}
+	return map[string]bool{
+		"periodic":      true,
+		"reactive":      true,
+		"preventive":    true,
+		jobInstallation: true,
+	}
 }
 
 // maxContactWindowLength is the longest contact window, in characters after trimming.
 const maxContactWindowLength = 200
 
-var contactDigits = regexp.MustCompile(`\d{7,}`)
+// minPhoneDigits is the length of a run of digits that reads as a phone number.
+const minPhoneDigits = 7
 
-// ContactWindowOK applies IR64: no '@' and no run of seven digits once spaces, hyphens, parentheses and '+' are
-// removed.
+// contactSeparators are what a phone number is written with between its digits besides spaces: the ASCII characters and
+// the full-width ones a Japanese input method produces.
+const contactSeparators = "-()+\t－（）＋"
+
+// ContactWindowOK applies IR64 and IR640: no '@' and no run of seven digits, once spaces, hyphens, parentheses and '+'
+// are set aside. Digits are the digits of every script and the symbols include their full-width forms, so a number
+// typed with a Japanese input method (０９０－１２３４－５６７８, ＠) is refused like the ASCII one.
 func ContactWindowOK(contactWindow string) bool {
-	if strings.Contains(contactWindow, "@") {
+	if strings.ContainsAny(contactWindow, "@＠") {
 		return false
 	}
 
-	stripped := strings.Map(func(r rune) rune {
-		if r == ' ' || r == '-' || r == '(' || r == ')' || r == '+' || r == '\t' {
-			return -1
+	digits := 0
+
+	for _, char := range contactWindow {
+		switch {
+		case unicode.IsDigit(char):
+			digits++
+			if digits >= minPhoneDigits {
+				return false
+			}
+		case unicode.IsSpace(char) || strings.ContainsRune(contactSeparators, char):
+			// a separator between digits does not end the run
+		default:
+			digits = 0
 		}
+	}
 
-		return r
-	}, contactWindow)
-
-	return !contactDigits.MatchString(stripped)
+	return true
 }
 
 // Validate implements ops.Validator (shape only; slot timing needs the clock).
@@ -457,7 +495,10 @@ func PreferredSlotsOK(now time.Time, slots []Slot) bool {
 //	@Description	Authorization: client:self | admin:job.write
 //	@Description	Validation: D01; input constraints in the corresponding DD; IR38 dueAt only for job.write; defaults \
 //	@Description	to requestedEnd; IR113 client: requested slot + exactly 2 alternativeSlots, 3 distinct future slots \
-//	@Description	≥1 day ahead; HQ on behalf: 0–2
+//	@Description	≥1 day ahead; HQ on behalf: 0–2; DEC-107 installationRequestId (HQ only, type installation): the \
+//	@Description	request is submitted or approved, of the unit's customer, with fewer unfinished jobs than its \
+//	@Description	quantity (CONFLICT), the job has origin client_request and the client slot rule applies; the first \
+//	@Description	job sets the request approved
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A06, DD-C09
 //	@Tags			jobs
@@ -495,6 +536,13 @@ func (m Jobs) createJob(ctx context.Context, call *ops.Call, input *CreateInput)
 	jobID, err := insertRequest(ctx, call, input, org, slots, due)
 	if err != nil {
 		return Job{}, err
+	}
+
+	if input.InstallationRequestID != nil {
+		err = approveRequest(ctx, call, *input.InstallationRequestID)
+		if err != nil {
+			return Job{}, err
+		}
 	}
 
 	eventErr := m.event(ctx, call, jobID, "job.created", nil)
@@ -544,7 +592,60 @@ func (m Jobs) unitToRequest(
 		return uuid.Nil, apperr.Fields(map[string]string{fieldUnitID: apperr.KeyUnitArchived})
 	}
 
-	return org, nil
+	err = m.checkInstallation(ctx, call, input)
+	if err != nil {
+		return org, err
+	}
+
+	return org, checkRequestLink(ctx, call, m.Units, input, org)
+}
+
+// checkInstallation applies DEC-106 to a new job: an installation job is HQ's, for a planned unit, or an installed one
+// that the linked installation request names (DEC-113), and the only unfinished one of the unit, and a planned unit
+// has no other kind of job.
+func (m Jobs) checkInstallation(ctx context.Context, call *ops.Call, input *CreateInput) error {
+	state, _, err := m.Units.UnitInstall(ctx, call, input.UnitID)
+	if err != nil {
+		return apperr.Wrap(err, "maintenance.JobUnits.UnitInstall")
+	}
+
+	planned := state == installPlanned
+
+	named := false
+	if input.Type == jobInstallation && !planned && input.InstallationRequestID != nil {
+		named, err = requestNamesUnit(ctx, call, *input.InstallationRequestID, input.UnitID)
+		if err != nil {
+			return err
+		}
+	}
+
+	switch {
+	case input.Type == jobInstallation && call.Principal.Role == roleClient:
+		return apperr.Fields(map[string]string{"type": apperr.KeyNotAllowed})
+	case input.Type == jobInstallation && !planned && !named,
+		input.Type != jobInstallation && planned:
+		return apperr.Fields(map[string]string{"type": apperr.KeyInvalidState})
+	case input.Type != jobInstallation:
+		return nil
+	}
+
+	var open bool
+
+	err = call.Tx.QueryRow(
+		ctx,
+		`SELECT EXISTS (SELECT 1 FROM maintenance.jobs WHERE unit_id = $1 AND type = 'installation'
+			AND status NOT IN ('completed','cancelled'))`,
+		input.UnitID,
+	).Scan(&open)
+	if err != nil {
+		return apperr.Wrap(err, "select maintenance.jobs")
+	}
+
+	if open {
+		return apperr.E(apperr.Conflict, apperr.KeyConflict)
+	}
+
+	return nil
 }
 
 // requestedSlots answers the job's preferred slots, the requested slot and its alternatives (IR113 item 2: a client
@@ -553,7 +654,8 @@ func requestedSlots(call *ops.Call, input *CreateInput) ([]Slot, time.Time, erro
 	slots := append([]Slot{{input.RequestedStart, input.RequestedEnd}}, input.AlternativeSlots...)
 
 	alts := len(input.AlternativeSlots)
-	if (call.Principal.Role == roleClient && alts != 2) || alts > 2 {
+	if ((call.Principal.Role == roleClient || input.InstallationRequestID != nil) && alts != 2) ||
+		alts > 2 {
 		return nil, time.Time{}, apperr.Fields(
 			map[string]string{"alternativeSlots": apperr.KeyCount},
 		)
@@ -602,17 +704,18 @@ func insertRequest(
 
 	err = call.Tx.QueryRow(ctx, `INSERT INTO maintenance.jobs (tenant_id, unit_id, customer_org_id, type, status, origin,
 		symptom, contact_window, requested_slot,
-		preferred_slots, preference_round, due_at) VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, 'requested',
-		'client_request', $4, $5,
-		tstzrange($6, $7), $8, 1, $9) RETURNING
+		preferred_slots, preference_round, due_at, installation_request_id)
+		VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, 'requested',
+		CASE WHEN $3 = 'installation' AND $10::uuid IS NULL THEN 'hq_request' ELSE 'client_request' END, $4, $5,
+		tstzrange($6, $7), $8, 1, $9, $10) RETURNING
 		id`, input.UnitID, org, input.Type, input.Symptom, contactWindow, input.RequestedStart, input.RequestedEnd, pref,
-		due).
+		due, input.InstallationRequestID).
 		Scan(&jobID)
 
 	return jobID, apperr.Wrap(err, "insert maintenance.jobs")
 }
 
-func (m Jobs) event(
+func (Jobs) event(
 	ctx context.Context,
 	call *ops.Call,
 	job uuid.UUID,
@@ -717,7 +820,9 @@ func (m Jobs) load(
 		return job, err
 	}
 
-	return job, m.project(ctx, call, &job)
+	err = m.project(ctx, call, &job)
+
+	return job, err
 }
 
 // detailExtras reads what JobDetail adds to the job's row: the slot proposal, the assignment, the contractor's time
@@ -855,7 +960,7 @@ type OfferView struct {
 	JobID            uuid.UUID  `json:"jobId"`
 	ContractorOrgID  uuid.UUID  `json:"contractorOrgId"`
 	TermsVersion     string     `json:"termsVersion"`
-	VisitSlot        Slot       `json:"visitSlot"`
+	CandidateSlots   []Slot     `json:"candidateSlots"` // the client's agreed times; the contractor picks one (IR636)
 	OfferedAt        time.Time  `json:"offeredAt"`
 	OfferExpiresAt   time.Time  `json:"offerExpiresAt"`
 	AccessValidFrom  time.Time  `json:"accessValidFrom"`
@@ -867,7 +972,7 @@ type OfferView struct {
 }
 
 // project applies the IR42 role projections (and IR127 item 7: the current Offer) to a JobDetail.
-func (m Jobs) project(ctx context.Context, call *ops.Call, job *Job) error {
+func (Jobs) project(ctx context.Context, call *ops.Call, job *Job) error {
 	role := call.Principal.Role
 	if role == roleAdmin || role == roleContractor {
 		err := currentOffer(ctx, call, job)
@@ -895,7 +1000,7 @@ func (m Jobs) project(ctx context.Context, call *ops.Call, job *Job) error {
 func currentOffer(ctx context.Context, call *ops.Call, job *Job) error {
 	role := call.Principal.Role
 	stmt := `SELECT id, tenant_id, version, created_at, updated_at, job_id, contractor_org_id, terms_version,
-			lower(visit_slot), upper(visit_slot), offered_at,
+			candidate_slots, offered_at,
 			offer_expires_at, access_valid_from, access_valid_until, decision, decided_by, decided_at, decline_reason
 			FROM maintenance.offers WHERE job_id = $1 AND ((decision IS NULL AND expired_at IS NULL) OR decision = 'accept')`
 	args := []any{job.ID}
@@ -911,7 +1016,7 @@ func currentOffer(ctx context.Context, call *ops.Call, job *Job) error {
 	err := call.Tx.QueryRow(ctx, stmt+" ORDER BY offered_at DESC LIMIT 1", args...).
 		Scan(&offerView.ID, &offerView.TenantID, &offerView.Version, &offerView.CreatedAt, &offerView.UpdatedAt,
 			&offerView.JobID,
-			&offerView.ContractorOrgID, &offerView.TermsVersion, &offerView.VisitSlot.StartAt, &offerView.VisitSlot.EndAt,
+			&offerView.ContractorOrgID, &offerView.TermsVersion, &offerView.CandidateSlots,
 			&offerView.OfferedAt, &offerView.OfferExpiresAt,
 			&offerView.AccessValidFrom, &offerView.AccessValidUntil,
 			&offerView.Decision, &offerView.DecidedBy, &offerView.DecidedAt, &offerView.DeclineReason)
@@ -1015,7 +1120,7 @@ func technicianName(ctx context.Context, call *ops.Call, assignment *Assignment)
 
 // pendingOrLastProposal is the job's pending slot proposal, or else its latest one; found is false for a job without
 // one.
-func (m Jobs) pendingOrLastProposal(
+func (Jobs) pendingOrLastProposal(
 	ctx context.Context,
 	c *ops.Call,
 	job uuid.UUID,
@@ -1061,7 +1166,7 @@ func (m Jobs) shownAssignment(
 }
 
 // assignmentWhere is the job's Assignment that meets cond; found is false when none does.
-func (m Jobs) assignmentWhere(
+func (Jobs) assignmentWhere(
 	ctx context.Context,
 	call *ops.Call,
 	job uuid.UUID,
@@ -1173,14 +1278,14 @@ func (in *JobAttachmentInput) Validate() map[string]string {
 	return nil
 }
 
-// getAttachment answers a problem photo of a job to whoever may read the job (jobs.get decides, IR437).
+// getAttachment answers a problem photo of a job to whoever may read the job in its detail projection (IR437, IR755).
 //
 //	@Summary		jobs.getAttachment (read)
 //	@ID				jobs.getAttachment
 //	@Description	Authorization: client:self | contractor:offer-projection-or-delegated-history | \
 //	@Description	technician:assigned-history | admin:job.read
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot; a problem photo of \
-//	@Description	a follow-up job (IR437) for whoever may read the job
+//	@Description	a follow-up job (IR437) for whoever reads the job in its detail projection (IR755)
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
 //	@Description	Design: DD-A06, DD-C17, DD-P02, DD-T04
 //	@Tags			jobs
@@ -1204,9 +1309,11 @@ func (m Jobs) getAttachment(
 	call *ops.Call,
 	input *JobAttachmentInput,
 ) (BlobOut, error) {
-	_, getErr := m.get(ctx, call, &JobIDInput{JobID: input.JobID})
-	if getErr != nil {
-		return BlobOut{}, getErr
+	// only the detail projection lists the photos: a contractor's offer or history projection, or a technician's
+	// history, ends their sight of them with the access window (IR755)
+	_, detailErr := m.detail(ctx, call, input.JobID)
+	if detailErr != nil {
+		return BlobOut{}, detailErr
 	}
 
 	var (
@@ -1245,8 +1352,8 @@ func (m Jobs) getAttachment(
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot; IR86 expired \
 //	@Description	unanswered offer: NOT_FOUND for contractor
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-A06, DD-C09, DD-P01, DD-P02, DD-P05, DD-P08, DD-T04, DD-T05, DD-T06, DD-T08, DD-T09, \
-//	@Description	DD-T10, DD-C17, DD-T13, DD-P10, DD-P03, DD-T02, DD-T07
+//	@Description	Design: DD-A06, DD-C09, DD-P02, DD-P05, DD-P08, DD-T04, DD-T05, DD-T06, DD-T08, DD-T09, DD-T10, \
+//	@Description	DD-C17, DD-T13, DD-P10, DD-P03, DD-T02, DD-T07, DD-T16
 //	@Tags			jobs
 //	@Accept			json
 //	@Produce		json
@@ -1295,22 +1402,27 @@ type listFilters struct {
 	ProposalPending *bool        `json:"proposalPending,omitempty"`
 	// MaintenanceJob.type; offer and history rows match their public type (IR290)
 	Type *string `json:"type,omitempty"`
+	// CurrentOnly leaves out the history rows of jobs whose access ended, so a stage tab lists only the work the caller
+	// still holds (IR797)
+	CurrentOnly *bool `json:"currentOnly,omitempty"`
 }
 
 // Summary is JobSummary of service-contracts.ts.
 type Summary struct {
-	Projection                string     `json:"projection"`
-	ID                        uuid.UUID  `json:"id"`
-	Version                   int        `json:"version"`
-	CreatedAt                 time.Time  `json:"createdAt"`
-	UnitID                    uuid.UUID  `json:"unitId"`
-	Type                      string     `json:"type"`
-	Status                    string     `json:"status"`
-	DueAt                     time.Time  `json:"dueAt"`
-	RequestedSlot             Slot       `json:"requestedSlot"`
-	ScheduledSlot             *Slot      `json:"scheduledSlot"`
-	AssignmentID              *uuid.UUID `json:"assignmentId"`
-	Origin                    string     `json:"origin"`
+	Projection    string     `json:"projection"`
+	ID            uuid.UUID  `json:"id"`
+	Version       int        `json:"version"`
+	CreatedAt     time.Time  `json:"createdAt"`
+	UnitID        uuid.UUID  `json:"unitId"`
+	Type          string     `json:"type"`
+	Status        string     `json:"status"`
+	DueAt         time.Time  `json:"dueAt"`
+	RequestedSlot Slot       `json:"requestedSlot"`
+	ScheduledSlot *Slot      `json:"scheduledSlot"`
+	AssignmentID  *uuid.UUID `json:"assignmentId"`
+	Origin        string     `json:"origin"`
+	// the request's own words, as jobs.get shows them in the same scope (IR907)
+	Symptom                   string     `json:"symptom"`
 	PreferredSlots            []Slot     `json:"preferredSlots"`
 	Severity                  string     `json:"severity"`
 	IsDemo                    bool       `json:"isDemo"`
@@ -1387,7 +1499,8 @@ func severityRank() map[string]int {
 //	@Description	Design: DD-A06, DD-C09, DD-P01, DD-P03, DD-P06, DD-T01, DD-T11, DD-T12, DD-P10, DD-P07, DD-T13, \
 //	@Description	DD-T02 · Query: filters \
 //	@Description	unitId,unitIds,status,severity,from,to,organizationId,membershipId,customerId,propertyId,statuses,\
-//	@Description	overdueOnly,origin,proposalPending,type · sort id,severity,dueAt,status (default status asc;id asc)
+//	@Description	overdueOnly,origin,proposalPending,type,currentOnly · sort id,severity,dueAt,status (default status \
+//	@Description	asc;id asc)
 //	@Tags			jobs
 //	@Accept			json
 //	@Produce		json
@@ -1409,6 +1522,7 @@ func severityRank() map[string]int {
 //	@Param			origin			query		string		false	"filter"
 //	@Param			proposalPending	query		boolean		false	"filter"
 //	@Param			type			query		string		false	"filter"
+//	@Param			currentOnly		query		boolean		false	"filter"
 //	@Success		200				{object}	ops.Envelope{data=anyPage}
 //	@Failure		401				{object}	apperr.DomainError	"UNAUTHENTICATED"
 //	@Failure		403				{object}	apperr.DomainError	"FORBIDDEN"
@@ -1787,7 +1901,7 @@ func querySummaries(
 			`'completed') ORDER BY a.status = 'active' DESC, a.updated_at DESC LIMIT 1),
 		(SELECT a.technician_membership_id FROM maintenance.assignments a WHERE a.job_id = j.id AND a.status IN ('active', `+
 			`'completed') ORDER BY a.status = 'active' DESC, a.updated_at DESC LIMIT 1),
-		ao.access_valid_from, ao.access_valid_until, j.created_at, j.follow_up_of_job_id, j.follow_up_class
+		ao.access_valid_from, ao.access_valid_until, j.created_at, j.follow_up_of_job_id, j.follow_up_class, j.symptom
 		FROM maintenance.jobs j LEFT JOIN LATERAL (SELECT o.access_valid_from, o.access_valid_until FROM maintenance.offers o
 			WHERE o.job_id = j.id AND o.decision = 'accept' ORDER BY o.decided_at DESC LIMIT 1) ao ON true
 		WHERE `+strings.Join(
@@ -1857,6 +1971,7 @@ func scanSummary(rows pgx.Rows) (summaryRow, error) {
 		&scanned.s.CreatedAt,
 		&scanned.s.FollowUpOfJobID,
 		&scanned.s.FollowUpClass,
+		&scanned.s.Symptom,
 	)
 	if err != nil {
 		return scanned, apperr.Wrap(err, "select maintenance.jobs")
@@ -2224,7 +2339,7 @@ func eventsWhere(
 }
 
 // eventRows loads JobEvents (with their notes) matching where.
-func (m Jobs) eventRows(
+func (Jobs) eventRows(
 	ctx context.Context,
 	call *ops.Call,
 	where string,
@@ -2322,7 +2437,7 @@ func scanEvent(rows pgx.Rows) (Event, error) {
 // ---- state changes ----
 
 // lockJob loads a job in scope for update and checks the expected version.
-func (m Jobs) lockJob(ctx context.Context, call *ops.Call, id uuid.UUID) (string, error) {
+func (Jobs) lockJob(ctx context.Context, call *ops.Call, id uuid.UUID) (string, error) {
 	args := []any{id}
 
 	var (
@@ -2493,7 +2608,7 @@ func (m Jobs) cancelJob(ctx context.Context, call *ops.Call, input *CancelInput)
 	}
 
 	if !allowed {
-		return Job{}, apperr.E(apperr.Conflict, apperr.KeyInvalidState)
+		return Job{}, apperr.E(apperr.Conflict, apperr.KeyConflict)
 	}
 
 	_, execErr := call.Tx.Exec(
@@ -2502,7 +2617,7 @@ func (m Jobs) cancelJob(ctx context.Context, call *ops.Call, input *CancelInput)
 			'job_cancelled',
 		version = version + 1, updated_at = platform.app_now() WHERE job_id = $1 AND decision IS NULL`,
 		input.JobID,
-		call.Principal.MembershipID,
+		call.Principal.UserID, // Offer.decidedBy is the deciding user (IR747)
 		call.Now,
 	)
 	if execErr != nil {
@@ -2629,7 +2744,7 @@ func (m Jobs) holdJob(ctx context.Context, call *ops.Call, input *ReasonInput) (
 	}
 
 	if status != statusInProgress && status != statusSubmitted {
-		return Job{}, apperr.E(apperr.Conflict, apperr.KeyInvalidState)
+		return Job{}, apperr.E(apperr.Conflict, apperr.KeyConflict)
 	}
 
 	_, execErr := call.Tx.Exec(
@@ -2693,7 +2808,7 @@ func (m Jobs) resumeHoldJob(ctx context.Context, call *ops.Call, input *ReasonIn
 	}
 
 	if status != statusOnHold {
-		return Job{}, apperr.E(apperr.Conflict, apperr.KeyInvalidState)
+		return Job{}, apperr.E(apperr.Conflict, apperr.KeyConflict)
 	}
 
 	_, execErr := call.Tx.Exec(
@@ -2789,7 +2904,7 @@ func (m Jobs) addNote(ctx context.Context, call *ops.Call, input *NoteInput) (No
 	}
 
 	if status == statusCompleted || status == statusCancelled {
-		return Note{}, apperr.E(apperr.Conflict, apperr.KeyInvalidState)
+		return Note{}, apperr.E(apperr.Conflict, apperr.KeyConflict)
 	}
 
 	var note uuid.UUID

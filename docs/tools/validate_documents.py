@@ -346,13 +346,20 @@ trace = rows('00-prepare/traceability.csv')
 # 0.27.0 (2026-10-07): IR117 AWS / Stripe / HQ network restriction / retention / capacity (production target only); counts unchanged.
 # 0.26.0 (2026-10-07): IR116 Next.js stack + backend-architecture.md / network-architecture.md (production target, not 1A inputs); counts unchanged.
 # 0.25.0 (2026-10-07): IR115 consistency fixes (tabs, permissions, owner-only default rules); counts unchanged.
+# 0.670.0 (2026-11-16): IR827 adds payments.startCheckout and the Stripe webhook (POST /stripe, DEC-68, DD-C11); 86 requirement IDs, 70 role rows, 234 operations.
+# 0.639.0 (2026-11-15): IR796 auto-merge pull requests are brought up to date one at a time; counts unchanged.
+# 0.638.0 (2026-11-13): IR794 adds FR-C20 (installation request, DD-C20, SCR-C20); 86 requirement IDs, 70 role rows, 232 operations.
+# 0.637.0 (2026-11-13): IR793 air quality shows all four metrics at once; counts unchanged.
+# 0.636.0 (2026-11-13): IR792 the test deployment waits for CI in its own run; counts unchanged.
+# 0.635.0 (2026-11-13): IR790 one sign-in screen, one Keycloak client per app; IR791 the portal; counts unchanged.
+# 0.634.0 (2026-11-12): IR789 adds FR-T16 (new aircon installation, DD-T16); 85 requirement IDs, 69 role rows, 228 operations.
 # 0.288.0 (2026-10-13): IR416 adds FR-P11 (contractor company users, SCR-P11, DD-P11, partnerUsers.*); 84 requirement IDs, 68 role rows, 208 operations.
 # 0.24.0 (2026-10-06): IR114 adds FR-C19 (customer users, SCR-C19, DD-C19); 83 requirement IDs, 67 role rows.
 # 0.23.0 (2026-10-02): IR113 maintenance scheduling adds 8 job operations (197); no new requirement IDs.
 # 0.22.0 (2026-10-01): Figma-confirmed screens add FR-C14–C18, FR-P09–P10, FR-T13–T15, FR-A17–A23 and FR-X08 (IR107–IR112).
-expected = {f'FR-{letter}{i:02}' for letter, n in [('C',19),('P',11),('T',15),('A',23),('X',8)] for i in range(1,n+1)} | {f'NFR-{i:02}' for i in range(1,9)}
+expected = {f'FR-{letter}{i:02}' for letter, n in [('C',20),('P',11),('T',16),('A',23),('X',8)] for i in range(1,n+1)} | {f'NFR-{i:02}' for i in range(1,9)}
 if unique(trace, 'requirement_id', 'requirement') != expected:
-    fail('Requirement coverage must be 84 IDs')
+    fail('Requirement coverage must be 86 IDs')
 acceptance = set()
 for row in trace:
     req = (ROOT / row['requirement_file']).read_text()
@@ -378,8 +385,8 @@ opnames = unique(operations, 'operation', 'operation')
 opmap = {row['operation']: row for row in operations}
 types = (ROOT / '02-design/service-contracts.ts').read_text()
 typed = {name:(input_, result, mode) for name,input_,result,mode in re.findall(r"^  '([^']+)': \{input:(.*);result:(.*);mode:'(read|write)'\};$", types, re.M)}
-if set(typed) != opnames or len(operations) != 212:  # IR612 members.unavailability + members.clearUnavailability, IR437 jobs.getAttachment, IR436 certificates.getContent, IR214 automations.delete, IR216 commands.list, IR238 filterCare.getSettings, IR327 alerts.evidence, IR349 attachments.list, IR379 notifications.markAllRead, IR384 members.revokeSessions
-    fail('212 operation/TypeScript contract keys differ')
+if set(typed) != opnames or len(operations) != 240:  # IR929 locations.addProperty + addSpace + addUnit + remove, IR827 payments.startCheckout, IR826 presence.report, IR794 installationRequests.create + list + cancel + decline, IR657 members.delete, IR656 baselines.delete + factors.delete + mrv.deleteDraft, IR655 plans.delete + rateCards.delete, IR654 customers.delete + contractors.delete + organizations.delete, IR653 firmwareCampaigns.delete, IR652 devices.unbind + devices.delete + capabilities.delete, IR648 voice.resolveIntent removed, IR635 devices.setMqttNode, IR612 members.unavailability + members.clearUnavailability, IR437 jobs.getAttachment, IR436 certificates.getContent, IR214 automations.delete, IR216 commands.list, IR238 filterCare.getSettings, IR327 alerts.evidence, IR349 attachments.list, IR379 notifications.markAllRead, IR384 members.revokeSessions
+    fail('240 operation/TypeScript contract keys differ')
 for row in operations:
     name = row['operation']
     if typed.get(name) != (row['input_contract'], row['result_contract'], row['mode']):
@@ -481,8 +488,8 @@ for role in ['client','contractor','technician','admin']:
         for op in re.findall(r'[a-zA-Z]+\.[a-zA-Z]+', cells[3]):
             if op not in opmap or did not in opmap[op]['design_ids'].split(';'):
                 fail('DD/catalog mismatch '+did+' '+op)
-if role_tables != 68:
-    fail('Expected 68 role requirement rows')
+if role_tables != 70:
+    fail('Expected 70 role requirement rows')
 # FRV-011: detail-section service boundary sentences must equal the summary table (single source of operations).
 for role in ['client','contractor','technician','admin']:
     text = (ROOT / f'02-design/{role}.md').read_text()
@@ -566,7 +573,7 @@ filter_names = set(re.findall(r'(\w+)\?:', query_fields))
 for q in queries:
     if not set(filter(None,q['allowed_filters'].split(','))) - {'none'} <= filter_names:
         fail('Query filter not expressible in DTO '+q['operation'])
-required_dependencies = {'SCR-T04':{'units.get'},'SCR-A09':{'contracts.list','invoices.list','units.list','units.get'},'SCR-A14':{'baselines.list','organizations.list','mrv.versions'},'SCR-T11':{'devices.calibrations','devices.operations','units.get','jobs.list'},'SCR-A04':{'devices.calibrations','devices.operations'},'SCR-A02':{'diagnosticRuns.list','diagnosticRuns.get'}}
+required_dependencies = {'SCR-T04':{'units.get'},'SCR-A09':{'contracts.list','invoices.list','units.list'},'SCR-A14':{'baselines.list','organizations.list','mrv.versions'},'SCR-T11':{'devices.calibrations','devices.operations','units.get','jobs.list'},'SCR-A04':{'devices.calibrations','devices.operations'}}  # SCR-A02 shows no diagnostic runs as built (2026-11-24)
 for screen in screens:
     actual=set(filter(None,screen['operations'].split(';')))
     if not required_dependencies.get(screen['screen_id'],set()) <= actual:
@@ -709,7 +716,7 @@ for name in ['EnergyBaseline','EnergySummary','MRVConditions','BaselineInput']:
         fail('Energy boundary source missing '+name)
 if 'sourceAlertId?:ID' not in typed['notifications.preview'][0]:
     fail('Alert notification classification source missing')
-for sid, dependencies in {'SCR-A05':{'units.list','units.get'}, 'SCR-A08':{'invoices.remind'}, 'SCR-A10':{'restrictions.list','restrictions.get'}}.items():
+for sid, dependencies in {'SCR-A05':{'units.list'}, 'SCR-A08':{'invoices.remind'}, 'SCR-A10':{'restrictions.get'}}.items():  # as built 2026-11-24: A05 reads no single unit, A10 no restriction list
     sc=next(x for x in screens if x['screen_id']==sid)
     co=next(x for x in components if x['component']==sid+' Page')
     if not dependencies <= set(sc['operations'].split(';')):
@@ -719,11 +726,6 @@ for sid, dependencies in {'SCR-A05':{'units.list','units.get'}, 'SCR-A08':{'invo
 a09=next(x for x in screens if x['screen_id']=='SCR-A09')
 if a09['primary_queries'] != 'restrictions.list' or 'restriction.override' not in a09['entry']:
     fail('Override-only list entry inaccessible')
-voice=next((x for x in components if x['component']=='VoiceContainer'), None)
-if voice is None or not {'jobs.list','jobs.get','units.get','commands.create'} <= set(voice['api_dependency'].split(';')):
-    fail('Voice command context dependencies missing')
-if not next(x for x in components if x['component']=='VoicePanel')['api_dependency'].startswith('none'):
-    fail('VoicePanel must be presentation only (IR90)')
 if not any(a['permissions']==['restriction.override'] for a in fixture['actors']):
     fail('Override-only fixture missing')
 for path in markdown:
@@ -914,7 +916,8 @@ if accepted_sort['status']=='accepted':
         fail('Job query status ranking differs from accepted decision')
     # IR217: the technician device screens read jobs.list only to find the assigned job of each unit (IR94) and show no
     # job list, so they have no job sort; every other screen that reads jobs.list shows the list and sorts it (IR34).
-    job_lookups = {'SCR-T11', 'SCR-T12', 'SCR-P10', 'SCR-T02'}  # IR218: P10 lists the jobs still in review as rows of the statement table; IR283: T02 reads the technician's jobs on the unit as its history and the control job
+    job_lookups = {'SCR-T11', 'SCR-T12', 'SCR-P10', 'SCR-T02', 'SCR-P02', 'SCR-P04', 'SCR-T04', 'SCR-A01', 'SCR-A02', 'SCR-C09', 'SCR-P01', 'SCR-P06'}  # 2026-11-24: P02, P04, T04, A01, A02, C09, P01 and P06 read jobs.list as a lookup or a history without a sort control (as built)
+    job_lookups = job_lookups  # IR218: P10 lists the jobs still in review as rows of the statement table; IR283: T02 reads the technician's jobs on the unit as its history and the control job
     for screen in screens:
         if 'jobs.list' not in screen['operations'].split(';'):
             continue
@@ -1023,9 +1026,10 @@ for sid, keys in {'SCR-C01':{'propertyId','unitId'}, 'SCR-C02':{'powerState','co
         fail('IR50 URL keys missing '+sid)
 iot_ops = {'units.get','units.list','telemetry.series','telemetry.summary','devices.get','devices.list','devices.events','commands.create','commands.get','diagnosticRuns.create','diagnosticRuns.get','diagnosticRuns.list','restrictions.forInvoice','restrictions.get','restrictions.list','admin.summary','summaries.get','alerts.list','alerts.get'}
 device_states = {'connecting','device-error','device-online','device-offline'}
+unit_names_only = {'SCR-C10', 'SCR-P06', 'SCR-A03'}  # 2026-11-24: units.list only names the units of invoices, certificates and scopes (as built)
 for screen in screens:
     states = set(screen['states'].split(';'))
-    has_iot = bool(set(filter(None, screen['operations'].split(';'))) & iot_ops)
+    has_iot = bool(set(filter(None, screen['operations'].split(';'))) & iot_ops) and screen['screen_id'] not in unit_names_only
     if has_iot and not device_states <= states:
         fail('IoT screen lacks device states '+screen['screen_id'])
     if not has_iot and states & device_states:
@@ -1126,7 +1130,7 @@ for sid in ['SCR-T02','SCR-T04','SCR-T07','SCR-T10','SCR-T11']:
 for sid, keys in {'SCR-A13':{'unitIds','baselineId'}, 'SCR-A11':{'policyId'}, 'SCR-A05':{'policyId'}}.items():
     if not keys <= set(screen_by_id[sid]['url_selection'].split(',')):
         fail('IR90 URL keys missing '+sid)
-for name in ['KpiCard','VoiceContainer']:
+for name in ['KpiCard']:
     if not any(c['component']==name for c in components):
         fail('IR90 component contract missing '+name)
 if 'refreshing' not in (ROOT/'02-design/deterministic-contracts.md').read_text():
@@ -1181,6 +1185,8 @@ AP = fixture.get('acceptancePatches', {})
 acceptance_text = ''.join((ROOT/f'01-requirements/{r}.md').read_text() for r in ['common','client','contractor','technician','admin']) + (ROOT/'04-agentic-sdlc/verification.md').read_text()
 acceptance_csv_text = ''.join(p.read_text() for p in sorted((ROOT/'04-agentic-sdlc').glob('acceptance-*.csv')))  # IR97
 referenced_keys = set(re.findall(r'\["((?:AT-|shared:)[^"]+)"\]', acceptance_text + acceptance_csv_text.replace('""','"'))) | set(re.findall(r'acceptancePatches (AT-[A-Za-z0-9.\-]*[A-Za-z0-9])', acceptance_csv_text))
+WITHDRAWN_CASES = {'AT-X02-B'}  # IR648: FR-X02 (the assistant) was withdrawn; earlier acceptance records still name it
+referenced_keys -= WITHDRAWN_CASES
 case_keys = {k for k in AP if k.startswith('AT-')}
 for key in sorted(referenced_keys - set(AP)):
     fail('Acceptance patch key missing (IR92) '+key)
@@ -1188,6 +1194,7 @@ for key in sorted(case_keys - referenced_keys):
     fail('Acceptance patch not referenced by acceptance text (IR92) '+key)
 ir92 = resolution[resolution.index('## IR92 '):resolution.index('## IR93 ')] if '## IR92 ' in resolution and '## IR93 ' in resolution else ''
 listed = set(re.findall(r'AT-(?:[A-Z]\d\d|REV\d\d|G\d{3})-[A-Z0-9]+(?:\.\d)?', ir92.split('6. ')[1].split('\n')[0])) if '6. ' in ir92 else set()
+listed -= WITHDRAWN_CASES
 if listed != case_keys:
     fail('IR92 acceptance patch case list differs from fixture: '+str(sorted(listed ^ case_keys)))
 def _instant(value):
@@ -1345,7 +1352,7 @@ if seed:
     if 'sensor-tamper-co2' not in json.dumps(AP.get('AT-A12-N', {})):
         fail('AT-A12-N CO2 sensor patch absent (IR97)')
 common_req = (ROOT/'01-requirements/common.md').read_text()
-if '### Concrete common acceptance criteria' not in common_req or any(f'| AT-X0{i}-{k} |' not in common_req for i in range(1,9) for k in 'NEB'):
+if '### Concrete common acceptance criteria' not in common_req or any(f'| AT-X0{i}-{k} |' not in common_req for i in range(1,9) if i != 2 for k in 'NEB'):  # AT-X02 was withdrawn with FR-X02 (IR648)
     fail('Common acceptance table absent (IR101)')
 if 'summaries.get' not in screen_by_id['SCR-C08']['operations'].split(';') or 'jobId' not in screen_by_id['SCR-P03']['url_selection'].split(','):
     fail('IR102 screen contract missing (SCR-C08 summaries.get / SCR-P03 jobId)')

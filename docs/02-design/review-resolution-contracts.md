@@ -132,7 +132,7 @@ For both simulate/fire, new input occurredAt must match the current demo clock t
 
 ## IR22 Saving raw measurements and inspections — CV-006
 
-RawMeasurement is only for demo.trigger telemetry. jobs.saveDraft continues to use InspectionMeasurementInput and accepts only known UnitSymbol values. A mismatched unit in inspection input returns VALIDATION and rejects the entire report save, with no partial update. This differs from IR12, which saves mismatched raw input as suspect. Nonfinite values, out-of-range values, and future times in inspections use the same quality causes and value=null. Other normal values use qualityReason/rawUnit=null, origin=inspection, and boundaryId=null. Always set isDemo=true when creating a public Measurement.
+RawMeasurement is only for demo.trigger telemetry. jobs.saveDraft continues to use InspectionMeasurementInput and accepts only known UnitSymbol values. A mismatched unit in inspection input returns VALIDATION and rejects the entire report save, with no partial update. This differs from IR12, which saves mismatched raw input as suspect. Nonfinite values in inspections are stored as `missing` and a unit that differs from the metric's is refused at submit (IR118 item 2, IR769); out-of-range values and future times are not checked for inspections. Other normal values use qualityReason/rawUnit=null, origin=inspection, and boundaryId=null. Always set isDemo=true when creating a public Measurement.
 
 ## IR23 Job list projections and search — PV-001–003
 
@@ -415,7 +415,7 @@ Return AdminSummary.energySummary to dashboard.read holders. Targets are nonarch
 
 ## IR64 Contact-window input and visibility — REV18-020
 
-contactWindow is 0–200 code points after trim. If it contains '@', or if removing whitespace, hyphens, parentheses, and '+' leaves at least seven consecutive digits, return VALIDATION (fieldErrors.contactWindow, messageKey=errors.contact_details_forbidden). Return JobDetail.contactWindow only to the client (own job), HQ job.write, the assigned technician within the viewing window (IR49), and the accepted contractor within the access window. Other projections use null. Do not include it in JobOfferSummary, JobHistorySnapshot, or notification params. Complete detection in free text is not guaranteed (DDC-09). Input guidance and handling of time notation follow IR90 (REV19-017).
+contactWindow is 0–200 code points after trim. If it contains '@', or if removing whitespace, hyphens, parentheses, and '+' leaves at least seven consecutive digits, return VALIDATION (fieldErrors.contactWindow, messageKey=errors.contact_details_forbidden). The digits are the digits of any script and the separators, '+' and '@' include their full-width forms (０９０－１２３４－５６７８, ＋, ＠), so a number typed with a Japanese input method is refused like the ASCII one (IR640). Return JobDetail.contactWindow only to the client (own job), HQ job.write, the assigned technician within the viewing window (IR49), and the accepted contractor within the access window. Other projections use null. Do not include it in JobOfferSummary, JobHistorySnapshot, or notification params. Complete detection in free text is not guaranteed (DDC-09). Input guidance and handling of time notation follow IR90 (REV19-017).
 
 ## IR65 Voice target matching and syntax — REV18-021
 
@@ -734,7 +734,7 @@ Qualifiers in the operation catalog's authorization column have only the meaning
 | contractor:partner.assign:own-valid-offer / own-company | Within the access window of the company's accepted Offer / only role=technician Memberships in the user's own organization |
 | contractor:partner.review:own-offer / submitted | Submitted versions for jobs contracted by the user's own company |
 | technician:assigned (read) | Internal: Units within Membership.scopes (except job-based reads under IR49(a)); external: own Assignment's viewing window ∩ scopes |
-| technician:assigned-history | IR23/IR24 projections |
+| technician:assigned-history | IR23/IR24 projections; a job's diagnostic runs and commands for a technician who holds or held an Assignment of it (IR771) |
 | technician:*:assigned / assigned-valid-job / job-required (write) | Table below |
 | admin:<permission> | Holds the permission and is within managed scope |
 | admin:<permission>:scope-candidate-read-only | D12 supporting reads |
@@ -774,6 +774,14 @@ Shared rules: channel=inApp, deliveryState=simulated, one notification per recip
 | job.declined | job_update | job | HQ job.write holders |
 | job.assigned (initial assignment, reassignment, extension) | schedule_change | job | Technician of the new Assignment; customer clients; HQ job.write holders; for outsourced work, partner.assign holders at the accepted contractor |
 | job.assignment_released / job.qualification_released (IR439, IR440: the technician's access or qualification no longer covers a not-started visit; severity warning) | job_update | job | HQ job.write holders for HQ's own delivery; partner.assign holders at the accepted contractor for outsourced work |
+| job.time_proposed (jobs.proposeSlot; jobs.resolvePartnerSlot send_to_client; IR783) | schedule_change | job | Customer clients |
+| job.proposal_accepted (jobs.respondProposal accept; IR783) | schedule_change | job | HQ job.write holders; partner.accept holders at the contractor the acceptance offered the job to; the technician an internal hold assigned |
+| job.proposal_declined / proposal_expired (jobs.respondProposal decline; the scheduler's expiry; IR783) | schedule_change | job | HQ job.write holders |
+| job.reschedule_requested (jobs.requestReschedule; IR783) | schedule_change | job | HQ job.write holders |
+| job.time_change_proposed (jobs.proposePartnerSlot; IR783) | schedule_change | job | HQ job.write holders |
+| job.time_change_kept (jobs.resolvePartnerSlot keep; IR783) | schedule_change | job | partner.assign holders at the contractor that asked for the other time |
+| job.cant_make (jobs.acknowledgeAssignment cant_make; IR783) | schedule_change | job | The coordinator: HQ job.write holders for HQ's own delivery, partner.assign holders at the accepted contractor otherwise |
+| job.visit_accepted (jobs.acknowledgeAssignment accept; IR783) | schedule_change | job | The coordinator as above; customer clients |
 | report.submitted | job_update | job | For outsourced work, partner.review holders at the accepted contractor; for internal work, HQ job.write holders; customer clients (progress only) |
 | report.returned | report_return | job | Assigned technician; HQ job.write holders |
 | job.completed | completion | job | Customer clients; HQ job.write holders; assigned technician; for outsourced work, partner.review holders at the accepted contractor |
@@ -965,6 +973,8 @@ Desktop screens are 1920×1080 responsive layouts (sidebar + main; columns befor
 
 User request 2026-10-02 (Figma Client 07d/07k–07n, Admin 06-11–06-16, Contractor 02-22–02-24, Technician 02-33/02-34 and the “Maintenance scheduling — cross-role flow” board). The client chooses the visit time; nobody else may book a time the client did not choose or accept.
 
+*IR636 (2026-11-07) revises what an Offer holds: it carries every agreed time (`candidateSlots`) instead of one `visitSlot`, and the contractor settles the time when it assigns a technician. Where items 3, 5, 6, 7, 9 and 10 below say `visitSlot`, read the candidate times of IR636.*
+
 1. **Origin.** `MaintenanceJob.origin` is `periodic_plan` when `planId≠null` and `client_request` otherwise (including jobs HQ enters on a client's behalf with `jobs.create`). Every job list and detail of every role shows the origin badge (Client request / Periodic plan); `jobs.list` accepts `filters.origin`.
 2. **Preferred times.** A client `jobs.create` sends the 1st preferred time as `requestedStart/requestedEnd` and exactly 2 `alternativeSlots` (2nd, 3rd). The three slots must be distinct, in the future and start on a later calendar day than now (Asia/Kuala_Lumpur), each 1–4 hours long; otherwise VALIDATION (`fieldErrors.alternativeSlots`). HQ on a client's behalf may send 0–2 alternatives. The Repository stores `preferredSlots=[requestedSlot, ...alternativeSlots]`, `preferenceRound=1`; `requestedSlot` and the IR38 `dueAt` default are unchanged. Plan-generated jobs have `preferredSlots=[]`.
 3. **Agreed slot.** For a job of either origin, the *agreed slots* are: a slot in the current `preferredSlots`, the slot of a `SlotProposal` with status `accepted`, or (periodic_plan without an accepted reschedule) the plan occurrence slot `[occurrenceAt, occurrenceAt+requested duration)`. `jobs.assign` (start/end) and `jobs.offer` (`visitSlot`) must use an agreed slot exactly; otherwise VALIDATION `errors.slot_not_agreed` with zero side effects. A slot that has ended is refused (VALIDATION `endAt=error.past`, IR456; an offer through IR457), except for the extension of a started job. `jobs.offer` stores `Offer.visitSlot`; the contractor's later `jobs.assign` must use `Offer.visitSlot`. `JobOfferSummary.visitSlot` replaces candidate date ranges on partner screens.
@@ -1079,7 +1089,7 @@ Gaps found while implementing the Maintenance job operations (IR118). Phase 1A b
 1. **jobs.create.** `unitId` must be readable by the caller (client: own customer; otherwise NOT_FOUND) and not archived (VALIDATION `error.unitArchived`); `symptom` is trimmed and 10–2000 characters; slots follow IR113 item 2 (calendar days in Asia/Kuala_Lumpur); `contactWindow` follows IR64; `dueAt` follows IR38. The job starts `requested` with `origin=client_request`, `customerOrgId` of the unit, `preferredSlots=[requested, ...alternatives]`, `preferenceRound=1`, and one `job.created` event.
 2. **jobs.addNote.** message trimmed 1–2000; clients may only send `visibility=customer` (an internal note from a client is FORBIDDEN); notes are refused on completed or cancelled jobs (CONFLICT). The note bumps the job version and adds a `note.added` event that references the note.
 3. **jobs.hold / jobs.resumeHold.** reason trimmed 1–1000. `jobs.hold` moves `in_progress` or `submitted` to `on_hold` and stores the reason; `jobs.resumeHold` moves `on_hold` back to `in_progress` (deterministic contracts: a submitted report stays as is and a new draft starts) and clears the reason; other states are CONFLICT.
-4. **jobs.cancel.** IR56 table; cancelReason trimmed 1–1000; undecided Offers are closed (decision decline, reason `job_cancelled`) and active Assignments revoked in the same change set.
+4. **jobs.cancel.** IR56 table; cancelReason trimmed 1–1000; undecided Offers are closed (decision decline, reason `job_cancelled`, decidedBy the cancelling user, IR747) and active Assignments revoked in the same change set.
 5. **JobEvent DTO.** `version` 1, `createdAt`/`updatedAt` = `occurredAt`; actions used: `job.created`, `job.cancelled`, `job.held`, `job.resumed`, `note.added`. Event IDs are UUIDv7 so events of the same instant keep their write order under `occurredAt asc, id asc`. Clients do not receive events whose note is internal.
 6. **jobs.list filters.** `from/to` apply to `requestedSlot.startAt`; `organizationId` matches the delivering contractor (`contractorOrgId`), and the HQ organization matches internal jobs (`contractorOrgId=null`); `membershipId` matches the technician of the active Assignment; `overdueOnly=true` keeps jobs with `now > dueAt` that are not completed or cancelled; `status` and `statuses` together, an empty `statuses`, or unknown enums are VALIDATION. `severity` and the sort rank follow IR23 (JobSummary.severity from the unit's open/acknowledged alerts).
 
@@ -1128,7 +1138,7 @@ Details fixed while implementing `jobs.saveDraft`, `jobs.submit`, `jobs.review`,
 Details fixed while implementing `jobs.rate`, `jobs.reportProblem`, `jobs.classifyFollowUp`, `jobs.saveCost`, `jobs.extendAccess` and `jobs.recordWarrantyClaim` (IR118). Phase 1A behavior is unchanged.
 
 1. **jobs.rate (IR110).** Client of the job's customer, job `completed`; stars integer 1–5; tags distinct values of On time, Clean work, Explained clearly, Polite, Fixed the problem; comment trimmed 0–1000. The first call sets `customerConfirmedAt` and `rating.editableUntil = ratedAt + 7 days`; later calls replace stars/tags/comment until then (CONFLICT afterwards). The worker confirms completed jobs without a rating 7 days after `completedAt` (`customerConfirmedAt` set, rating stays null).
-2. **jobs.reportProblem.** Client of the job's customer, job `completed`, within 7 days of `completedAt` (CONFLICT otherwise); details trimmed 10–2000; photos 0–5 JPEG/PNG of 1 byte–5 MiB (`BlobInput.bytes` travels as base64 in JSON); `preferredSlot` null or an IR113 slot. It creates a `requested` reactive job on the same unit with `followUpOfJobId`, `followUpClass=pending`, `symptom=details`, `origin=client_request`; with a preferred slot it is the requested slot and the only preferred slot, without one the requested slot is the next Kuala Lumpur day 09:00–12:00 and `preferredSlots=[]` (HQ contacts the client). Photos become ready Attachments of the new job. The source job's version is bumped.
+2. **jobs.reportProblem.** Client of the job's customer, job `completed`, within 7 days of `completedAt` (CONFLICT otherwise); details trimmed 10–2000; photos 0–5 JPEG/PNG of 1 byte–5 MiB (`BlobInput.bytes` travels as base64 in JSON); `preferredSlot` null or an IR113 slot. It creates a `requested` reactive job on the same unit with `followUpOfJobId`, `followUpClass=pending`, `symptom=details`, `origin=client_request`; with a preferred slot it is the requested slot and the only preferred slot, without one the requested slot is the next Kuala Lumpur day 09:00–12:00 and `preferredSlots=[]` (HQ contacts the client). Photos become ready Attachments of the new job. The source job's version is bumped. A unit archived since the visit is CONFLICT `error.unitArchived` (IR746).
 3. **jobs.classifyFollowUp.** HQ job.write; only a job with `followUpClass=pending` (CONFLICT otherwise); classification rework or new_request; reason trimmed 1–1000 (stored as `followUpReason`).
 4. **jobs.saveCost.** HQ job.write; not for cancelled jobs (CONFLICT); 0–50 lines replace the costs; each line kind estimate/actual, amountMinor integer ≥ 0, currency MYR or USD, description trimmed 1–200, visibility internal/customer.
 5. **jobs.extendAccess.** HQ job.write; the job's accepted Offer (otherwise CONFLICT); new `accessValidUntil` later than both now and the current end; reason trimmed 1–1000. The Offer's access end moves; the job version is bumped; a contractor history snapshot frozen at the old end is removed and frozen again at the new end (IR458).
@@ -1144,7 +1154,7 @@ Details fixed while implementing the IR113 proposal operations (IR118). Phase 1A
 3. **jobs.respondProposal decline.** declineReason required; comment trimmed 0–1000; preferredSlots empty or exactly 3 slots following IR113 item 2 (they replace the preferred slots and increment `preferenceRound`). A partner proposal sent to the client becomes `declined`. Status unchanged.
 4. **Expiry.** The worker tick marks pending proposals with `replyBy ≤ now` as `expired` (same effect as a decline without new slots).
 5. **jobs.withdrawProposal / jobs.withdrawPartnerSlot.** Only pending proposals (CONFLICT otherwise); HQ withdraws SlotProposals, the proposing contractor its own partner proposal.
-6. **jobs.requestReschedule.** Client of the job's customer; `periodic_plan` job in offered/accepted/assigned; at least 48 hours before the scheduled start (the scheduled slot, else the Offer visit slot); exactly 3 preferred slots (IR113 item 2); comment trimmed 0–1000. The undecided Offer is closed (decline `rescheduled`), an accepted Offer's access ends now, an active Assignment is revoked, and the job returns to `requested` with `contractorOrgId`, `assignmentId` and `scheduledSlot` cleared, the new preferred slots and `preferenceRound + 1`.
+6. **jobs.requestReschedule.** Client of the job's customer; `periodic_plan` job in offered/accepted/assigned; at least 48 hours before the scheduled start (the scheduled slot, else the Offer visit slot); exactly 3 preferred slots (IR113 item 2); comment trimmed 0–1000. The undecided Offer is closed (decline `rescheduled`), an accepted Offer's access ends now, an active Assignment is revoked, and the job returns to `requested` with `contractorOrgId`, `assignmentId` and `scheduledSlot` cleared, the new preferred slots and `preferenceRound + 1`. The job's pending client proposal and the contractor's time changes pending or sent to the client are withdrawn, as on a cancellation (IR749).
 7. **Partner proposals.** `jobs.proposePartnerSlot`: the caller's open Offer (`offered`, not expired), no pending or sent partner proposal, technician of the caller's organization in scope and qualified, slot following IR113 item 2, reason trimmed 1–1000. While one is pending or sent, `jobs.accept` is CONFLICT `errors.partner_proposal_pending`. `jobs.resolvePartnerSlot` (HQ): `send_to_client` requires no pending SlotProposal and `replyBy` (item 1 rules) and creates a SlotProposal with `source=contractor` and hold `{contractor, contractorOrgId, technicianMembershipId}`; `keep` marks it `kept`.
 
 ## IR129 Attachments and sign-off in the backend — 2026-10-08
@@ -1241,7 +1251,7 @@ Details fixed while implementing `commands.create` and `commands.get` (IR118). P
 
 1. **Order of checks.** Unit readable by the caller (client: own customer with control.execute; technician: IR94 table with jobId required; HQ control.execute) else NOT_FOUND/FORBIDDEN; reason absent for clients (VALIDATION when sent) and trimmed 1–1000 for technicians and HQ; `expectedUnitVersion` equal to the unit version (CONFLICT); the action supported by the unit's capability (VALIDATION `error.unsupportedAction`); the IR46 restriction table (FORBIDDEN `errors.restriction_active`, `fieldErrors.action`); a pending Command (requested/sent), an active diagnostic run or a queued/running device operation on the unit (CONFLICT `errors.unit_busy`, D04 mutual exclusion); IR47 delivery (OFFLINE with `errors.device_power_lost` when the bound device's powerSignal is off, else `errors.device_<connection>`; no bound device is `errors.device_unknown`).
 2. **Lifecycle.** An accepted command is published at once: `status=sent`, `delivery=sent`, `sentAt=requestedAt=now`, `expiresAt = now + 30 s` (the D03 intent window), `correlationId` = the request's correlation ID, source `ui` (technician and HQ) or `group` is not distinguished in the API. The device acknowledgement (IoT bridge) moves it to `acknowledged` when received before expiresAt and updates the unit's observed state; the worker tick marks `sent` commands past expiresAt as `expired` with failureCode TIMEOUT. Late acknowledgements are recorded only (D03/D04 timing).
-3. **commands.get.** Clients read commands of their customer's units, technicians of their scoped units, HQ any.
+3. **commands.get.** Clients read commands of their customer's units, technicians of their scoped units (an external technician only inside an assignment's work window, IR774), HQ any.
 
 ## IR139 Diagnostic test runs in the backend — 2026-10-08
 
@@ -1297,7 +1307,7 @@ Details fixed while implementing `clientUsers.*` and `twoFactor.*` (IR118); IR11
 
 1. **Client user records.** `identity.client_users` lists a customer's users. The seed creates one active owner row per seed client membership; `members.save` creating a client membership adds an active member row (unless the email is already listed). `Target.kind` gains `client_user` and `Notification.templateKey` gains `invite` for the invite preview.
 2. **clientUsers.list.** Client owners (members FORBIDDEN) see their own customer; HQ asset.read sees all. Filters customerId, status, clientRole; sort email (default), invitedAt or id. lastSignInAt comes from the linked user and is recorded at sign-in (IR268).
-3. **clientUsers.save.** Email must be a plain valid address up to 254 characters and unique per customer, case-insensitive (VALIDATION). Without id it invites: status=invited, invitedAt=now, invitedBy=caller; status is not allowed; a client owner may invite only members without status or reason (FORBIDDEN otherwise) and only into their own customer (NOT_FOUND). With id it is HQ asset.write only, latest version, reason 1–1000 required, customerId immutable; an invite cannot be set active before first sign-in (CONFLICT); demoting or disabling the last active owner is CONFLICT. Changes are mirrored on the linked membership (clientRole; disabled ends validUntil=now, active clears it; scopeVersion+1).
+3. **clientUsers.save.** Email must be a plain valid address up to 254 bytes (UTF-8, IR834) and unique per customer, case-insensitive (VALIDATION). Without id it invites: status=invited, invitedAt=now, invitedBy=caller; status is not allowed; a client owner may invite only members without status or reason (FORBIDDEN otherwise) and only into their own customer (NOT_FOUND). With id it is HQ asset.write only, latest version, reason 1–1000 required, customerId immutable; an invite cannot be set active before first sign-in (CONFLICT); demoting or disabling the last active owner is CONFLICT. Changes are mirrored on the linked membership (clientRole; disabled ends validUntil=now, active clears it; scopeVersion+1).
 4. **clientUsers.remove.** HQ asset.write, latest version, reason 1–1000; the last active owner is CONFLICT. The row is deleted, the linked membership ends at now, and DeletedResource {id, deleted:true} is returned.
 5. **clientUsers.resendInvite.** Read: client owner of the customer or HQ asset.write; only status=invited (CONFLICT otherwise); returns an email NotificationPreview (templateKey/type invite, target client_user, deliveryState preview) and saves or sends nothing.
 6. **twoFactor.** Per user in `identity.two_factor`. get returns enabled=false with a stable demo setupKey, or enabled=true with enabledAt and recoveryCodesLeft. enable accepts any 6 digits (VALIDATION otherwise), CONFLICT when already enabled, and returns 8 recovery codes once (stored hashed). disable accepts any 6 digits and is CONFLICT when not enabled. Preferences.twoFactorEnabled reflects the record.
@@ -4201,7 +4211,7 @@ No UI kit, icon set, or form, schema, query or translation library is added. Rea
 
 IR313 typed every call's input. The results were still typed by hand in the web, and nothing compared them with the contract. A new check does, and it found faults in the contract and in the web.
 
-1. **The check.** `shared/lib/__tests__/results.test.ts` (Vitest) runs on every coreOp / coreAll / callOp / useOp call with a literal operation. The result type the caller names, or TypeScript infers, must accept `OperationContracts[op].result`; for coreAll, an item of its page. The rules:
+1. **The check.** `shared/lib/tests/results.test.ts` (Vitest) runs on every coreOp / coreAll / callOp / useOp call with a literal operation. The result type the caller names, or TypeScript infers, must accept `OperationContracts[op].result`; for coreAll, an item of its page. The rules:
    - Every field the web reads is in the contract, with a type the web accepts. A field the contract allows to be null must allow null in the web too.
    - Below the top of a result, every variant the contract allows must fit, for example the kinds of a command's action.
    - At the top, and for the items of a page, the request or the role picks the variant. The screen names the projection or kind it reads, and each variant it names must fit. This applies to a union with a field that tells every variant apart. A union without such a field needs one variant that fits (payments.simulate, where the event decides).
@@ -4530,6 +4540,7 @@ No UI kit, icon set, or form, schema, query or translation library is added. Rea
 3. **Report review (IR31).** The same user acting through another membership is still the report's author, so review availability says `self_authored`.
 4. **Restriction retry (SR26).**
    - An apply retry is not applicable once every cause invoice is paid (`errors.restriction_not_applicable`), and it is refused once the restriction is applied (`errors.restriction_state`).
+   - An apply retry whose notice evidence no longer holds is refused like execute (`errors.notice_invalid`, IR838).
    - A release retry needs reconciliation for a unit waiting for reconciliation, or one never confirmed applied (`errors.reconcile_required`).
 5. **Energy (SR09).** Without a current default emission factor, the emissions are null and `factor_missing` is reported. They are never shown as zero.
 6. **Alert policies (D02, IR115).**
@@ -6283,7 +6294,7 @@ The web's last character icons are Lucide icons, a test keeps characters from co
    - **"→ {version} installed"** in the technician's device history reads "{version} installed".
    - The web's `Icon` map gains `more` (Ellipsis), as the Figma set has.
 2. **Spacing.** Two icons that touched their text now have a gap: the location consent heading, and the Single AC / Group control buttons.
-3. **The guard, `shared/lib/__tests__/icons.test.ts`.**
+3. **The guard, `shared/lib/tests/icons.test.ts`.**
    - It parses every source file of the four apps and the shared package with the TypeScript parser. It reads string literals, template text and JSX text, but not comments. The Malay dictionary is included.
    - It refuses symbol and pictograph characters, an arrow, ‹ or › at the start or end of a text, and "+ " before a label.
    - An arrow between words, and a separator with spaces on both sides on the same line, are typography and pass.
@@ -6595,7 +6606,7 @@ Found in review: correcting the address of a pending invite sent nothing to the 
 Found in review: the outbox consumers (IR183) stop at the first failing event to keep the order, and retried it on every poll without a bound or a pause. One event that could never apply (a handler bug, data it does not accept) stopped that consumer for every tenant for good, with only a log line each poll. Backend architecture §8 asks for bounded retries with backoff and dead letters.
 
 1. `platform.event_failures` (consumer, event, attempts, last error, last attempt, `dead_at`) records each failed attempt. The consumer retries the event 1, 2, 4 and 8 minutes after the attempt before (the events after it wait, so the order holds) and, after the fifth failure, dead-letters it: `dead_at` is set, the event is recorded as processed for that consumer, the log names it, and the events after it are applied.
-2. A dead-lettered event is replayed by deleting its rows for that consumer from `platform.processed_events` and `platform.event_failures` once the cause is fixed.
+2. A dead-lettered event is replayed by deleting its rows for that consumer from `platform.processed_events` and `platform.event_failures` once the cause is fixed, for a one-shot event only: a copy event (the access and ref copies) is not replayed, because it applies the whole state and an old event would write it back (IR770).
 3. Tests: `TestConsumerOrderDedupAndRetry` (the retry waits a minute), `TestConsumerDeadLetters` (five attempts at 0, 1, 2, 4 and 8 minutes, then skipped and recorded).
 
 ## IR428 The platform tables are kept to their retention — 2026-10-14
@@ -6603,7 +6614,7 @@ Found in review: the outbox consumers (IR183) stop at the first failing event to
 Found in review: database design §6 sets the retention of the outbox (7 days), the idempotency keys (24 hours) and the processed-event records (14 days), but nothing deleted any of them; the tables grew without bound, and the `outbox` worker role only idled.
 
 1. `worker --role=outbox` runs `events.Housekeep` every hour on the business clock: it deletes outbox events older than 7 days that every consumer subscribing to their type has applied or dead-lettered (an event a consumer still needs stays), the processed-event records of events no longer in the outbox once they are 14 days old (so nothing is delivered twice), the failure records of such events (IR427), and the expired idempotency keys tenant by tenant (row-level security). Each run logs what it removed.
-2. The same run deletes, tenant by tenant, the notifications older than two years with their deliveries, and the outbound e-mails created before then that are no longer queued (`notify.SweepAll`).
+2. The same run deletes, tenant by tenant, the notifications older than two years with their deliveries, and the outbound e-mails created before then that are no longer queued (`notify.SweepAll`). *IR479 dropped `notify.outbound_mail` with the pre-IR461 invitation queue, and that delete with it: since then the run deletes the old notifications and their deliveries only — an e-mail notification is one of those deliveries (IR762).*
 3. Tests: `TestHousekeep`, `TestNotificationMail` (an old notification goes with its delivery, a recent one stays).
 
 ## IR429 A repeating failure of a polling loop is logged once a minute — 2026-10-14
@@ -6699,7 +6710,7 @@ Decided by the user (2026-10-23), following IR439: an assignment must not stay w
 2. A job already started keeps its assignment: HQ handles it.
 3. The web names the event (“Technician's qualification ended — to be reassigned”, English and Malay) in the customer's and the contractor's job history.
 4. No operation revokes a grant (`revoked_at`) today; one added later must release the same way.
-5. Test: `TestReleaseQualificationEnded` (a covering certificate releases nothing; one ending during the visit releases the contractor's job).
+5. Test: `TestReleaseQualificationEnded` (a covering certificate releases nothing; one ending during the visit releases the contractor's job). IR781 changes the grant to what the technician's valid certificates of the code cover together, so "replaces the technician's grant" above reads "sets the grant to the covered span" and a shorter certificate no longer releases a visit another valid one covers.
 
 ## IR441 Dependency upgrades: Node 26, PostgreSQL 18, TypeScript 6 — 2026-10-23
 
@@ -8831,3 +8842,2985 @@ The user asked to take node_2's data in. node_2 now reports the room too: on 202
 6. **Development stack.** The migrate and bridge images were rebuilt, and migrate ran again ("Live · Daikin AC, Live · node_2 sensors"). The new unit came in online with its two sensors and binding, and change capture copied it to the billing, energy and notify domains.
    - After the bridge restarted, node_2's readings landed on the sensor unit every minute (28.9 °C, 60.2 %). The air conditioner kept node_1's temperature and humidity and node_2's power.
    - The data was read only, and no command was sent.
+
+## IR628 customer-a sees the demo data, customer-b the real devices (DEC-92) — 2026-11-04
+
+The user wants a test deployment that other people can open and that shows the same state from the seed alone. The default client users split it: customer-a with the demo data only, customer-b with the real devices' data. The other default users stay as they are. Asked about the details, the user took the three recommendations: the mock fleet moves to customer-a, the live site's own customer leaves the seed but stays in the development database, and customer-b has no end of access.
+
+1. **Live site on Demo Customer B (`seed.LiveSite`, `ApplyLive`).** The property "Live sensors" with its room, the air conditioner and node_2's sensor unit is now Demo Customer B's. The seed no longer makes a customer, an owner, an account request or a set-up e-mail of its own: "Live Sensor Customer" (DEC-87, IR525) is gone from the seed, and the fixture's customer-b is the client who sees the site. The fixture must be loaded first.
+2. **customer-b keeps its access.** The fixture's memberships end on 2026-10-01 on the scenario clock, about 17 days after a fresh seed.
+   - While the live site is seeded, `ApplyLive` clears customer-b's end date and raises the membership's version. An end date set later is cleared at the next start.
+   - A revoked access stays revoked.
+   - customer-a and the other users keep the fixture's dates.
+3. **Mock fleet on Demo Customer A (`devicesim/fleet.json`).** The 20 simulated air conditioners, one per state pattern, moved from customer B to customer A.
+   - customer-a sees every state in the demo. customer-b sees only the real devices and the fixture's Home B.
+   - The IoT demo signs in as customer-a (`docker/iot-demo.sh`, `iot-demo.e2e.ts`).
+4. **Docs.** The README and the container design say who sees what. DEC-87 is superseded.
+5. **Tests.**
+   - `TestLiveSiteSeeds`: the site's customer is the fixture's Demo Customer B. customer-b's fixture end date is cleared, and one set later is cleared at the next start. The site adds no one to the customer's user list.
+   - `TestLiveSiteRefusesATakenAddress` went with the owner.
+   - The integration tests do not load the mock fleet, which keeps its own test.
+6. **Development stack.** One transaction moved the existing records with their history:
+   - the mock fleet's property, 20 units, 18 bindings, 14 open alerts and 14 filter reminders to Demo Customer A;
+   - the live site's property, 2 units, 2 bindings and 2 resolved alerts to Demo Customer B.
+
+   Readings and commands follow their units. Change capture updated the energy and notify copies. migrate then ran with the new seed ("live sensor site of Demo Customer B ready"), which cleared customer-b's end date, and the bridge restarted. "Live Sensor Customer" stays with its two owners and no units.
+   - Signed in, customer-b's overview lists Bedroom AC B, Live · Daikin AC (29.8 °C, 57.1 %, 8 W) and Live · node_2 sensors (29.6 °C, 59.1 %). customer-a's lists its four units and the 19 active mock units.
+   - The customer, HQ and scenario E2E passed on this stack with Node 26: customer 43 passed, admin and scenarios 63 passed, the skips by design. One customer run on Node 23 failed only for want of `Uint8Array.toHex`.
+   - No command was sent.
+
+## IR629 A test tag deploys the stack to the lab server (DEC-93) — 2026-11-04
+
+The user wants continuous deployment: pushing a tag like `test1.0.0r0` deploys the stack to the server of the real nodes' broker, where others open it. The server, as the user checked it, runs Ubuntu 26.04 (x86_64, 24 cores, 18 GiB of memory free) with Docker 29.9 and Compose v5.6. It is on the lab network, it reaches github.com and ghcr.io, and it runs other projects too: Grafana on 3000, Supabase on 5432 and the broker in Docker on 1883. The repository is public. The user runs the one-time set-up, takes HTTP on the server's address and ports, allows the real air conditioner's commands, and wants the data built again only when the schema changed.
+
+1. **The server pulls (`deploy/test/deploy.sh`).** A systemd timer runs the script every minute. It fetches the tags and takes the newest `test<major>.<minor>.<patch>r<n>`, then deploys it if two checks pass:
+   - the tag's commit is on `main`;
+   - the CI workflow passed on that commit (GitHub's public API, no token).
+
+   GitHub-hosted runners cannot reach the server. A self-hosted runner on a public repository would run the code of pull requests from forks on the machine that also switches the real air conditioner.
+2. **The server builds the images.** GitHub's container registry keeps a new package private, so the server would need a token, or each of the 13 images would have to be made public by hand. The server builds the images one at a time, tagged with the git tag (`IMAGE_TAG`), and keeps those of the last three deployed tags.
+3. **compose.yaml takes the deployment's values.** The default of each variable is this machine's value, so the local stack renders the same as before. The only addition is `APP_URL_*`, at the Go defaults, for the e-mail links:
+   - the apps' and Keycloak's URLs (`*_WEB_URL`, `KEYCLOAK_URL`);
+   - the published address and ports (`PUBLISH_ADDR`, `*_PORT`);
+   - the image tag, the realm file, and the secrets that were local values (Keycloak admin password, client secrets, session secret, internal token).
+4. **`deploy/test/compose.test.yaml`.**
+   - Only the apps (3200–3203), Keycloak (8281) and Mailpit (8225) are published, on all addresses.
+   - The stores, brokers and APIs stay inside the compose networks.
+   - The long-running services restart with the server.
+   - Keycloak keeps its data in a volume, so a recreated container keeps the accounts set up since the import.
+5. **The environment file (`deploy/test/setup.sh`).**
+   - It asks for the address and the real broker's login, then writes `~/ac-test/env` for its user only, with random secrets.
+   - `deploy/test/realm.py` writes the realm from `realm-ac.json` with the test URLs and those client secrets. The demo users keep their passwords.
+   - `docker/mosquitto/passwd.sh` reads another settings file through `ENV_FILE`.
+   - The settings file is never sourced by the shell, because the broker password may hold any character.
+6. **Plain HTTP works.**
+   - The session cookies are not `Secure` on HTTP (`session.ts`).
+   - The browser code that called `crypto.randomUUID` calls the new `randomId`. A page outside a secure context lacks `crypto.randomUUID`, and without the change the operation relay's writes and HQ's automation simulation failed there. `randomId` uses `getRandomValues` outside a secure context (`randomId.test.ts`).
+   - Two HQ specs made their relay's idempotency keys in the page; they now make them in Node, so the suite runs against such a page too.
+7. **Data, failures and reboots.**
+   - The data stays between deployments. When the migrations changed since the deployed tag, it is built again from the seed (version 1 is edited in place before the first release); `deploy.sh reset` does it by hand.
+   - A failed deployment brings back the tag before it, and a tag is tried three times.
+   - After a reboot, the first check starts the stack and restarts the API services once Keycloak answers (IR419).
+8. **Checked on this Mac as a trial.** The script deployed a local tag under the project `ac-test`, at the Mac's LAN address (10.100.1.2), without the real broker, beside the development stack.
+   - Keycloak and the four apps answered there. On those HTTP addresses the smoke crawl passed for the customer app and HQ (6), and the HQ automation and alert-policy specs, the technician's QR scan and the customer assistant passed.
+   - `deploy.sh reset` rebuilt the data and Keycloak's volume from the seed (scenario clock back to 14 Sept), and the four apps signed in again (12 passed).
+   - The CI check read `success` for a commit of main and `pending` for an unknown one.
+   - The trial was then removed (containers, volumes, the 13 images). The development stack ran on, untouched.
+
+## IR630 A test deployment shows its progress on GitHub (DEC-93) — 2026-11-04
+
+The first test deployment, `test1.0.0r0`, could be followed only in the server's journal. The user asked to see it on GitHub, and accepted a token on the server for that (recommended).
+
+1. **Deployments of the environment `test` (`deploy/test/github.py`).** Each tag becomes one GitHub deployment, and each step adds a status:
+   - queued while its CI runs;
+   - in progress at each step: checking out, the realm and broker logins, each image as n/13, starting the stack, waiting for the apps and Keycloak, the mock fleet's history;
+   - success, or failure naming the step that failed and the tag brought back;
+   - error when the tag is not on main or its CI failed.
+
+   A reset reports on the deployed tag's deployment.
+2. **The token.** `GITHUB_DEPLOY_TOKEN` in `~/ac-test/env` is a fine-grained token of this repository with only the Deployments permission (read and write). If it leaks, it can only write deployment statuses.
+   - Running `setup.sh` again asks for it when the file lacks it.
+   - Python reads it from the file, so it never appears on a command line that other users of the server could see.
+   - Without it nothing is sent.
+   - Nothing sent names the server, because the repository is public.
+3. **Reports never stop a deployment.** A report that fails is logged, and the deployment goes on.
+4. **A tag deploys with its own scripts.** When a tag changes `deploy/test`, the check checks the tag out and runs that tag's `deploy.sh`. A script change thus takes effect in the deployment that brings it.
+5. **Checked with stubs.** The real script ran in a sandbox, with Docker and GitHub's API replaced by stubs that record each call:
+   - with CI pending, one queued status was sent, and not repeated a minute later;
+   - with CI passed on a tag that changes the scripts, the script re-ran from the tag, sent the step statuses in order, then success, and recorded the tag as deployed;
+   - a failing build sent a failure naming "building the images (1/2)" and the way back, then started the tag before;
+   - the token went in the Authorization header only.
+
+## IR631 The test deployment runs on the lab server's runner, with its logs on Actions (DEC-94) — 2026-11-04
+
+The user wanted the build and deploy logs on GitHub Actions. IR630 showed only the steps, and only under Deployments. That needs the deployment to run as an Actions job on the server. A self-hosted runner on a public repository would run fork pull requests' code there, so the user chose to make the repository private and register the server as its runner.
+
+1. **The workflow (`.github/workflows/deploy-test.yml`).** It runs on a push of a tag `test<major>.<minor>.<patch>r<n>`, on the runner with the label `ac-test`. Its steps:
+   - It checks the tag out with the history.
+   - It refuses a commit that is not on `main`.
+   - It waits for the CI workflow of the commit: `deploy/test/ci_gate.py` uses the job's token with `actions: read`. It prints each change of the run's progress, fails when CI fails, and waits 60 minutes at most.
+   - It masks the values of the environment file's passwords, secrets, tokens and keys in the log.
+   - It runs `deploy/test/deploy.sh deploy TAG` from the checkout.
+
+   One deployment runs at a time, and a newer tag waiting replaces an older one that waits.
+2. **`deploy.sh` for the runner.**
+   - Each step is a group of its own in the log, and the image builds print their full output.
+   - A failure is an error annotation that names the step and the tag brought back.
+   - A deployment that works records its tree, and copies the script to `~/ac-test/deploy.sh` for the boot unit.
+   - The pull of the tags, the public-API CI check and the GitHub reports of IR629 and IR630 are removed, with `deploy/test/github.py`. The runner's token and the Actions run replace them, and the server keeps no GitHub token.
+3. **`setup.sh`.** It keeps the environment file and removes the first version's timer. It installs the unit `ac-test-boot`, which runs `deploy.sh boot` after a reboot: the stack starts again, and the API services restart once Keycloak answers (IR419). It ends with the runner's registration steps.
+4. **Checked with stubs.** The real scripts ran in a sandbox, with Docker and the API replaced by stubs:
+   - a first deployment, and one with the same migrations (data kept);
+   - one with changed migrations (data rebuilt once);
+   - a failing build, with its error annotation, the tag before brought back and the deployed tag unchanged;
+   - the boot step, and the status;
+   - the CI gate: a pass after two reads, a failure, the timeout, and the token sent only as a header.
+
+## IR632 CI and E2E run on the lab server's runner too (DEC-95) — 2026-11-04
+
+A private repository has 2,000 free Actions minutes a month on GitHub's runners, and CI with E2E used about an hour a push. The user asked to run them on the lab server's runner as well.
+
+1. **CI (`ci.yml`).** All seven jobs run on the runner (`[self-hosted, ac-test]`), each in a container of its own: `golang:1.26-bookworm` for the Go jobs, `node:26-bookworm` for the web jobs and `python:3.12-bookworm` for the docs.
+   - **Isolation.** The dependencies' code (npm install scripts, test tools) runs in the container. It does not run on the server, and it does not reach `~/ac-test/env`. The runner does not pass the Docker socket into a job container (its source mounts only the work, temp, tool and action directories).
+   - **Caches.** Docker volumes keep the Go module and build caches (`ac-ci-go`, `ac-ci-cache`) and the npm cache (`ac-ci-npm`) between runs.
+   - **PostgreSQL.** The Go suites' PostgreSQL service has no published port, because the server's own PostgreSQL has 5432. `socat` serves it at `localhost:5432` in the job container, where the tests look, so the tests keep their URLs.
+   - **Ownership.** A container works as root. Each job hands its workspace back to the runner's user at the end, or the next checkout could not clean it.
+2. **E2E (`e2e.yml`).** It runs on the runner's Docker, beside the server's services and the test environment.
+   - **The stack.** It is the compose project `ac-e2e` (`IMAGE_TAG=e2e`), built one image at a time. Its apps listen on `127.0.0.1:3300–3303`. Its stores and brokers are not published (`deploy/test/compose.test.yaml`). Keycloak 8081 and Mailpit 8025 keep their ports, because the specs open them.
+   - **The realm.** `deploy/test/realm.py` writes the realm with these URLs and random client secrets.
+   - **Playwright.** It runs in `mcr.microsoft.com/playwright:v1.64.1-noble` as the runner's user, on the host network, with its npm cache kept in `~/.cache/ac-e2e-npm`.
+   - **Teardown.** The stack is removed at the end. One run at a time.
+   - **When.** It takes 20 to 25 minutes on the only runner, so it runs every night on `main` at 02:00 in the lab (WIB, 19:00 UTC) and by hand on any branch, no longer on each push and pull request. The user asked whether to drop E2E, and chose this, the recommendation, over running it by hand only or deleting it. GitHub mails a failed night, and the specs still run locally (`npm run e2e`).
+3. **The deployment no longer waits for CI on the runner.** A deployment job that waited for CI would hold the only runner that CI needs. `ci_gate.py` with 0 minutes reads once, and exits 3 while CI still runs.
+   - When the tag is pushed, it deploys at once if CI passed on the commit already; otherwise the run ends with a notice.
+   - When CI completes on a push to main, `deploy-test.yml` also runs (`workflow_run`). It deploys the newest test tag on that commit unless that tag is deployed already.
+4. **Checked.**
+   - The four workflows parse, and their shell steps parse.
+   - The container images exist: `golang:1.26-bookworm`, `node:26-bookworm`, `python:3.12-bookworm`, `postgres:18` and `mcr.microsoft.com/playwright:v1.64.1-noble`.
+   - The CI gate's read-once mode answered 0, 3, 3 and 1 for a passed, a running, a not-started and a failed CI.
+
+   The workflows themselves first run once the runner is registered.
+5. **Fixed after the merge.** GitHub refused `e2e.yml` on every push ("context runner is not allowed here"), because the job's `env` named `${{ runner.temp }}`, and only steps see the runner context. The first step now hands the settings path to the later steps through `GITHUB_ENV`. `.github/actionlint.yaml` names the runner label, so `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint` checks the four workflows with no finding. On the server the runner took its first CI jobs in their containers: Vitest and ESLint passed.
+6. **Go jobs on Debian 13.** Go lint failed on the server at "generated files are current". `make swagger` runs `scripts/swag_annotate.py`, which uses an f-string that Python 3.12 accepts and 3.11 refuses (line 379). `golang:1.26-bookworm` has Python 3.11. The Go jobs now run in `golang:1.26-trixie` (Python 3.13, psql 17, socat). The step passed there on main's commit.
+7. **Three runners.** One runner took the seven CI jobs one after another, 12 to 15 minutes a push. GitHub's runners would take about 7, but CI there costs about 24 of the free plan's 2,000 minutes a month a run (its $12 a month at $0.006 a Linux minute); self-hosted runners cost nothing. The user chose two more runners on the server.
+   - `deploy/test/add-runners.sh` installs them as `~/actions-runner-2` and `-3`, each with the label `ac-test` and a service of its own, from one registration token.
+   - The token is read without echo and reaches `config.sh` through `ACTIONS_RUNNER_INPUT_TOKEN`, which the runner reads and clears, never on a command line.
+   - Each runner takes one job at a time in its own work directory. The cache volumes are shared, and Go's and npm's caches are safe to use concurrently.
+8. **bash in the job containers.** The two Go suites failed at `go test` with "set: Illegal option -o pipefail": a job container's steps run in `sh` by default. `ci.yml` sets `defaults.run.shell: bash`. On the runner, the web jobs and the document validators passed in their containers, as did the suites' set-up (the PostgreSQL service through socat, the test databases).
+9. **git in the job containers.** On main's first run, Go lint failed at the generated-files check. Its `git diff` printed only its usage (exit 129): the runner's user owns the workspace and the container works as root, so git took it for no repository. The job now marks the workspace a `safe.directory` first. This was reproduced in `golang:1.26-trixie` with the workspace owned by uid 1000: exit 129 without the setting, 0 with it. The other six jobs passed on the three runners, in parallel; the Go suites took three minutes.
+
+## IR633 The shared test environment: the accounts and the real devices only (DEC-96) — 2026-11-04
+
+The test environment showed the demo: customer-a's demo data and the mock fleet's units, on the fixture's clock of September 2026, beside the real devices at customer-b. The user asked to leave the mock data out and to connect the real devices to customer-a only, two units. The user chose to remove everything of the demo but the accounts, to run on the real clock, and to keep the local stack and E2E as they are.
+
+1. **The accounts only.** With `SEED_ACCOUNTS_ONLY=1`, migrate loads the fixture's accounts (`seed.ApplyAccounts`): the tenants and organizations, the ten default users with their memberships, permissions, qualifications and organization or tenant scopes, the customers with their user lists, the consents and the default alert policy.
+   - **No end of access.** The fixture's dates are the scenario's: its access ended on 2026-10-01. An external technician's access must end (FR-A03), so it ends on 2099-12-31, and the qualifications hold as long.
+   - **None of the demo.** No places, models, devices, readings, allergen observations, emission factor, baselines, contracts, invoices, restrictions, commands, alerts, notifications, jobs, offers, assignments, rate cards or filter cleanings. The technicians' scopes name the demo's units, and the demo setting switches customer-a's offline rule off, so neither is loaded: the real units get the offline alert.
+2. **The live site at customer-a.** `SEED_LIVE_CLIENT=customer-a` puts the live site, the Daikin air conditioner and node_2's sensor unit, at the customer of that client of the fixture (`seed.LiveSiteAt`). Empty keeps customer-b (DEC-92). The site's own records keep their IDs, so a database has it at one customer. The IoT bridge's log no longer names the customer, which the database decides.
+3. **The real clock.** `DEMO_CLOCK_START=now` (`democlock.RealTime`) starts the shared scenario clock at offset 0.
+   - `compose.yaml` hands the value to every service with the clock and to migrate, which then adds the live site as of now. Its default, empty, keeps fixture.clock.
+   - A zero start now means the real clock, so `Config.DemoShared` tells the shared clock of a stack's services (`ConfigFromEnv`) from one local to the process (tests).
+   - The demo controls stay (`DEMO_OPS=1`): their Advance clock moves the shared clock ahead of the real time for every service.
+4. **The deployment.** `deploy/test/compose.live.yaml` holds the seed settings, and it moves the device simulator and the mock history to the profile `mock-fleet`, which the deployment never starts. `deploy.sh`:
+   - adds the file when the tag has it, and sets `DEMO_CLOCK_START=now`;
+   - removes the containers of the services it leaves out, because compose keeps a container whose service left the active profiles, even with `--remove-orphans`;
+   - no longer loads the mock fleet's history;
+   - builds the data again from the seed when the migrations or `compose.live.yaml` changed (`state/data`, which replaces `state/schema`).
+
+   The first deployment with this change therefore builds the data from the seed. That includes Keycloak's data, so the HQ users set up their one-time codes again.
+5. **Unchanged.** The local stack and E2E keep the demo, because `compose.yaml`'s defaults are unchanged: customer-a's demo data and the mock fleet, customer-b's live site, the fixture clock.
+6. **Checked.**
+   - Go tests: the accounts-only seed with the live site at customer-a, on an empty database with the schema; `LiveSiteAt` for no client, customer-a, a contractor and an unknown name; the real-time start stored at offset 0; `ConfigFromEnv`'s clock outside the demo, by default and with `now`.
+   - migrate on an empty database with the test settings, run twice. The first run logged `seeded the 10 accounts only` and `live sensor site of "Demo Customer A" ready ("Live · Daikin AC, Live · node_2 sensors")`; the names are quoted, because `SEED_LIVE_CLIENT` chose them. The second logged `fixture already loaded` and kept the site. identity-api, started there with `DEMO_CLOCK_START=now`, stored the offset 0. The database had two units, both Demo Customer A's, eight open memberships and two that end in 2099, and no job or contract. An unknown client stops migrate: `live site: "nobody" is not a client of a fixture customer`.
+   - `make test-all` (both suites, 32 packages), golangci-lint with 0 issues, `sh scripts/check.sh` (exit 0) and shellcheck of `deploy.sh` and `setup.sh`.
+   - `docker compose config` with the three files. migrate gets the four settings, and the 15 services with the clock get `now`. The simulator and the mock history are left out, and the IoT bridge runs. Without `compose.live.yaml`, as for a tag before it, the demo settings stay.
+
+## IR634 CI in three runner lanes, with the slow suites in parallel — 2026-11-04
+
+The user found the CI before a deployment slow, asked to order the jobs for the three runners so that a run is as short as it can be, and then to run in parallel whatever CI and E2E can.
+
+1. **A test that met the integration suite.** On main after PR #51, `TestApplyFixture` failed while the same commit had passed on its PR. It counted every row of `ac_test` not created at the seed time, and `go test ./...` runs the integration suite at the same time, which commits users, memberships, units and modules to `ac_test` at the current time. The test now seeds an empty database of its own, `ac_seed_fixture_test`, as `TestApplyAccounts` does (PR #52).
+2. **Three lanes.** The runners took the seven jobs in no fixed order: when the document validators, the longest job, started last, a run took up to 11 minutes. The jobs now run in three lanes, longest first. A job waits for the one before it in its lane with `needs`, and still runs when that one failed (`!cancelled()`), so every check reports. The job names are unchanged, so the deployment's `workflow_run` and the required checks keep working (PR #53).
+3. **The document regressions in parallel.** `check_review_regressions.py` ran its 102 mutation cases one after the other, each a full validator run: 346 s on the runner. The cases now run on `AC_DOC_WORKERS` workers, one per CPU up to 8, each on a copy of its own; a case changes files of its copy and restores them. The results keep the order of the cases. Locally: 3 min 2 s before, 29 s after, with the same output byte for byte.
+4. **The integration suite in shards.** Every integration test builds its own server on `AC_TEST_DB`, so tests on different databases never meet. `service/api/scripts/test-shards.sh` compiles the suite once and runs it in `SHARDS` processes (3 by default), the tests dealt to them in turn, each on a fresh database of its own (`ac_test_s1`…, or `ac_test_cluster_s1`… for the split services). `RESET=only` builds the databases one after the other and stops, because their migrations update the cluster-wide login roles; `RESET=0` keeps them. `make test-run`, `make test-cluster-run` and `make test-all` use it, and so do both Go jobs of CI; the Go tests job runs the packages beside the shards.
+   - One test depended on the order: `TestSearchIsLiteral` took its search term from the first row of each list, and in a shard that row was a contractor named "B" left by another test. It now takes the first row with a value of at least three characters.
+   - Locally the suite took 2 min 25 s in one process and about 1 min in three shards (1 min 15 s for the split services); `make test-all` 3 min 15 s before, 1 min 40 s after. Two more sharded runs passed.
+5. **The lanes after the change.** go-test-cluster → web-test → go-lint | docs → web-lint | go-test → web-typecheck: each about three minutes.
+6. **The E2E's images.** E2E built its 12 images one at a time, 207 s: the four Next.js apps about 160 s, the eight Go images about 50 s. The Go images now build together in one call; the Next.js apps stay one at a time, because four of those builds at once need several GB beside the server's other projects.
+7. **Left as they are.** The cost does not change: the runners are self-hosted, and GitHub does not bill their minutes; the lab server does the same work in less time. The E2E's Playwright specs keep one worker: they share the demo users and restore what they change, so two at once would see each other's changes. The deployment keeps building its images one at a time, for the same reason and because it serves the shared environment.
+
+## IR635 Devices are registered with their MQTT node ID; the IoT bridge reads them from the database (DEC-97) — 2026-11-07
+
+The user registered a new device in Admin with the serial set to the MQTT ID and found that nothing came in: the bridge's table of nodes was in the code (`iotbridge.LiveNodes`, the seed's live site), so a node needed a code change. The user asked to keep it in the database and register it from Admin. They answered two questions: one device per AC (one node per device), and the commands' node is set per device too.
+
+1. **The node ID is a field of the device.** `devices.devices.mqtt_node` (null, 1–64 of `A-Z a-z 0-9 _ -`, unique per tenant where set). It is not the serial: the serial is upper-cased and has no underscore (DD-T11), while the topic is matched exactly.
+2. **Operations (212 → 213 operations, 233 → 234 routes).** `devices.register` takes an optional `mqttNode` (trimmed, empty is none); the new `devices.setMqttNode` (admin:device.write, version required) sets, changes or clears it, with an audit row and a `DeviceMqttNodeChanged` event. The malformed value is a VALIDATION on `mqttNode` (`error.mqttNodeFormat`), a taken one a CONFLICT (`error.duplicateMqttNode`). `Device` has `mqttNode`.
+3. **The internal query `devices.mqttNodes`** (equipment domain, internal token and tenant, like `devices.connectionFault`) answers the bound devices that have a node ID: node, device, unit, whether the unit's model takes commands, and the device's sensors.
+4. **The bridge (`cmd/iotbridge`, `internal/iotbridge`).** It reads that query at start and every 30 seconds (`NodeRegistry`; a failed read keeps the last one). A message of a registered node becomes readings on that device's sensors: the field for each sensor's metric is a fixed table (`temp`, `humidity`, `power` with the voltage gate, as in device-firmware.md §5.2), so a device records what its model lists. A node nobody registered is heard but not recorded, and the log says so once. The gap, the connection and the heartbeat follow each device's own node. A command goes to the node of its unit's device when the model takes commands, and only with `REAL_MQTT_COMMANDS=1`; `REAL_MQTT_COMMAND_NODE` is gone.
+5. **Admin.** Register device has an optional MQTT node ID; the device detail shows it with Edit… (set, change, clear). The technician app registers without one.
+6. **The development seed (`seed.LiveSite`)** follows one device per node: "Live · Daikin AC" is device LIVE-AC-NODE-1 on node_1 (temperature, humidity, the power command), and node_2's device LIVE-NODE-2 on "Live · node_2 sensors" now also has the supply power (the energy boundary `ac_input_electricity`). The AC's own page no longer shows the power. An installation seeded before needs a reset; the test environment is rebuilt from the seed with the migration.
+
+## IR636 The contractor settles the visit time when it assigns a technician (DEC-98) — 2026-11-07
+
+User request 2026-11-07: a maintenance job goes customer → HQ → contractor, and HQ narrowed the client's preferred times to one at `jobs.offer`. It should not: the contractor is the one who knows whether it can send someone, so the time is narrowed when the technician is assigned. HQ's own technicians are unchanged: HQ settles the time with `jobs.assign`.
+
+1. **An Offer holds the agreed times.** `Offer.visitSlot` and `JobOfferSummary.visitSlot` become `candidateSlots: Slot[]` (1 or more). `jobs.offer` no longer takes `visitSlot`: the server stores the job's agreed times that have not ended — the current `preferredSlots` in the order the client ranked them, then the slots of accepted SlotProposals, or, when there are none, the plan occurrence (IR113 item 3). If none is left the call is VALIDATION `candidateSlots=error.past`; HQ proposes another time (IR113 item 4).
+2. **Offer rules.** `offerExpiresAt ≤ accessValidUntil` (`error.afterAccess`, clock-free) and not after the last candidate starts (`error.afterVisit`, IR457); the access window covers every candidate (`accessValidFrom ≤` the earliest start and the latest end `≤ accessValidUntil`, `error.accessMustCoverVisit`). The rules that need the candidates are checked after the job is read, so they are VALIDATION like the others.
+3. **The contractor's assignment.** From `accepted`, `jobs.assign` by the contractor takes a slot equal to one of the offer's `candidateSlots` that has not ended (otherwise VALIDATION `errors.slot_not_agreed`; an ended one `endAt=error.past`, IR456). From `assigned` the contractor keeps the booked time while it has not ended (IR642) or moves to another candidate that has not ended — for example when the technician cannot make it (IR113 item 8) — and the new Assignment is `acknowledgement=pending` with `scheduledSlot` following it. HQ's assignments (from `requested`, a reassignment at the same slot) and the extension rules of IR49 are unchanged.
+4. **One candidate left.** When the client accepts a proposal that creates an Offer (IR113 item 5) or moves one (a contractor's time change, IR113 item 7), the Offer's candidates become that one time, and the access window follows as in IR454.
+5. **Reschedule.** For `jobs.requestReschedule` (IR113 item 6), until a technician is assigned the 48 hours count from the offer's earliest candidate.
+6. **Time change.** `jobs.proposePartnerSlot` with a time that is one of the offer's candidates is VALIDATION `slot=errors.slot_is_preferred`: the contractor assigns for it directly.
+7. **Notifications (IR95).** `jobs.assign` still sends `schedule_change` to the client, the technician and HQ, including a reassignment to another candidate; `jobs.offer` sends `job_update` ("HQ booked a service partner") and the time is not confirmed until a technician is assigned.
+8. **Screens.** Admin: the booking modal's "Offer to contractor" lists the times (read-only) with the default windows from the last of them (`offerDefaults`); "Assign internally" keeps one time. The Offer card reads "Times offered". Contractor: the offer shows "Times offered" (the list line is "{earliest} · +N more to choose from"); the schedule form lists the open times as a radio group (URL `slot`, the index among the open times) with the technicians for the chosen time, and a job whose booked time passed can be reassigned to an open candidate. Client: while a partner is booked and no technician assigned, the time reads "being arranged — one of your preferred times"; it is confirmed when the contractor assigns. Figma Admin 06-11, Contractor 02-22–02-24 and the cross-role flow board still show the fixed visit time and follow this item.
+9. **Data.** `maintenance.offers.visit_slot tstzrange` is replaced by `candidate_slots jsonb NOT NULL` (an array of Slot, at least 1) in schema.sql and migration 000001; demoSeed offers carry `candidateSlots`. A running database is patched by hand (`ALTER TABLE maintenance.offers ADD COLUMN candidate_slots …`, backfilled from `visit_slot`, then `DROP COLUMN visit_slot`).
+
+## IR638 Times are chosen, not typed — 2026-11-08
+
+The user found it a chore to type a time as digits, a colon and digits, and asked for a choice instead. They then chose to change every time field, the date-and-time ones too, to an hour select and a minute select, the minutes a quarter of an hour apart.
+
+1. **What was typed.** Three fields of the customer automations form (Start, End and Your usual time) were text boxes that took `HH:mm`; 13 fields were native `time` inputs and 36 native `datetime-local` inputs, which show a 12-hour clock in some browsers and can only be typed in on a desktop.
+2. **The pickers.** `TimeSelect` takes and gives the `HH:mm` string, `DateTimeSelect` the `YYYY-MM-DDTHH:mm` string of the native inputs, so the forms' state, their validators, the time-zone conversions (`zonedInput`, `fromZonedInput`, `zonedInstant`) and the Server Actions are unchanged. The hour list is 00 to 23, the minute list 00, 15, 30 and 45. They are native selects, so a phone shows its own picker.
+3. **Values off the quarter hours.** A stored or default value such as 07:10 is shown as it is, as one more minute in the list; the picker never rounds a value. An optional time starts its hour list with an empty choice, and the minute is chosen once there is an hour. In `DateTimeSelect` the time is chosen once there is a date, and a chosen date starts at 00:00 unless the form names another time. The `min` of a date-and-time field limits the day only; the form's validator still checks the time of day.
+4. **Forms and focus.** `Field` treats a picker as a labelled group, and an error marks each of its controls invalid, as for a single control (IR573). The first control takes the field's id, so a failed save still takes focus to it. The error of an empty automation time reads "Choose a time" instead of the format "HH:mm".
+5. **The HQ dashboard's custom period.** It wrote the URL when a native field lost focus. The two pickers write it at each choice, as the dashboard's other selects do; the page shows the choice at once and reads the dashboard when the URL changes.
+6. **Not changed.** Date-only fields stay native date inputs, with the browser's calendar. The contact-window text of a maintenance request is free text and keeps its `HH:mm` hint.
+7. **Tests.** Vitest covers the string handling (`timeParts`) and the pickers in a `Field`; the Playwright specs that filled a date-and-time field use `pickDateTime` (the date typed, the hour and minute chosen).
+
+## IR639 Japanese is a third display language (DEC-99) — 2026-11-08
+
+The user asked for Japanese to be selectable beside English and Malay, with every text translated and the voice assistant understanding Japanese.
+
+1. **The language.** `Locale` is `en|ms|ja` in `service-contracts.ts`, in the Go validators of `preferences.update` and `voice.resolveIntent`, and in the `CHECK`s of `identity.preferences.locale` and `notify.templates.locale`. Preferences, the Assistant's language select and the browser demo offer "日本語" under its own name. Anything else is still VALIDATION.
+2. **The texts.** `shared/lib/i18n-ja.ts` holds a Japanese text for each of the 5,754 English keys of `i18n-ms.ts`, in the same order, with the same `{placeholders}`. The key check of IR44 now runs on both dictionaries: every literal the code translates has a text in each, no entry is unused, no key repeats, every placeholder is kept, and no Japanese text stays English except names and formats that read the same (CO2, WhatsApp, MRV, RTO, templates of placeholders). The text is a draft until Business / UI / UX review it, like the Malay one.
+3. **Dates and times.** Japanese uses `ja-JP` formats ("2026/09/14 9:00 MYT"). Japanese takes the zone abbreviation from the English data, because `ja-JP` names Kuala Lumpur and Singapore "GMT+8"; English and Malay keep the abbreviations of their own data (the Malay one says SGT for Singapore, as before). One helper (`zoneName`) serves the times and the automation run times. Ordinals read "第1" (`partnerJobDetail.ordinal`).
+4. **Voice.** `voice.resolveIntent` accepts `温度 <room>`, `<room>を<integer>度に設定` and `ヘルプ` for `ja`, matched like the other grammars (the room by its exact Space name). An English phrase in Japanese, or the reverse, is unsupported.
+5. **A fixed bug.** The customer's report export saved the language as `en` or `ms` only, so a Japanese user who turned the monthly e-mail on would have been put back to English; it now keeps any language.
+6. **The payout PDF.** The statement PDF has a Courier font and ASCII only (everything else printed as "-"), so a Japanese user's PDF is written in English; the screen is Japanese.
+7. **Tests.** Vitest runs the dictionary checks per language and covers the Japanese date, the ordinal, the assistant's examples against the grammar, the PDF and the locale list; the Go integration tests save `ja` and resolve the three phrases; Playwright saves Japanese in Preferences, reads the shell back in Japanese and puts English back.
+
+## IR640 The contact window refuses full-width phone numbers and addresses — 2026-11-08
+
+Review round 3 of the maintenance module. `ContactWindowOK` (IR64) counted ASCII digits and looked for the ASCII `@` only, so a Japanese input method's `０９０１２３４５６７８`, `０９０－１２３４－５６７８`, `（０３）１２３４　５６７８`, `＋６０…` or `me＠example.com` was accepted, and so were Arabic-Indic digits; the request form's check (`contactError`) had the same gap. Both now read digits of any script (`unicode.IsDigit`, `\p{Nd}`) and the full-width separators (`－`, `（`, `）`, `＋`, the ideographic space) and `＠`; the Go test and the Vitest case use the same samples, plus times such as `平日 9:00〜18:00` that stay accepted.
+
+## IR641 The Demo clock moves by 1, 2, 4, 8, 12 and 24 hours as well — 2026-11-08
+
+The user asked for more jumps than a minute and an hour, to reach a deadline (an offer's expiry, an invoice's due date, a day's schedule) without pressing +1 hour many times.
+
+1. **The buttons.** Demo controls (FR-X05, DDC-07) show `+1 min`, `+1 hour`, `+2 hours`, `+4 hours`, `+8 hours`, `+12 hours` and `+24 hours`, in the Core API mode and in the browser demo; one list (`CLOCK_JUMPS`) drives the buttons, the target (`advanceTarget`) and the toasts.
+2. **The API is unchanged.** `demo.advanceClock` takes the target time and refuses only a time in the past (`errors.clock_backwards`, IR36); a jump of a day runs the deadlines once at the target time, like a jump of an hour.
+3. **A caution.** The clock never goes back and the running API cannot be reset (`make resetdb` rebuilds it offline), so a few presses of +24 hours move the dev stack past its seed's dates (bookings, qualifications).
+4. **Tests.** Vitest covers the jump list, the target of a day and the texts in English, Malay and Japanese; a component test presses the buttons; Playwright checks that the seven buttons are there (it does not press them, as the dev clock cannot be put back).
+5. **Not done here.** Figma Client 10e still shows two buttons.
+
+## IR642 A job whose booked time passed unworked is rescheduled by HQ's proposal — 2026-11-08
+
+Found in the review (B-1) and in the user's report: a job still `assigned` after its booked time had no way back. `jobs.assign` accepted a reassignment at the same, already ended time (IR456 refused only a first assignment), so the new technician could never open it; `jobs.proposeSlot` allowed an assigned job only after "can't make it", so an accepted assignment nobody started, and an accepted job whose offered times had all passed with nobody assigned, could not be rescheduled; the screens showed no way either.
+
+1. **Reassignment.** From `assigned`, `jobs.assign` keeps the booked time only while its end is after now; otherwise VALIDATION `endAt=error.past`, as for a first assignment. Moving to another candidate that has not ended (IR636) and the extension of a started job (D06) are unchanged.
+2. **HQ proposes another time.** `jobs.proposeSlot` is allowed for an `assigned` job when the technician cannot make it **or** the booked time has ended, and for an `accepted` job when the contractor's time change is pending **or** every candidate time of the accepted offer has ended (`INVALID_STATE` otherwise). The client's acceptance works as before: the assignment is revoked and the contractor's job returns to `accepted` with the proposed time as the offer's only candidate and its access window extended (IR454, IR636 item 4); an internal job gets the new assignment.
+3. **HQ's screen.** The delivery card of such a job shows why (the booked time passed and nobody started, or every time offered has passed) and **Propose another time…** (also on the "can't make it" banner); the jobs list keeps its `window ended` text and overdue filter.
+4. **The contractor's list** says "Ask HQ for a new time" for an unstarted job whose time ended, and keeps "Extend or reassign" for a started one.
+5. **The technician** keeps the viewing window of IR49 and IR124 (the unit and job detail close with it). The overview lists the job as "Work window ended — ask your contractor or HQ to extend or reassign" from its history snapshot, when the snapshot still reads assigned or in progress and the job was not completed.
+6. **Not done here.** A notification to HQ and the contractor when a booked time ends unworked (a scheduler job, notification type and templates) is a separate change; Figma is not updated.
+7. **Tests.** `TestOverdueAssignedJobIsRescheduled` (the past time is refused, HQ proposes, the client accepts, the contractor assigns the new time), `TestAcceptedJobWithNoTimeLeftIsRescheduled`; Vitest for HQ's `proposable`, the technician's ended row and the contractor's hint.
+
+## IR643 A second rate card for the same start time is refused on the field — 2026-11-08
+
+Review round 6 of the maintenance module. A contractor has one rate card per start time (`UNIQUE (contractor_org_id, effective_from)`), but `rateCards.save` did not check it: a second card for the same `effectiveFrom` hit the constraint and came back as an empty `409 CONFLICT`, which HQ's screen could only show as an unexplained conflict.
+
+1. `rateCards.save` is VALIDATION `effectiveFrom=error.duplicate` when the company already has a card starting at that time; HQ's screen reads "a rate card already starts then".
+2. The company's row in `maintenance.contractors` is locked for the save (`FOR UPDATE`), so two saves for it run one after the other: the next version number (`max(version) + 1`) and the check above see the first, instead of two concurrent saves taking the same version.
+3. Test: `TestContractorRegister` (a second card at the start time of version 2); Vitest for the refusal text in the three languages' dictionaries.
+
+
+## IR644 A report's work text and follow-up note are counted after trimming (review round 9) — 2026-11-08
+
+Submitting a report counted the work text and the follow-up note as typed, so a work text of ten spaces, or a follow-up note of spaces, passed the API although the technician's form refuses both (it counts the trimmed text). A report could therefore be submitted with nothing written.
+
+1. **The rule.** On submit, `workText` is 10–4000 Unicode code points after trimming, and a follow-up's `note` must have at least one character after trimming. This is the same trimming D12 applies to the reason fields; the stored text is not changed.
+2. **Not changed.** Saving a draft still accepts an unfinished text (the draft only caps the length); the technician's form already trims, so no web change.
+3. **Tests.** `TestSubmitErrors` covers a blank work text, a padded short one and a blank follow-up note.
+
+
+## IR645 A refrigerant record's cylinder ID is trimmed (review round 10) — 2026-11-08
+
+A report draft accepted a refrigerant record whose cylinder ID was only spaces (it counted the ID as typed), although the technician's form refuses it. The cylinder ID is what traces the refrigerant, so a record without one is worthless to the inspector.
+
+1. **The rule.** The cylinder ID is trimmed when a draft is saved, and it must have 1–`maxCodeLength` code points after trimming (`refrigerant=error.invalid` otherwise), as the part name already is.
+2. **Tests.** `TestDraftRefrigerantCylinder` covers a named, a padded, a blank, an empty and a tab-and-newline cylinder.
+
+
+## IR646 The sign-in pages are product pages (DEC-100) — 2026-11-08
+
+Every app's sign-in page was built for the demo: a fixed account, a “Continue as customer-a” button, “not real authentication” notices and English only; the password was typed on Keycloak's plain pages; and the reset page sent nothing. The user asked for a product sign-in for each service. They chose to brand the identity provider's pages (the password never passes through the apps), to remove the demo button, one theme for Client, Partner and Technician plus one for HQ Admin, and a language choice with a real reset.
+
+1. **The app's page.** Server-rendered (IR251). It shows the service name (`loginTitle`: Client, Partner, Technician, Admin) and its line, an `Email address` field and Continue. Continue is a plain GET form to `/bff/auth/login` with `login_hint` (the address), `returnTo` (kept inside the app's area, IR251) and `ui_locales`; it works without JavaScript. Other services are listed as links, and `?error=` still says why a sign-in came back. `nav.ts` no longer has a demo user or description per role.
+2. **The BFF.** `login_hint` is passed on only when it is an address of at most 320 characters (`loginHint`), and `ui_locales` only when it is `en`, `ms` or `ja` (`uiLocale`); anything else is left out, so neither can carry another value to the identity provider. State, PKCE and `reauth=1` (IR385) are unchanged.
+3. **The language before sign-in.** The language buttons post to a Server Action that keeps one of the three languages in the `ac_sign_in_locale` cookie (checked with `isLocale`; httpOnly, `SameSite=Lax`, a year). `coreDisplay()` reads it when there is no session, so `<html lang>` and the page speak it (IR489); with a session the saved preference still wins. English when none is kept.
+4. **The identity provider's pages.** Keycloak themes in `docker/keycloak/themes`: `ac` (parent `keycloak.v2`, so the element ids the E2E suite uses stay) with the AC Project logo, colour and texts in English, Bahasa Melayu and 日本語, and `ac-hq` (HQ Admin's title and accent), used by the `ac-admin-web` client. Keycloak ships no Malay, so `messages_ms` covers the sign-in path (sign-in, one-time code, reset, new password, two-step set-up, errors) and the reset and invitation e-mails (`ac` email theme); any other text falls back to English. The realm turns on the three languages, `resetPasswordAllowed` and the themes; the e-mail sender name is “AC Project”.
+5. **A password reset.** There is no reset page in the apps: the identity provider's sign-in page has Forgot password?, which sends the e-mail (to Mailpit in development) and sets the new password. `/forgot-password` leads to `/login` when an identity service is connected; the browser demo keeps its preview.
+6. **Existing realms.** Keycloak imports the realm file only when the realm does not exist, so `docker/keycloak/configure.sh` (the one-shot `keycloak-config` service of the compose stack, safe to run again) brings a realm that exists — the development stack, the shared test environment — to the same settings with `kcadm.sh`. In production Cognito's managed login takes the same branding, languages and recovery by e-mail.
+7. **The browser demo build** (no identity service, `DATA_SOURCE=mock`) keeps a Continue to the role home with a line saying so; it is the only place a demo account remains.
+8. **Not done.** The Figma Login frames of the four roles (the Figma tool was not available), and a Malay and Japanese review by Business / UI / UX (DEC-99's rule).
+9. **Tests.** Vitest: `login.ts` (`loginHint`, `uiLocale`), the BFF route (hint, language, PKCE, `reauth`), the language action, `coreDisplay` before sign-in, the dictionaries (both languages), the controls baseline. E2E: every spec signs in through the e-mail step; `sign-in.e2e.ts` chooses 日本語 and finds the identity provider's page in it with the address filled in, and sends a reset e-mail to Mailpit.
+
+
+## IR647 An amount in minor units stays within the safe-integer range (review round 13) — 2026-11-08
+
+The contract for money (implementation-contracts.md, Money) says an `amountMinor` is a nonnegative integer within JavaScript's safe-integer range. The API checked only the lower end, so HQ or a contractor could store 9,000,000,000,000,000,000 sen: the web shows such an amount rounded, and a sum of a few of them (an invoice total, a payout) wraps around in 64 bits.
+
+1. **The rule.** `money.InRange` (`platform/money`): 0 ≤ amount ≤ 2^53 − 1 (9,007,199,254,740,991). The refusal is the field's existing one: `amountMinor` / `priceMinor` / `costLines` / `lines` with `error.range` or `error.invalid`.
+2. **Where.** The inputs a person types an amount into: `contracts.save` (`priceMinor`), `invoices.create` (`amountMinor`), `jobs.saveCost` (cost lines), `jobs.recordWarrantyClaim` and the rate card's lines. Payment amounts are compared with the invoice's, and payout lines are computed by the server, so they need no input check.
+3. **Tests.** `TestAmountsStayInSafeRange` in `billing` and `maintenance` (over the range refused, the last valid amount accepted) and `money.TestInRange`.
+
+
+## IR648 The AI assistant is removed (DEC-101) — 2026-11-08
+
+The user no longer wants the AI assistant of the Client app (FR-X02: voice and text status checks, a confirmed temperature change and help, Figma Client 09a–09g). It is taken out of the code, the API, the database, the specification and Figma. The user decided two things: past data is deleted (a command with the source `voice` becomes `ui`, and the history label “· by voice” goes), and FR-X02 stays as a number recorded as withdrawn, with BIZ-03 out of scope. The older sections about it (IR09, IR44, IR65, IR115, IR153, IR258, IR306, IR537 and the review records) describe what was built then and stay as written.
+
+1. **Operations (213 → 212, 234 → 233 routes).** `voice.resolveIntent` and the `voice` module are gone, with the catalogs' rows, `ResolvedIntent` and its tests (`voice_test.go`, the IDOR and contract-result lines). The count checks (`validate_documents.py`, the Go tests of the generator, the registry, the gateway and the REST routes, `rest.test.ts`) say 212 and 233. The generated files (`catalog_gen.go`, `routes.gen.ts`, `contracts.gen.ts`, `contractInputs.gen.json`, `contractResults.gen.json`, swagger) are produced again.
+2. **`commands.create` has no `source` input.** A command a person asks for is always `ui` (`AuditResult` records only those, as before). The `source` of a stored command is `ui | automation | restriction | diagnostic | group`: the CHECK of `control.commands.source` (`schema.sql`, migration 000001) no longer has `'voice'`. A request that still sends `source` is a malformed input.
+3. **Existing databases.** A running database is brought to the same schema by hand (the project's rule for schema.sql edits): `UPDATE control.commands SET source = 'ui' WHERE source = 'voice'`, then the CHECK constraint is replaced without `'voice'`. The development database and `ac-test` are shared and are changed only after the user says so.
+4. **Web.** The header button and `AssistantPanel`, `lib/assistant.ts`, its Server Action, the microphone switch of Preferences (both the API and the browser demo views), the `assistant` and `mic` icons and the history label “· by voice” are gone; the Malay texts that nothing shows any more (71) are removed. Preferences keeps the location consent, now worded “Location, for location automations” / “withdrawal turns off location automations”. `Permissions-Policy` still denies the microphone, which nothing uses.
+5. **Specification.** FR-X02 is recorded as withdrawn (requirements, origins, traceability, company map, DEC-08); AT-X02-N/E/B, UC-C08/C09, `VoicePanel` / `VoiceContainer`, the D09 voice grammar, the Speech service rows, the persistence map row and the `FR-X02` ids of the screens are removed. The validators no longer expect them (`WITHDRAWN_CASES` for the acceptance patch AT-X02-B, the VoiceContainer checks, the `voice_panel_fetches` regression case).
+6. **Not done.** Figma: Client 09a–09g and their flow arrows, the header's Assistant button in the shell components, UC-C08/C09 on the Use Cases page, the User Flows page, the op and route counts of the System Architecture board (212 / 233) and the Preferences rows 10d/10g — the Figma tool was not available.
+7. **Tests.** `TestCommands` (a `source` input is malformed; the command is stored as `ui`), `units.test.ts` (no “by voice” label), `rest.test.ts` (212 / 233), the dictionary test (no entry that nothing shows), `icons.test.ts` (no unused icon), and the document validators.
+
+## IR649 The file of a replaced or cleared sign-off leaves the report (review round 15) — 2026-11-08
+
+A sign-off binds one signature (or an absence reason with a site photo) to the draft; its file is stored as an attachment of the report. Signing again, adding a photo (`attachments.add`) or saving the draft (`jobs.saveDraft`) replaces or clears the sign-off, but the earlier file stayed among the report's attachments. The technician's app shows every attachment but the current sign-off's as a photo, so an old signature appeared as a photo; and every one of them counted toward the 10 attachments of `attachments.add` (DD-T09), so after a few signatures a 10th photo, or any photo, was refused with `errors.too_many_attachments`. Signing again with nothing else changed stored one more file each time.
+
+1. **The rule.** The files of a draft's sign-off are deleted (rows of `maintenance.attachments`; the objects in the store stay, as for every upload that is not used) when the sign-off is replaced (`reports.signOff`) or cleared (`attachments.add`, `jobs.saveDraft`). In `attachments.add` this happens before the count, so the limit counts photos and the sign-off still to come.
+2. **Not changed.** A frozen version keeps its sign-off and its file (a returned or accepted report is read as it was signed); only the draft's are deleted. The limit stays 10 attachments of a report, and the current sign-off's file counts toward it.
+3. **Test.** `TestSignOffFilesFollowTheSignOff`: a second sign-off leaves one file, a photo added leaves the photo only, and saving the draft leaves the photo only (the second and the last two checks failed before the change).
+
+## IR650 `commands.get` withholds another actor's reason from a client, as `commands.list` does (review round 19) — 2026-11-08
+
+IR216 says that a client sees the commands of its organization's unit with the reason of a command someone else sent (a technician or HQ) withheld, and `commands.list` did so. `commands.get` did not: a client that knew a command's ID (the list shows every ID) read the internal reason a technician or HQ had written, for example “airflow check”.
+
+1. **The rule.** `commands.get` and `commands.list` apply the same function (`hideForeignReason`): for a client, the `reason` is null unless the client itself sent the command. HQ and a technician see the reason as before.
+2. **Test.** `TestCommandHistory`: a client's `commands.get` of a technician's command has no reason (it showed it before), and the technician's own `commands.get` still does.
+3. **Noted, not changed.** The documented authorization of `commands.get` for a technician is "assigned", while the code lets a technician with the unit in scope read any command of that unit; `commands.list` requires a held job. Proposal B-4 in the review proposals asks whether to apply the job rule to `get` too.
+
+## IR651 The shared test environment answers on several addresses (DEC-102) — 2026-11-08
+
+The test environment's apps and Keycloak had one fixed address (`CUSTOMER_WEB_URL`, `KEYCLOAK_URL` in the server's environment file): the lab network's. From the Tailnet the Sign in button led to that address, which a Tailnet device cannot reach. The user wanted both addresses to work. A Tailscale subnet route (the lab address reachable from the Tailnet) needs the Tailnet's administrator, who was not at hand, so the code takes both.
+
+1. **The setting.** `PUBLIC_HOSTS` in the environment file lists every host name or IP the stack answers on, the canonical one first (for example `192.0.2.10,100.64.0.10`). Empty or missing: nothing changes. The deployment adds `deploy/test/compose.multihost.yaml` when it is set.
+2. **The apps (BFF).** A request that came by a listed host gets that host in the sign-in redirect to Keycloak, in the callback address, in the sign-out redirect, in the Content-Security-Policy's `form-action` and in the links to the other apps (`oidcConfigFor`, `addressFor`, `shared/lib/publicOrigin.ts`). Any other Host header, which anyone can send, gets the canonical address, so no link, redirect or policy carries a host the deployment did not name. Cookies belong to the host, so a sign-in that starts on one address must end on it; it does.
+3. **Keycloak.** It builds its issuer, its pages and its links from the host of the request (`KC_HOSTNAME` unset, `KC_HOSTNAME_STRICT=false`, `KC_PROXY_HEADERS=xforwarded`). A header anyone can send must not choose that host (a password-reset e-mail would link to whatever the sender said), so Keycloak's own port is no longer published: nginx (`keycloak-edge`) is, answers 421 for a host that is not listed, replaces the forwarded headers with the host it checked, and passes the request on. The services reach Keycloak by `keycloak:8080` as before.
+4. **The tokens.** The tokens of a sign-in name the address it started on (their `iss`), so the APIs accept the issuer of each listed address: `OIDC_ISSUER` takes a comma-separated list (`OIDCVerifier.Issuers`; `deploy.sh` builds it from `KEYCLOAK_URL` and `PUBLIC_HOSTS`). A refresh or a logout by the apps calls Keycloak by its internal address and names the token's own address in `X-Forwarded-Host` (`issuerHeaders`), because Keycloak refuses a refresh token whose issuer is not the realm address the request names; without this a sign-out left the single sign-on running.
+5. **E-mails.** `identity-api` (set-up and invitation e-mails) names `IDP_PUBLIC_URL` (the canonical `KEYCLOAK_URL`) on its calls, so the link points at an address people can open and not at `keycloak:8080`. A password-reset e-mail asked for on the Keycloak page links to the address the person was on. The links the workers write (`APP_URL_*`) are the canonical address.
+6. **The realm.** `deploy/test/realm.py` writes the redirect URIs and web origins of each listed address for a new realm, and `docker/keycloak/configure.sh` (the `keycloak-config` service) sets them in a realm that exists.
+7. **Setting it up.** On the server, add the line `PUBLIC_HOSTS=192.0.2.10,100.64.0.10` (the addresses of the server) to `~/ac-test/env` and deploy a tag. The ports 3200–3203, 8281 and 8225 must be reachable on both addresses (they are published on all addresses, `PUBLISH_ADDR=0.0.0.0`). Open the apps by either address; a bookmark of either works.
+8. **Not changed.** The mail of a technician's invitation and the notifications the workers send carry the canonical address. The dev stack, CI and E2E keep one address (`PUBLIC_HOSTS` empty).
+9. **Tests.** Vitest: the host helper, the login route and the callback on a listed and on an unlisted host, `issuerHeaders`. Go: the verifier with several issuers, the Keycloak client's forwarded headers. By hand on the local stack with `localhost` and `127.0.0.1` as the two addresses: both sign in and stay on their address, a refresh after the access token's short life and a sign-out work on the second one, the invitation e-mail's link opens, the edge answers 421 for another host and ignores a forged `X-Forwarded-Host`.
+
+## IR652 HQ deletes devices and models that are in no use (DEC-103, phase 1) — 2026-11-08
+
+The user could not delete what HQ registers (devices first of all) and asked for every create, read, update and delete to work, mainly from the Admin screens. They chose: all master data (not the records that stand for what happened), a thing in use is refused with the reason, and one pull request per area. This is the first area, the devices.
+
+1. **`devices.unbind {deviceId, reason}`** (`admin:device.write`). A bound device leaves its unit; it stays registered. CONFLICT `error.notBound` for a device that is not bound, and a unit with work under way is busy, as for a bind. The binding row keeps its history and the sensors get new IDs, as when a device moves. Answers the `Device`. Event `DeviceUnbound`, audit `devices.unbind`.
+2. **`devices.delete {deviceId, reason}`** (`admin:device.write`). A device that is not bound (`error.deviceBound`), has no queued or running operation (`error.deviceBusy`) and is in no unfinished firmware campaign (scheduled, running or paused, with its row pending or installing: `error.deviceInCampaign`). It is deleted with its own records: sensors, bindings, operations, events and their notes, calibrations and its rows in firmware campaigns (a finished campaign's list loses that row). What other modules keep (commands, readings, alerts) holds the ID only and stays. Answers `DeletedResource`. Event `DeviceDeleted`, audit `devices.delete`.
+3. **`capabilities.delete {id, reason}`** (`admin:device.write`). A model no unit uses (`error.modelInUse`) and no firmware campaign, finished or not, names (`error.modelInCampaign`: the campaign's history names it); every version goes. Deleting finished campaigns comes with phase 1b.
+4. **The expected version** is the device's (`devices.get`) or the model's current version (`capabilities.list`); a stale one is CONFLICT; the reason is 1–1000 characters after trimming.
+5. **The screens.** Admin > Devices & models: the bound device offers Unbind… (beside Rebind…), the device detail has a Delete device row (Delete… is off while the device is bound or busy, with the reason shown), and a model has Delete model…. Each opens a dialog with a required reason; a refusal reads as the toast text of its key (`actionMessage`). English, Malay and Japanese.
+6. **Counts.** 212 → 215 operations, 233 → 236 routes (the generated files, the validators, the Go and web tests).
+7. **Not in this phase.** Firmware campaigns (`firmwareCampaigns.delete`), customers and contractor companies, HQ accounts, maintenance plans and rate cards, MRV baselines and factors; Figma (the tool was not available).
+8. **Tests.** `TestDevicesUnbindAndDelete` and `TestCapabilitiesDelete` (the refusals, the roles, the versions, the records left behind), the E2E of the device row, and the dictionary and contract tests.
+
+## IR653 HQ deletes a firmware campaign that has ended (DEC-103, phase 1b) — 2026-11-08
+
+The second part of the device area: the model delete of IR652 is refused while any firmware campaign names the model, finished or not, so the finished campaigns must be deletable.
+
+1. **`firmwareCampaigns.delete {id, reason}`** (`admin:device.write`, `DELETE /v1/firmware-campaigns/{id}`, DD-A20). Only a campaign whose state is `aborted` or `completed`; a `scheduled`, `running` or `paused` one is CONFLICT `error.campaignActive` (abort it first). The campaign and its device rows (`firmware_campaign_devices`) are deleted. The devices stay registered and the install operations stay in their history. Answers `DeletedResource`. Event `FirmwareCampaignDeleted`, audit `firmwareCampaigns.delete`.
+2. **The expected version** is the campaign's (`firmwareCampaigns.get`); a stale one is CONFLICT; the reason is 1–1000 characters after trimming; an unknown ID is NOT_FOUND.
+3. **The screen.** Admin > Devices & models > Firmware: a campaign that has ended offers Delete campaign… (reason required); after the delete the selection clears. English, Malay and Japanese.
+4. **Counts.** 215 → 216 operations, 236 → 237 routes.
+5. **Tests.** `TestFirmwareCampaignsDelete` (scheduled refused, roles, reason, versions, rows gone, device kept) and the dictionary and contract tests.
+
+## IR654 HQ deletes a customer or a contractor company registered by mistake (DEC-103, phase 2) — 2026-11-08
+
+A customer and a contractor company are made in two steps (the organization, then its profile: IR208, IR465). They are deleted the same way, in the opposite order, and only while nothing refers to them.
+
+1. **`customers.delete {id, reason}`** (`admin:asset.write`, `DELETE /v1/customers/{id}`, DD-A02). The customer is refused with CONFLICT `error.customerHasUnits` while any unit (archived ones too) belongs to it, and `error.customerInUse` while another domain holds a record of it: a job or cleaning reminder (maintenance), a contract, invoice or inquiry (billing), a restriction, an MRV report, offset quote or record (energy), a membership, a contractor-company user or a customer user (identity). Otherwise its properties, spaces and unit imports are deleted with it. The customer's alert policies, default rule switches and filter-care settings in other domains are deleted with it by the domains that hold them, on `CustomerDeleted` (IR739, B-21; until then they kept the customer ID). Event `CustomerDeleted`, audit `customers.delete`.
+2. **`contractors.delete {id, reason}`** (`admin:job.write`, `DELETE /v1/contractors/{id}`, DD-A21). CONFLICT `error.contractorInUse` while any domain holds a record of the company: a job, offer, history snapshot or certificate (maintenance), a payout statement (billing), an account (identity). Otherwise its rate cards and unavailability are deleted with the profile. Event `ContractorDeleted`, audit `contractors.delete`.
+3. **`organizations.delete {id, reason}`** (`admin:asset.write`, `DELETE /v1/organizations/{id}`, DD-A02, DD-A21). The organization of a customer or a contractor company, after its profile is gone: CONFLICT `error.orgHasProfile` while a customer or contractor profile names it, `error.orgHasUsers` while a membership or a company user belongs to it, `error.orgOperator` for the HQ operator organization, which is never deleted. Event `OrganizationDeleted`, audit `organizations.delete`.
+4. **The checks across domains** are internal queries, one per domain, each on the domain's own tables (`maintenance.orgRecords`, `billing.orgRecords`, `restrictions.orgRecords`, `energy.orgRecords`, `identity.orgUsers`; the profile checks `assets.orgHasCustomer`, `maintenance.orgHasContractor`); `ops.OrgHasRecords` asks them all, so no domain reads another's tables (IR194).
+5. **The versions** are the customer's (`customers.list`), the company profile's (`contractors.list`) and the organization's (`organizations.list`); a stale one is CONFLICT; the reason is 1–1000 characters after trimming.
+6. **The screens.** Admin > Customers (Edit customer…): Delete customer… runs `customers.delete` and then `organizations.delete` with one reason, and returns to the list. Admin > Jobs > Contractors: Delete contractor… runs `contractors.delete` (when there is a profile) and then `organizations.delete`. A refusal shows the text of its key. English, Malay and Japanese.
+7. **Counts.** 216 → 219 operations, 237 → 240 routes.
+8. **Tests.** `TestCustomersAndOrganizationsDelete`, `TestContractorsDelete` (the refusals with their keys, the roles, the versions, the order), the E2E of a contractor company added by mistake, and the dictionary and contract tests. Not run against a rebuilt stack in this round: the E2E waits for the nightly run.
+
+## IR655 HQ deletes a maintenance plan and a rate card that nothing depends on (DEC-103, phase 4) — 2026-11-08
+
+1. **`plans.delete {id, reason}`** (`admin:job.write`, `DELETE /v1/plans/{id}`, DD-A06). A plan that has made no job; a plan with any job (finished or not) stays with its history: CONFLICT `error.planHasJobs`. The expected version is the plan's (`plans.get`). Event `PlanDeleted`, audit `plans.delete`. How to stop a running plan that has jobs is not part of this phase (it stays a proposal).
+2. **`rateCards.delete {id, reason}`** (`admin:job.write`, `DELETE /v1/rate-cards/{id}`, DD-A21). A rate card whose start is still ahead; one in effect, or one that was, prices payouts and stays: CONFLICT `error.rateCardStarted`. As in `rateCards.save`, rate cards take no expected version (a version sent is VALIDATION). The next card's version number is the highest left plus one. Event `RateCardDeleted`, audit `rateCards.delete`.
+3. **The reason** is 1–1000 characters after trimming; an unknown ID is NOT_FOUND.
+4. **The screens.** Admin > Jobs > Plans: Delete plan… on a plan with no generated occurrence. Admin > Jobs > Contractors: Delete rate card… beside each scheduled card. English, Malay and Japanese.
+5. **Counts.** 219 → 221 operations, 240 → 242 routes.
+6. **Tests.** `TestPlansDelete`, `TestRateCardsDelete` and the dictionary and contract tests. No E2E in this round.
+
+## IR656 HQ deletes a baseline, an emission factor and an MRV draft that nothing depends on (DEC-103, phase 5) — 2026-11-09
+
+1. **`baselines.delete {id, reason}`** (`admin:energy.write`, `DELETE /v1/baselines/{id}`, DD-A13). Every version of a baseline that no MRV report cites (a report's conditions name `baselineId`): CONFLICT `error.baselineCited` otherwise. The expected version is the current one (`baselines.list`). Event `BaselineDeleted`, audit `baselines.delete`.
+2. **`factors.delete {id, reason}`** (`admin:mrv.factors`, `DELETE /v1/factors/{id}`, DD-A14). Every version of a factor that no MRV report cites (`error.factorCited`) and that is not the default factor `energy.summary` uses (`error.factorDefault`). Event `EmissionFactorDeleted`, audit `factors.delete`.
+3. **`mrv.deleteDraft {id, reason}`** (`admin:mrv.write`, `DELETE /v1/mrv/{id}`, DD-A14). Every version of a report none of whose versions was reviewed (all `draft`, no review row): CONFLICT `error.reportReviewed` otherwise. The expected version is the latest version (`mrv.get`). Event `MRVReportDeleted`, audit `mrv.deleteDraft`. A reviewed report is a record and stays.
+4. **The reason** is 1–1000 characters after trimming; an unknown ID is NOT_FOUND; a stale version is CONFLICT.
+5. **The screens.** Admin > Energy > Baselines: Delete baseline…. Admin > MRV: Delete report… (on the latest version of an unreviewed report) and, in the factors tab, Delete factor…. All three use one dialog with a required reason. English, Malay and Japanese.
+6. **Counts.** 221 → 224 operations, 242 → 245 routes.
+7. **Tests.** `TestMRVDeletes` (cited and uncited, the default factor, a reviewed report, roles, versions) and the dictionary and contract tests. No E2E in this round.
+
+## IR657 HQ deletes an account made by mistake (DEC-103, phase 3) — 2026-11-09
+
+The user chose to delete accounts that were never used and to keep ending the others by revoking the access (a save with `validUntil`, IR492).
+
+1. **`members.delete {id, reason}`** (`admin:identity.write`, `DELETE /v1/members/{id}`, DD-A03). The expected version is the membership's (`members.list`). CONFLICT: `error.memberSelf` for the caller's own account; `error.memberHasOthers` while the person has another membership; `error.memberUsed` when an audit entry names the membership as the actor (every audited write, in any domain, leaves one, which covers the actor columns of the other tables) or when maintenance holds an assignment, a certificate (held or verified) or a filter cleaning marked by it (internal query `maintenance.membershipRecords`).
+2. **What goes.** The membership with its permissions, scopes and qualification grants, its location consent, its entry in a customer's or a contractor company's user list, and its person: preferences, two-step setting and the user row. Notifications addressed to the account in another domain keep the ID and are never shown. The audit entries about the account stay (the log is append-only).
+3. **The provider account.** When the person has a provider subject, the event `AccountDeleted` makes the `identity-accounts` consumer delete the user at the provider (`Provider.DeleteAccount`; Keycloak `DELETE /users/{id}`, an unknown user is already gone). Like the other account events it is best effort: a provider that does not answer is logged; the account has no membership, so it cannot sign in.
+4. **The reason** is 1–1000 characters after trimming; an unknown ID is NOT_FOUND; a stale version is CONFLICT.
+5. **The screen.** Admin > Settings > Access & roles: Delete account… beside Revoke access…, with the shared dialog (a required reason). English, Malay and Japanese.
+6. **Counts.** 224 → 225 operations, 245 → 246 routes.
+7. **Tests.** `TestMembersDelete` (roles, reason, version, a person with two accounts, an account that acted, the caller's own, the clean account and its person gone), `TestMembersDeleteRemovesTheProviderAccount`, the Keycloak client test, and the dictionary and contract tests. Not built: Cognito's `DeleteAccount` (the Cognito adapter is still planned, IR386).
+
+## IR658 A device that rejects a test run's start or end Command ends the run (review round 22) — 2026-11-09
+
+1. **The gap.** The DiagnosticRun table of implementation-contracts.md says that a start failure moves `awaiting_start` to `start_failed` and that a failure or expiry of the end Command moves `end_requested` to `end_failed`. Only the expiry (IR139 item 2) did. When the device rejected the Command (`command_fail`, status `failed`, code `DEVICE_REJECTED`), the run stayed `awaiting_start` or `end_requested` for good: the unit counted as busy for every other Command and run (D05) and the technician never saw the failure.
+2. **The rule.** A rejected start Command makes the run `start_failed` and a rejected end Command `end_failed`, both with `failureCode` = the device's code (`DEVICE_REJECTED`), in the transaction that fails the Command (`control.RunCommandFailed`). The end timer is not started and nothing is resent (the table's rule); the unit is free again.
+3. **Tests.** `TestDiagnosticRunDeviceRejection` (a rejected start, then a second run on the same unit, then a rejected end). No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR660 An emission factor too small for its column is refused on its field (review round 29) — 2026-11-09
+
+`factors.save` accepted any kgCO2ePerKWh above 0 and up to 10. The column is `numeric(10,6)` with a check that the value is positive, so a value such as 0.0000004, which rounds to 0.000000 when it is stored, passed the validation and then failed the database's check: a 422 with no field named, the one case of this operation that VALIDATION did not explain.
+
+1. **The rule.** kgCO2ePerKWh is at least 0.0000005 (half of the column's step, the smallest value that is stored as 0.000001) and at most 10; below it VALIDATION `error.range` on `kgCO2ePerKWh`. Values with more than six decimals are still stored rounded to six, as before; the response shows the stored value.
+2. **Tests.** `TestFactors` (0.0000004 refused on its field) and `TestFactorRangeFollowsTheColumn` (the edges). No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR662 A save of a customer's user keeps the end HQ gave the membership (review round 33) — 2026-11-09
+
+`clientUsers.save` keeps the user's membership in step with the list (IR461). For any status other than `disabled` it wrote `valid_until = NULL`, so a customer owner (or HQ) who changed only the role, or saved the user with the same status, removed an end that HQ had given the membership in `members.save` (a leaving date, an access that was meant to stop): the access became open-ended.
+
+1. **The rule.** The membership's end is rewritten only by a change to or from `disabled`: disabling ends it now (at least a second after its start); enabling again clears it. A save that leaves the status as it was changes the client role and the scope version and keeps the end.
+2. **Tests.** `TestClientUserSaveKeepsTheEndHQSet` failed before the fix (the end came back empty); `TestClientUserMembershipSync` still covers disable and enable. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR664 A customer's owner cannot send the set-up e-mail again after the access has ended (review round 42) — 2026-11-09
+
+`partnerUsers.resendInvite` refuses once the user's access has ended (`errors.access_expired`, IR461). `clientUsers.resendInvite` checked only that the user was still invited. When HQ ends the access of an invited customer user (`members.save`, IR508) the membership ends and the sign-in account is turned off; the user's list row stays `invited`. A resend then queued `AccountRequested`, whose consumer updates the provider account and sets it enabled again, so the customer's owner could open the sign-in account HQ had turned off (the API still refused the ended membership, but the provider account was on and a set-up e-mail went out).
+
+1. **The rule.** `clientUsers.resendInvite` is CONFLICT `errors.access_expired` when the user's membership has an end at or before now, as the partner one is; the resend gap (IR423) is checked after it.
+2. **Tests.** `TestClientUserResendRefusedAfterTheAccessEnded` answered 200 before the fix. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR661 A membership names each scope once (review round 32) — 2026-11-09
+
+`members.save` refused a permission named twice (`error.invalid`) but took a scope named twice and stored it once (`ON CONFLICT DO NOTHING`). The check that moves the membership's `scopeVersion` when an update changes its scopes compares the lengths and then asks whether every sent scope was there before, so an update that replaced the scopes [A, B] by [A, A] kept the same length, found every sent scope in the old list, and left the version where it was: B was gone and the sessions and cursors scoped to [A, B] stayed valid.
+
+1. **The rule.** The scopes of a membership are distinct (kind and ID): a repeated scope is VALIDATION `error.duplicate` on `scopes`, as a repeated permission is on `permissions`. An unknown kind keeps its `error.invalid`.
+2. **Tests.** `TestMembersSave` (a scope named twice is refused on its field). No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR663 A write run again after a deadlock records its events and audit entries once (review round 40) — 2026-11-09
+
+`TxManager.Run` runs a transaction again, up to three times, when PostgreSQL ends it with a deadlock (40P01) or a serialization failure (40001). The operation pipeline builds the `Call` of a write before `Run` and the callback appended the events (`Call.Emit`) and audit entries (`Call.Audit`) of the handler to it; nothing emptied them when the callback ran a second time. The attempt that committed therefore wrote the events and audit entries of the attempt that had rolled back as well: the outbox carried every event twice (a notification, a projection or an account event handled twice) and the audit log every entry twice. The retry is rare (two writes that lock the same rows in opposite order), but when it happened the duplicates were silent.
+
+1. **The rule.** The callback of the pipeline empties `Call.Events` and `Call.Audits` at the start of every attempt, so a transaction records what the attempt that commits produced and nothing else.
+2. **Tests.** `TestRetriedWriteRecordsOneAttemptOnly` (a handler that emits and audits, then fails once with a retryable error under a runner that runs the callback again): it recorded two events and two audit entries before the fix. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR667 A property or unit is saved into a customer only after the customer delete has finished or never starts (review round 52) — 2026-11-09
+
+`customers.delete` (IR654) locks the customer row, looks for units, and deletes the customer's properties, spaces and imports. `properties.save` and `units.save` (new) read the customer's status with a plain `SELECT` (`customerActive`) and then insert. Under READ COMMITTED a save running at the same moment as the delete read the customer before the delete committed and inserted after the delete looked, so a property or unit of a deleted customer remained.
+
+1. **The lock.** `customerActive` reads the customer row `FOR SHARE`, as the parent reads of IR478 do: the delete waits for the save, or the save waits for the delete and finds no customer (NOT_FOUND). Nothing else changes: the same checks, the same errors.
+2. **Test.** `TestCustomerDeleteWaitsForASaveIntoTheCustomer` holds a delete of the customer row open in a second transaction and sends `properties.save`; before the fix the save answered 200 at once, now it waits for the commit and answers 404. No operation, route or screen changes.
+
+## IR668 A customer is deactivated only after its row is locked (review round 53) — 2026-11-09
+
+IR667 made `properties.save` and `units.save` read the customer row with a share lock. The deactivation in `customers.save` (status `inactive`, D05) checked for units, contracts and jobs first and updated the customer row last, so a unit save that had read the customer as active before the deactivation, and committed after its check, left an active unit under an inactive customer: the update waited for the share lock but did not look again.
+
+1. **The lock.** `canDeactivate` now locks the customer row (`FOR UPDATE`) before it looks for units: a unit save in flight is waited for and seen (CONFLICT `error.customerActive`), and a unit save that starts later waits for the deactivation and finds the customer inactive (CONFLICT `error.customerInactive`).
+2. **Test.** `TestCustomerDeactivateWaitsForAUnitBeingAdded` holds a unit insert with a share lock on the customer open in a second transaction and sends the deactivation; before the fix it answered 200 and left the unit under the inactive customer, now it waits and answers 409. No operation, route or screen changes.
+
+## IR659 A payout adjustment stays within the safe-integer range (review round 24) — 2026-11-09
+
+IR647 left the payout lines out of the amount range check because the server computes them. One kind is not computed: the adjustment line of an answered question carries the `adjustmentMinor` that HQ typed in `payouts.resolveQuery` (signed, non-zero). It was only refused when zero, so HQ could enter 9,000,000,000,000,000,000 or its negative: the next generated draft added it to the statement's gross or deductions, and a few of them wrap a 64-bit sum around.
+
+1. **The rule.** `adjustmentMinor` is a non-zero whole number whose size is at most 2^53 − 1 (`money.InRange` on its absolute value; the smallest int64, whose absolute value does not exist, is refused too): VALIDATION `error.range` on `adjustmentMinor` otherwise.
+2. **Tests.** `TestAmountsStayInSafeRange` (both signs, the last valid amount accepted) and `TestPayoutAdjustmentMinInt64`. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR665 A new CSV import preview removes the expired ones (review round 51) — 2026-11-09
+
+database-design.md says the 30-minute import previews (`assets.unit_import_previews`) are "purged after expiry", and the table has an index on `expires_at` for it, but nothing deleted them: a preview left only when its import was committed or its customer deleted, so every file anyone previewed and did not commit stayed in the table (the rows of up to 1,000 lines, resolved IDs included).
+
+1. **The rule.** `units.importPreview` deletes the previews of its tenant whose `expires_at` is at or before now (business time) in the transaction that stores the new one. A commit with an expired preview is unchanged (CONFLICT, as `units.importCommit` answers it today); the commit still deletes the preview it takes.
+2. **Tests.** `TestUnitsImportPreviewPurgesExpiredPreviews` (an expired and a live preview; only the live one is left after a new preview) failed before the fix. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR666 A CSV import keeps sibling names unique and is undone only while its places hold nothing else (review round 51) — 2026-11-09
+
+admin.md says unit names are unique among the non-archived units of a space (CONFLICT `error.duplicateSiblingName`) and that a property or space that still holds non-archived units or child spaces cannot be archived (CONFLICT `error.notEmpty`). Two parts of the CSV import (IR109, FR-A18) did not hold to this.
+
+1. **The commit.** The preview checks every row's name against the units there are; between the preview and the commit (up to 30 minutes) a unit with the same name could be saved, and `units.importCommit` inserted its unit without looking again, so two units of one space shared a name. The commit now checks the name after each insert, as `units.save` does: a name taken since the preview is CONFLICT `error.duplicateSiblingName` and the whole commit rolls back.
+2. **The undo.** `units.importUndo` archived the properties and spaces the import created with a plain update. A unit saved into such a property afterwards (or a second import into it) was left active inside an archived property. The undo is now CONFLICT `error.importPlaceInUse` while a created property or space holds a non-archived unit, or a non-archived location, that the import did not create; the created places are locked first, as the archive does (IR478).
+3. **Tests.** `TestUnitsImportCommitKeepsSiblingNamesUnique` and `TestUnitsImportUndoKeepsPlacesThatHoldOtherUnits` both answered 200 before the fix. No operation, route or screen changes; 224 operations, 245 routes.
+
+## IR669 A rename refused by the unique index answers the sibling-name conflict (review round 54) — 2026-11-09
+
+`locations.rename` checks before it writes that no sibling has the new name (DD-A02: unique among the non-archived siblings, CONFLICT `error.duplicateSiblingName`). A sibling saved with that name after the check and before the update (not committed when the check ran) is refused by the unique index (`properties_name`, `spaces_name`) at the update, and the refusal reached the caller as the generic CONFLICT `error.conflict`: the form could not show that the name is taken. The saves (`properties.save`, `spaces.save`) already map the index to `error.duplicateSiblingName` (IR208).
+
+1. **The mapping.** The update of `locations.rename` passes its error through the same `dupSibling` mapping as the saves. Nothing else changes (units have no index; their check is unchanged).
+2. **Test.** `TestRenameToANameTakenAtTheSameMomentIsAConflict` holds an uncommitted sibling with the new name and sends the rename: before the fix it answered CONFLICT with `error.conflict`, now `error.duplicateSiblingName`. No operation, route or screen changes.
+
+## IR670 The coverage list sorted by id follows the direction (review round 55) — 2026-11-09
+
+`units.coverage` takes the sort fields `id`, `name` and `dueAt` with a direction (DD-A19). The sort of the list put `id` ascending whatever the direction: the branch that breaks ties by unit ID also served the `id` field, so `sort=id:desc` answered the same order as `id:asc`.
+
+1. **The order.** `id` now follows the direction. `name` and `dueAt` are unchanged: they follow the direction, ties go by unit ID ascending, and the units without a warranty end stay last either way.
+2. **Test.** `TestSortCoverage` covers all three fields in both directions; before the fix `id` descending came out ascending. No operation, route or screen changes.
+
+## IR671 A serial or node_id taken at the same moment answers the specific conflict (review round 56) — 2026-11-09
+
+`devices.register` and `devices.setMqttNode` check before they write that no other device has the serial (CONFLICT `error.duplicateSerial`, D05) or the MQTT node_id (CONFLICT `error.duplicateMqttNode`). A device saved with the same value after the check and before the write (not committed when the check ran) is refused by the unique index (`devices_serial`, `devices_mqtt_node`) at the write, and the refusal reached the caller as the generic CONFLICT `error.conflict`: the form could not tell that the serial or node is taken. It is the same case as IR669 for the sibling names.
+
+1. **The mapping.** The insert of `devices.register` and the update of `devices.setMqttNode` pass their error through `dupDevice`, which turns a refusal of `devices_serial` into `error.duplicateSerial` and one of `devices_mqtt_node` into `error.duplicateMqttNode`. Nothing else changes.
+2. **Test.** `TestDeviceDuplicateTakenAtTheSameMoment` holds an uncommitted device with the same serial or node and sends the register with that serial, the register with that node and the node setting; each answered `error.conflict` before the fix and the specific key now. No operation, route or screen changes.
+3. **Test isolation.** The new test moved `TestPartnerUsers` behind `TestOfferAcceptAssign` and `TestWithdrawRollsBackWhenTheJobCannotBeUpdated` in its shard, which exposed a dependency: the first revokes the seed assignment of the external technician and restores it only when no test assignment holds the window, the second then revokes that test assignment, and the list no longer marked the technician as booked. `TestPartnerUsers` now restores the seed assignment (guarded the same way) before it asserts.
+
+## IR672 A unit is saved with a model only while the model row is read with a share lock (review round 59) — 2026-11-09
+
+`capabilities.delete` (DEC-103) locks the model row, then looks for units and campaigns that use it. `units.save` read the model's current capability version with a plain `SELECT` (`Models.CurrentVersion`) and then inserted or updated the unit, so a save that ran at the same moment as the delete read the model before the delete committed and wrote after the delete looked, and a unit remained whose model no longer exists. A new version of the model (`capabilities.save`, which moves the units to it) is the same case: a unit saved at that moment kept the old version.
+
+1. **The lock.** `Models.CurrentVersion` reads the current row `FOR SHARE`, as the parent reads of IR478 and IR667 do: the delete, or the update that retires the old version, waits for the save, or the save waits for it and finds no model (VALIDATION `modelId` `error.unknownModel`) or the new version. Nothing else changes.
+2. **Test.** `TestModelDeleteWaitsForAUnitSavedWithIt` holds a delete of the model row open in a second transaction and sends `units.save` with that model; before the fix the save answered 200 at once with the unit, now it waits for the commit and answers 422 `modelId=error.unknownModel`. No operation, route or screen changes.
+
+## IR673 `telemetry.series` by space waits for the work window of an external technician (review round 70) — 2026-11-09
+
+IR49(b) makes equipment reads (`telemetry.*`, `alerts.*`, `devices.*`, `units.get`) wait for the work window of an external technician: before `scheduledStart` they answer FORBIDDEN `errors.assignment_not_started`. `telemetry.series` with `unitIds` did so through `readableUnits` (the List-scope check plus `unitscope.Gate`). With `spaceId` the units came from `UnitsInSpace`, which reads in the List scope (the viewing window starts when the assignment is created), and the gate was not applied: an external technician with an assignment that had not started read the measurements of the unit by naming the room it stands in.
+
+1. **The gate.** The `spaceId` path of `telemetry.series` passes the units of the space through `unitscope.Gate`, as the `unitIds` path does. Everyone but an external technician passes; the answer for the technician is the same FORBIDDEN `errors.assignment_not_started` as by unit ID.
+2. **Test.** `TestUnitScopeExternalTechnicianAndContractor` also reads the series by the room of the unit: before the fix it answered 200 with the measurement before the work window, now 403 `errors.assignment_not_started`, and 200 inside the window. No operation, route or screen changes.
+
+## IR674 The unit QR scan answers a failed scan when the call has no answer (review round 72) — 2026-11-09
+
+The technician's “Scan unit QR” dialog (FR-T13, DD-T13) calls `units.resolveQr` and then `units.get` and `jobs.get` through the BFF. A refused call arrives as an error with its code and the dialog words it (`Page unavailable`, `Not a label`, `Scan failed`). A call that gets no answer at all — the phone loses the network on site, the request is cut — throws a plain network error instead. The dialog threw it again from its handler: the state stayed on `Reading the label…`, the Scan button stayed disabled, and only closing the dialog helped. Other forms word the same failure as `Not sent`.
+
+1. **The refusal.** `qrRefusalOf(error)` words whatever a scan threw: a refused call by its code as before, anything else as `Scan failed` / “The label could not be checked — try again.”, so the dialog is ready for another scan.
+2. **Test.** `techQr.test.ts` reads a network error as the failed scan and a NOT_FOUND refusal as before. No operation, route or screen layout changes.
+
+## IR675 A Server Action of the technician's job workspace answers unavailable when the Core API gives no answer (review round 76) — 2026-11-09
+
+The Server Actions of the technician's job workspace (acknowledge, check-in, pause, draft save, photo upload, sign-off, submit, resume rework) turned a refused Core API call into a result with its code and message, and threw every other error again. A call that gets no answer — the Core API is restarting or unreachable from the web server — is such an error: the page that called the action fell to its error boundary and was built again, and the checklist the technician had typed but not saved was gone, although the draft save is designed to leave the page as it is so that unsaved edits survive. The actions of the other apps return the unavailable result for it. The thrown error was only needed for the redirect to sign-in that the Data Access Layer raises when the session cookie is missing.
+
+1. **The failure.** `actionFailure(error)` words what a Server Action's call threw: a refused call by its code, message key and field errors; Next's own control flow (the redirect to sign-in) is thrown on as before; anything else is `UNAVAILABLE`, which the page shows as a message and keeps its state. The actions of the job workspace use it.
+2. **Test.** `actionFailure.test.ts` covers the refused call, the call without an answer and the redirect. No operation, route or screen layout changes.
+
+## IR676 Every Server Action answers unavailable when the Core API gives no answer (review round 77) — 2026-11-09
+
+IR675 changed the Server Actions of the technician's job workspace so that a Core API that gives no answer (restarting, or unreachable from the web server) reads as the unavailable result instead of an error thrown from the action, which sends the page to its error boundary and loses what the user has typed. Ten more Server Action files of the other apps had the same shape — a branch for a refused call and `throw` for everything else: HQ jobs (cost lines, plans, contractors), customer alerts and maintenance, and the contractor's team, schedule, history (note and preview), job detail, report review and payouts.
+
+1. **The failure.** Their final `throw` is `actionFailure(error)` (IR675): the refusal by its code, Next's own redirect through, anything else `UNAVAILABLE`. The history action builds its stage and note state on that result. No operation, route or screen changes.
+2. **Test.** `serverActionFailures.test.ts` reads every `actions.ts` of the four apps and refuses one that looks at `CoreError` without answering the other errors (through `actionFailure` or as `error.unavailable`); eight of the files failed it before.
+
+## IR677 A unit is given an alert policy, and a default rule is switched, only under a lock (review round 71) — 2026-11-09
+
+Two writes of Monitoring checked a row without a lock and so could both pass with a write that ran at the same moment.
+
+1. **Attaching a policy to a unit.** `units.setAlertPolicies` read the policy rows (`Policies.Owners`) with a plain `SELECT`; `policies.delete` locks the row and then detaches the units from it. An attach that read the policy before the delete committed, and inserted its link after the delete had looked for links, left a unit that carries the ID of a policy that no longer exists. `Owners` now reads the rows `FOR SHARE` (ordered by ID), as the parent reads of IR478, IR667 and IR672 do: the attach waits for the delete and finds no policy (NOT_FOUND), or the delete waits for the attach and detaches it.
+2. **Switching a default rule at version 0.** `policies.setDefaultRule` reads the stored setting `FOR UPDATE`, but with no stored setting there is no row to lock: two first switches of the same rule both saw version 0, and the second `ON CONFLICT DO UPDATE` overwrote the first and answered 200. The update now applies only `WHERE version = expected`, so the second switch finds the first one's row at version 1 and answers CONFLICT `error.versionConflict`. The upsert moved into `storeRuleSetting`.
+3. **Tests.** `TestPolicyDeleteWaitsForAnAttachToAUnit` holds an uncommitted delete of the policy and sends the attach (it answered 200 at once before the fix, now it waits and answers 404); `TestDefaultRuleFirstSwitchesAtTheSameMoment` holds an uncommitted first setting and sends a switch at version 0 (200 before, now 409 `error.versionConflict`). No operation, route or screen changes.
+
+## IR678 The one-time code input keeps the digits of a code pasted with a space (review round 82) — 2026-11-09
+
+The two-factor code of the settings screen is typed into `CodeInput`: six boxes drawn over one input. The input carried `maxlength="6"`. An authenticator app or a message shows a code as `123 456`, and a user copies it with its space: the browser cut the pasted text to six characters (`123 45`) before the component picked the digits out, so five digits were left and the last one was lost, with nothing on the screen to say so.
+
+1. **The input.** `CodeInput` has no `maxlength`. `onChange` already keeps only the digits and cuts them to the length of the code (`12ab34567890` gives `123456`), so the attribute only did harm on a paste.
+2. **Test.** `codeInput.test.tsx`: a code pasted as `123 456` or `654-321` gives six digits, a longer text is cut to the length and loses what is not a digit, and the input has no `maxlength` (it failed before). No operation, route or screen layout changes.
+
+## IR680 After a change that succeeded the screen is read again, and "saved" shows when the new screen does (round 89) — 2026-11-09
+
+The user reported that after pressing a button the setting or the change did not show on the screen. It was reproduced with the language of Preferences: the toast "Preferences saved" came first, and the shell (menu, buttons) kept the old language for a second or more — in four of four runs the old language was still there at the moment of the toast — and only a reload or the wait showed the saved one. `useAction` showed its toast the moment the Server Action answered, while the screen was read again only after that, by the `refresh()` the action itself asked for; and the screens that call a Server Action without `useAction` depend on that same `refresh()`.
+
+1. **`useAction`.** A change that succeeded now makes the page read its data again (`router.refresh()`, whatever the action asked for) inside the transition, so the transition lasts until the new screen is shown; the toast and the `after` of the call come then. A refused change is unchanged (the toast at once, no new read). The 75 uses of `useAction` follow.
+2. **Test.** `useAction.test.tsx` checks that a success asks the router for one new read and a refusal asks for none. The E2E `preferences.e2e.ts` counts the shell's buttons at the moment of the toast, with no retry: it failed on the earlier build (`[0, 1]`, still English) and passes now (`[1, 0]`).
+3. **Not in this change.** The screens that call a Server Action with their own `useTransition` and toast, without `useAction` (alert and default policies, billing contracts, notifications, the technician's alert evidence and a few more), keep relying on the action's `refresh()`; IR681 moves them to `useAction`. No operation, route or API changes.
+
+## IR681 The screens that call a Server Action with their own transition read the page again and show "saved" with the new screen (round 89) — 2026-11-09
+
+IR680 made `useAction` read the page again after a change that succeeded and show its toast only when the new screen is shown. Twelve other places call a Server Action with a transition or an `await` of their own and showed their notice or closed their dialog the moment the action answered, relying on the action's own `refresh()`, so the same lag was there: on the HQ default policy, the screen still showed the old policy version at the moment of "Default limits saved for every unit" (v11 at the toast, v12 a second later, on the running stack).
+
+1. **`useRefreshThen(pending)`.** The part of `useAction` that asks the router for a new read and runs the notice when the transition is over is a hook of its own; `useAction` uses it too. A screen with its own `useTransition` calls the function it returns on success, with what it did at once after the action (the toast, closing a dialog, selecting the saved record).
+2. **The screens.** HQ alerts (acknowledge, resolve and the others), alert policies (save, delete), the default policy (limits, a customer's switch), billing (invoice and payout actions), contracts (save, then the URL), the customer's alert read marks, the notification inbox (read, read all), the technician's alert evidence (acknowledge, resolve; its busy flag is now a transition) and the customer's unit page (attach alert policies). The demo test of an alert policy stores nothing and the screens that already call `router.refresh()` after a command's acknowledgement are unchanged.
+3. **Test.** `useRefreshThen.test.tsx` (one new read, the notice only when the transition is over, once). The E2E of the default policy counts the version on the screen at the moment of the toast with no retry: it fails on the earlier build and passes on this one. No operation, route or API changes.
+
+## IR679 The report export's "last month" is the Kuala Lumpur month (review round 87) — 2026-11-09
+
+The customer's Energy & cost screen offers the monthly report export. Its default month and the first of the twelve months in its list are "last month", which the page worked out as the UTC month before now and wrote in Kuala Lumpur time. For the eight hours at the end of every month in which Kuala Lumpur is already in the next month (from 16:00 UTC), that named the month before last: at 2026-12-31T20:00Z (Kuala Lumpur: 2027-01-01) it said 2026-11 instead of 2026-12; likewise 2026-11-30T17:00Z gave 2026-10 and 2026-03-31T16:30Z gave 2026-02.
+
+1. **The month.** `previousMonth(now)` in `lib/clientEnergy.ts` takes the Kuala Lumpur year and month of now and gives the one before it (January gives December of the year before). The page uses it.
+2. **Test.** `energy.test.ts` checks an ordinary day, the first of a month, January, and the instants at the end of a month in UTC (16:00 on the last day and a minute before it). No operation, route or API changes.
+
+## IR682 The notice of a change comes even when the change removes the screen that asked (review round 92) — 2026-11-09
+
+IR680 and IR681 moved the "saved" notice into an effect of the component that made the change, to run when the new read is on the screen. A delete (DEC-103: a contractor company, a device, a customer, a model) removes the row, and with it the modal or button that asked, in the very commit that shows the new read. That component's effects never ran again: no "deleted" notice and no `after` (the URL patch, the close of the dialog) came. The unit test of the hook showed it; the E2E of the deletes in the development stack could not (its Go images pre-date the delete operations, so the stack refuses them before the web part is reached).
+
+1. **`useRefreshThen`.** When the component is removed while a notice is waiting, the notice runs as it goes (the cleanup of an effect with no dependencies). The toast belongs to the page, so it is still shown; a notice that was already run is not run again.
+2. **Test.** `useRefreshThen.test.tsx`: a component that asked and is unmounted before the transition ends runs the notice once (it failed before). No operation, route, screen or count changes.
+3. **A symlink on main.** The IR681 commit carried `service/web/shared/node_modules`, a symlink into the working tree of one machine (a worktree's link to the installed packages): `node_modules/` in `service/.gitignore` matches only a directory, not a link. It is removed from the repository and the rule is `node_modules`.
+
+## IR683 Every Server Action lets the sign-in redirect of the session through (review round 95) — 2026-11-09
+
+IR675 made `actionFailure` the one way a Server Action words an error that is not a refused Core API call: a call that got no answer is UNAVAILABLE, and Next's own control flow is not an error and goes on (`unstable_rethrow`). IR676 moved ten action files to it. Twenty-four files still carried their own copy of the first half — `error instanceof CoreError ? {…} : {…UNAVAILABLE…}` — and the guard test accepted that as "answers an error that is not a refused call". The copy swallows the second half: the DAL redirects to `/login` when the session cookie is gone (the user signed out in another tab, "Sign out everywhere", IR384) by throwing, and an action that words every non-Core error as UNAVAILABLE turns that redirect into a toast "service unavailable" on a page whose session is over.
+
+1. **The actions.** The customer (payments, air quality, energy, offsets, unit, alerts, properties, users, automations), partner (users), technician (unit alerts, control, devices) and admin (access, automation, energy, MRV, restrictions, units, alerts, offsets, billing, contracts, devices) action files word the failure with `actionFailure`. Their results are the same as before for a refused call and for an unreachable Core API.
+2. **Guard test.** `serverActionFailures.test.ts` no longer accepts a hand-written `error.unavailable`: a file that looks at `CoreError` must use `actionFailure` (or `unstable_rethrow` itself). It failed for the 23 files that had no rethrow and passes now.
+3. **Not in this change.** No screen, route, operation or count changes.
+
+## IR684 The broker password script writes its file again when a forced checkout put the committed one back (review round 109) — 2026-11-09
+
+`docker/mosquitto/passwd` is tracked in git (the compose mount needs a file there), and `docker/mosquitto/passwd.sh` rewrites it from the API keys of the environment. To avoid running Docker every time it kept a stamp (`.passwd.keys`, git-ignored) with the hash of the keys, and answered "up to date" when the stamp matched and the file had a `device-sim` line. `deploy/test/deploy.sh` checks each tag out with `git checkout --force --detach`, which puts the committed file back (the one of the developer's own keys) but leaves the ignored stamp. From the second deployment of the shared test environment on, `prepare` found the stamp matching the keys, kept the committed file, and the broker started with logins that did not belong to the environment's `MQTT_IOT_BRIDGE_KEY` / `MQTT_DEVICE_SIM_KEY`: the bridge and the simulator could not connect. It was reproduced in a scratch repository (write the file, force-checkout, run again: "up to date" and the committed file).
+
+1. **The stamp.** It now keeps the hash of the keys and the hash of the file written (`<keys> <file>`); "up to date" needs both to match, so a file that is not the one written is written again. An old stamp (the keys only) does not match, and the file is written once more.
+2. **Test.** `docker/mosquitto/passwd.test.sh` runs the script with a shim `docker` that writes the file the generator would: the first run writes it, an unchanged run does not call the generator, the committed file coming back is written again (it failed before), a changed key is written. It runs in `scripts/check.sh` and in the CI job "Python, shell, workflows and Dockerfiles" (which already runs shellcheck on every shell script). No other file, route, operation or count changes.
+3. **Not verified on the lab server.** The test environment's own checkout was not read; the reproduction is the script's logic with the same git command `deploy.sh` uses.
+
+## IR685 Declining an offer does not read the page again (review round 111) — 2026-11-09
+
+The contractor's offer page (`/partner/jobs/[id]`, FR-P02) declines an offer with `jobs.decline`: the job goes back to HQ and leaves the company, so the job's page is not found for it afterwards (`loadJobDetail` answers absent, the page calls `notFound()`). The Server Action therefore does not refresh (`reload = false` in `actions.ts`), and the screen shows its own "declined" confirmation from local state. IR680 made `useAction` read the page again after every change that succeeded, whatever the action asked for, so after a decline the page was read again and the person saw "not found" instead of the confirmation.
+
+1. **`useAction`.** `run(fn, ok, after, failed, { reload: false })`: a change that takes the screen away shows its toast and runs `after` at once and does not ask the router for a new read. The default is unchanged (the new read, then the toast, IR680).
+2. **The screen.** The offer page's decline passes `{ reload: false }`; every other action keeps the new read.
+3. **Test.** `useAction.test.tsx`: with `reload: false` a success shows the toast, runs `after` and makes no router refresh (it failed before: the refresh was asked for). Not run end to end in the development stack (a decline changes the demo data); the not-found after a decline follows from `loadJobDetail` and the comment in `actions.ts`. No operation, route, screen or count changes.
+
+## IR686 The shared shell's Server Actions let the sign-in redirect through too (review round 116) — 2026-11-09
+
+IR683 moved the 24 action files of the four apps that worded a non-Core error as UNAVAILABLE by hand to `actionFailure`, and tightened the guard test (`serverActionFailures.test.ts`). The guard read only each app's own `app` folder. The shell screens the apps re-export live in `shared/screens/shell`, and their three action files were not read: notifications (`markRead`, `markAllRead`) worded every non-Core error as UNAVAILABLE by hand, which swallows the DAL's redirect to sign-in when the session is gone (signed out in another tab), and preferences and the demo panel rethrew every error that was not a refused call, so an unreachable Core API sent the page to its error boundary and lost what the person had typed (the language form, the two-factor code).
+
+1. **The actions.** The three files use `actionFailure`: a refused call keeps its code, key and field errors, a call with no answer is UNAVAILABLE and the screen stays, and Next's own control flow (the redirect) goes on.
+2. **Guard test.** `serverActionFailures.test.ts` also reads the action files of `shared/screens` (38 files now); it failed for these three before the change.
+3. **Not in this change.** No screen, route, operation or count changes.
+
+## IR687 A time that cannot be formatted does not overflow the stack (review round 117) — 2026-11-09
+
+`runText` and `runClock` (`lib/clientAutomations.ts`) word a rule's run time in the rule's own time zone, and fall back to Kuala Lumpur for a zone the runtime does not know. The fall-back called the function again with the Kuala Lumpur zone whenever anything failed, not only a bad zone. A value that is no instant (an empty or malformed string from a preview answer) fails in Kuala Lumpur too, so the function called itself without end and the page ended in "Maximum call stack size exceeded" (the error boundary), instead of showing the text. It was reproduced in the unit test: `runText("garbage")` and `runClock("garbage")` threw.
+
+1. **The fall-back.** It retries in Kuala Lumpur only when the zone was another one; in Kuala Lumpur a value that does not format is shown as it came. An unknown zone still reads in Kuala Lumpur time.
+2. **Test.** `clientAutomations.test.ts`: a value that does not format comes back as it was (for both functions, in Kuala Lumpur and another zone; it failed before), and an unknown zone still falls back. No screen, route, operation or count changes; the values of the API are instants, so this only guards a malformed answer.
+
+## IR688 The HQ alert policy form refuses a cooldown or an escalation that is not a whole number of minutes (review round 121) — 2026-11-09
+
+The policy form (`policyErrors`, FR-A05) checked the priority and the duration to be whole numbers, but the cooldown and the escalation only to lie between 1 and 1440. The Core API takes both as integers (`cooldownMinutes`, `escalateAfterMinutes`): a `1.5` passed the form and then failed to decode on the server, so the person saw a refusal that named no field instead of the field's own message.
+
+1. **The check.** `minutesError`: a value that is not a whole number reads "A whole number 1–1440" at the field; a whole number outside 1–1440 keeps "1–1440". The new text is in the Malay and Japanese dictionaries.
+2. **Test.** `adminAlerts.test.ts`: `1.5` and `59.9` are refused at the two fields (it failed before). No operation, route, screen or count changes.
+
+## IR689 The time-series chart says what a value is and when it was measured, and shows several metrics in one chart (user request, 2026-11-09)
+
+The user reported that the tooltip of the time-series charts showed only "Value": nothing said which metric it was, in what unit, or at what time. They also asked for several values in one chart, "like metrics".
+
+1. **The tooltip.** `LineChart` (`shared/components/ui.tsx`) names every value with its metric and unit ("Temperature 23.8 °C"), and heads the tooltip with the span the point stands for in the display time zone ("Tue, 15 Sept, 10:01 pm – Wed, 16 Sept, 12:01 am MYT"; `times`). The values use the screen's own rounding (`format`: temperature and humidity one decimal, ppm and µg/m³ whole, IR44). The small charts of the customer overview (CO2), the technician's other-metric cards and the policy form's illustration name their value too ("Illustration (not readings)" for the curve that is not real readings).
+2. **Several lines in one chart.** `LineChart` takes `series`: each line has its name, unit, values, an optional guide value and the axis it is read on. The first unit is read on the left axis and a second unit on the right axis, each with its own scale and gridlines (`lib/chartScale.ts`: `unitAxes`, `toggleSeries`, and the scale helpers `axisRange` / `axisTicks` that moved there from `lib/air.ts`); a third unit does not fit, so at most two units (and so, on the air screen, two metrics) are in one chart. A guide (1000 ppm ventilation, 35 µg/m³ cleaning) is drawn on the axis of its line. The legend names each line with its unit and its side. A gap is shaded only where every line has none. The one-line form (`points`, `name`, `unit`, `threshold`, `min`/`max`/`ticks`) is unchanged for the other screens.
+3. **The customer's air quality** (`/customer/air-quality`). The URL's `metric` takes a list (`metric=co2,pm25`; one name is the old link, so the old links keep working). The metric tabs are toggle chips (at least one stays on; a chip that would be a third unit is off with a hint), a metric card also puts its metric in the chart or takes it out, each selected metric reads its own `telemetry.series`, the table view shows one table per metric, and the point under the pointer shows the slot's time.
+4. **The technician's unit monitoring** (`/technician/units/[id]`, Monitoring). The same: `metric=temperature,humidity`, chips of the metrics the unit measures, one line per metric on its axis, the slot's span in the tooltip, the other-metric cards' "Chart →" adds the metric. Each line says its own count, gap and "earlier readings are not loaded" (IR598).
+5. **Tests.** `charts.test.tsx` (lines, axes, legend, tooltip with the time, name, value and unit — driven through Recharts' keyboard layer), `air.test.ts` (the URL's metrics, toggling, axes, headings in the display zone), `techUnit.test.ts` (`metricsOf`, `seriesCharts`), `customerOverview.test.ts` (`bucketTimes`); the E2E `customer/air-chart.e2e.ts` (hover shows time, name and unit; two metrics make two lines and two axes; a third unit is off) and `technician/unit-chart.e2e.ts` (the same on the technician's unit monitoring, for a technician with a unit inside the work window; skipped on a seed without one). The strings are in the Malay and Japanese dictionaries.
+6. **Figma.** The screens' states change (metric chips, the tooltip, the two-axis chart): Figma Client 05a (air quality) and Technician 02-11…02-13 (unit monitoring) are to be updated with this change; the wireframes were not touched by this implementation.
+7. **Not in this change.** No operation, route or count changes; no new data is read except one `telemetry.series` per selected metric (at most two).
+
+## IR690 A holder of `data.forceDelete` can delete a customer or a contractor company together with its accounts, even those with history (user request, 2026-11-09)
+
+HQ could not delete `customer-b`: `error.customerInUse` ("This customer has jobs, contracts, invoices, reports or users…") stayed because the accounts of the customer, including ones that ended or had acted, were still there. "Remove from customer" only ends an account (`valid_until`), and `members.delete` (DEC-103) refuses an account that appears as the actor of any audit entry, or that marked a filter cleaning (`error.memberUsed`). A customer whose users ever did something therefore could never be deleted.
+
+1. **Permission `data.forceDelete`** (39th `Permission`, group "Data deletion" in Access & roles). It is granted one by one: no role default has it, and the seed gives it to `hq-operator` only (`fixture-contract.json`). Like `identity.write` and `restriction.override` it cannot be given to oneself (`checkSelfPromotion`). Schema: a row in `identity.permissions` (migration `000001`, `schema.sql`); the permission count of the docs is 39.
+2. **Input `force?: boolean`** on `customers.delete`, `contractors.delete` and `members.delete` (catalog, `service-contracts.ts`, generated routes / contracts / Swagger). `force: true` without the permission is FORBIDDEN `errors.force_delete_not_allowed` (`ops.CheckForce`), also when nothing would be refused. The audit reason of a forced delete starts with `[forced] ` (`ops.ForcedReason`), so who forced it is in the audit log.
+3. **What force changes.** `customers.delete` / `contractors.delete` ask the other domains for records with `SkipAccounts`: the identity domain is not asked, so accounts do not stop the delete. Units (`error.customerHasUnits`), jobs, contracts, invoices, reports and every other record still refuse it, so nothing is removed if one of them remains. `members.delete` with force no longer refuses an account for its audit history or for filter cleanings (`membershipRecords` with `IgnoreCleanings`); it still refuses the caller's own account (`memberSelf`), a person with another account (`memberHasOthers`) and an account with an assignment or a certificate (`memberUsed`: a technician's records are not broken). The audit rows stay (append-only); the IDs in old records stay as IDs.
+4. **Admin screens.** The delete dialogs of a customer (`/admin/units`), a contractor company (Jobs › Contractors) and an account (Access & roles) show "Force delete" to the holder only. Choosing it asks to type the record's name before Delete can be pressed (`ForceDeleteField`). `deleteCustomer` with force runs `customers.delete` force first (a refusal there leaves everything as it was), then `members.delete` force for every membership of the organization (`members.list` with `organizationId`, including ended ones; `lib/forceDelete.ts`, one at a time), then `organizations.delete`; a failure part-way leaves the rest to be deleted again. `deleteContractor` does the same.
+5. **Tests.** Go integration `force_delete_test.go` (a plain delete is refused, a force without the permission is 403, the seeded customer with units is still refused, a customer with an account that acted is deleted with its accounts and the audit rows say `[forced]`, own account / second account stay refused, a contractor with an account); `authz_test.go` (39 permissions); Vitest `members.test.ts` (matrix, self-block), `deleteDialog.test.tsx` (the option only for the holder, the name must match, the reason is still needed), `forceDelete.test.ts` (order, versions, stop at the first refusal); E2E `admin/force-delete.e2e.ts` (the dialog offers force to `hq-operator`; a customer made by the spec is deleted). The strings are in the Malay and Japanese dictionaries.
+6. **Dev and test databases.** The permission row is in migration `000001` only; a running database gets `INSERT INTO identity.permissions …` and the grant to `hq-operator` by hand (see the schema-change note); the next reset has both.
+7. **Figma.** The delete dialogs (Admin customer, contractor, account) and the permission editor (a "Data deletion" row) are to be updated; the wireframes were not touched by this implementation.
+8. **Not changed.** DEC-103's rules for a delete without force; units, jobs, contracts, invoices and reports are never force-deleted; a force delete of a unit is not offered.
+
+## IR691 Load test of the Core API (smoke, load, stress) and the test sufficiency measured (user request, 2026-11-09)
+
+Backend Go design §9 had listed a k6 load test as "planned" and there was none: no k6 script, no Go benchmark, and the §13 targets had never been measured. This round adds the first phase and records how well the other levels were covered on `9901b01f`.
+
+1. **Test sufficiency, measured on `9901b01f`.** Go statements covered by the integration and package tests together: 88.6% of 20,866 (`make cover`; 88.4% of 17,336 on 11-01); by the package tests alone (`test/` left out): 17.2% (maintenance 6.5%, devices 3.2%, identity 3.3%, energy 2.7%, restrictions 1.7%; platform 81.2%, ops 81.6%), so the domain logic is checked through the integration suite. Web `shared` (Vitest, v8): lines 83.4% of 6,226 (`lib` 94.3%, `bff` 80.9%, `components` 34.5%, `screens` 5.9%); the four apps have no unit test. The nightly end-to-end failure "no page scrolls sideways at phone width" still reproduces on this commit: `/admin/units?customerId=…&unitId=…` overflows by 77 px with the wide font (46 px in the nightly run). It is reported, not fixed here. Not in this change: the end-to-end fix, integration tests of the Server Actions and the BFF, `-race` in CI, web coverage in CI.
+2. **Data.** `cmd/loadseed` (`internal/loadseed`) builds a fixture of the launch size on top of the demo seed and applies it with `internal/seed`: 600 customers, 3,000 units, 600 contracts, 1,800 invoices, 1,200 jobs (300 offered to 10 contractor companies) and 300 accounts (customer 70%, partner 15%, technician 10%, HQ 5%: an assumption). It refuses every database name but `ac_load`, before it connects and by `current_database()` after (`TestGuardRefusesEveryDatabaseButAcLoad`). `-manifest-only` writes the account manifest without a database.
+3. **Stack.** `deploy/load/compose.load.yaml` makes the compose project `ac-load`: its own database `ac_load`, Keycloak, Valkey and broker, no web app and no IoT bridge, nothing published on the host. `deploy/load/realm.py` copies the realm (`docker/keycloak/realm-ac.json` is not changed) and adds the client `ac-load` with the password grant, the 300 users, and the password grant on `ac-admin-web` in the copy for HQ's accounts. `deploy/load/run.sh` builds, starts, checks that no port is published and no real broker is named, fills, samples Postgres connections and CPU, runs k6 and removes the project; its exit status is k6's (99 on a breached threshold).
+4. **Scenarios.** `service/web/load` (TypeScript for k6 2.3.0, pinned by digest; linted and type-checked with the web workspace, in the `e2e` lint job of CI): `smoke`, `load`, `stress` with the §13 thresholds. The latency trends count successful answers only, and 429s, 5xx and the status classes are reported, so refusals cannot make the percentiles look good (checked: with maintenance-api stopped the run showed 29% errors, error answers at a median of 6 ms, and exited 99).
+5. **Workflow.** `.github/workflows/load.yml`: manual only, scenario chosen at dispatch, concurrency group `e2e-lab-server` (shared with E2E), artifacts kept 30 days, and a check that nothing of `ac-load` is left.
+6. **Found while building it.** Valkey is not a dependency of any service, so a stack started by naming the gateway has no write-limit store; the Core API then lets each write through without the limit after about 1.8 seconds (it fails open and logs `write limit not checked`). The script starts it, and fails the run if that log line appears. Whether the Core API should wait 1.8 seconds per write when its limit store is down is a design question for the user; it is not changed here.
+7. **Results.** `smoke` on a developer's Mac: 0 errors in 139 answers, read p95 43 ms, write p95 11 ms (a check of the script and the stack, not a measurement). `load` and `stress` have not been run on the lab server; §13 stays PROPOSED. The numbers will be measurements on the lab server, not a guarantee for production. Details in [load test](load-test.md).
+8. **Not in this change.** Phase 2 (the web layer, the sign-in spike, the 2-hour soak) and phase 3 (the IoT path). No operation, route or count changes.
+
+## IR692 Load test of the web layer: sign-in, BFF and server-rendered pages, the sign-in spike and the soak (user request, 2026-11-09)
+
+Phase 2 of the load test (IR691 built the Core API scenarios). The customer, partner and technician apps are measured with the sign-in a person goes through, not with a token handed to a script.
+
+1. **Stack.** `deploy/load/compose.load.yaml` adds the three `*-web-api` services to the throwaway project `ac-load` for the web scenarios (nothing published; a health check on `/login`). The apps sign in with the load client `ac-load` (`OIDC_APP_CLIENT_ID`), the same client the Core API takes as its app client, so their tokens are accepted. `deploy/load/realm.py` gives `ac-load` the authorization code flow with PKCE and the apps' in-network addresses, still only in the realm copy. `deploy/load/run.sh` builds the three apps one at a time for a web scenario, starts them, and samples memory as well as CPU and Postgres connections.
+2. **Scenarios** (`service/web/load`): `web-smoke` (3 users, 1 minute, no error), `web` (285 users, 15 minutes), `spike` (60 at work, 225 sign in at minute 3), `soak` (285 users, 2 hours, windows of 15 minutes). A virtual user is one browser (`noCookiesReset`): it signs in once through the app's sign-in step, the identity provider's form and the callback, and then opens the app's pages (HTML only; scripts and styles are static files). HQ has no web scenario: its sign-in needs a one-time code. The report adds a row per window (page p50 and p95, sign-in p95, errors), so the time to recover after a spike and a drift over the soak can be read. `TIME_SCALE` and `VU_SCALE` shorten a run for trying the script; the report then says it is not a measurement.
+3. **Thresholds.** Section 13 names no target for the web layer, so only the error rate is held (below 1%; the spike 5%; `web-smoke` none). Page and sign-in times are recorded to decide a target from. A page that falls back to the sign-in page, or a sign-in whose home page does not come back, is an error.
+4. **Data.** The customer overview reads the location consent, which the demo seed gives its customers and the first load data did not: `loadseed` now gives each of the 210 customer accounts one (`location_automation`, not granted), and the overview no longer answers 404.
+5. **Checked.** `web-smoke`: 0 errors in 63 pages and 3 sign-ins, exit 0. With the partner app stopped the run showed 86% sign-in errors and k6 exited 99. `spike` and `soak` ran shortened (the windows printed; a sign-in rush of 68 users took the page p95 from 281 ms before it to 748 ms during it and 26 ms after). `load.yml` offers the four scenarios; its timeout is 210 minutes for the soak. These are runs on a developer's Mac: nothing was run on the lab server.
+6. **Found while building it.** k6 clears the cookies at the start of each iteration unless `noCookiesReset` is set; without it every second visit of a virtual user had no session and looked like an application failure. Nothing in the apps was wrong.
+7. **Not in this change.** The IoT path (phase 3); the admin app; writes through the web (Server Actions cannot be called without a browser); static files and a CDN. No operation, route or count changes.
+
+## IR693 Load test of the IoT path: telemetry at the launch rate and the design capacity, and the command round trip (user request, 2026-11-09)
+
+Phase 3 of the load test (IR691 the Core API, IR692 the web layer). The path from a device through the broker and the bridge to the Core API is measured on the throwaway project `ac-load`, never on the shared `ac-test` environment or the real MQTT broker.
+
+1. **Devices.** `loadseed` also registers one device for each of the 3,000 units (a temperature and a power sensor each; the demo seed's few devices stay) and writes a links file (`-links`, `links.json`) that names each device, its unit and its sensors; the last 60 units are probes. The bridge reads the file named by `IOT_LINKS_FILE` (`iotbridge.LoadLinks`; a missing device or unit and a duplicate are refused) and adds the devices to the ones it knows.
+2. **Generator.** `cmd/iotload` (`internal/iotload` for the pure statistics) plays the devices on the stack's broker with the simulator's own payloads (`internal/devicesim`): a telemetry batch from each device every interval spread evenly over it, a heartbeat every minute, and an acknowledgement for each command at once. It refuses every database but `ac_load`, as `loadseed` does. Beside the devices, 60 probes send one batch a minute and the generator polls `monitoring.measurements` for each reading until it is stored: the time from publishing to storing is the freshness of the whole path. A sensor keeps one reading per minute slot, so the expected count is of sensor-minutes and not of batches. At the end it waits up to a minute for the backlog and writes `iotload.json`.
+3. **Scenarios.** `iot-smoke` (90 s, no error allowed), `iot` (10 min, 3,000 devices a minute, 50 batches a second) and `iot-design` (10 min, a batch from each device every 9 seconds, about 333 a second, the design capacity of backend architecture §13). In each, 20 virtual users send setpoint commands (`commands.create` with the unit's version) and poll until the command is `acknowledged`: threshold round trip p95 < 5 s and errors < 1% (the PROPOSED values of §13); a command not acknowledged in 20 s is an error. `deploy/load/iot_check.py` judges the telemetry side: freshness p95 within 10 s, no probe lost, the generator kept 95% of its pace, nothing dropped or refused, 99% of the readings stored. `run.sh` also fails (status 97) when the broker logs `Outgoing messages are being dropped`.
+4. **Stack and workflow.** The `iot` profile adds the bridge and the generator to the stack (nothing published on the host); the Dockerfile builds `iotload`; `load.yml` offers the three scenarios and keeps `iotload.json` and `iotload.log` as artifacts.
+5. **Results** (a developer's Mac, shortened to `TIME_SCALE` 0.2 where noted; lab-server numbers are not available): `iot-smoke` passed (562 commands, p95 2.0 s; probes stored p95 27 ms, none lost; 100% stored). `iot` passed (789 commands, p95 2.0 s, no error; 13,860 of 13,860 readings stored; probes p95 23 ms). `iot-design` **failed through the stand-in bridge**: the generator kept its pace and the broker took every batch, but the broker logged that it dropped messages for the bridge, 93.9% of the readings were stored and 93.5% of the commands were not acknowledged in 20 s. The bridge's MQTT client runs its handlers one at a time (the library default); IoT Core's rules run in parallel, so this is read as a limit of the stand-in and not of the production path (the cause was read from the code and the broker log; no change that removes it was made or tried). Why the 140 probes were all stored in the same run is not explained.
+6. **Not changed.** The bridge's handling (it stays sequential; making it concurrent changes the order in which a device's readings and states are applied and is a decision for the owner of the bridge), the shared environment, the real broker and every operation, route and count. The results are measurements of a laptop, not of the lab server and not a guarantee for production; §13 stays PROPOSED.
+
+## IR694 The IoT path at the design rate: triggers no longer wait for their own connections, commands survive an overtaking acknowledgement, the bridge works in parallel (user request, 2026-11-09)
+
+IR693 ended with `iot-design` failing and read that as a limit of the stand-in bridge, "not a finding about production". That reading was wrong in part. At the user's request the bridge was made parallel, which uncovered the defects below, each reproduced before it was fixed.
+
+1. **`demo.trigger` waited for its own connections.** The pipeline ran every write in one transaction, and the trigger's handler asked the same pool for further connections for its tenant's transaction. As many triggers at once as the pool has connections (pgx's default, `max(4, CPU count)`) all held one and waited for another until their callers gave up, and every other request of the service waited behind them: reads took about 10 s. A test with a pool of 2 and 8 triggers at once answered 504 for all 8 after its 5-second limit. The handler uses only its own transactions, so the pipeline now opens none around it (`ops.RegisterOwnTx`); what commits together is unchanged. The answer's `meta.eventCursor` is now 0 for a signed-in caller as well (it already was for the bridge, which has no user, and no screen reads it for this operation).
+2. **An acknowledgement in time could be lost.** `control.Acknowledge` changed only `sent` commands. An answer that overtook the report `command_sent`, which travels separately, was recorded as late; the report then moved the command to `sent` with nothing more to come, and the unit refused every command as `errors.unit_busy` until it expired. This is not particular to the load test: a real device can overtake the report too. A requested command acknowledged before its expiry now becomes `acknowledged` (delivery `sent`, `sentAt` the time of the answer), and the later report changes nothing.
+3. **The bridge opened a connection for nearly every call.** `send` closed each answer unread, and the default HTTP transport keeps two connections for a host. At the design rate the local ports ran out (`connect: cannot assign requested address`) and the readings, acknowledgements and state reports of those moments were lost. 400 calls opened 400 connections in a test; `send` now reads the answer and the client keeps a connection for each worker.
+4. **The bridge worked one message at a time.** It now hands each message to one of 32 workers chosen by device (`iotbridge.Dispatcher`): the messages of one device stay in order, and those of different devices run side by side; a message that arrives after the bridge has begun to stop is dropped. The broker's message is acknowledged when it is queued, so a message queued but not yet worked off is lost if the bridge stops: accepted, as it only stands in for AWS IoT rules.
+5. **The duplicate check of a reading scanned the table.** `alreadyStored` looks a reading up by `event_id`, which had no index: a parallel sequential scan of the partition for every reading (1.18 million rows on a development database). New index `measurements_event`. Its effect alone was not measured after item 1 was fixed.
+6. **The generator could crash at the end of a run.** A command answered after generation had ended was sent on a closed channel (`panic: send on closed channel`), and no report was written. The jobs now go through `iotload.Queue`, which refuses a value once closed. This fix was pushed to the pull request of IR693 after it had merged, so it is delivered here.
+7. **Results.** On a developer's Mac, `iot-design` for the full 10 minutes passes every check: 3,851 commands with no error, round trip p95 2.0 s; reads p95 5.5 ms, writes p95 7.1 ms; 202,518 batches of 202,534 asked; 65,300 of 65,300 readings stored; probes p95 28 ms, none of 620 lost; nothing dropped by the broker. The same scenario before these changes: 93.5% of the commands failed and 93.9% of the readings were stored; with the parallel bridge alone, 0.1% were stored.
+8. **What this does not show.** The run has the design's rate of messages (about 330 batches a second) but not its rate of rows: 3,000 devices reporting every 9 seconds store about 105 readings a second, because a sensor keeps one reading a minute and later batches of a minute are recognised as repeats. 20,000 devices a minute would store about 667 a second, six times as many. It is also a laptop and not the lab server; `demo.trigger` is the demo environment's way in and not the production IoT path; the devices are ideal. Backend architecture §13 stays PROPOSED.
+9. **A flaw in the measurement, left as it is.** A probe looks its reading up by the module's sequence number, while the API numbers a reading after the latest it holds. After one lost reading the two differ, so every later reading of that probe counts as lost too. It overstates the loss in a failing run and does not touch a run with none lost.
+10. **Dev and test databases.** The index is in migration `000001` only; a running database gets `CREATE INDEX measurements_event ON monitoring.measurements (event_id)` by hand. Without it the service still works, more slowly.
+11. **Not changed.** The real MQTT broker and the live unit were not written to, and `ac-test` was not touched. `units.importPreview` has the same shape as item 1 (read from the code, not reproduced) and is proposed for a decision (review-proposals B-11).
+
+## IR695 The links of the set-up and invitation e-mails open at the address the invitation came from (user request, 2026-11-09)
+
+The test environment answers on two addresses (DEC-102, IR651), and the links of the e-mails `identity-api` asks Keycloak to send were always its canonical one (IR651 item 5). A person on the Tailnet cannot reach the lab network's address (checked: from the Tailnet `192.0.2.10` does not answer on 8281, 3200 or 3203, and `100.64.0.10` does), so they could not open the link and could not register.
+
+1. **The address.** No new header: the verified access token's `iss` names the address the sender signed in on (IR651 item 4) and is checked against `OIDC_ISSUER`, so a request cannot make it up. `auth.Identity.Issuer` carries it, and the request's `ops.Principal.IssuerHost` its host name. The principal is copied to take it, because `RemoteSource` shares one principal among requests that can be on different addresses.
+2. **The event.** `requestAccount` puts `publicHost` in `AccountRequested` when the principal names one; `identity-accounts` hands it on as `idp.Account.PublicHost`. An event without it (the bootstrap's) uses the provider's own address.
+3. **The provider.** `Keycloak.SendSetup` sends only `execute-actions-email` on that address, on the port and scheme of `IDP_PUBLIC_URL`; every other admin call stays on the canonical one. The return address changes to the same app on that host. It changes only when its host is the canonical address's, so an app on a host of its own (production: `app.example.com` beside the provider) keeps its address. With no `IDP_PUBLIC_URL` nothing changes, as in the development stack, CI and E2E.
+4. **Admin tokens per address.** Keycloak checks a token's issuer against the address of the request, so the service account's tokens are cached per address, and a 401 drops only that address's token. The addresses are the verified issuers, so the cache cannot grow without limit.
+5. **Checked on a real Keycloak.** A throwaway stack on two addresses (`localhost` and `127.0.0.1`, `deploy/test/compose.multihost.yaml`), with a real token of each address: an invitation from each gave a link and a return address on that address, and a browser opened the link, set the password, came back to the app and signed in to `/partner` without leaving the address. An admin token of one address answered 401 on the other, which is why they are cached per address.
+6. **Not changed.** BFF, web apps, realm and nginx: the redirect URIs of each `PUBLIC_HOSTS` address are registered already. IR651 item 5 still holds for an e-mail asked for without a user's token. The notification e-mails the workers send still carry the canonical `APP_URL_*` (IR651 item 8).
+7. **Known limit.** Someone who can reach only the lab network, invited from the Tailnet, cannot open that link. They can ask for a password reset on the Keycloak page they can reach, whose link has that address. An invitation already sent keeps its link: send it again.
+
+## IR696 Clearing a preferred time's date in Admin's New job no longer takes the screen down (review round 122, 2026-11-09)
+
+`jobRequestErrors` runs while the New job form renders. A cleared date makes `zonedInstant` answer "", and the rule turned that into a date with `new Date(NaN).toISOString()`, which throws `RangeError`: clearing the date field took the screen down. "Add another time" threw the same way from `nextDay` on a cleared date.
+
+1. **Fix.** A time that is not complete is a field error, in the words the customer form already uses ("Enter the date and both times of each preferred time.", with its Malay and Japanese texts); `nextDay` moved to `shared/lib/adminJobs.ts` and answers "" for such a date, so the new row starts empty.
+2. **Checked for the same shape.** `preferredError` (customer) already refuses an empty time first, and `unavailabilityConflicts` (partner) checks `isDate` first. Times that come from the API are not form input and were not changed.
+3. **Tests.** `adminJobs.test.ts`: an empty start, an empty end, an empty later time, the Malay text, and `nextDay` across a month and a year and on empty and malformed dates. No operation, route or count changes.
+
+## IR697 `Meta.eventCursor` is the outbox position, not a count of the outbox (review round 125, 2026-11-09)
+
+Every operation with a principal ended by answering `SELECT count(*) FROM platform.outbox` as `Meta.eventCursor`, which the contract calls the tenant's outbox position and says only increases (deterministic contracts §events).
+
+1. **Wrong value.** Housekeeping removes events older than 7 days, so the count fell. A test with two events shows it: removing the older one took the cursor from 55 to 54.
+2. **Cost on every request.** The count reads the whole of the tenant's outbox, on every read and write. On a development database of 45,010 events it took 5.7 ms; `max(seq)` took 0.04 ms. The outbox keeps power samples for 7 days, one a minute per device, so 3,000 devices hold about 30 million rows. That would be about 4 seconds on every request by extrapolation, not measured, against the read target of 300 ms in backend architecture §13. The load test does not show it, because a run's outbox is small: a short run with no history cannot.
+3. **Fix.** `SELECT COALESCE(max(seq), 0) FROM platform.outbox`, in the pipeline and in a measured baseline's `sourceSnapshot.eventCursor`. Baselines saved earlier keep the value they recorded.
+4. **Limits.** Under row level security the index is read backwards to the tenant's latest event, so a tenant with few events among many of another's takes longer; it is never slower than the count was, and today there is one tenant. A tenant whose events have all been removed reads 0. No screen reads this value, so neither case shows.
+5. **The load test.** The data has no outbox history: a run does not measure a service with 7 days of events. This is a gap in `docs/02-design/load-test.md` to keep in mind when reading its results.
+
+## IR698 The scheduler ticks every tenant even when one of them fails (review round 126, 2026-11-10)
+
+The scheduler visits the tenants in ID order, each in its own transaction (backend Go design §7). It returned at the first tenant whose transaction failed. Every tenant after it then stopped expiring its offers, proposals and commands, confirming unrated jobs, freezing histories and running its domain jobs (IR54 schedule automations), at every tick, until the first one was fixed.
+
+1. **Reproduced.** A scheduler job that fails for the first tenant: the tick visited 1 of the test database's 5 tenants.
+2. **Fix.** `tick` goes on to the next tenant and reports the failures together (`errors.Join`, each naming its tenant). The failing tenant's transaction is rolled back as before, and the next tick, a second later, tries it again. The background loop already logs a failure once a minute (IR429).
+3. **Not changed.** The order of the tenants and of the domains' locks (IR356); a tenant that another instance holds is still skipped. Offers expire with the actor `system-demo` (IR48); that was checked and matches the design.
+4. **Test.** `TestSchedulerTicksTheOtherTenantsWhenOneFails`: every tenant is visited and the tick still reports the error.
+
+## IR699 `Meta.eventCursor` is the tenant's own outbox position (review round 129, 2026-11-10)
+
+IR697 made `Meta.eventCursor` the highest `seq` of `platform.outbox`. The contract calls it the tenant's position (deterministic contracts §events), and IR697 assumed row level security keeps the query to the tenant. It does not: `platform.outbox` has no row level security by design, because the relay and the scheduler read it across tenants (`schema.sql`, the comment above the outbox grants). The cursor therefore followed every tenant's events.
+
+1. **Reproduced.** A test inserts an event for another tenant: the HQ principal's cursor moved from 53 to 58 although none of its own events changed. A tenant could watch another tenant's activity through this value.
+2. **Fix.** The query names the transaction's tenant, `WHERE tenant_id = current_setting('app.tenant_id')::uuid`, in the pipeline and in a measured baseline's `sourceSnapshot.eventCursor` (`ops.TenantCursor`). The index `outbox_tenant_seq (tenant_id, seq)` answers it directly. Baselines saved earlier keep the value they recorded.
+3. **Corrects IR697.** Its item 2 ("reads the whole of the tenant's outbox") and item 4 ("under row level security the index is read backwards to the tenant's latest event") described row level security the outbox does not have. Measured on the development database (47,427 events, nearly all of one tenant): the tenant with almost no events is answered from `outbox_tenant_seq` in 0.007 ms, and the tenant with almost all of them from the `seq` index read backwards in 0.04 ms, the planner's choice.
+4. **Running databases.** The index reaches migration 000001 only. A database created before this change needs `CREATE INDEX outbox_tenant_seq ON platform.outbox (tenant_id, seq);` by hand; without it the query is still correct, only slower.
+5. **Not changed.** The cursor's other properties stay as IR697 left them: it only increases while the tenant's latest event is kept, and a tenant whose events have all been removed reads 0. No screen reads this value.
+6. **A test left contractor admins behind.** `TestInvitationNamesTheAddressItCameFrom` (IR695) invites two contractor admins of contractor-a and kept them. When it ran before `TestCertificateReminders` on the same database, the 60-day reminder went to three admins instead of one, so `make test-all` failed in one order of the shards and passed in another. It now ends the two memberships when it finishes, as the other tests do; run together in that order the two tests failed before and pass after.
+
+## IR700 A contract's unresolved recovery case is read from the case's `state` (review round 130, 2026-11-10)
+
+`Contract.hasUnresolvedRecovery` is true while a recovery case of one of the contract's restrictions is not resolved (SR26, IR135 item 1), and `contracts.save` refuses a contract that has one (CONFLICT `errors.contract_restricted`; admin A07 saves only when it is false). The query that derives it asked for `@.status != "resolved"`, but a recovery case keeps its state in `state` (`RestrictionRecoveryCase`, `restrictions/recovery.go`); the other two readers of the cases, `unitRecovering` and the schedule's unit check, use `state`.
+
+1. **Reproduced.** A restriction of the contract, ended (`cancelled`), with a `pending` recovery case: `contracts.list` answered `hasUnresolvedRecovery=false` and `contracts.save` accepted a new version (200), so HQ could revise a contract whose terminal-restriction observation was still unresolved.
+2. **Fix.** The query reads `@.state != "resolved"`. The integration test `TestContractsAndInvoices` now covers a pending case (listed, revision refused with 409) and a resolved one (not listed).
+3. **Not changed.** The rule itself, the error, the web editor (it already disables saving when the value is true) and every operation, route and count.
+
+## IR701 Two technician forms send what their selects show (review round 133, 2026-11-10)
+
+Two technician forms kept a value behind a select that the select no longer showed. A select whose value is not one of its options shows its first option, so the form sent something other than what the technician saw.
+
+1. **Test run actions (diagnostic control, FR-T10, Figma Technician 02-18…02-28).** The start and end selects offer the unit's actions (`actionOptions` of its capabilities) but began at `power:on` and `power:off` whatever the unit offered. A capability may have ventilation without control (DD-A04 allows it; then there is no power, temperature, mode or fan). For such a unit the selects showed ventilation while the confirmation read "Power ON for 5 min, then Power OFF" and the request carried those actions, which the server refuses (the action is not supported). `offeredKey(options, key)` (`shared/lib/techControl.ts`) keeps the default when the unit offers it and otherwise takes the first offered action. A unit with power control is unchanged.
+2. **Register device (FR-T11).** The form's state was made once, when the screen first rendered, from the units still without a device. It was not made again when the form reopened. After a registration the refreshed list no longer has that unit, but the form still held it and the serial typed before: reopened, the select showed another unit while "Register & bind" sent the old unit and serial. The old serial is refused as a duplicate; with a new serial the device would be registered for the unit registered before, which the select no longer shows. A screen that first rendered with no free unit kept an empty unit, so the form said "Choose a unit" while the select showed one. `blankRegistration(register)` (`shared/lib/techDevices.ts`) makes the form afresh each time it opens, as the other device forms already do.
+3. **Tests.** `techControl.test.ts` (power kept for a unit with control, ventilation low for a ventilation-only unit, the key kept with no options) and `techDevices.test.ts` (the first free unit and its first job with no serial or sensors; empty with no free unit). Failing before (no such functions), passing after.
+4. **Not changed.** The server, which checks every action's capability, the assignment and the serial (whether `devices.register` should refuse a unit that already has a device is left to its own review). The normal diagnostic action already starts at an offered action. The customer automation editor marks an action the AC does not offer and refuses to save. Every operation, route and count is unchanged.
+
+## IR702 The technician overview reads every page of the jobs list (review round 135, 2026-11-10)
+
+The technician overview (FR-T01, DD-T01, SCR-T01) read `jobs.list` as one page of 100 and built Today, All assigned, the tab counts, the timeline, the pending acknowledgements, the alerts' job links and the report rows from it. The list keeps every job the technician was assigned to, the ended ones as the history projection (IR124, IR642). Once a technician had more than 100, the page held only the first 100 in the chosen order: sorted by deadline (oldest first), those were old jobs, and today's work was missing from every part of the screen.
+
+1. **Reproduced.** A loader test with a first page of 100 ended jobs and today's job on the next page: Today was empty.
+2. **Fix.** The loader reads every page (`coreAll`, which follows `nextCursor` with the same sort up to 1,000 items, SR14), as the customer's maintenance list already does. The order is the server's, as before.
+3. **Test.** `technician/tests/overviewLoad.test.ts` (today's job after the first page is in Today; completed ones are not counted, IR642), with the DAL mocked. Failing before, passing after. The technician app gets its own Vitest (`technician/vitest.config.mts`, Node, `npm test` of the workspace): a test of the app's loader cannot live in the shared package, which must not import an app (`import/no-relative-packages`, `import/no-extraneous-dependencies`).
+4. **Not changed.** The API, the sorts and the screen. Partner loaders that read one page of `jobs.list` (team, schedule, payouts) are left to their own review: some show only the latest items on purpose.
+
+## IR703 Revoking access sends the saved membership, not the form's unsaved edits (review round 144, 2026-11-10)
+
+In Access & roles (FR-A03, DD-A03), "Revoke access…" saves the membership with `validUntil` at the business clock (IR492). The revoke was built from the form's draft, with only the permissions and scopes put back to the saved ones. The draft also carries the "Valid from" field, which stays editable, and it holds the times to the minute only.
+
+1. **What went wrong.** Suppose HQ edited "Valid from" and revoked without saving. The revoke then saved that edit as well, under the revoke's audit entry. With a start set later than now, `members.save` refused the revoke (the access would end before it starts). Even without an edit, a start saved with seconds was cut to the minute by the revoke.
+2. **Fix.** `revokeInput(membership, tenantId, zone, reason)` (`shared/lib/members.ts`) builds the revoke from the saved membership. Its scopes stay as saved (for an admin with none saved, the form shows the tenant but the revoke does not add it), and its start stays to the second. The reason is trimmed, and the action sets `validUntil` to now, as before.
+3. **Tests.** `members.test.ts` checks two cases. The revoke carries the saved permissions, scopes and start, to the second, with the trimmed reason. An admin's empty saved scopes stay empty. Both failed before the fix (no such function) and pass after.
+4. **Not changed.** The API, the revoke dialog and Save. A revoke still needs its own reason.
+
+## IR704 A repeated automation Fire reuses its event only for the same evaluation (review round 145, 2026-11-10)
+
+In HQ automation policies (FR-A11), Fire (demo) sends `automations.fire` with a one-time event ID, and the screen keeps that ID so that pressing Fire again for the same evaluation returns the stored result instead of firing twice. The screen dropped the ID only when a fact row was edited, added or removed. A fact without its own kind takes the policy's condition type ("When"), and changing "When" left the ID in place. The next Fire then sent another body under the same key, which D04 refuses (CONFLICT), although HQ had asked for a new evaluation.
+
+1. **Fix.** `evaluationKey(type, rows)` (`shared/lib/automation.ts`) is what an evaluation asks, without its time or event ID. Fire reuses the last event ID and tick only while that is unchanged; any other change, the condition type included, makes a new event.
+2. **Test.** `automation.test.ts` checks three things. The key is the same for the same evaluation. It changes with the policy's condition type for a fact without its own kind. For a fact with its own kind it does not follow the policy's type, and it follows the fact's value. All three failed before the fix (no such function) and pass after.
+3. **Not changed.** The API, Simulate (a read, always a new event) and every operation, route and count.
+
+## IR705 The unit list counts a unit's alerts only while the caller may read them (review round 152, 2026-11-10)
+
+IR49(b) keeps an external technician's equipment reads (`units.get`, `telemetry.*`, `alerts.*`, `devices.*`) closed until the work window starts. The unit is listed in the viewing window before that. `units.list` already left `latestMeasurements` empty then (IR213), but `activeAlertCount` counted the unit's open and acknowledged alerts, which `alerts.list` leaves out and `alerts.get` refuses at that time.
+
+1. **Reproduced.** In `TestUnitScopeExternalTechnicianAndContractor`, the unit is listed before the work window and has a new warning alert, and `alerts.list` leaves the alert out. `units.list` still answered `activeAlertCount` 1.
+2. **Fix.** The unit list counts alerts over the units the caller may read now (`unitscope.EquipmentReadable`), as it already did for the latest measurements. HQ, clients, contractors and internal technicians are unchanged: for them every listed unit is readable.
+3. **Test.** The same test now checks `activeAlertCount` 0 before the work window. It failed before the fix (1) and passes after.
+4. **Not changed.** `observedState` and `effectivePowerState` in the list. They come from the unit's own record, not from a telemetry or alert read, and IR49(b) does not name them. Whether they too should wait for the work window is left to the owner of IR49.
+
+## IR706 A twice-renewed "other" certificate stays in one row (review round 160, 2026-11-10)
+
+The contractor's certifications tab (FR-P09, DD-P09) shows one row per technician and qualification. A certificate filed under "other" is a group of its own, and its renewals join it (`groupedCerts`, `shared/lib/partnerCertificates.ts`). `certificates.submit` accepts as `renewalOf` any certificate of the same technician and code, a renewal included, and `certificates.list` answers by expiry. The grouping merged a renewal into the group of the certificate it renews one step at a time, in list order. With an original, its renewal and the renewal of that renewal, the first renewal joined the original's group and was gone when the second looked for it. The second renewal then became a row of its own, and the original's row named the first renewal as its latest certificate.
+
+1. **Reproduced.** A unit test with that chain in list order (expiry ascending) gave two rows.
+2. **Fix.** Each "other" certificate is filed under the first certificate of its chain: `renewalOf` is followed back while it names another "other" certificate of the list, each one once (a loop cannot hang). The result no longer depends on the order of the list. A renewal of a certificate outside the list keeps its own row, as before.
+3. **Test.** `partnerCertificates.test.ts`: the chain gives one row, in list order and reversed. Failing before (two rows), passing after.
+4. **Not changed.** The API, the qualification codes, which by design always group by code, and every operation, route and count.
+
+## IR707 Overdue totals are per currency, never added across currencies (review round 163, 2026-11-10)
+
+A customer's contracts may be in MYR or in USD (IR135 item 1), so its overdue invoices can be in both. Two screens added the overdue invoices' minor units together and wrote the sum in the first invoice's currency. 120.00 MYR and 50.00 USD then read as "170.00 MYR". The two screens are the customer overview's notice ("{n} invoices are overdue — {amount} in total", `dueNotice`, DEC-90 / IR610) and HQ's customer standing (the "Overdue billing" KPI, `standing` in `shared/lib/assets.ts`). The HQ dashboard and billing screens already list unpaid amounts per currency and never sum them across currencies.
+
+1. **Reproduced.** Unit tests with one MYR and one USD invoice: the notice said "180.00 MYR" (with a second MYR invoice) and the standing said "170.00 MYR".
+2. **Fix.** `moneyByCurrency` (`shared/lib/money.ts`) totals the amounts per currency in the order the currencies first appear and joins them ("130.00 MYR + 50.00 USD"). Both screens use it. A single currency reads as before.
+3. **Tests.** `clientBilling.test.ts` (the notice) and `assets.test.ts` (the standing). Failing before, passing after.
+4. **Not changed.** The API, the warranty-claim candidate (the costs of one job) and every operation, route and count.
+
+## IR709 A technician binds an unbound device only to its planned unit unless they registered it (review round 171, 2026-11-10)
+
+`devices.register` reserves a device for a planned unit (`targetUnitId`, IR467), and the device stays unbound until `devices.bind`. Until then HQ and the member who registered it are the only ones who read it (`devices.get` answers NOT_FOUND to anyone else). `devices.bind` locked the device by its ID alone. For a technician it checked the job's unit (the target of the bind) and, for a bound device, the unit it leaves, but nothing about an unbound one. So a technician who could not read HQ's unbound device could bind it to a unit of their own job, taking it from the unit HQ planned it for.
+
+1. **Reproduced.** HQ registers a device planned for one unit. The internal technician, with an active assignment on another unit, gets NOT_FOUND from `devices.get` and 200 from `devices.bind` to their unit.
+2. **The other device writes.** `devices.check`, `devices.calibrate` and `devices.updateFirmware` lock a bound device and answered CONFLICT `deviceNotBound` before any scope check, so the same technician learned that HQ's unbound device exists (reproduced: 409). An unbound device the caller does not read is now NOT_FOUND there too (`hiddenUnbound`, the read rule of `devices.get`).
+3. **Fix.** An unbound device goes to its planned unit, as IR467's "bind it once installed" intends, which a technician assigned there may do. A bind to any other unit is refused unless HQ, or the member who registered the device, makes it. The refusal is NOT_FOUND, as the device reads for the caller, and it comes before the version is compared (IR366).
+4. **Test.** `TestBindOnlyAReadableUnboundDevice`: `devices.check` of HQ's unbound device is NOT_FOUND (409 before), HQ's device planned for another unit is refused (404, 200 before), and the technician's own registered device binds (200). `TestTechnicianRebind` still binds HQ's device to its planned unit.
+5. **Not changed.** HQ's binds, the rebinding of a bound device (IR366), `devices.get`, and every operation, route and count. B-12 (a technician's own registered device and the technician app's bind step) stays open.
+
+## IR710 The HQ alerts screen reads each alert status on its own (review round 185, 2026-11-10)
+
+`/admin/alerts` (FR-A05, SCR-A05) shows the open, acknowledged and resolved alerts of its scope as three status tiles, and lists the alerts of the selected status (open by default). The page read one page of `alerts.list` (limit 100) over every status, and the view picked the status from it. The list sorts the most severe first, then by ID, across the statuses. So once a scope held more than 100 alerts, the open alerts of a lower severity sorted behind the resolved alerts of a higher one were missing from the list and from the Open tile. Resolved alerts only accumulate, so this happens in time to HQ's unscoped view.
+
+1. **Reproduced.** The admin app's unit test `alertsLoad.test.ts` serves 100 resolved critical alerts and one open warning, in the list's order. With one page of every status, the open warning is missing (the test fails). With the fix it is listed, and the resolved tile still counts the first 100.
+2. **Fix.** `scopeAlerts` (`admin/app/admin/alerts/_lib/load.ts`) reads each status with its own filter: the open and acknowledged alerts in full (`coreAll`, following `nextCursor`), the resolved alerts as their first page of 100, most severe first. The view, its tiles, the URL state (IR318) and the permission check (IR581) are unchanged.
+3. **Tests.** The admin app now has a Vitest set-up of its own (`admin/vitest.config.mts`, `npm test`), as the technician app does (IR702), which the CI unit-test job runs with the other workspaces.
+4. **Not changed.** The resolved tile stops at 100 as before. Every operation, route and count stays the same.
+
+## IR711 The technician overview reads each unresolved alert status on its own (review round 186, 2026-11-10)
+
+The technician overview (FR-T01, SCR-T01) lists the open and acknowledged alerts on the technician's assigned units in "Alerts on my units (n)". The loader read one page of `alerts.list` (limit 50) over every status, most severe first, and the view dropped the resolved ones. The list sorts by severity across the statuses, so once the assigned units held 50 resolved alerts of a higher severity, the open alerts behind them were missing from the card and its count. This is the class of IR710 (the HQ alerts screen).
+
+1. **Reproduced.** `technician/tests/overviewLoad.test.ts` serves 50 resolved critical alerts and one open warning, in the list's order. With one page of every status the card is empty (the test fails). With the fix it lists the open warning.
+2. **Fix.** The loader reads the open and the acknowledged alerts each with its own status filter, in full (`coreAll`), most severe first. The card's order (worst, then newest) and its links are unchanged. A role that may not read alerts still gets an empty card (`orWhenRefused`).
+3. **Not changed.** The technician unit pages read their unit's alerts as before. Every operation, route and count stays the same.
+
+## IR712 The unit pages read every unresolved alert of the unit (review round 187, 2026-11-10)
+
+Three unit pages list a unit's unresolved alerts first:
+- the technician's unit page (FR-T05): the open alerts card and the events of the period;
+- its alert evidence page (FR-T07): the alert picker, which opens the worst unresolved alert;
+- the contractor's unit view (FR-P04): the evidence list.
+
+Each read one page of `alerts.list` for the unit over every status: 50 alerts on the technician pages, 20 on the contractor's. The list sorts the most severe first, then by ID, across the statuses. So once a unit held that many resolved alerts of a higher severity, its open and acknowledged alerts were missing from these pages. A unit's resolved alerts only accumulate. This is the class of IR710 and IR711.
+
+1. **Reproduced.** `shared/lib/tests/unitAlerts.test.ts` serves 50 resolved critical alerts, one open warning and one acknowledged alert for a unit, in the list's order. With one page of every status, the two unresolved alerts are missing (the test fails). With the fix both are read.
+2. **Fix.** `unitAlerts` (`shared/lib/unitAlerts.ts`) reads the unit's open and acknowledged alerts each in full (`coreAll`), and its latest resolved alerts up to the page's former limit (50 or 20), newest change first (`updatedAt` desc, so the events of the period and the evidence list show the recent ones). The three loaders use it. A refusal still answers as before: the technician's alert page shows its unavailable states, and the other two show no alerts.
+3. **Not changed.** What the pages show and how they order it. Every operation, route and count stays the same.
+
+## IR713 HQ billing reads every inquiry waiting for a reply (review round 193, 2026-11-10)
+
+The Customer inquiries tab of `/admin/billing` (FR-A08, DD-A08) shows the customers' questions as All, Received and Answered, with a count on each, and puts the received ones first. The page read one page of `inquiries.list` (limit 100), which sorts the newest first across the states. So once more than 100 newer inquiries had been answered, an older one still waiting for a reply was missing from the Received tab and its count, and HQ could not answer it. Inquiries only accumulate. This is the class of IR710 to IR712.
+
+1. **Reproduced.** The admin app's unit test `inquiriesLoad.test.ts` serves 100 answered inquiries and one older received inquiry, in the list's order. With one page the received inquiry is missing (the test fails). With the fix it is listed, and the Answered tab still shows the newest 100.
+2. **Fix.** `billingInquiries` (`admin/app/admin/billing/_lib/inquiries.ts`) reads the received inquiries in full (`coreAll` with `status: received`) and the newest 100 answered ones (`status: answered`). The view, its order and the reply flow are unchanged.
+3. **Not changed.** The customer's payment page already reads every inquiry of its invoice and restriction (`coreAll`). Every operation, route and count stays the same.
+
+## IR714 The HQ restrictions screen counts every state of its scope (review round 194, 2026-11-10)
+
+`/admin/restrictions` (FR-A09, SCR-A09) shows a chip with a count for each state: scheduled, requested, applied, release requested, released and cancelled. A chip picks that state as the `status` filter of the list. The counts were taken from the listed rows: one page of `restrictions.list` (limit 100, newest first). So with a state picked, every other chip showed 0. Without one, the counts stopped at the newest 100 restrictions, and an older restriction still applied did not count. Released and cancelled restrictions only accumulate.
+
+1. **Reproduced.** The admin app's unit test `restrictionCounts.test.ts` serves 120 released restrictions and one older applied one in a contract's scope. Counting the listed page gives applied 0 and released 100 (the test fails). With the fix the counts are 1 and 120.
+2. **Fix.** `stateCounts` (`admin/app/admin/restrictions/_lib/counts.ts`) reads the `total` of `restrictions.list` per state (limit 1), in the contract / invoice scope of the URL whichever state is picked. The list, the detail and the schedule form are unchanged.
+3. **Not changed.** The unfiltered list still shows the newest 100. A state chip, now counted right, lists that state on the server. Every operation, route and count stays the same.
+
+## IR715 The customer finds the active restriction through every invoice of the contract (review round 199, 2026-11-10)
+
+The customer has no restriction list. Three pages find a contract's active restriction through the invoices it cites (`restrictions.forInvoice`, IR583, IR610):
+- Contracts & payments (FR-C10): the restriction notice;
+- the overview's due notice (DEC-90);
+- the unit page's link to the restriction (IR583).
+
+`invoices.list` answers the latest due first. Contracts & payments and the unit page asked about the first three unpaid invoices only. The overview asked about the contract's latest overdue invoice only. A restriction cites the invoices that were overdue when it was scheduled. So a customer who had not paid the newer invoices either, which is the customer a restriction is for, lost the notice and the link.
+
+1. **Reproduced.** `shared/lib/tests/restrictionLookup.test.ts`: a contract with three newer unpaid invoices, the overdue one the restriction cites, and an older paid one. With the first three unpaid invoices the restriction is not found (the test fails). With the fix it is found on the first request.
+2. **Fix.** `restrictionFor` (`shared/lib/restrictionLookup.ts`) asks about the unpaid invoices oldest due first, then the paid ones latest due first (a restriction being released once they are paid, `release_requested`). It stops at the first restriction the page accepts. The three pages use it; the overview passes the contract's overdue invoices. The `no-await-in-loop` exception of `eslint.base.mjs` names the new file instead of the payments page, which no longer loops.
+3. **Not changed.** What the notices and the link show. Every operation, route and count stays the same.
+
+## IR716 The app shell takes API mode from the layout, not from the session read in the browser (review round 212, 2026-11-10)
+
+The app shell (`shared/components/AppShell.tsx`) has two choices that depend on the mode:
+- the technician's Scan QR opens the real scan (`units.resolveQr`, FR-T13) in API mode, and the Phase 1A demo dialog otherwise. The demo dialog shows a fixture match: "Matched", Bedroom AC, `job-contractor-a`.
+- a client sees the Users page (FR-C19) only as an owner. In API mode that is the session's client role; otherwise it is the demo persona, an owner.
+
+Both took the mode from `useBffSession()`. That hook is null until `/bff/session` answers, and it is the mock session when the answer cannot be read. So in API mode a technician who pressed Scan QR before the session answered, or after a failed read, saw the demo's invented match. In the same cases a client who is not an owner was offered the Users link (the page itself is refused by the Core API).
+
+1. **Reproduced.** `shared/lib/tests/appShellMode.test.tsx` renders the shell in API mode (`live` given) with `/bff/session` unreadable. Before the fix, Scan QR opens the demo dialog ("[ camera preview ]") and a client gets the Users link (both cases fail).
+2. **Fix.** API mode is `live` being given, or a session that says `api`. The role layouts pass `live` only in API mode (IR241), so it is known on the first render; the shared pages (notifications, preferences, demo) pass it only with a session, and there the session still tells. The real QR scan and the owner check use it. In API mode the owner check reads the session's client role, which is false until the session answers. The demo keeps its dialog and persona.
+3. **Not changed.** The QR scan itself, the Users page and its server-side owner check. Every operation, route and count stays the same.
+
+## IR717 A Server Action that cannot be reached keeps the screen (review round 220, 2026-11-10)
+
+`useAction` (`shared/lib/useAction.ts`) runs the screens' Server Actions in a transition. A failure answered by the action, a refusal or an unavailable Core API (IR683), becomes a toast in the display language, and the screen keeps what the user typed. A call that gets no answer at all was not handled: the browser is offline, or the app server restarts. The promise of the action rejects, the rejection leaves the transition, and React shows the route's error boundary. So the form the user had filled in was lost.
+
+1. **Reproduced.** `shared/lib/tests/useAction.test.tsx` runs an action whose call rejects (`TypeError: Failed to fetch`). The error is thrown out of the transition (the test fails).
+2. **Fix.** `reached` turns such a rejection into the failure `actionFailure` gives a Core API that does not answer: `UNAVAILABLE`, `error.unavailable`. The screen then shows "The service is unavailable — try again shortly" and runs the caller's `failed`. Next's own control flow still goes on: a redirect or not found is rethrown by `unstable_rethrow`, as on the server.
+3. **Not changed.** Successes (the re-read of IR680, `reload: false` of IR685), refusals and the sign-in redirect of an ended session (IR385). Every operation, route and count stays the same.
+
+## IR718 Every screen that runs a Server Action itself keeps the screen when the call gets no answer (review round 221 / 228, 2026-11-10)
+
+IR717 made `useAction` read a Server Action call that gets no answer (the browser offline, the app server restarting) as unavailable. Ten files run their Server Actions themselves, in their own transitions or handlers, and awaited them without a catch:
+- admin: `alerts-view.tsx`, `default-policy.tsx` (2 calls), `policies-tab.tsx` (2), `policy-checks.tsx`, `billing-view.tsx`, `billing/contracts/contracts-view.tsx`;
+- customer: `alerts-live.tsx`, `properties-view.tsx` (the group send);
+- the shared inbox `notifications-view.tsx` (2);
+- technician: `units/[id]/alerts/alert-evidence.tsx`.
+
+In a transition the rejection reached the route's error boundary and the typed form was lost. In the group send the rows stayed "Sending" and the button stayed disabled.
+
+1. **Reproduced.** `shared/lib/tests/unreachableActions.test.tsx` runs the inbox with `markRead` and `markAllRead` rejecting (`TypeError: Failed to fetch`). On the unfixed view both cases fail: the error is thrown out of the transition. With the fix they show "Not marked as read: The service is unavailable — try again shortly" and keep the inbox.
+2. **Fix.** `shared/lib/unreachable.ts` holds the rule of IR717 for every caller. `reached` serves an `{ ok }`-shaped action: its answer, or the unavailable failure. `orUnreachable` serves any other shape (a failure or null, counts with a failure): the caller maps the failure to its own shape. Next's own control flow (redirect, not found) is rethrown by `unstable_rethrow`. `useAction` uses `reached`, and each of the ten files wraps its call. Each row of the group send now catches: that AC reads "Failed" with the unavailable text, the others go on, and the button comes back. The customer unit page already caught its own (unchanged).
+3. **Tests.** The inbox cases above, `reached` / `orUnreachable` themselves, and the IR717 case of `useAction`. The group send has no component test: the customer app has no component test set-up yet. Its catch is the one the unit page uses.
+4. **Not changed.** What each screen shows on an answer, success or refusal. Every operation, route and count stays the same.
+
+## IR719 The sign-in callback reads a token exchange without a usable answer as its token error (review round 234 / 235, 2026-11-10)
+
+`/bff/auth/callback` exchanges the authorization code for tokens at the identity provider's token endpoint, server to server. It sent a refusal (`!ok`) and a body that is not a token response to `/login?error=token`. But it had no timeout. And a body that is not JSON (a proxy's error page with status 200), or a fetch that failed, threw out of the route handler. So the sign-in ended on the error page, or waited as long as the platform's own timeout when the provider accepted the connection and never answered. The Core API check of the same route already has a 3-second timeout.
+
+1. **Reproduced.** `shared/lib/tests/callbackToken.test.ts` runs the callback with a matching state and a token endpoint that answers an HTML page, or rejects with a timeout. Both throw before the fix: `SyntaxError: Unexpected token '<'` and `TimeoutError`.
+2. **Fix.** `exchange` posts the code with a 10-second timeout (`AbortSignal.timeout`). It returns the parsed token response, or null on a refusal, on a body that is not a token response, on an error or on no answer in time. Null sends the sign-in to `/login?error=token`, as a refusal did before.
+3. **Not changed.** The PKCE and state checks, the role and membership checks, the revoked sign-in (IR384 / IR385), the session (IR382) and the address handling (IR651). Every operation, route and count stays the same.
+
+## IR720 The shared test environment keeps Mailpit on the server and its own demo passwords (B-15, decided 2026-11-10)
+
+The shared test environment (DEC-93 / DEC-96) holds the real air conditioner at customer-a, with `REAL_MQTT_COMMANDS=1`. Two things let anyone who reaches the server on the lab network or the Tailnet take over an account there:
+- Mailpit was published on all addresses, and its inbox holds every set-up and password-reset link.
+- The ten demo users kept the passwords of `docker/keycloak/realm-ac.json`, which are in the repository. Only HQ needs a one-time code, so customer-a's password alone switched the real AC.
+
+The user took B-15's recommendation.
+
+1. **Mailpit.** `deploy/test/compose.test.yaml` publishes it on `127.0.0.1:${MAILPIT_PORT:-8225}` (`!override`), whatever `PUBLISH_ADDR` is. It is read through an SSH tunnel: `ssh -L 8225:127.0.0.1:8225 <server>`. The dev stack keeps its loopback default.
+2. **Demo passwords.** The environment file names `DEMO_USER_PASSWORD`, which `setup.sh` writes for a new environment. `realm.py` puts it on every demo user's password credential when it writes a new realm. `configure.sh` (the `keycloak-config` one-shot of every start) sets it with `kcadm.sh set-password` on the ten users of `realm-ac.json` in a realm that exists. The password is passed in `KC_CLI_PASSWORD`, not on the command line. An empty value (dev, CI, E2E) changes nothing.
+3. **Tests.** `deploy/test/test_realm.py` (in CI's Python and shell job): with `DEMO_USER_PASSWORD` every password credential is that value (failed before), and without it the local passwords stay. `docker compose config` of the test files shows Mailpit on 127.0.0.1 (0.0.0.0 before).
+4. **For the running environment.** Mailpit moves to the loopback at the next deployment. The demo passwords change only once `DEMO_USER_PASSWORD=<a secret>` is added to `~/ac-test/env` by hand: `setup.sh` keeps an existing file. The value is then the team's password for the demo users there.
+5. **Not changed.** The apps, Keycloak's ports, the users the team invited (only the ten demo users are set) and every operation.
+
+## IR725 The lab server's disk stays bounded: CI's PostgreSQL in tmpfs, the build cache capped — 2026-11-10
+
+On 2026-11-10 the lab server's disk (461 GB) was full. The three self-hosted runners went offline: they could not write their logs and restarted every five seconds. Of the 433 Docker volumes, 410 were unused (about 90 GB), and the build cache held about 47 GB. The disk was cleaned by hand (118 GB freed). Left alone, it would fill again at the same pace, so the causes are removed.
+
+1. **Causes.**
+   - `ci.yml`'s `go-test` and `go-test-cluster` start `postgres:18` as a service container. The image declares `VOLUME /var/lib/postgresql`, so every job created an anonymous volume holding its test databases (about 200 MB). The runner removes the containers after a job but not their volumes. The job containers' images (golang, node, python) declare no volume.
+   - A job cannot remove its own volume at the end: the job containers have no Docker socket (IR632), and the service container still runs when the last step does.
+   - `deploy.sh` and `e2e.yml` build with BuildKit, and nothing trimmed its cache. `deploy.sh`'s `prune` removed only the old `ac-*:test*` images, so each nightly rebuild of `ac-*:e2e` left the one before as an untagged image (16 GB of them at the time).
+2. **CI's PostgreSQL in memory.** Both Go jobs mount a tmpfs on the service's data directory (`--tmpfs /var/lib/postgresql:rw,size=2g`). On the path of a `VOLUME`, Docker creates no anonymous volume. The test databases are thrown away after the job anyway; 2 GB only caps a runaway. Checked locally: a `postgres:18` container with the tmpfs answers `pg_isready`, creates a database and leaves the volume count unchanged (57 before and after); without the tmpfs it leaves one more volume.
+3. **After a deployment.** `deploy.sh`'s `prune` also removes the untagged images (`docker image prune -f`) and trims the build cache to `CACHE_LIMIT=20GB` (`docker builder prune -f --max-used-space`; `--keep-storage` is deprecated since Docker 28, the server runs 29). A clean-up that fails does not fail the deployment, like the image removal before it.
+4. **After the E2E.** A last step of `e2e.yml`, after `remove the stack`, always run and on the server itself, does the same with the same 20 GB. It is a step of its own, so it runs even when `down` fails. The load test (`load.yml`, run by hand) rebuilds its `:load` images each time and ends with the same step (found in round 251).
+5. **Not done.**
+   - A regular `docker volume prune`: Supabase, Grafana and Mosquitto run on the same server, and it could remove their anonymous volumes. With (2) the volumes are no longer made.
+   - `docker system prune -a`: it would remove the stopped projects' images on the server too.
+6. **Checks.** actionlint, shellcheck and ruff as in CI; `bash -n deploy/test/deploy.sh`. On the server, the number of unused volumes (`docker volume ls -qf dangling=true | wc -l`) stays the same across this PR's CI. The deployment's clean-up shows at the next deployment the user asks for; the E2E's at the next nightly run.
+
+## IR729 The E2E stack's Mailpit keeps 8025 — 2026-11-10
+
+IR720 moved the shared test environment's Mailpit to the server's loopback with `127.0.0.1:${MAILPIT_PORT:-8225}:8025` in `deploy/test/compose.test.yaml`. The E2E stack (`ac-e2e`, e2e.yml) uses the same file, but its settings do not set `MAILPIT_PORT`, so it took 8225 too. That is the port of ac-test's Mailpit on the same server. The E2E run of 2026-11-10 (42759430296, on deps-2026-11-10) stopped while starting the stack: `Bind for 0.0.0.0:8225 failed: port is already allocated`. The nightly run would have stopped the same way.
+
+1. **Port.** The default is compose.yaml's 8025 again: `127.0.0.1:${MAILPIT_PORT:-8025}:8025`.
+   - ac-test's environment file sets `MAILPIT_PORT=8225` (deploy/test/setup.sh), so it keeps 8225 on the loopback.
+   - The E2E stack keeps 8025, which container-design.md §6 names and its specs open.
+2. **Checked.** `docker compose -f compose.yaml -f deploy/test/compose.test.yaml config mailpit`:
+   - without `MAILPIT_PORT`: 127.0.0.1:8025;
+   - with `MAILPIT_PORT=8225`: 127.0.0.1:8225.
+   The E2E is run again on this change.
+
+## IR727 Dependabot's pull requests are merged by hand; the broker image comes from compose.yaml — 2026-11-10
+
+`auto-merge.yml` turned on GitHub's auto-merge for every pull request of the repository, Dependabot's included. A dependency update then reached `main` as soon as the 14 required checks passed. On 2026-11-10 the nine open Dependabot pull requests showed why that is not enough:
+- #159 was not an update at all: `0.164.0-386` is the collector's image for 32-bit Linux only.
+- #157 adds two fields to `keyfunc.Override`, which oidc.go lists in full.
+- #161 raises Playwright beyond the E2E container's browsers.
+- #162 is a major jsdom with focus changes.
+
+The user asked that Dependabot's pull requests no longer merge by themselves.
+
+1. **Auto-merge.** The job does not run for a pull request opened by `dependabot[bot]`: someone merges it after reading the change. Every other pull request of the repository keeps auto-merge (2026-11-08). The nine open ones had been set to draft by the user, so none had auto-merge on. They went to `main` together through a release branch (#165).
+2. **The broker image.** `docker/mosquitto/passwd.sh` and `deploy/load/run.sh` ran `eclipse-mosquitto:2` by a digest of their own (`38c0da…`), older than compose.yaml's. Dependabot updates only compose.yaml. Both now read the pinned reference from compose.yaml's `image:` line, and stop when it is missing.
+3. **#159.** It was closed with `@dependabot ignore this version`. Dependabot stored that as "> 0.164.0" for the whole collector (`@dependabot show … ignore conditions`), which would also hide every later version. `@dependabot unignore` did nothing on the closed PR or on another one. The branch was restored at its last commit and the PR reopened, and Dependabot answered "I will stop ignoring the otel/opentelemetry-collector-contrib dependency". `.github/dependabot.yml` now ignores only `0.164.0-386`, so #159 is retired without a dependency-wide ignore.
+4. **Checks.** shellcheck and actionlint as in CI: 0. `bash -n` and `sh -n`: ok. `passwd.sh` with dummy keys in a worktree wrote both accounts with compose.yaml's image (rc=0); the tracked file was restored. `docker/mosquitto/passwd.test.sh` (IR684) copies only passwd.sh into its temporary tree, so it now writes a compose.yaml there too. Its `docker` shim also records the image it was given, and the test requires compose.yaml's.
+5. **Docs.** container-design.md §6: auto-merge, its Dependabot exception and the image reference.
+
+## IR721 A notification e-mail links to the address its recipient last signed in on (B-16, decided 2026-11-10)
+
+The shared test environment answers on the lab LAN and the Tailnet (DEC-102, IR651). IR695 made the set-up and invitation e-mails link to the address the invitation came from. The notification e-mails of the worker kept `APP_URL_*`, the canonical LAN address (IR651 item 8), which cannot be reached from the Tailnet. The user took B-16's recommendation: link each e-mail to the address its recipient last signed in on.
+
+1. **Recorded.** `identity.users.sign_in_host` (new, nullable) holds the host name of the issuer of the user's latest sign-in. `RecordSignIn` writes it with the sign-in (IR268). The host is the verified issuer's (`Principal.IssuerHost`, IR695), so a sender cannot choose it. A call without one, an internal call, keeps the recorded host.
+2. **Used.** The notification worker reads `PUBLIC_HOSTS` (compose passes it to `worker-notification`). `dueMails` reads the recipient's `sign_in_host`. `Apps.on` moves the role's app to that host, with its port and scheme kept, only when the host is listed. A host that is not listed, or none, keeps the canonical address. An environment with one address (dev, CI, E2E, production) has no listed host, and its links stay as they are.
+3. **Tests.** `TestMailLinksAtTheSignInAddress` (notify): the Tailnet host moves the link; the canonical host, an unlisted host and none keep it; a single-address environment never moves it. `TestRecordSignInHost` (auth): a sign-in records its issuer's host and a later call without one keeps it. It fails on the code before this change.
+4. **Data.** The column is added in migration 000001 and `schema.sql` (version 1 is still edited in place). The dev database got it by hand (`ALTER TABLE identity.users ADD COLUMN IF NOT EXISTS sign_in_host text`). The shared test environment builds its data again from the seed at its next deployment, as for any change of the migrations (`deploy.sh`).
+5. **Not changed.** The set-up and invitation e-mails (IR695), the e-mail texts and every operation, route and count.
+
+## IR722 A technician binds the device they registered to its planned unit (B-12, decided 2026-11-10)
+
+FR-T11's flow is "register serial → bind unit → check connection" (AT-T11-N). Since IR467, `devices.register` only reserves the planned unit (`targetUnitId`, D05), and the device stays unbound until `devices.bind`. The admin screens took that step (IR467). The technician app kept saying the opposite:
+- "Bind to unit", "binds it in one step" and "Device registered and bound".
+- For an unbound device the loader found no job: it looked one up by `unitId`, which is null. So every device action was disabled, and there was no Bind….
+
+A technician who registered a device on site could not finish the set-up. The user took B-12's recommendation: mirror IR467 in the technician app.
+
+1. **Reproduced.** `technician/tests/devicesLoad.test.ts`: a device registered for a planned unit on which the technician has an assigned job. The loader answered no job (`null`, the test fails). With the fix it is that unit's job.
+2. **Fix.**
+   - The loader takes the device's unit, or its planned unit while it is not bound. That unit's job is the job the device is bound under; IR709 lets a technician bind an unbound device to its planned unit.
+   - The view has a binding card of its own (`BindingCard`). A device not bound yet reads "Not bound yet", says what to do next, and offers Bind… with the planned unit and "Installed on site" prefilled. A bound device offers Rebind….
+   - Check connection, Calibrate and Update firmware wait for the binding; the API refuses them on an unbound device.
+   - The register form reads "Planned unit", "Registering reserves the device for this unit; Bind connects it once it is installed." and "Register", and its toast is "Device registered — bind it to the unit once it is installed". These are the admin app's texts and keys (en / ms / ja). The four texts the technician app no longer shows were removed from the ms and ja dictionaries.
+3. **Not changed.** The API (IR467, IR709), the admin screens and every operation, route and count.
+4. **Open.** Figma Technician 03 still draws one step, and the E2E path register → bind → check is not written yet.
+
+## IR732 The repository can be public: nobody outside can run, change or start anything — 2026-11-10
+
+The user decided to make the repository public, so that its CI runs on GitHub-hosted runners without a limit. Everything may be seen: the history, the pull requests, the logs and the internal addresses. The condition is that nobody outside can run, change or start anything, nor reach a secret. Before, every workflow ran on the lab server's self-hosted runners, `ci.yml` and `auto-merge.yml` for every pull request too, so a fork's pull request would have run its own code on the lab server.
+
+1. **ci.yml on hosted runners.**
+   - Every job runs on `ubuntu-latest`, in the same containers as before.
+   - The lanes' `needs` are gone; the job names, which are the required checks, stay.
+   - The named volumes are replaced by `actions/cache` (v6.1.0, by SHA), keyed by `go.sum`, `package-lock.json` and `ci.yml`.
+   - The steps that handed the workspace back to the runner's user are gone; a hosted runner is fresh every time.
+2. **Auto-merge.** It runs on `ubuntu-latest` for the owner's own pull requests only (`user.login == github.repository_owner`), not a fork's, another account's or Dependabot's (IR727). Its write permissions are the job's, not the workflow's. The trigger stays `pull_request`, never `pull_request_target`.
+3. **The lab server's workflows.** e2e.yml, load.yml and deploy-test.yml run their jobs only in this repository and never for a pull request: `github.repository == 'Aquarius0715/AC-Project'` and, for e2e and load, `github.event_name != 'pull_request'`. Their triggers cannot be started from outside:
+   - schedule and dispatch, which need write access;
+   - a test tag;
+   - `workflow_run` of CI on a push to `main`, whose checkout is main and the tags, never a pull request's code.
+4. **Credentials and permissions.** Every checkout sets `persist-credentials: false`; no step pushes or fetches with the job's token. deploy.sh's tag fetch is optional and the checkout has the tags. Every workflow's permissions are `contents: read`, plus `actions: read` for deploy-test and the auto-merge job's own.
+5. **zizmor** (1.31.1) lints the workflows' security in other-lint, beside actionlint, at 0 findings. Two exceptions name their rule and reason:
+   - deploy-test's `workflow_run` (dangerous-triggers): it acts only on a push to `main`;
+   - the docs job's `typescript@6.0.3` (adhoc-packages): the lock's exact version.
+6. **CODEOWNERS and SECURITY.md.** `* @Aquarius0715` and `/.github/ @Aquarius0715`; vulnerabilities are reported privately (private vulnerability reporting).
+7. **Repository settings** (2026-11-10, after the repository was made public).
+   - Set through the API: fork pull requests need approval for every external contributor (it was first-time contributors only), and only GitHub's own actions are allowed, pinned by SHA.
+   - Already set: read-only workflow permissions without creating or approving pull requests; main's protection with the 14 required checks and no force push; secret scanning and push protection.
+   - Left to the user: the tag ruleset (`test*`, the owner only); the Environment `test` limited to `main` and `test*`; Dependabot alerts and private vulnerability reporting; Wiki and Projects off.
+   - No required review: the owner alone could not approve the owner's own pull requests, and auto-merge does not use a bypass (the user's choice (a)).
+8. **Order.** Merged after the repository became public, so the hosted runners' minutes are free; it went ahead of the queued changes.
+
+## IR723 HQ's device registry pages on the server (B-14, decided 2026-11-10)
+
+`/admin/devices` (FR-A04) read `devices.list` as one page of 100, sorted by id, and built everything from it: the list and its search (client-side), the selected device (a `deviceId` past the 100 fell back to the first), the model counts, the "current on N devices" label and a campaign's device choices. At the launch size of backend architecture §13 (3,000 devices), HQ could not reach 2,900 of them, and the counts were wrong. The user took B-14's recommendation: server-side paging and search.
+
+1. **API.** `devices.list` takes `search`: part of the serial, the MQTT node ID or the bound unit's name, case-insensitive, with its wildcards literal (`paging.Contains`). It also takes `modelId`, the model of the device's bound unit, and `serial` as a sort field. `search` and `modelId` were already in `Query.filters`; `Query.sort` gains `'serial'` in `service-contracts.ts`. The query catalog row, the generated catalog and contracts, and the Swagger annotations follow.
+2. **Screen.**
+   - The devices tab reads one page of 100 by serial with the search on the server (`registryPage`, `admin/app/admin/devices/_lib/registry.ts`). The search box writes the URL key `q` once typing pauses (400 ms), and the page goes on with `cursor` ("{n} of {total}", First page, Next).
+   - A URL device not on the page is read with `devices.get` and shown first. A cursor that no longer holds reads the first page.
+   - The tab's count is the registry's total.
+   - The models and firmware tabs read every device (`coreAll`, at most 10,000), so the per-model and per-version counts and a campaign's choices are complete. Counting those on the server would need a new summary; at 3,000 devices this is 30 reads of 100 on those two tabs only.
+3. **Tests.** `TestDeviceListSearchAndModel` (integration): search by part of the serial, literal wildcards, the unit's name, the devices of a model, and the serial order. It failed before: `search` was not allowed, then the `serial` sort was invalid. `admin/tests/deviceRegistry.test.ts`: the page request by serial with the search, the URL device read on its own, and a stale cursor.
+4. **Not changed.** The state chips (online, offline, tamper, no sensors) count the devices of the page. The technician app's device list, and every other operation, route and count.
+
+## IR724 writes.getResult rechecks the write's target as the caller (B-13, decided 2026-11-10)
+
+`writes.getResult` (DDC-03) checked only that the key was the caller membership's own, for that operation and not expired (24 h), and returned the stored result as it was. Its authorization is `authenticated:original-user-and-current-target-scope`, and strict review SR14 asks to recheck the current delegation, assignment, qualification and resource ownership before returning it (SR03/IR19 for restrictions). For up to 24 hours, a technician whose assignment ended, a client member whose unit scope was narrowed or a contractor whose delegation ended read again what a write answered then (round 140: a device event's notes). The user took B-13's option 1.
+
+1. **The recheck.** A table in `modules/writes` names, for each write whose target is held to the caller's scope, the read of that target and its ID field in the stored result:
+   - jobs.* writes, plans.generateNext, attachments.add, jobs.saveDraft and reports.signOff: `jobs.get` (id or jobId);
+   - devices.* writes: `devices.get` (id or deviceId);
+   - alerts.acknowledge and alerts.resolve: `alerts.get`; commands.create: `commands.get`; diagnosticRuns.create: `diagnosticRuns.get`;
+   - units.save, units.setAlertPolicies and filterCare.markCleaned: `units.get`;
+   - the restriction writes: `restrictions.get`.
+   Before a succeeded result is returned, that read runs as the caller: its predicates, then its handler's scope checks on the current rows. It runs in the service that owns the read, over the internal query `reads.check.<domain>` (IR190: the caller's principal and token), in the caller's transaction when the process serves that domain. `TestTargetsReadTheirTarget` holds the table to the generated contracts: each write's result has the field, and each read's input takes it.
+2. **Refused.** A read refused as NOT_FOUND or FORBIDDEN answers `succeeded` with the operation and `resourceIds`, without `result`. The write happened, so the client does not send it again (D04), but what it answered then is not shown. Any other error of the read is the error of `writes.getResult`.
+3. **Unchanged.** The other writes keep returning their stored result:
+   - the caller's own records (preferences, consents, notifications, sessions, two-factor);
+   - the receipts the original user keeps (jobs.accept and jobs.decline, IR01);
+   - deletions;
+   - settings without a unit, job or device scope.
+   Replaying a write with the same key and body still returns its stored response; proposal B-17.
+4. **Tests.**
+   - `TestWriteResultRechecksTheJob`: a technician's jobs.acknowledgeAssignment, then the assignment revoked.
+   - `TestDeviceHistory`: the round 140 case, a technician's response note, then the assignment and the unit scope removed.
+   Both answer the stored result before and `succeeded` without it after. Without the recheck, both failed with the stored body. Both suites pass (`make test-all`).
+
+## IR726 The customer overview compares today with yesterday at this time — 2026-11-10
+
+The overview's energy card (FR-C01, DD-C01, IR240 item 3) compares the period with "the previous period of the same length", worded "vs yesterday at this time" for today. `previousRange` took the span that ends where today starts. At 09:12 it compared today 00:00–09:12 with yesterday 14:48–24:00, not with yesterday 00:00–09:12. AC use follows the time of day, so the card's "n % vs yesterday at this time" was off by the difference between the night and the afternoon. For example, a morning of normal use read as a large drop against the afternoon before.
+
+1. **Today.** The same hours a day earlier: [from − 24 h, to − 24 h). That period is also of the same length. Kuala Lumpur has no daylight saving time, so a day is 24 hours.
+2. **7 and 30 days.** Unchanged: the days just before the period ("the 7 days before", "the 30 days before").
+3. **Code.** `previousRange(kind, period)` in `shared/lib/customerOverview.ts`; the overview loader passes the period kind. No other screen compares with a previous period.
+4. **Test.** `customerOverview.test.ts` held the old range: 09:12 compared with yesterday 14:48–24:00. It now expects yesterday 00:00–09:12 for today and the days before for 7 days. It failed before the change.
+
+## IR728 A command whose answer could not be read is "sent", never "not sent" — 2026-11-10
+
+After a customer sends a command, the web follows it: it reads `commands.get` through the BFF every 2 s until the device answers (`waitForCommand`, D04). When one of those reads got no answer (the browser offline, the app server restarting), the failure reached the screens' error paths:
+- **Unit control** (`/customer/units/[id]`) toasted "Not sent" (or "Not sent: …" for a refused read), while the history already listed the command.
+- **Group control** (`/customer/properties`, FR-C14) marked the AC "Failed" and offered it to "Retry failed ACs".
+The command had been created and sent then, and the device may still carry it out. The customer was told the opposite and invited to send it again.
+
+1. **followCommand** (`shared/lib/unitCommands.ts`). waitForCommand that answers a failed read as `{ answered: false, command }` with the last state seen, instead of throwing.
+2. **Unit control.** A command not answered toasts "{unit}: sent — its answer could not be read. Refresh to see the AC's state before sending again." and stops the remaining settings. A command refused at creation still reads "Not sent: …".
+3. **Group control.** Such an AC shows the new state **Unknown** (warn) with "Sent — its answer could not be read. Refresh to see the AC's state.". It is not counted as failed, so "Retry failed ACs" leaves it out. A Server Action that got no answer is still Failed (IR718).
+4. **Texts.** Both sentences are in ms and ja.
+5. **Tests.** `unitCommands.test.ts`: followCommand with an answer, and with a read that fails. They failed before (followCommand did not exist). Web lint, typecheck and test: 0 errors (760 + 2 + 3).
+6. **Figma.** The group control's per-AC badges (Client 02 group change) gain "Unknown". To be drawn with the next Figma pass.
+
+## IR730 The three E2E failures on main — 2026-11-10
+
+An E2E run on `main` (42767558736) failed three tests. They also failed on the Dependabot batch (#165), so the updates did not cause them.
+
+1. **customer/air-chart.e2e.ts** (added with IR689) expected the PM2.5 tooltip "PM2.5 … µg/m³ … hh:mm". It read an empty tooltip.
+   - The E2E stack's Bedroom has only the current hour's reading in the last 7 days, the one point at the chart's right end; the rest is a gap. The test hovered between 1/13 and 12/13 of the chart's width and never reached that point. On the development stack, which has days of readings, it passed.
+   - Fix: the pointer starts at the right end and moves left, so the latest reading is found first.
+2. **admin phone width in Malay** (smoke.e2e.ts): `/admin/units?customerId=…&unitId=…` scrolled sideways, by 46 px on the runner and 77 px with the wide test font on a Mac.
+   - The customer's actions sit in a row that does not wrap. In Malay at 360 px, the three of them (Edit customer, Delete customer…, New unit) are wider than the screen. "Delete customer…" came with DEC-103.
+   - Fix: the row wraps (`flex-wrap justify-end`). Measured on the served page with those classes: no sideways scroll.
+3. **customer smoke crawl** (smoke.e2e.ts "every linked page of the app renders") ran past its 240 s limit on the runner.
+   - Each of the 40 pages takes about 3.7 s on a Mac, 150 s in all: about 1.7 s of server render, then about 2 s while Next.js prefetches the page's links (one `?_rsc=` render per link) until the network is idle.
+   - Fix: the limit is 480 s. The prefetching itself is proposal B-20.
+
+## IR731 Keycloak 26.8.2: identity-api's service account carries the admin API scope — 2026-11-10
+
+Keycloak 26.8.2 (#160, in the Dependabot batch of 2026-11-10) is a security release (CVE-2026-19688). Its admin REST API checks the audience of an access token: a service account is admitted only when its client has the built-in client scope `kc-admin-api`, which adds the admin API (`<issuer host>/admin/realms/ac`) to the token's audience. identity-api's client `ac-identity-admin` did not have it.
+- With 26.8.2 every account call answered 401 (`create user answered 401`, `enable answered 401`), so HQ, a contractor or a customer owner could not add a person.
+- Seven E2E tests failed. Keycloak's own log says `Failed to verify identity token: Expected audience not available in the token`.
+- The batch (#165) left #160 out and kept 26.8.1.
+
+1. **Realm.** `docker/keycloak/realm-ac.json` gives `ac-identity-admin` the default client scopes `web-origins, acr, profile, roles, basic, email, kc-admin-api`: the defaults it had, plus the new one. Keycloak 26.8.1 has no `kc-admin-api` and leaves it out on import, so the file serves both versions.
+2. **Existing realms.** Keycloak imports the file only while the realm does not exist. `docker/keycloak/configure.sh` (every start, IR646) therefore adds `kc-admin-api` to the client's default scopes when the realm has that scope. That is the dev database, the shared test environment and any realm imported before. A Keycloak without the scope needs nothing.
+3. **Image.** `compose.yaml`'s Keycloak and keycloak-config are on 26.8.2 (`723b1d6e…`, #160's digest).
+4. **Checked locally** with compose.yaml's Keycloak settings: the realm file, the ac-identity-admin client credentials, `keycloak:8080` from another container, as identity-api calls it. The call is POST /admin/realms/ac/users.
+
+   | Keycloak | Realm | Without the scope | With the change |
+   |---|---|---|---|
+   | 26.8.1 | new file | 201 | 201 |
+   | 26.8.2 | old file | 401 | 201 (after configure.sh) |
+   | 26.8.2 | new file | — | 201 |
+
+   On 26.8.2 the token's audience is `["http://localhost:8081/admin/realms/ac", "realm-management"]`, with the same `manage-users` role.
+
+## IR733 The internal values out of the repository: documentation addresses, the deployment's settings in an Environment secret — 2026-11-10
+
+With the repository public (IR732), the code and documents keep no address of the lab network or the Tailnet, and the test deployment can take its settings from GitHub rather than only from the server.
+
+1. **Addresses.** The lab server's address `10.100.1.17` is `192.0.2.10` (TEST-NET-1, for documentation) and its Tailnet address `100.99.169.116` is `100.64.0.10` (the shared address space the Tailnet uses). This applies in the tests (auth, oidc, keycloak, accounts_readd), a comment of keycloak.go, setup.sh's example and two documents. The real values stay in the server's environment file.
+2. **The deployment's settings.** deploy-test.yml's job uses the Environment `test`.
+   - Its secret `AC_TEST_ENV_FILE`, the whole environment file, is written to the runner's temporary directory (umask 077), passed to deploy.sh as `AC_TEST_ENV`, and removed after the job, whatever happened.
+   - Without the secret, the job uses the server's `~/ac-test/env` as before, so a deployment works before and after the secret is set.
+   - The step that masks the file's passwords, secrets, tokens and keys reads the same file.
+   - `deploy.sh`'s `SETTINGS` is `${AC_TEST_ENV:-$ROOT/env}`; the boot unit and a deployment by hand keep the server's file.
+3. **For the user.**
+   - On the server, `gh secret set AC_TEST_ENV_FILE --env test < ~/ac-test/env` sets the secret without printing it.
+   - In the repository settings, the Environment `test` takes deployments from `main` and the tags `test*` only. A required reviewer is optional: it would hold every automatic deployment until approved.
+
+
+## IR734 The first GitHub alerts after the repository became public — 2026-11-10
+
+With the repository public (IR732), code scanning (CodeQL) and Dependabot alerts were turned on. The first findings:
+
+1. **CodeQL js/incomplete-sanitization (high), `shared/lib/twoFactor.ts`.**
+   - `otpauthUri` encoded "issuer:account" as one string and then turned back only the first `%3A` into the label's separator. CodeQL reads a single `replace` of `%3A` as escaping left incomplete.
+   - The result was right: the Key URI format allows one colon, the separator, and a colon of the account stays encoded. The way of writing it was what CodeQL flagged.
+   - The label is now built as `encodeURIComponent(ISSUER)` + `:` + `encodeURIComponent(account)`, with the same output. `twoFactor.test.ts` already holds it, including an account with a colon ("Demo User:1" → `AC%20Project:Demo%20User%3A1`).
+2. **minimatch (medium), GHSA "potential denial of service via globparts amplification", vulnerable from 7.0.0 to before 11.0.1.**
+   - The workspace had 10.2.6, through development tools only: eslint (config-array), eslint-plugin-sonarjs, typescript-eslint and ts-morph. All of them ask for `^10`, and no 10.x is fixed.
+   - `service/web/package.json` overrides `minimatch@^10` with 11.0.5, and the lock is regenerated. 3.1.5, also in the tree, is outside the range.
+   - The web lint, typecheck, knip and the tests run on it unchanged.
+3. **deepmerge (low), GHSA-gcqx-w48m-w2h4, prototype poisoning, no fixed version yet.**
+   - It comes only with the shadcn CLI (`shadcn` and `@shadcn/registry`), which adds components on a developer's machine. It is not in any app's bundle or server.
+   - Nothing to upgrade to: the alert stays open until a fixed version exists, or the user dismisses it as a tolerable risk.
+
+## IR735 The live air conditioner follows the real firmware 0.4.0 — 2026-11-10
+
+The real ESP32 firmware (`service/device/main.cpp`, v0.4.0) now takes JSON commands for the power, setpoint, mode and fan, answers each on `…/command/result`, keeps its settings retained on `…/state`, sends a retained heartbeat on `…/status` with a last will, reports PM2.5 and replays the readings it kept while offline. The bridge used only `…/sensors`, sent `ON` / `OFF` / `COOL24` and made up the acknowledgement, and the live model offered the power only. The user took the plan (service-device-web-sleepy-marble): follow the firmware, the whole scope, leave `config.h` and `esp32.ino` (DEC-104).
+
+1. **Firmware.** The only change: at connect `state` sent mode and fan as the infrared library's numbers; it now sends the same words as after a command (`getModeString`, `getFanString`).
+2. **Two firmwares at once.** On 2026-11-10 node_2 ran 0.4.0, but node_1, the air conditioner's infrared node, still ran the first sketch (no status, no result). The user chose a switch per node (「ノードごとに切替（推奨）」):
+   - A node that has sent a status with `fw` gets JSON commands: one setting per command with `commandId` = the command's ID (`power` ON/OFF, `temp` 16–30 whole degrees, `mode` cool/dry/fan, `fan` low/mid/high). Other actions, or values the firmware does not take, fail.
+   - The bridge reports such a command sent only. The node's `sent` is `command_ack`, `invalid` and `unsupported` are `command_fail` (DEVICE_REJECTED). An answer counts only for a command the bridge sent to that node (`LiveOutstanding`), until 10 minutes after its expiry, so a late answer still reaches the API, which records it as late. An answer with no or a foreign `commandId` is dropped.
+   - Any other node keeps the text commands, power only, acknowledged once the broker takes them (DEC-89).
+   - Commands to one node are at least 1.1 s apart: the firmware answers `invalid` to a command within a second of the last.
+3. **Settings.** The retained `state` of an air conditioner's node (`Control`) is its device's state report: power, setpoint (16–30), mode and fan; `auto` mode and fan, and the numbers of the old start-up message, are reported unknown. The event ID comes from the node and the receive time, not from the payload: a node set back to earlier settings would otherwise repeat an old event, which the API answers with the stored receipt and does not apply. A sensor unit's node's state is ignored (node_2 had a retained `power: ON`). A retained state that comes at connect before the bridge has read the registered nodes is held and reported with that node's next message.
+4. **Last will.** `{"online":false}` on `status` marks the node gone (`LiveHeard.Gone`): until it is heard again its gap is at least 3 minutes, so the next minute's report sends communication_lost. A heartbeat counts as heard, retained or not; other retained messages do not.
+5. **PM2.5.** `NodeFields` reads `pm25` with no gate: firmware 0.4 leaves out a sensor it does not have, and 0 µg/m³ is clean air. Temperature, humidity and voltage keep the non-zero gate, which the first sketch's zeros still need. node_2's status reports `parts.pm25: true`, so `sensor-live-node-2-pm25` (µg/m³) is on "Live · node_2 sensors".
+6. **Replayed readings.** A `timestamp` with its offset (RFC 3339) more than a minute before the arrival is a reading the node kept while offline. It is recorded at that minute on the demo clock (the clock offset applied), with that minute's event IDs, and without alert facts or heartbeat. Its gate is its own (`LiveMinutes`): it lets each node's minute through once in any order, as the live client works the kept readings off side by side (they come 50 ms apart) and a later minute may come first, and it does not close the live minute. The first sketch's timestamp has no offset and is a reading of now.
+7. **Model.** `seed.LiveSite` gives `cap-live-daikin` the settings (`LiveSettings`: 16–30 °C step 1, modes cool/dry/fan, fan levels low/mid/high, mode and fan control). The unit page builds its controls from the model (`controlLayout`), so the web needs no change. A database seeded before keeps version 1 of the model (`ON CONFLICT DO NOTHING`); the running dev database and the shared test environment get version 2 by hand SQL, the same rows `capabilities.save` writes (the live units move to version 2). The pm25 sensor comes with the next start of `migrate`.
+8. **Documents.** Device firmware requirements 0.5.0 (en / ja) follow the firmware as built: `power` "ON"/"OFF", `temp`, `fan`, `node_id`, `pm25`, QoS 0 from the node, results and their meaning, the RAM buffer of 50 readings with no `buffered` field; the earlier flash buffer is DEV-OPEN-04, and node_2 answering `sent` without an IR LED is in DEV-OPEN-02. Backend architecture §9, the container design, the root README, `.env.local.example` and `compose.yaml` describe the commands with all four settings.
+9. **Tests.** `livecontrol_test.go`: the JSON per action and the refusals, the text commands, sent-only for JSON, results to ack / fail and the dropped ones, state conversion (auto and numbers → unknown, an event per report), the outstanding commands with their grace, the firmware switch. `live_test.go`: topic kinds, PM2.5 (0 included), replay time and triggers, the last will's gap. `cmd/iotbridge/live_test.go` drives the handler and the control with a fake broker and API: the JSON node's command → answer → one acknowledgement, the text node's COOL24, the spacing, the state of the air conditioner only, retained readings skipped, a replay at its minute, the last will. `TestLiveSiteSeeds` checks the models' settings.
+10. **On the real devices (2026-11-10).** node_1 was flashed with 0.4.0 during the work (its start-up state still had `"mode":3,"fan":10`, reported unknown, as the firmware fix is not on the board yet). With the dev stack's bridge rebuilt, the retained state set "Live · Daikin AC" to off at 24 °C, and node_2's PM2.5 (50–55 µg/m³) was recorded every minute. One command, approved by the user: 24 → 25 °C from the customer app as customer-b. The bridge sent `{"commandId":"5e39a7cc-…","temp":25}` to node_1, the node answered `sent` and the command was acknowledged in about a second; the node's state made the unit read 25 °C, cool, fan unknown (auto). The record showed the acknowledgement stamped 2 s before the command was sent: the answer had taken the readings' clock margin. An answer now takes the time it came on the demo clock, as the modules' `cmd/ack`; `TestLiveControlJSONNode` holds it.
+
+## IR736 The bridge answers the live nodes' connection checks — 2026-11-10
+
+Found on the shared test environment after IR735's deployment: both live units showed the connection "Error", and the customer could not use their controls. `devices.device_operations` held a `check` of each live device that had failed with TIMEOUT, while their `last_seen_at` kept moving.
+
+1. **Cause.** A connection check (`devices.check`, IR67) runs until a gateway answers it with demo.trigger `operation`; one still running after a minute fails with TIMEOUT and leaves the device in `error`. The real nodes answer no check, and nothing answered for them, so any check of a live device ended in `error`. The bridge brings a device back only by closing its own communication_lost fault (IR532), and a check opens none, so the device stayed in `error` while heard every 5 seconds. The mock fleet's simulator answers no check either; that is unchanged (the demo devices are not on the test environment).
+2. **Fix.** A new internal query of the equipment service, `devices.mqttChecks`, lists the running checks of bound devices that have an MQTT node (operation, device, node). The bridge reads it every 2 seconds while the nodes' broker is configured and answers each check (`LiveCheckTrigger`): succeeded while its node has been heard within `LiveOfflineAfter` (3 minutes, the same line as offline), which sets the device online; failed otherwise, which sets it in error until the minute's report sends communication_lost (no open fault, gap of 3 minutes or more) and the node's return restores it. The event ID comes from the operation, so a repeated answer is one event; an answer to a check that has finished is a CONFLICT the bridge takes as recorded.
+3. **Bridge code.** `Trigger` carries `operationId` and `result`. The three internal queries the bridge reads (`devices.mqttNodes`, `devices.connectionFault`, `devices.mqttChecks`) go through one helper (`liveQuery`).
+4. **The test environment now.** The two devices were set back online by hand SQL (`live-connection-online.sql`, given to the user). From this release a check of a live device answers itself, so Admin's or the technician's Check connection also brings a device out of `error`.
+5. **Tests.** `TestLiveCheckTrigger` (the 3-minute line, one event per operation, the body), `TestLiveChecks` (the read with the token and tenant, succeeded and failed answers), `TestMqttChecksForTheGateway` (only running checks of node devices are listed; the answer brings a device in error back online; the internal token is required).
+
+## IR737 One re-measure item per reading in the return dialogs — 2026-11-10
+
+Found in review round 270 (`shared/lib/partnerReview.ts`, never reviewed by name).
+
+1. **Cause.** The "Items that need rework" list of the return dialogs (HQ's Admin > Jobs and the contractor's quality review, IR232, IR609) offers one "re-measure" item per reading of the report. A technician may record the same metric on the same part twice (before and after cleaning: the readings table takes any rows, and `jobs.saveDraft` does not refuse them), so two items had the same label. Both dialogs key the checkboxes and keep the ticked items by label: React saw two children with one key, ticking one ticked both, and the reason listed the line twice.
+2. **Fix.** `reworkItems` offers one re-measure item per distinct reading label. The label already names the metric and the part, so the technician reads the same instruction.
+3. **Tests.** `partnerReview.test.ts`: two readings of the refrigerant pressure of the refrigerant pipe give one re-measure item, and the labels are unique.
+
+## IR738 The payout statement PDF continues on further pages — 2026-11-10
+
+Found in review round 271 (`shared/lib/partnerPayouts.ts`, never reviewed by name). It replaces the "one-page" PDF of FR-P10's earlier entries (the payouts screen, IR279).
+
+1. **Cause.** The statement PDF (Contractor > Payouts, Download PDF) was one A4 page: Courier 9 pt from y 800 at 12 pt a line, so about 66 lines show. Five header lines and seven lines of totals and notes leave about 54 statement lines. A statement has one line per review-accepted job of the month, and a contractor at the launch size (§13) has more; the rest of the lines and the totals ran off the page.
+2. **Fix.** The text goes onto pages of 64 lines (down to the 40 pt bottom margin). Each page is a page object with its own content stream; the catalog, the page tree and the Courier font are shared. A short statement is still one page. The text rules stay: ASCII only, `\`, `(` and `)` escaped, a Japanese user's PDF in English (IR639).
+3. **Tests.** `partnerPayouts.test.ts`: 120 statement lines give 3 pages of at most 64 lines, 132 text lines in all, the totals on the last page, each stream's /Length and every xref offset right. Read back with pdfinfo and mutool: 3 pages, and 1 for a short statement.
+
+## IR739 A deleted customer's settings go with it — 2026-11-10
+
+Found in review rounds 265–266 and decided by the user as recommended (B-21). It changes DEC-103 item 1, which kept these rows.
+
+1. **Before.** `customers.delete` deletes the customer with its properties, spaces and unit imports. Rows keyed by the customer ID in other domains were neither checked nor deleted: the alert policies made for the customer (`monitoring.alert_policies`, kind alert), its switches of the default policy's rules (`monitoring.default_rule_settings`) and its filter care settings (`maintenance.filter_care_settings`). HQ can make the first two for a new customer, so no force was needed. After the delete (and the organization's), HQ's `policies.list` still listed the policy of the deleted customer.
+2. **Now.** `CustomerDeleted` (AggregateID the customer) is a contract of `platform/events/contracts.go`. The equipment consumer (monitoring) deletes the customer's default rule settings and its alert policies of kind alert. The maintenance consumer deletes its filter care settings. Each domain deletes only its own rows. The customer had no unit (units stop the delete), so no unit names one of its policies.
+3. **What still stops a delete** is unchanged: units, jobs, contracts, invoices, inquiries, restrictions, reports, offset records and accounts.
+4. **Earlier deletes.** A consumer reads the outbox's events of its types that it has not applied yet, oldest first, so the `CustomerDeleted` events written before this release (still in the outbox) are applied at its first run: the rows those customers left behind are removed then.
+5. **Tests.** `TestCustomerDeleteRemovesItsSettings`: HQ makes a customer, an alert policy for it and one for another customer, a default rule switch, and a filter care settings row; after the delete and the events, the three rows of the deleted customer are gone and the other customer's policy stays. It failed before the change. `make test-all` passes (the packages, the integration shards and the cluster suite).
+
+
+## IR740 A report review's event names its decision — 2026-11-10
+
+Found in review round 272 (`shared/lib/partnerHistory.ts`) and decided by the user as recommended (B-22).
+
+1. **Before.** `jobs.review` wrote one job event, `job.reviewed`, for both decisions, and `maintenance.job_events` keeps no decision. The contractor's history titled it "Report reviewed" and coloured it ok, so a return for rework looked like an acceptance. The contractor's job detail took the "Completed" step's time from it, so a return set the completion time.
+2. **Now.** `jobs.review` writes `job.review_accepted` or `job.review_returned`. Rows written before keep `job.reviewed` and read as before ("Report reviewed").
+3. **The timelines.** The contractor's, HQ's and the customer's timelines title them "Report accepted" and "Returned for rework" (texts already in Malay and Japanese). The customer is still not told who decided (review 2026-10-15); the customer already sees the job's "Rework requested" status. A return is a warning in the contractor's history. The job detail's "Completed" step takes the acceptance, or an old `job.reviewed`.
+4. **Figma.** The wireframes' timelines that show "Report reviewed" are to be brought in step (not checked in this round: the Figma tools were not available).
+5. **Tests.** `TestWorkReports` reads `job.review_returned` for v5 and `job.review_accepted` for v7 (it read two `job.reviewed` before). The integration suite's job event title check refuses an action without a title in `jobEventTitle`. `partnerHistory.test.ts` (titles and tones) and `partnerJobDetail.test.ts` (the Completed step) cover the web.
+
+
+## IR741 A chart's y range follows the size of its values — 2026-11-10
+
+Found in review round 283 (`shared/lib/chartScale.ts`, never reviewed by name).
+
+1. **Before.** `axisRange` scales each axis of a chart with several lines (IR689: the technician's unit monitoring, any metric of the unit, and the customer's air quality chart). It padded the values by at least 1 and rounded the ends to whole numbers. A power of 0.4–1.2 kW was drawn on an axis from −1 to 3: the line filled a fifth of the height and the axis showed a negative kW. A PM2.5 of 0–3 got an axis from −1.
+2. **Now.** The room is 15 % of the values' span or 5 % of the largest value, whichever is more (1 only for a flat zero line). The ends round to the room's magnitude, so 0.4–1.2 kW gets 0.2–1.4. Values that are all zero or more get no axis below zero. Temperatures keep their ranges (22–26 °C: 20–28). The gridlines (`axisTicks`) are unchanged: 0.2–1.4 gets 0.5 and 1.
+3. **Also.** `partnerJobs.ts` reads a job's `origin` and `assignmentAcknowledgement` without type assertions (CLAUDE.md §1); both were already narrowed by the projection. Same behaviour.
+4. **Tests.** `chartScale.test.ts` (new): the kW and PM2.5 cases (both failed before with −1), a flat zero line, the temperature ranges, values below zero, and the gridlines.
+
+## IR742 A location rule needs its owner's consent, whoever edits it — 2026-11-11
+
+Found in review round 333 (`control/automations.go`).
+
+1. **Before.** SR02: a location condition needs the consent of the rule's owner (the rule acts for that owner, and revoking the consent disables the owner's location rules). `automations.save` checked the consent of the caller. Any member of the customer with control.execute may edit the customer's rules, and an edit keeps the rule's owner. So a member who had consented could turn another member's rule into a location rule, or turn a location rule that had been disabled by its owner's revocation back on, without the owner's consent. Firing already checks the owner (`evaluate.go`), so such a rule then never ran, but it was stored as if allowed.
+2. **Now.** A new rule checks the caller's consent (the caller becomes its owner). An update checks the consent of the rule's owner, after the row is read and the version checked. The refusal is the same: VALIDATION `condition=errors.consent_required`.
+3. **Tests.** `TestAutomationLocationNeedsOwnersConsent`: a consented member's save of another member's rule as a location rule is refused (it answered 200 before). The existing location tests (an owner without consent is refused, with consent it saves) still pass.
+
+## IR743 A refused demo operation does not repeat "Not done" — 2026-11-11
+
+Found in review round 297 (`shared/lib/demoPanel.ts`).
+
+1. **Before.** The demo panel (FR-X05) shows a refused demo operation as "Not done: {reason}", and `demoRefusal`'s reason for any other refusal was "Not done — try again", so the banner read "Not done: Not done — try again" (and likewise in Malay and Japanese).
+2. **Now.** That reason is "Try again" (already in the Malay and Japanese dictionaries). The unused "Not done — try again" entries are removed from both.
+3. **Not changed.** The device picker still shows the raw connection code and an English "Unit" when a unit has no name; the panel is the demo's own control screen.
+4. **Tests.** `demoPanel.test.ts`: the fallback is "Try again", and no reason starts with "Not done" (failed before). `i18n.test.ts` keeps the dictionaries free of unused entries.
+
+## IR745 The unrated-job confirmation wraps its database error — 2026-11-11
+
+Found in review rounds 394–396 (`maintenance/followups.go`).
+
+1. **Before.** `ConfirmUnrated` (the maintenance scheduler's auto-confirmation, BR-C17) returned the error of its `UPDATE maintenance.jobs` as pgx gave it, without the place it happened, which the lint constitution (CLAUDE.md §2) asks for. wrapcheck is enabled but does not report this shape (`return int(tag.RowsAffected()), err` from a pgx.Tx method), also when run alone.
+2. **Now.** The error is `apperr.Wrap(err, "update maintenance.jobs")`. Behaviour is unchanged.
+3. **The rest of the code.** An AST scan of `internal/` for a `return …, err` of an error that came straight from a pgx receiver (tx, txn, rows, conn, pool, ….Tx) found this one place only.
+4. **Tests.** None new: wrapping changes no observable result, and forcing that UPDATE to fail needs a fault the suites do not inject. The scheduler's tests still pass.
+
+## IR746 A problem report on an archived unit opens no follow-up job — 2026-11-11
+
+Found in review round 409 (`maintenance/followups.go`).
+
+1. **Before.** `jobs.reportProblem` checked the reported job (completed, within 7 days, the client's customer) but not its unit. A unit can be archived once its jobs are completed (D05), and a problem reported in the 7 days after that created a `requested` follow-up job on the archived unit, which IR39 excludes from new business operations and `jobs.create` (VALIDATION `error.unitArchived`) and `plans.generateNext` (CONFLICT `error.unitArchived`) refuse.
+2. **Now.** After the job checks, the unit is read as `jobs.create` reads it; an archived or missing unit is CONFLICT `error.unitArchived` (the unit is not an input, as in `plans.generateNext`). Nothing is written.
+3. **Tests.** `TestReportProblemOnArchivedUnit`: a completed job on a fresh unit, the unit archived, then the report is 409 `error.unitArchived` and no follow-up job exists (failed before with 200 and one follow-up).
+
+## IR747 An offer closed by a cancel names the cancelling user — 2026-11-11
+
+Found in review round 412 (`maintenance/jobs.go`).
+
+1. **Before.** `jobs.cancel` closes the job's undecided offer as declined (`job_cancelled`, IR118 item 4) and stored the caller's membership ID in `decided_by`. `Offer.decidedBy` is a user everywhere else: the fixture (`user-contractor-a`), `jobs.accept` / `jobs.decline` and the client's reschedule (`rescheduled`) all store `call.Principal.UserID`. `jobs.get` returns the value in the offer view.
+2. **Now.** The cancel stores the caller's user ID. Rows written before keep the membership ID; no reader resolves the value to a person.
+3. **The rest of the code.** The other actor columns that take `call.Principal.MembershipID` (alerts acknowledged_by / resolved_by, payout questions asked_by / resolved_by, inquiries answered_by) are not in any contract type and are written the same way throughout; they are unchanged.
+4. **Tests.** `TestCancelWithdrawsOpenProposals` also checks that the cancelled offer is decided by HQ's user (failed before with the membership ID).
+
+## IR748 A late calibration entry keeps the sensor's latest calibration — 2026-11-11
+
+Found in review round 429 (`devices/operations.go`).
+
+1. **Before.** `devices.calibrate` takes `calibratedAt` in the past (only the future is refused, DD-T11) and appends a CalibrationRecord, then set the sensor's `calibratedAt` to that time. A calibration entered late — done before the sensor's last one — moved `Sensor.calibratedAt` back, so the device screens ("Calibrated", technician and HQ) showed an older calibration than the history held.
+2. **Now.** The sensor takes the later of its time and the new one (`GREATEST`, a sensor never calibrated takes the new time). The record is appended as before; the history stays append-only (CalibrationRecord, implementation contracts).
+3. **Tests.** `TestDeviceBindAndOperations`: after a calibration at 00:30 a late entry for 00:10 is accepted and the sensor still reads 00:30 (failed before with 00:10).
+
+## IR749 A reschedule ends the proposals still open on the job — 2026-11-11
+
+Found in review round 447 (`maintenance/proposals.go`).
+
+1. **Before.** `jobs.requestReschedule` (IR118 item 6) closes the open offer as declined (`rescheduled`), ends an accepted offer's access and revokes the assignment, but left the job's proposals as they were. A decline, a cancellation and an offer expiry end them (IR444, IR445): the contractor's time change stayed `pending` or `sent_to_client`, and HQ's client proposal stayed `pending`. The client could then accept the proposal from before the reschedule, which booked the old hold again on a job that had just returned to `requested` with three new preferred times.
+2. **Now.** The reschedule also withdraws the job's pending client proposal and the contractor's time changes pending or sent to the client, with the same statements as `jobs.cancel`. A late acceptance of the old proposal is CONFLICT (`error.invalidState`); HQ answers the new preferred times.
+3. **Tests.** `TestRescheduleWithdrawsOpenProposals`: an offered plan visit with the contractor's time change sent to the client; after the reschedule both are `withdrawn` and the client's acceptance is 409 (failed before: `pending` / `sent_to_client`, and the acceptance answered 200).
+4. **Test isolation.** The new test moved `TestAcceptRechecksHold` into another shard of `make test-all`, after `TestSLAScorecard` / `TestOfferAcceptanceIgnoresCancelledJobs`, which leave contractor-a's profile; its plain INSERT then failed with a duplicate key. It now suspends an existing profile and restores it afterwards, or inserts and removes a new one.
+
+## IR750 A proposal accepted for a contractor ends the job's old assignment — 2026-11-11
+
+Found in review round 490 (`maintenance/proposals.go`).
+
+1. **Before.** HQ may propose a new time while a job is assigned and its technician answered `cant_make` (IR642). When the proposal holds a contractor that has no open offer on the job, the client's acceptance creates the offer (`offerFromProposal`, IR128 item 2) and set the job `offered` — but the old assignment stayed `active` and the job kept its `assignmentId` and `scheduledSlot`. The technician kept the visit in its list, its unit access and the booking against its calendar; when the job had been outsourced to another contractor, that contractor's accepted offer also kept its access window. The other paths that move a job away from an assignment (reassignment, reschedule, a moved offer, cancellation) end them.
+2. **Also before.** The same path from an offered job — HQ re-timed it after the offered contractor's time change, with a proposal held for another contractor — tried to add the second open offer: the unique index `offers_one_open` refused it, so the client's acceptance always answered CONFLICT `error.conflict` and the proposal could only be withdrawn.
+3. **Now.** Before the new offer, the active assignment is revoked (`reassigned`); another contractor's open offer is declined as `rescheduled` (left out of the offer acceptance KPI, IR452), with its time changes withdrawn; another contractor's accepted offer has its access ended now. The job's `assignmentId` and `scheduledSlot` are cleared with the move to `offered`.
+4. **Tests.** `TestAcceptedContractorHoldEndsOtherOffer`: an offer to contractor-a with its time change, an HQ proposal held for contractor-b, the client accepts → contractor-a's offer declined (`rescheduled`), its time change withdrawn, and its late acceptance refused (failed before: the acceptance answered 409). `TestAcceptedContractorHoldEndsAssignment`: an internal job assigned to tech-internal-a, `cant_make`, an HQ proposal held for contractor-a, the client accepts → no active assignment and no assignment or scheduled time on the job (failed before: one active assignment, the old ID and time).
+
+## IR751 An import is committed into a customer only under the same lock as a save — 2026-11-11
+
+Found in review round 549 (`assets/imports.go`).
+
+1. **Before.** IR667 made `properties.save` and `units.save` read the customer row `FOR SHARE` (`customerActive`), so a customer delete (IR654) or deactivation (customers.save inactive) and a save never both pass. `units.importCommit` read the customer's organization with a plain `SELECT … AND status = 'active'` and then created the import's properties, spaces and units. With a customer delete half done (the row locked and removed), the commit answered 200 at once and left a property and a unit of a deleted customer — the IR667 case through the import.
+2. **Now.** The commit reads the customer `FOR SHARE`: it waits for the delete or deactivation and then finds no active customer (CONFLICT `error.customerInactive`), or the delete waits for the commit and then finds the units (CONFLICT `error.customerHasUnits`). Nothing else changes.
+3. **Tests.** `TestCustomerDeleteWaitsForAnImportCommit` holds the customer delete open in a second transaction and commits a one-row import that creates its property: before the fix the commit answered 200 at once and created the unit; now it waits for the delete, is refused, and no unit of the customer exists.
+
+## IR752 A job generated from a plan is announced as a new request — 2026-11-11
+
+Found in review round 593 (`server/eventnotify.go`).
+
+1. **Before.** The IR95 table lists `job.requested (jobs.create, plans.generateNext)` → `job_update` to the customer's clients who read the unit and to HQ job.write holders. The notifier maps operations to events by the audit entry; `plans.generateNext` audits its plan (target kind `plan`, as the operation changes the plan's next due date), and the notifier handled only `job` targets and had no event for the operation, so a generated plan visit told nobody.
+2. **Now.** For `plans.generateNext` the notifier takes the generated job from the call's `PlanOccurrenceGenerated` event (its `jobId`) — not the plan's newest job, which two jobs created at one frozen demo time would make ambiguous — and sends the `requested` notices for it, as it does for the follow-up job of `jobs.reportProblem` (IR438). The audit entry still names the plan.
+3. **Tests.** `TestPlans`: the generated job gives customer-b's client one `job_update` notice (failed before with none).
+
+## IR753 A failed device operation tells its creator and HQ — 2026-11-11
+
+Found in review rounds 594–599 (`devices/lifecycle.go`, `server/demo.go`).
+
+1. **Before.** The IR95 table lists `device_operation.failed` → template `device_operation`, target the device, to "Membership that created the operation; HQ device.write holders" (severity warning by the type table). No path sent it: the scheduler's failures (TIMEOUT at expiresAt, CONFLICT or OFFLINE at the start tick) only emitted `DeviceOperationFinished`, which nothing consumes, and a failure the device reports (`demo.trigger` operation result) only updated the operation. A check or firmware update that failed was visible only on the device screen.
+2. **Now.** `devices.NotifyOperationFailed` sends one `device_operation` notice (warning, target the device, params `kind`, `status=failed`, `failureCode`) to the operation's creator and to each HQ device.write holder, in the same transaction as the failure: after a TIMEOUT, after a start failure, and after a device-reported failure (the trigger builds a system call, as the gateway facts do). Operations a firmware campaign started are left to the campaign (its results and auto-pause, IR339), so a large campaign does not send one notice per device. The web words the status ("Failed" / "Gagal" / "失敗").
+3. **Tests.** `TestDeviceOperationLifecycle`: the timed-out check and the check the device reported as failed each give HQ's operator one notice (failed before with none). Vitest `notifications.test.ts`: the row reads "Failed" and, in Malay, "Gagal".
+
+## IR754 An import refusal says why, in the display language — 2026-11-11
+
+Found in review round 608 (`web/shared/lib/actionMessage.ts`).
+
+1. **Before.** `units.importCommit` answers CONFLICT `error.customerInactive` when the customer is inactive (and, since IR751, when a deactivation or delete finished while the commit waited) and CONFLICT `error.previewExpired` when the checked preview is gone; property and unit saves and the import preview answer `error.customerInactive` too. Neither key had words in the shared action message, and CONFLICT has no code text, so the admin screen showed "CONFLICT: Customer inactive" / "CONFLICT: Preview expired" — English in every display language (IR481).
+2. **Now.** Both keys have their sentence ("This customer is inactive — activate it first", "The checked file has expired or changed — check it again, then import"), translated in Malay and Japanese.
+3. **Tests.** `actionMessage.test.ts` (failed before with the CONFLICT lines); `i18n.test.ts` keeps both dictionaries complete.
+
+## IR755 A job's problem photos open only with the job's detail — 2026-11-11
+
+Found in review round 615 (`maintenance/jobs.go`, `jobs.getAttachment`).
+
+1. **Before.** `jobs.getAttachment` (IR437) let through whoever `jobs.get` answered. For a contractor or a technician `jobs.get` falls back from the detail to the offer projection (an open offer, or an accepted one before its access window) and then to the frozen history (IR124 item 5), and neither lists the problem photos. So a contractor whose access window had ended, a technician whose viewing window had ended, or a contractor holding only an offer opened the customer's photos with an attachment ID.
+2. **Now.** The photo opens only for a caller who reads the job in its detail projection — the projection that lists `problemPhotos` (client of the job's customer, HQ job.read, the delivering contractor and the assigned technician inside their windows); otherwise NOT_FOUND. The catalog's validation text says so; the authorization predicates are unchanged.
+3. **Tests.** `TestRateAndReportProblem`: a contractor with an accepted offer whose access window has not opened reads the offer projection, and the photo answers 404 (200 before).
+
+## IR756 The other refusals without a field say why, in the display language — 2026-11-11
+
+Found in review round 610 (`web/shared/lib/actionMessage.ts`, after IR754).
+
+1. **Before.** Fifteen refusal keys that the Core API returns without a field had no words in the shared action message, and CONFLICT has no code text, so the screens showed "CONFLICT: <the key humanized>" in English in every display language: `error.customerActive` (customers.deactivate), `error.notEmpty` (properties/spaces.archive), `error.unitActive` (units.archive), `error.unitInUse` (units.delete), `error.alreadyUndone`, `error.undoWindowClosed`, `error.importPlaceInUse`, `error.importUnitInUse` (units.importUndo), `error.alreadyBound`, `error.unitHasDevice`, `error.unitBusy` (device binding and operations), `error.duplicateModel` (capabilities.save), `error.retryOnlyFailedOrSkipped` (firmwareCampaigns.control retry_device), `error.idempotencyKeyReused` and `error.requestInProgress` (the D04 Idempotency-Key). The `errors.*` keys stay humanized English without the code, as the file says.
+2. **Now.** Each key has its sentence in English, Malay and Japanese, worded from what the API checks — for example units.archive: "This unit is still in use — a current contract, an open job, a bound device, a restriction, or a command or check still running — end or remove them before archiving".
+3. **Tests.** `actionMessage.test.ts`: none of the fifteen gives a line with "CONFLICT" in en, ms or ja (failed before with "CONFLICT: Customer active"), and two lines are exact; `i18n.test.ts` keeps both dictionaries complete.
+
+## IR757 A set-up e-mail is sent again only under the account's and the membership's locks — 2026-11-11
+
+Found in review round 630 (`identity/clientusers.go`, `identity/partnerusers.go`).
+
+1. **Before.** `clientUsers.resendInvite` and `partnerUsers.resendInvite` read the account (status `invited`) without a lock and checked the membership's end with a plain read; only the 5-minute pacing (IR423) then locked the account row. A disable of the account (it locks the row) or HQ ending the access (`members.save` locks the membership) at the same moment was not seen: the re-send waited for the account lock, or did not wait at all, and then queued the set-up e-mail — which reopens the sign-in IR461 and IR664 keep closed.
+2. **Now.** The account is loaded `FOR UPDATE` and the membership is read `FOR SHARE` together with its end (one helper for both apps, answering the user to e-mail), before the pacing. A change half done makes the re-send wait and then answer CONFLICT `errors.invite_not_pending` or `errors.access_expired`. The lock order is account, then membership, as in the user saves, so they do not deadlock.
+3. **Tests.** `TestResendInviteWaitsForAChangeOfTheAccount`: a disable half done, and an access end half done; both answered 200 (a queued e-mail) before, and now wait and answer 409 with their key.
+
+## IR758 The shared refusal keys say why, whatever their code — 2026-11-11
+
+Found in review round 635 (`web/shared/lib/actionMessage.ts`, after IR756).
+
+1. **Before.** IR754 and IR756 gave words to the keys the Core API writes out as text; the keys it takes from shared constants were not in that search. Of those, nine had no words in the shared action message, and CONFLICT, TIMEOUT and OFFLINE have no code text, so a screen without its own wording showed the code and the humanized key in English in every display language — "CONFLICT: Invalid state", "TIMEOUT: Timeout". The nine keys are:
+   - `error.invalidState` — 43 refusals: an action that the record's current state no longer allows.
+   - `error.conflict` — every unique or exclusion violation of the database.
+   - `error.timeout` — the HTTP and statement timeouts.
+   - `error.offline` — a device operation on a device that is not online, IR94.
+   - `error.deviceNotBound`, `error.duplicateSerial`, `error.tamperUnresolved`, `error.duplicateName` and `error.unitArchived`.
+2. **Now.** Each has its sentence in English, Malay and Japanese, for example "This is no longer possible in its current state — reload the page to see the latest state". Screens that word a key with more detail (the jobs, alerts and requests screens, the import file check) keep their own words; the shared sentence is the fallback.
+3. **Tests.** `actionMessage.test.ts`: none of the nine gives a line that contains its code in en, ms or ja (failed before with "CONFLICT: Invalid state"), and two lines are exact; the shared Vitest suite passes.
+
+## IR759 The validation text of an operation without an expected version no longer asks for one — 2026-11-11
+
+Found in review rounds 353 (noted) and 640 (`operation-catalog.csv`, the Swagger descriptions).
+
+1. **Before.** 24 operations whose rule in `write-version-catalog.csv` is `omit` for every branch carried the generic "expectedVersion required for updates" in their validation text, and so in their Swagger descriptions. The operations: automations.fire, certificates.submit, commands.create, demo.reset, demoSession.signIn / signOut / switchMembership, diagnosticRuns.create, filterCare.markCleaned / saveSettings, firmwareCampaigns.schedule, inquiries.create, invoices.create, members.setUnavailability, payouts.generate, preferences.update, rateCards.delete / save, restrictions.schedule, sla.saveTargets, twoFactor.disable / enable, units.importCommit and ventilation.log. A client following the description would send `X-Expected-Version`, which the registry answers with VALIDATION as an unneeded version. The header parameter itself was already absent: it comes from the write-version catalog.
+2. **Now.** The phrase is gone from those rows, as the other `omit` operations never had it. The catalog, the handler annotations and the Swagger are regenerated (text only). The operations that omit the version on create and require it on update keep "required for updates", which is their rule, and invoices.remind keeps "expectedVersion=Invoice.version". Input versions such as invoices.create's contractVersion are a body field, not the header, and are unchanged.
+3. **Checks.** For every write, the validation text and the write-version catalog now agree. None of the 34 operations that omit the version for every branch has the header or the phrase in the Swagger.
+
+## IR760 The housekeeping counts what a consumer applied before its split — 2026-11-11
+
+Found in review round 655 (`platform/events/housekeeping.go`).
+
+1. **Before.** IR511 split the sign-in accounts and sessions into the consumer `identity-accounts`, and the events `identity` applied before the split count as applied for it (`SplitFrom`), so they are not delivered again. The hourly housekeeping (IR428) deleted an outbox event only when every consumer subscribing to its type had its own processed record, and `identity-accounts` has none for those events: in a database older than the split, its account and session events stayed in the outbox for ever, with their processed records.
+2. **Now.** A split consumer's subscription counts the processed record of the consumer it was split from, as delivery does, so those events leave the outbox after the 7-day retention and their records 14 days later.
+3. **Tests.** `TestHousekeepCountsTheEventsOfASplitConsumer` (an event applied only by the consumer before the split stayed before, and is swept now); `TestHousekeep` unchanged.
+
+## IR761 Idempotency keys expire on the database's time in the sweep too — 2026-11-11
+
+Found in review round 657 (`platform/events/housekeeping.go`).
+
+1. **Before.** The idempotency store writes `expires_at = platform.app_now() + 24 hours` and checks expiry with `platform.app_now()` in transactions that never set `app.now`, so both use the database time (IR36). The hourly housekeeping (IR428) deleted keys `WHERE expires_at < $1`, where `$1` is the business clock. In a demo whose clock was moved forward (`demo.advanceClock`), a key written a moment ago already counted as expired for the sweep and was deleted. A retry with that key, still inside its real 24 hours, then ran the write a second time instead of getting the stored response (D04). With the business clock behind real time, keys only stayed longer.
+2. **Now.** The sweep deletes keys `WHERE expires_at < now()`, the clock they are written and checked with. The outbox and processed-event retention keep using the business clock: they compare business times with business times, and a processed record is deleted only once its event has left the outbox.
+3. **Tests.** `TestHousekeepKeepsAnIdempotencyKeyByTheDatabaseTime` sweeps a key that has an hour of database time left, with the business clock three days ahead. The key was deleted before the fix and is kept now. `TestHousekeep`'s key expired in the year 2000, so it is still swept.
+
+## IR762 IR428 no longer describes the dropped invitation e-mail table — 2026-11-11
+
+Found in review round 671 (`notify.Sweep` against IR428).
+
+1. **Before.** IR428 item 2 said that the hourly run also deletes "the outbound e-mails created before then that are no longer queued". That was `notify.outbound_mail`, the invitation e-mail queue from before IR461. IR479 dropped the table and its delete, but did not amend IR428, so the contract still described a table and a sweep that no longer exist. `database-design.md` §6 already listed only the notifications and their deliveries.
+2. **Now.** IR428 item 2 carries a note: since IR479 the run deletes the old notifications and all their deliveries only; an e-mail notification is one of those deliveries. No code changes.
+3. **Checks.** A scan of `docs/02-design` for schema-qualified names that migration 000001 does not define finds no other dropped table described as live. The other hits are operation and permission names, a trigger function, an internal query, and `maintenance.ref_devices`, which is already marked as dropped.
+
+## IR763 An MRV draft never cites a factor or baseline deleted at the same moment — 2026-11-11
+
+Found in review round 435 (proposal B-29), built in round 686, using the recommended option.
+
+1. **Before.**
+   - `factors.delete` and `baselines.delete` (DEC-103, IR656) lock the record's current row `FOR UPDATE`, look for an MRV report that cites it, and delete every version.
+   - `mrv.saveDraft` read the cited factor and baseline with plain SELECTs, which never wait for that lock.
+   - So a draft saved while the same record was being deleted passed both checks: the delete found no citation, the draft read the old row. The new report then cited a record that was gone.
+   - B-29 was kept as a proposal because no test could hold one transaction open; the race tests of IR751 and IR757 since do that on a second connection.
+2. **Now.** Before it computes the draft, `mrv.saveDraft` takes every version of the cited factor and of the cited baseline with a share lock. This leaves only two outcomes:
+   - The delete waits for the draft, then sees the citation (CONFLICT `error.factorCited` / `error.baselineCited`).
+   - The draft waits for the delete, then finds the record gone (NOT_FOUND).
+
+   Every version is locked, not only the current one, so a version saved meanwhile does not make the record look gone. `mrv.preview`, a read, takes no lock.
+3. **Tests.** `TestMRVDraftWaitsForADeleteOfWhatItCites` holds a factor delete, and then a baseline delete, half done. The draft answered 200 at once before the fix. Now it waits, then answers 404. `TestMRVDeletes` and the other MRV tests are unchanged.
+
+## IR764 The writes of an MRV report lock its latest version — 2026-11-11
+
+Found in review round 101 (noted) and round 687 (`energy/mrv.go`, `energy/deletes.go`).
+
+1. **Before.** `mrv.deleteDraft`, `mrv.saveDraft` with an `id` (a new version of a draft) and `mrv.recordReview` each read the report's latest version with a plain `max(version)` and checked the expected version against it; none took a lock. If a new version was saved while the same draft was being deleted, the delete removed the versions it could see and the save inserted the next one. That version then remained as the whole report after the delete.
+2. **Now.** Those three writes lock the report's first version row `FOR UPDATE` and then read the latest version afresh (`lockLatest`). The first version is a row no new version or review changes, so every write of the report waits for the same lock (locking the latest row instead would let a writer that waited hold a stale row while the next one locks the new latest). They follow one another: a write after a delete finds no row and answers NOT_FOUND. A review or a new version that comes first makes the delete wait and then see it (CONFLICT `error.reportReviewed` for a reviewed or non-draft report). The reads (`mrv.get`, the version list) keep the lock-free `latestVersion`.
+3. **Tests.** `TestMRVDraftVersionWaitsForTheDraftDelete` holds a draft delete half done. Before the fix, the new version answered 200 at once and survived the delete. Now it waits, then answers 404. The other MRV tests are unchanged.
+
+## IR765 A new factor or baseline version is never saved beside the record's delete — 2026-11-11
+
+Found in review round 694 (`energy/factors.go`, `energy/baselines.go`).
+
+1. **Before.** For a new version, `factors.save` and `baselines.save` read the current version without a lock, cleared its `is_current` and inserted the next version.
+   - `factors.delete` and `baselines.delete` (DEC-103, IR656) lock the current version and delete every version.
+   - When a save ran at the same moment as the delete, its UPDATE waited for the delete and then touched no row, and its insert succeeded. The record survived its own delete as a lone later version.
+   - Two saves of one record were already safe: the second met the primary key and answered CONFLICT. Two new factors of one region and year were safe too: the unique index answered CONFLICT.
+2. **Now.** Before reading the current version, the save locks every version of the record `FOR UPDATE` (`lockVersions`).
+   - A save beside a delete waits, then finds no row and answers NOT_FOUND.
+   - A save after another save reads the new current version afresh and compares its expected version with it.
+   - `capabilities.save` already reads its current version `FOR UPDATE`, and contracts have no delete, so no other versioned record has the gap.
+3. **Tests.** `TestEnergyRecordSaveWaitsForItsDelete` holds a factor delete, and then a baseline delete, half done. Before the fix, the save answered 200 after the delete and left a lone version. Now it answers 404.
+
+## IR766 A write that waited for a new version of the same record answers a version conflict — 2026-11-11
+
+Found in review rounds 697–698 (`devices/capabilities.go`, `billing/contracts.go`, `restrictions/schedule.go`, `energy/deletes.go`).
+
+1. **Before.** Several writes locked only `id AND is_current` FOR UPDATE: `capabilities.save` and `capabilities.delete`, the locked contract read of `contracts.save` and `invoices.create`, `restrictions.schedule`'s contract lock, and `factors.delete` / `baselines.delete`. When one of them waited for a new version of the same record being saved, the row it waited for was no longer current once that save committed, so under READ COMMITTED its WHERE failed and it answered NOT_FOUND. The record still existed, and the right answer was CONFLICT `error.versionConflict` (the screen would say the model, contract or factor was gone). No data was harmed: the waiter wrote nothing.
+2. **Now.** Each of them first locks every version row of the record by id (`ORDER BY version FOR UPDATE`) and then runs its current read as before, so after waiting it reads the new current version and its expected-version check answers the conflict. Energy reuses IR765's `lockVersions`; the record that is gone still answers NOT_FOUND.
+3. **Tests.** `TestAWriteThatWaitedForANewVersionIsAVersionConflict`: a capability revision, a contract revision and a factor delete, each waiting for another save of the record half done (a second connection copies version 1 into version 2 and clears the old flag) — 404 before, 409 error.versionConflict now.
+
+
+## IR767 A unit saved while its model gets a new version takes that version — 2026-11-11
+
+Found in review round 706 (`devices/models.go`, `Models.CurrentVersion`).
+
+1. **Before.** `units.save` reads its model's current version through `Models.CurrentVersion`, with `id AND is_current FOR SHARE`. That share lock makes `capabilities.delete` and a new model version wait for the unit save, or makes the unit save wait for them. A unit save that waited for a new model version found the row it waited for no longer current once that save committed. The model looked missing, and the save was refused with VALIDATION `modelId=error.unknownModel`, although the model existed. This is IR766's wrong answer, under a share lock.
+2. **Now.** `CurrentVersion` first share-locks every version of the model (`ORDER BY version FOR SHARE`) and then reads the current one. A unit save that waited reads the new version and saves the unit with it. A deleted model is still unknown. The lock order is the same as for IR766's capability writes (every version, in version order), so they cannot deadlock. `units.save` is the only caller; the unit import resolves models through `ByCode`.
+3. **Tests.** `TestUnitSaveWaitsForANewModelVersion` holds a model's next version half done on a second connection. Before the fix the unit save answered 422 `modelId=error.unknownModel`; now it saves the unit. The helper that holds the next version is shared with IR766's test (`holdNextVersion`).
+
+## IR768 demo.* answers a signed-in session or the service, never an anonymous request — 2026-11-11
+
+Found in review round 456 (proposal B-30, high), built on the user's decision of 2026-11-11 ("fix all", the recommended option).
+
+1. **Before.** `demo.advanceClock`, `demo.reset` and `demo.trigger` are `public:demo-panel-only`, and an anonymous principal passed. The BFF relay `/bff/ops/<operation>` forwarded a call without a session as an anonymous Core API call. `DEMO_OPS=1` was the only switch, and it is on in the compose stack and on the shared test environment (DEC-96: real accounts and real units). Anyone who could reach a web app could therefore do two things:
+   - move the scenario clock forward, which IR36 cannot undo;
+   - send `demo.trigger` events — measurements, device faults and tamper, command results, restriction observations and state reports — on any unit, probed across every tenant and counted by no write limit.
+
+   A command acknowledgement or failure also settled the command by its ID without checking the device it named.
+2. **Now.**
+   - The Core API serves `demo.*` only to a signed-in principal (the demo panel, through the BFF) or to a request carrying the service token (`X-Internal-Token` = `INTERNAL_API_TOKEN`, compared in constant time; `ops.InternalCallerMiddleware`). An anonymous request answers UNAUTHENTICATED `error.unauthenticated`.
+   - A signed-in caller acts on its own tenant's rows only. The service (the IoT bridge) still finds the row's tenant.
+   - The BFF relay refuses `demo.*` without a session before calling the Core API.
+   - The IoT bridge sends the service token on every request (`serviceToken` transport); compose and the test deployment already give it `INTERNAL_API_TOKEN`.
+   - A `command_ack` / `command_fail` that names a device other than the command's answers VALIDATION `deviceId=errors.command_of_other_device`. The bridge sends no device on these, so its results are taken as the command's own.
+   - `payments.simulate`, `offsets.simulate` and `automations.fire` stay as they are. They need a signed-in caller already, and gating them is left to D11's production replacement of the demo-only operations: the test environment runs the demo, so a gate would not change it.
+3. **Tests.**
+   - `TestDemoOperationsNeedASessionOrTheService`: anonymous and a wrong token answered 422 before (the handler was reached) and 401 now; the service token and a signed-in session reach the handler; an acknowledgement naming another device was 200 and is 422 now.
+   - The bridge's concurrency test sends the service token.
+   - `bffOpsRoute.test.ts`: the relay answers 401 for `demo.*` without a session and does not call the Core API.
+
+## IR769 The inspection measurement rule says what the code does — 2026-11-11
+
+Proposal B-32 (round 515), built with the recommended option 2 (the document describes what runs).
+
+1. **Before.** IR12 said that non-finite values, out-of-range values and future times in inspections use the same quality causes as telemetry (`value=null`). IR118 item 2 lists two cases only, and the code does exactly that: an inspection measurement in another unit than the metric's is refused at submit (`unit_mismatch`), and a null or non-finite value is stored as `missing`. An out-of-range value or a future `observedAt` is stored as a valid inspection measurement.
+2. **Now.** IR12's sentence about inspections points at IR118 item 2: inspections are range-checked by the technician and the reviewer, not by the platform; only the telemetry boundary (`demo.trigger`, the IoT bridge) applies `out_of_range` and `invalid_time`. Range-checking inspections (the telemetry ranges per metric, a future time refused) stays open until HQ asks for it.
+3. **Tests.** None: a text change.
+
+## IR770 A dead-lettered copy event is not replayed — 2026-11-11
+
+Proposal B-39 (round 654), built with the recommended option 1 (a runbook rule).
+
+1. **Before.** IR427 item 2 replays a dead-lettered event by deleting its rows from `platform.processed_events` and `platform.event_failures`. That is right for a one-shot event (a notification, an audit entry, a command acknowledgement). The copy handlers (assets' offer and assignment access, and the `Replicas()` of billing, notify, maintenance and energy) apply each event as the whole current state with no version guard and rely on the consumer's order. A replayed copy event arrives after newer ones and writes the older state back — a reopened access window, an earlier name or status — until the next event of that aggregate.
+2. **Now.** IR427 item 2 holds for one-shot events only. A dead-lettered copy event is not replayed: once the cause is fixed, the aggregate's next state event repairs the copy, or every later event of the same aggregate is replayed after it, in order. Guarding the copies with the source version (option 2) stays open for when replays become routine.
+3. **Tests.** None: a runbook rule.
+
+## IR771 A technician keeps the history of a job's diagnostic runs and commands — 2026-11-11
+
+Proposal B-40 (rounds 742 and 743), built with the recommended option 1 (the technician's own work record).
+
+1. **Before.** `diagnosticRuns.get`, `diagnosticRuns.list` and `commands.list` read `assets.unit_assignment_access` for the job, with no check of the assignment's active flag or window (IR139 item 3, IR216: "holds or held an Assignment"), while the catalog authorized them as `technician:control.diagnose:assigned-valid-job`, the name of the job writes.
+2. **Now.** The three reads are authorized as `technician:control.diagnose:assigned-history`, the name `jobs.get` uses for a held or past assignment (IR23/IR24). `diagnosticRuns.create` and the other job writes keep `assigned-valid-job`; the unit scope of IR94's writes stays strict. The code is unchanged.
+3. **Tests.** None: the catalog and the handlers' Swagger text agree with the code.
+
+## IR772 The nightly E2E run fails when its inbox is missing — 2026-11-11
+
+Proposal B-41 (round 746), built with the recommended option 1 for the Mailpit checks.
+
+1. **Before.** Four specs skipped with `test.skip(!(await mailpitUp()))` and five more checked the e-mail only `if (await answers(search))`. The list reporter counts a skip as a pass, so a Mailpit container that had died turned the night green with those checks not run.
+2. **Now.** `inboxAvailable()` (e2e fixtures) skips on a developer's stack without Mailpit as before, and throws when `CI` is set: the workflow's compose stack always publishes Mailpit on 8025 (`deploy/test/compose.test.yaml`). All nine specs use it. The skips on seed state (`unit-chart`, `qr-scan`, `restriction-notice`, `diagnostics`, `report-checks`, `partner/jobs`) are left: the seed's work window can pass on a long-lived stack, and the run's report lists them.
+3. **Tests.** The specs themselves; the helper is exercised by the nightly run.
+
+## IR773 A restriction is not executed while a payment of its cause is processing — 2026-11-11
+
+Proposal B-23 (round 328), built with the recommended option 1.
+
+1. **Before.** `restrictions.execute` cancelled a restriction only when every cause invoice was `paid`. An invoice whose payment the customer had started is `processing` and counted as unpaid, so the restriction was applied and released again once the payment was confirmed: a restriction and a release command per unit and two notices for a debt being paid. HQ's restriction screen listed the cause invoices as paid or unpaid only.
+2. **Now.** When no cause invoice is unpaid but at least one is `processing`, execution answers CONFLICT `errors.payment_processing` and does nothing; if the payment fails the invoice is unpaid again and execution can go ahead, if it is confirmed the restriction is cancelled by the usual path. A cause invoice that is fully paid still cancels the restriction first. The restriction screen marks such an invoice "processing" and its execute button states the reason (en, ms, ja). The release and the apply-phase checks are unchanged.
+3. **Tests.** `TestRestrictionCancelAndPayment`: with a processing cause invoice the execution answers 409 `errors.payment_processing` (200 before) and, with the invoice unpaid again, applies the restriction; `restrictions.test.ts`: the blocker text.
+
+## IR774 An external technician reads a unit's commands and notices only inside an assignment's work window — 2026-11-11
+
+Proposal B-27 (rounds 373, 375 and 376), built with the recommended option 1.
+
+1. **Before.** `commands.get` let a technician read a command when the unit was in the membership's scopes, with no assignment check (IR118 item 3), and the inbox's `readableSQL` did the same for the notices about a unit or a device. Every other unit-bound read goes through the platform unit scope (`units.get`, `devices.get`, alerts), under which an external technician reaches a unit only with an active assignment inside its work window (IR49). An external technician whom HQ gave scopes therefore kept reading the commands of those units, with the reasons HQ or other technicians wrote, and the unit notices, after the assignment ended.
+2. **Now.** `commands.get` asks `unitscope.EquipmentReadable` for a technician: an internal technician reads by scopes as before, an external one needs an active assignment of a job at the unit, started and not over; otherwise NOT_FOUND. The inbox asks the same of an external technician for `unit` and `device` notices (an active `notify.ref_assignments` row of a job at the notice's unit whose window contains now; the access window of the offer is not copied into notify, so the assignment's own window decides). Job notices keep IR58 / IR601 as they are.
+3. **Tests.** `TestCommands`: the internal technician reads, the external technician with the seed's assignment reads, and after the assignment ended gets 404 (200 before). `TestExternalTechnicianUnitNotificationScope`: the unit notice is listed inside the window and not after a revoked assignment or an ended window (it stayed listed before).
+
+## IR775 A contractor's job notice names the job, not the customer's unit — 2026-11-11
+
+Proposal B-25 (round 364), built with the recommended option 1 in the form the notify copies allow.
+
+1. **Before.** The inbox titled a job notification with the job's unit display name (`targetLateral`: `ref_jobs` joined to `ref_units`) for every reader, and the notification e-mail used the same name stored with the notice. A contractor reads the notices of every job offered to its organisation, but its own view of such a job has no unit before the access window (IR01), after it ends, or for an offer it declined. A company that was only offered a job learned how the customer names the unit.
+2. **Now.** For a contractor reader the name of a job notice is "Job <first 8 characters of the job ID>", in the inbox (`notifications.list` / `get`) and in the e-mail. HQ, the customer's clients and technicians keep the unit name. A contractor inside its access window loses the unit name in the notice too: notify's copy of an offer has no access window, so it cannot tell the two cases apart, and the job page it links (when it opens, IR602) shows the unit. The stored params are unchanged.
+3. **Tests.** `TestWithdrawnOfferNoticeHasNoLink`: the contractor's notice names "Job <id>" (the unit's name before); `TestJobLabel`: only a contractor's job notice is masked.
+
+## IR776 One failing scheduler job no longer stops the tenant's other jobs — 2026-11-11
+
+Proposal B-26 (rounds 368 and 369), built with the recommended option 1.
+
+1. **Before.** A scheduler tick ran each tenant in one transaction: the equipment tick, then every registered job of the held domains, then the maintenance tick, with no savepoint, and it returned at the first error. One failing job rolled back the whole tenant's tick and the later steps never ran. While identity was out of reach the certificate reminder job failed every tick, so offers and proposals did not expire, unrated jobs were not confirmed and ended histories were not frozen; while billing was out of reach, `control.AdvanceRuns` rolled back the command expiry done just before it and kept the equipment jobs from running (IR427's neighbour, IR429 logs the repeat).
+2. **Now.** Every step runs in a savepoint of the tenant's transaction: the equipment tick, each registered job (named by domain and position), the maintenance tick. A failing step rolls back only its own work and its own counts, the other steps go on, and the tenant's transaction commits the rest. The failures are returned together with the tick's error (`errors.Join`, each naming its tenant and step), so the worker's loop still logs them (IR429) and the next tick tries the step again as before. The tenant's advisory locks are taken outside the savepoints.
+3. **Tests.** `TestFailingSchedulerJobDoesNotStopTheTick`: an equipment job that fails, one after it, and an offer due to expire: the tick reports the failure, the second job runs and the offer expires (none of the three before). The tenant-failure test of IR (errTenantBroken) is unchanged.
+
+## IR777 A write's response is stored in the write's own transaction — 2026-11-11
+
+Proposals B-24 (round 363) and B-37 (round 613), built with the recommended option 1.
+
+1. **Before.** The write pipeline claimed the Idempotency-Key in its own transaction (`Idempotency.Begin`), ran the operation in a second one and stored the response in a third (`Idempotency.Complete`) after the commit. When that third step failed (the database briefly out of reach, the process stopped between the two), the caller got an error for a write that had taken effect, and the key stayed `in_progress` until it expired 24 hours later: a retry with the same key answered CONFLICT `error.requestInProgress`, `writes.getResult` answered `pending`, and after the expiry the same intent would have run a second time.
+2. **Now.** `Registry.execute` stores the response under the key (`Idempotency.CompleteTx`, an UPDATE on the operation's own transaction) after the handler, the audit and event recording and the cursor read, before the commit. The change, its events and its receipt commit together; a failed commit rolls all of them back and the abort path releases the key as before. `respond` sends the stored bytes. An operation that runs in its own transaction (`OwnTx`) and a call without a database transaction still store after the commit (`Complete`), as before.
+3. **Tests.** `TestCommittedWriteKeepsItsReceipt`: with the after-commit store made to fail, the write answers 200 (503 before), the same key replays the answer, and `writes.getResult` says succeeded. `registry_internal_test.go`'s fake store implements `CompleteTx`.
+
+## IR778 Two saves at once never store one version number twice — 2026-11-11
+
+Proposal B-31 (rounds 486 and 715), built with the recommended option 1.
+
+1. **Before.** `sla.saveTargets` and `rateCards.save` insert with `version = max(version) + 1` per plan type (per contractor) in one statement. Their tables were unique only on the start date, so two saves of one plan type (contractor) with different start dates at the same moment both read the same maximum and stored one version number twice. Which target or rate card applies is decided by the start date, so nothing computed was wrong; the version shown on the screen and in the audit entries repeated.
+2. **Now.** `maintenance.sla_targets` is unique on (tenant, plan type, version) and `maintenance.rate_cards` on (contractor, version). The second of two simultaneous saves waits for the first, then fails the unique key and answers CONFLICT (`errors.targets_exist` for the targets); HQ saves again and gets the next number.
+3. **Migration.** `schema.sql` and migration 000001 carry the constraints. A database created before this change gets them by hand (the dev database and the shared test environment): `ALTER TABLE maintenance.rate_cards ADD CONSTRAINT rate_cards_contractor_org_id_version_key UNIQUE (contractor_org_id, version); ALTER TABLE maintenance.sla_targets ADD CONSTRAINT sla_targets_tenant_id_plan_type_version_key UNIQUE (tenant_id, plan_type, version);`. If a repeated version exists already, renumber it first.
+4. **Tests.** `TestSlaTargetSavesNeverStoreOneVersionTwice` and `TestRateCardSavesNeverStoreOneVersionTwice` hold the other save half done on a second connection: the second save answered 200 with the same version before, and answers 409 now; saving again succeeds.
+
+## IR779 invoices.remind checks that the recipient can be reached on the channel — 2026-11-11
+
+Proposal B-36 (round 590), built with the recommended option 1.
+
+1. **Before.** IR04 says the recipient of a reminder must be "an active Membership of that customer eligible for the channel". `remindable` checked the active client only, and the channel only against inApp / email / whatsapp, so a direct call recorded a WhatsApp reminder for a client with no phone number. The screen picks the channel from `notifications.recipients`, which does not offer it.
+2. **Now.** a new internal query `identity.reachable` (membership, channel) is true for an active membership that a notice can reach: inApp and email for anyone, WhatsApp only for a client whose account has a phone number — the rule of `notifications.recipients` (`recipientsSQL`). `remindable` asks it after the active-client check; a recipient who cannot be reached answers VALIDATION `channel=errors.channel_not_allowed`. inApp and email are open to every active client.
+3. **Tests.** `TestContractsAndInvoices` (invoices.remind): WhatsApp to a client without a phone number answers 422 `channel=errors.channel_not_allowed` (the reminder was recorded before).
+
+## IR780 customers.save refuses an organization that is not a customer's — 2026-11-11
+
+Proposal B-33 (round 524), built with the recommended option 1; the query already existed (`identity.orgState`, used by `contractors.save`).
+
+1. **Before.** The contract says `customers.save` "checks that organizationId has kind=customer and is within management scope". `addCustomer` inserted any `organizationId`: a contractor's or the operator's organization, or an ID that does not exist, got a customer row. The admin screen always creates the organization as a customer first, so only a direct call by an HQ `asset.write` holder could do it.
+2. **Now.** `addCustomer` asks `identity.Directory.OrgState` (a delegated query in the split services): an unknown organization is NOT_FOUND and one of another kind is VALIDATION `organizationId=error.notCustomerOrganization`. An update of an existing customer is unchanged.
+3. **Tests.** `TestCustomersSaveAndRename`: a contractor company and the operator answer 422, an unknown ID 404 (200 before). The tests that created customers on made-up organization IDs now insert a customer organization (`customerOrg`).
+
+## IR781 A shorter certificate never cuts a qualification another valid one still covers — 2026-11-11
+
+Proposal B-28 (round 384), built with the recommended option 1.
+
+1. **Before.** Approving a certificate of a qualification code set the technician's grant to that certificate's own issue and expiry dates (IR440). A technician may hold several valid certificates of one code: approving one that expires sooner than another valid one cut the grant to the earlier date and released the later assignments the other certificate still covers (a one-year certificate approved, then a three-month one: the grant ended after three months).
+2. **Now.** The grant is what the technician's valid certificates (status `valid` or `expiring`) of the code cover together: the approved certificate's span, widened by every valid certificate that overlaps or touches it, repeatedly (`coveredSpan`). A gap between two certificates is not covered. IR440's release uses the same span: it releases only the visits no valid certificate covers.
+3. **Tests.** `TestReleaseQualificationEnded` was rewritten: a single certificate ending during the visit releases it (as before); after a longer certificate is approved and the job assigned again, approving a shorter one releases nothing and the grant ends at the longest certificate's end (it was cut to the shorter one before).
+
+## IR782 A submitted report version lists only the files added up to it — 2026-11-11
+
+Proposal B-38 (round 614), built with the recommended option 1.
+
+1. **Before.** A report keeps one ID per job and each `(id, version)` row is one version (IR126 item 1); `jobs.resumeRework` and `jobs.resumeHold` copy the latest version into a new draft with the same ID. `maintenance.attachments` had `report_id` but no version, so `reports.get` (`attachmentRefs`) and `attachments.getContent` worked on `report_id` alone. Once a returned report was being reworked, reading the returned (frozen) version showed every photo the technician added to the new draft, and the contractor's reviewers (who read only non-draft versions, IR126 item 5) saw the draft's files through it: the "immutable once submitted" version changed its photo list.
+2. **Now.** `maintenance.attachments.added_version` (default 1: a file that existed before keeps showing in every version, as before) holds the report version a file was added in: `attachments.add` and the sign-off files store the draft version they are made in. A version lists, and `attachments.getContent` serves, only files with `added_version <=` that version; the draft lists all of its own. The 10-files-per-report limit, MRV evidence (it joins the accepted version) and the draft's evidence allow-list are unchanged.
+3. **Migration.** `schema.sql` and migration 000001 carry the column. A database created before this change gets it by hand (the dev database and the shared test environment): `ALTER TABLE maintenance.attachments ADD COLUMN added_version int NOT NULL DEFAULT 1;`
+4. **Tests.** `TestWorkReports`: a photo added to the rework draft (version 6) is listed by the draft but not by the returned version 5, and `attachments.getContent` of version 5 answers 404 (200 before).
+
+## IR783 The time-proposal notifications of IR113 item 9 are sent — 2026-11-11
+
+Proposal B-34 (rounds 578 and 579), built with the recommended option 1, with the rows added to IR95's table.
+
+1. **Before.** IR113 item 9 names the notice of each step of the time-proposal flow, but the notifier maps only the jobs.create / reportProblem / offer / accept / decline / assign / submit / review / cancel / hold / resumeHold writes. A client learned of a proposed time only by opening the job; HQ was not told that the client accepted, declined or let it expire; a contractor that got an offer through an accepted proposal heard nothing; a technician assigned through an accepted internal hold got no notice; a technician who could not make it told nobody; the client's reschedule request reached HQ unannounced.
+2. **Now.** IR95's table has eight more rows (above), all `schedule_change` about the job, none to the actor. The notifier maps `jobs.proposeSlot`, `jobs.respondProposal` (accept or decline, read from the events the write emitted), `jobs.requestReschedule`, `jobs.proposePartnerSlot`, `jobs.resolvePartnerSlot` (keep or send_to_client, read from the stored proposal) and `jobs.acknowledgeAssignment` (the answer read from its event). The scheduler's expiry of a proposal is recorded like a write of the system user (`proposals.expire`, one audit entry per job), so HQ is told too. The status words are the existing ones (time proposed, accepted, declined) and five new ones in English, Malay and Japanese: expired, reschedule requested, time change proposed, time change not accepted, can't make the visit.
+3. **Tests.** `TestTimeProposalNotices` (contractor's time change → HQ, HQ's proposal → client, decline / accept / expiry → HQ, never the actor), `TestTimeChangeKeptNotice`, `TestAcknowledgementNotices` (internal coordinator HQ, and the client on accept): none of them got a notice before.
+
+## IR784 An alert nobody acknowledges is escalated to HQ — 2026-11-11
+
+Proposal B-35 (round 586), built with the recommended option 1.
+
+1. **Before.** Every alert policy has `escalateAfterMinutes` (DD-A05 "Escalation delay"; the contract: "If escalateAfterMinutes passes before acknowledged, notify HQ alert.policy.write holders once"). The column was only written by `policies.save` and read back for display: no scheduler job, evaluation step or notifier read it, so an open alert whose recipients ignored it was never escalated, though the field suggests a safety net.
+2. **Now.** `monitoring.alerts.escalated_at` records the escalation. The equipment scheduler runs `monitoring.Escalation`: an alert with a policy, status `open`, no `escalated_at`, whose policy's `escalate_after_minutes` is above 0 and has passed since `detected_at`, is marked (no version bump, so a person acknowledging at the same moment is not refused) and each HQ member holding `alert.policy.write` gets one `alert` notice about the unit with the alert as its source and the status "escalated" (English, Malay and Japanese). An alert acknowledged or resolved first, or already escalated, gets nothing; one audit entry `alerts.escalate` per alert. The notice is readable by the members who read the unit's alerts (IR142), as every alert notice is.
+3. **Migration.** `schema.sql` and migration 000001 carry the column. A database created before this change gets it by hand (the dev database and the shared test environment): `ALTER TABLE monitoring.alerts ADD COLUMN escalated_at timestamptz;`
+4. **Tests.** `TestAlertEscalation`: no notice at 20 minutes, one set of notices at 31 minutes, none again at 40 minutes, none for an acknowledged alert, HQ is told.
+
+## IR785 Schema changes are migrations with ALTERs, the data is never reset for them; review findings of IR768–IR784 — 2026-11-11
+
+Decided by the user (2026-11-11): the test environment's tables are altered when a tag is deployed, and a schema change must not reset the database. Also the findings of the review of IR768–IR784 that were real.
+
+1. **Before.** Until the first release `000001_init.up.sql` was a copy of `schema.sql` (`make migrations`), edited in place for every schema change. A database that had applied version 1 never got the change, so each one needed an ALTER by hand (IR778, IR782, IR784), and the test deployment built the data again from the seed whenever the migrations directory changed.
+2. **Now.** `000001_init.up.sql` is frozen at what test1.0.0r16 applied (`TestBaselineIsFrozen` checks its SHA-256; `make migrations` no longer copies). The changes of IR778, IR782 and IR784 are `000002_review_proposals.up.sql` (`ADD COLUMN IF NOT EXISTS`, constraints guarded by a lookup, so a database patched by hand migrates too). From now on a schema change is a new `NNNNNN_name.up.sql` with ALTERs plus the same change in `schema.sql`; `TestMigrationsMatchSchema` builds a database from the migrations and one from `schema.sql` and fails when their columns, constraints or indexes differ. The stack's `migrate` service runs `migrate up` on every deployment, so the shared test environment gets the new migrations without a reset. `deploy.sh` builds the data again from the seed only when a migration file of the deployed tag was edited or removed in the new tag, or `compose.live.yaml` changed (`migrations_kept`); a new migration file alone does not.
+3. **Findings fixed.**
+   - A signed-in caller of `demo.trigger` command_ack / command_fail must name the device (`deviceId=error.required`); only the service may leave it out (the check was skipped for any caller that did).
+   - The e-mail worker no longer panics on stored params of JSON `null` (`maskedParams`).
+   - A scheduler tick that the database runs again after a serialization failure keeps the failures and counts of the attempt that committed only.
+   - `coveredSpan` joins only certificates that have not expired (`expires_at > now`), though their status reads `valid` until the scheduler flips it.
+4. **Left as they were.** The demo panel's `demo.reset` / `demo.advanceClock` stay open to every signed-in role (the panel is for every role; HQ-only is a product decision). The "Job xxxx" label is English in every language.
+5. **Tests.** `TestMigrationsMatchSchema` (fails when 000002 lacks a column), `TestBaselineIsFrozen`, `TestDemoOperationsNeedASessionOrTheService` (an acknowledgement without a device from a signed-in caller answered 200), `TestMaskedParams`, `TestReleaseQualificationEnded` (the grant started at the expired certificate before). The retry of a tick has no test: the suites cannot make the database run a transaction again.
+
+## IR786 Migration versions must be 1, 2, 3 … without a gap — 2026-11-12
+
+Review round 747 (the migration runner). `migrate.Up` skips every migration at or below the recorded version, so a file numbered below the database's version is never applied. With a hole in the numbering (1, 2, 4 on main, 3 added later) the test environment, already at 4, would keep running without the change of 3, and `deploy.sh` would treat 3 as an ordinary new migration. `migrate.Load` now refuses a set whose versions are not 1, 2, 3 … (`migrate: version missing before N`), so the set cannot reach main with a hole; two pull requests that take the same number already fail as a duplicate. Test: `TestLoadSortsAndValidates` (case "gap"). Nothing else changes; Phase 1A unchanged.
+
+## IR787 A cursor's offset is bounded — 2026-11-12
+
+Review round 749 (`platform/paging`). A cursor is base64 JSON with no signature, so a caller can edit its offset (the hash and versions are copied from a real cursor). An offset near the largest integer made `Offset+Limit` wrap negative in the handlers that slice a list in memory (`jobs.go` merged list: slice bounds out of range, a 500). `cursorOffset` now answers VALIDATION on `cursor` (`error.invalid`) for an offset above 2^31. Test: `TestResolveRefusesAnAbsurdCursorOffset`. Phase 1A unchanged.
+
+## IR788 The Demo clock's long jumps work, and the shown time runs — 2026-11-12
+
+Reported on the test environment: the Demo clock "does not move". Two causes. (1) IR641 added the +2, +4, +8, +12 and +24 hour buttons, but the Server Action `advanceClock` still accepted 1 and 60 minutes only, so each of the five answered VALIDATION `minutes` ("Not done: Try again") and the clock stayed. The action now accepts every `CLOCK_JUMPS` value. (2) The page printed the clock once, when the server rendered it, although the card says "Real-time speed"; `DemoView` now gets the ISO time and shows it ticking each second from that moment (`clockAt`), starting over when a jump re-renders the page. The Core API clock itself was right (shared offset 0 with `DEMO_CLOCK_START=now`). Tests: `advanceClockAction.test.ts` (every jump reaches `demo.advanceClock`, an unknown one is refused), `demoPanel.test.ts` (`clockAt`). Phase 1A unchanged.
+
+## IR790 One sign-in screen, one Keycloak client per app — 2026-11-13
+
+Reported: the sign-in looked doubled. Since IR646 (DEC-100) each app's `/login` asked for the e-mail address and then the identity provider's page asked for the address again with the password. DEC-100's app step is replaced: with the identity service, `/login` of each app (FR-X01, DDC-07, SCR-X-login) goes straight to `/bff/auth/login?returnTo=…`, so the one sign-in screen is the identity provider's (e-mail address and password on one page, its own English / Malay / Japanese choice, one-time code for HQ, reset of a forgotten password). Only a sign-in that came back (`?error=`) stops on the app's page, with the reason and a Sign in button, so there is no redirect loop; the browser demo (no identity service) keeps its Continue page. The app's language buttons, the e-mail field and the "Other AC Project services" list are removed (the portal, IR791, lists the services), and so is the pre-sign-in language cookie.
+
+The apps still have separate sign-ins: Customer, Partner and Technician no longer share the Keycloak client `ac-web`. The realm has `ac-customer-web`, `ac-partner-web` and `ac-technician-web` (and `ac-admin-web` for HQ), each with its own redirect URI and a child theme (`ac-customer`, `ac-partner`, `ac-technician`, `ac-hq`) whose title says the service ("Sign in to AC Project Customer"). `docker/keycloak/configure.sh` creates the clients in a realm that exists (with the tenant, membership and role claims), `deploy/test/realm.py` and `deploy/load/realm.py` write them with the environment's secrets. `OIDC_APP_CLIENT_ID` of the Go services is a comma separated list of the app clients; an account's set-up link returns to its own app's client. Phase 1A unchanged.
+
+## IR791 The portal lists every service address — 2026-11-13
+
+To go from one screen to each service and to the administration tools, a new web app `service/web/portal` (workspace `ac-portal-web`, dev port 3004, test environment port 3204) shows every service address on one page, with no sign-in and no data of its own. It lists the four applications' sign-ins (`/login` of Customer, Partner, Technician, HQ Admin), Keycloak (the account page and the administration console), the Core API's OpenAPI documentation (Swagger UI and `swagger.json`), and the development tools (Mailpit, Jaeger) where the environment publishes them. Each address comes from the setting that already names it (`CUSTOMER_WEB_URL`, …, `KEYCLOAK_URL`, `MAILPIT_URL`, `JAEGER_URL`), is validated with Zod, and is shown on the address the request came by when `PUBLIC_HOSTS` lists it (IR651); a service with no address is left out. The gateway is not published in the shared test environment (IR373), so the portal's three fixed routes `/docs`, `/docs/init.js` and `/swagger.json` fetch those pages from the gateway (`CORE_API_URL`) and nothing else is relayed. The test environment's compose override publishes the portal on `PORTAL_WEB_PORT` and leaves out Mailpit and Jaeger, which are on the server's loopback. The readiness checks (`deploy/test/deploy.sh`, `e2e.yml`, the load stack's health checks) accept the 307 that an app's `/login` now answers (IR790). Phase 1A unchanged.
+
+## IR792 The test deployment waits for CI inside its own run — 2026-11-13
+
+Pushing a test tag while the commit's CI still ran made the tag's run end green at once with the deploy step skipped ("deployed when it passes"); a second run, started by CI's completion (`workflow_run`), did the deployment. The first run looked like a deployment that had not happened, and starting CI by hand before tagging was needed when a merge had started none. `deploy-test.yml` is now one run: job `gate` (a GitHub-hosted runner, so waiting for CI holds no lab-server runner, which was the reason for IR631's split) starts CI if the commit has none and waits for it (`ci_gate.py`, 80 minutes), then job `deploy` (the lab server, `needs: gate`) runs `deploy.sh`. The `workflow_run` trigger and its zizmor exception are removed; only a tag push deploys. The concurrency group `test-deployment` is on the `deploy` job, so deployments still run one at a time and a newer waiting one replaces an older waiting one. Phase 1A unchanged.
+
+## IR793 Air quality shows all four metrics at once — 2026-11-13
+
+The customer air-quality chart took two units at most (IR689: one axis each side), so CO2, PM2.5, temperature and humidity — four different units — could not be seen together. Every metric can now be chosen (`airMetricsOf` keeps all the known names; `toggleAirMetric` never refuses; an "All" chip shows the four or goes back to the first). One or two units still share one chart with an axis each; three or more get a chart each, stacked in the same card on the same time axis and period (`airChartGroups`). The table view already had one table per metric. Unit monitoring of the technician keeps its two-unit limit. Phase 1A unchanged.
+
+## IR794 Client installation requests (DEC-107, FR-C20) — 2026-11-13
+
+DEC-106 let only HQ create an installation job, and BR-T16 said a client cannot ask for one. The user asked (2026-11-13) that the client side can apply for the installation of new aircons and IoT devices; the choices were: new aircons with an IoT yes/no for each request (retrofitting IoT on installed aircons stays out), HQ reviews and creates the units and jobs, Figma not updated. A customer owner creates an `InstallationRequest` (`installationRequests.create`: property, optional space, 1–10 units, model or not decided, `withIot`, 3 preferred slots by the IR113 rule, contact window, note) and may cancel it while `submitted`. HQ reads the requests (`installationRequests.list`, job.read), declines with a reason of 5–500 characters (`installationRequests.decline`, job.write) or approves by creating the planned units (FR-A02) and the jobs: `jobs.create` takes an optional `installationRequestId` (HQ and type `installation` only; otherwise VALIDATION `installationRequestId`). The request must be `submitted` or `approved`, of the unit's customer, and have fewer unfinished jobs than `quantity` (CONFLICT); the job's origin is `client_request` and the client slot rule (the requested slot plus exactly 2 alternatives, IR113) applies; a request whose times have passed is refused by the slot rule, and the owner sends a new one; creating the first job sets the request `approved` in the same transaction. A client still cannot create an installation job itself. No unit is created by a client; the planned unit's `installState` rules of IR789 are unchanged. A request needs no cross-domain events: the maintenance domain reads the customer's property, space and model through the assets and identity query interfaces (`ops.Ask`), as `jobs.create` reads units. No notification is sent (a later change may add one): HQ finds submitted requests in Jobs › Installation requests and the owner sees the state in the list. Operations 228 → 232, REST routes 250 → 254. Migration 000006 adds `maintenance.installation_requests` and `maintenance.jobs.installation_request_id`.
+
+## IR795 Bahasa Indonesia is a fourth display language (DEC-108) — 2026-11-13
+
+The user asked for Indonesian to be selectable as a language, as Japanese was added in IR639.
+
+1. **The language.** `Locale` is `en|ms|ja|id` in `service-contracts.ts` (and the generated `contracts.gen.ts`), in the Go validator of `preferences.update`, and in the `CHECK`s of `identity.preferences.locale` and `notify.templates.locale` (migration `000007_locale_indonesian.up.sql`: the two constraints are dropped and added again; `000001` stays frozen, IR785, and `schema.sql` carries the same CHECKs). Preferences and the browser demo offer "Bahasa Indonesia" under its own name. Anything else is still VALIDATION.
+2. **The texts.** `shared/lib/i18n-id.ts` holds an Indonesian text for each of the 5,944 English keys of `i18n-ms.ts`, in the same order, with the same `{placeholders}`; it is written from the English text, not copied from Malay (*kata sandi*, *masuk / keluar*, *faktur*, *perangkat*). The key check of IR44 runs on it like on the other dictionaries. Indonesian shares loanwords with English (Unit, Status, Filter, Online), so a test allows a short list of texts that stay as they are, not the list of ja's strict check. The Business / UI / UX review of the Indonesian text is still to come, as for Malay and Japanese; the hint under "Display language" names all three drafts.
+3. **Dates and times.** Indonesian uses `id-ID` formats and takes the zone abbreviation from the English data (`id-ID` names Kuala Lumpur and Singapore "GMT+8"), so a time reads "… MYT" as in English. Ordinals read "ke-3", as in Malay.
+4. **The sign-in pages.** `supportedLocales` of the realm and `configure.sh` and the `locales` of the five login themes list `id`; Keycloak ships its own Indonesian login and e-mail texts, so the themes add only the product's titles (`messages_id.properties`) and the language's own name in the chooser.
+5. **The payout PDF.** The statement PDF has an ASCII-only Courier font; Indonesian is written in Latin letters, so an Indonesian user's PDF is in Indonesian (a Japanese user's stays English, IR639).
+6. **Tests.** Vitest runs the dictionary checks for the new language (placeholders, keys, once-only keys, role words), the Indonesian date, ordinal, locale list and PDF; the Go integration test saves `id` with `Asia/Jakarta` and reads it back; Playwright saves Indonesian in Preferences, reads the shell back and puts English back.
+7. **Not done.** Figma (the language chooser of Preferences in each role's Shared row), as for Japanese.
+
+## IR796 Auto-merge pull requests are brought up to date one at a time — 2026-11-15
+
+`main` requires a branch that is up to date with it (strict required checks). Once one pull request merged, every other open one was behind, and GitHub's auto-merge waited for ever: 34 green UI/UX pull requests (#277–#310) stood still until they were merged together through #311. A merge or a branch update made with the workflow token also starts no workflow, so `main` had no CI after an auto-merge (deploy-test starts it for a tag, IR792).
+
+1. **The workflow.** `.github/workflows/keep-prs-current.yml` runs every five minutes (and by hand) on a GitHub-hosted runner, only in this repository, with `actions`, `contents` and `pull-requests` write for its one job.
+2. **One step per run** (`.github/scripts/keep_prs_current.py`): CI on `main` when its head has none, and then one step for the pull requests: CI on an up-to-date pull request whose head has none and is older than three minutes (a branch it updated); a wait while one pull request's CI runs or one that passed is about to merge; otherwise the oldest behind pull request is brought up to date with `main` (`update-branch`) and its CI started (`workflow_dispatch` on its branch, whose check runs on the head satisfy the required checks).
+3. **Which pull requests.** The ones `auto-merge.yml` turns auto-merge on for: open, not draft, the owner's, from a branch of this repository, auto-merge on. A conflicting one (`dirty`) gets a warning in the run and is left for its own merge of `main`.
+4. **Kept.** The strict rule stays: each pull request is tested on the `main` it merges into. A merge queue would do the same but is for organisation repositories only.
+5. **Tests.** `test_keep_prs_current.py` (other-lint) covers the order of the steps: the oldest behind one, waiting for one that runs or merges, the grace for a fresh push, and failed or conflicting ones not holding the others.
+
+## IR797 The partner's open-stage tabs list only the work the company still holds — 2026-11-16
+
+IR614 matched a history without completion by its as-of, so a job whose delegation ended unfinished lists in the partner Jobs list of that week. It keeps its frozen status and so also counted under Active, while the Overview's Active KPI counts only the jobs the company still holds (UX proposal from IR614 item 4; the user took the recommendation on 2026-11-16).
+
+1. **Filter.** `jobs.list` takes `currentOnly` (boolean). With `true`, the history rows of a contractor or technician (JobHistorySnapshot) are left out; offers and summaries are unchanged. The query catalog lists it for `jobs.list`; `service-contracts.ts`'s Query filters have it.
+2. **Screen.** The partner Jobs list's Offered, Active and Review tabs, and their counts, ask with `currentOnly: true`. Completed and All keep the histories, since a completed job is one. DD-P01 says so.
+3. **Tests.**
+   - `TestContractorAndTechnicianProjections`: the ended delegation is listed with `status: accepted` and left out with `currentOnly: true`. The query catalog test sends the filter.
+   - `partnerJobs.test.ts`: the open stages ask with `currentOnly`, Completed and All without.
+
+## IR798 The Running list turns its ACs off, unticking those to keep — 2026-11-16
+
+Found in the UI/UX loop (UX-45). Overview › Running › View running units lists every running AC across properties. Turning them off meant opening each AC's own screen: about 27 clicks for 9 ACs. Group control works on one room or area only (DD-C14), and these ACs were in 8 rooms.
+
+1. **Turn off running ACs.** On the Running list (`/customer/properties?powerState=on`, no connection filter, 2 or more ACs) an owner gets "Turn off running ACs…". It opens the group panel with Power Off as the only change (`TURN_OFF`) and every online AC ticked.
+   - The owner unticks those that should keep running.
+   - Each card shows its place (property › floor › room).
+   - Review & turn off and the sending are those of Group control: one `commands.create` and `commands.get` per AC.
+   - This is the one exception to one space. Power off sets nothing else, so no room's settings can mix.
+2. **After sending.** The list is re-read, and the ACs confirmed off leave it. The panel stays open, says how many were turned off, and Retry covers the failed ACs that are still listed.
+3. **Docs and tests.** FR-C14 and DD-C14 step 5 say so. `clientProperties.test.ts` plans power off only, and an AC already off has nothing to send.
+
+## IR799 A failed command says why in words, never with its code — 2026-11-16
+
+Found in the UI/UX loop (UX-46). A command the AC refused read "Set power OFF — failed (DEVICE_REJECTED)" in the customer's command history, the group-control cards and the control toast. HQ's restriction rows showed "apply failed (OFFLINE)". The technician's command list and test-run banner showed "rejected by the device (DEVICE_REJECTED)" and "The device reported TIMEOUT". IR626 removed codes from the texts but kept these, because they come from the stored failure code.
+
+1. **Words.** `commandFailure` (shared/lib/commandFailure.ts) turns the stored code into a reason, in the display language:
+   - DEVICE_REJECTED: the AC refused it
+   - TIMEOUT: no answer from the AC in time
+   - OFFLINE: the AC was offline
+   - UNAVAILABLE: the AC reported a fault
+   - CONFLICT: another command was still running
+
+   A code it does not know reads "no reason given". The code is never shown.
+2. **Where.**
+   - The command history row reads "Set power OFF — failed: the AC refused it" (customer unit page, toasts and group control).
+   - HQ's restriction rows read "apply failed (the AC was offline)".
+   - The technician's command outcome reads "failed: {reason}".
+   - The test-run banners read "Not done: {reason} · no end command is needed." and "Not confirmed: {reason} · the unit may still be running; check it on site."
+3. **Tests.** units, restrictions and techControl tests expect the words, and an unknown code reads "no reason given".
+
+## IR800 Every unresolved alert says what to do — 2026-11-16
+
+Found in the UI/UX loop (UX-47, the customer's "anomaly response" on a phone). The open "Possible open window" alert showed where, its evidence and "Open — not resolved yet", with View unit as its only action. Nothing said what the customer should do. Faults had Request repair and reminders Book cleaning, but a load cause, a tamper or an air-quality alert left the customer guessing.
+
+1. **Next step.** `alertNext` (shared/lib/alerts.ts) gives the step of an unresolved alert. It looks at the cause first, then the type, then the kind.
+   - window_open: check that the windows and doors are closed, and turn the AC off if nobody is in the room.
+   - insulation_loss: ask for an inspection.
+   - tamper: check the cover, and request a repair if nobody should have opened it.
+   - reconciliation_required: nothing to do while HQ checks.
+   - The kinds: inspection (nothing to do), maintenance (book a cleaning), quality (air the room, see Air quality), fault (request a repair).
+
+   A resolved alert has none. `InboxAlert.next` carries it.
+2. **Screen.** The customer's Needs attention rows add "What to do: …", and the alert detail adds a What to do row. An air-quality alert gets an Air quality link. DD-C08 step 3 says so.
+3. **Tests.** `notifications.test.ts` checks the step by cause, type and kind, none once resolved, and the Malay text.
+
+## IR801 Find a room or AC by name in Units & locations — 2026-11-16
+
+Found in the UI/UX loop (UX-48, a complaint call: "the director's office is hot"). Units & locations had only the tree: 3 properties, 6 floors, 15 rooms. The customer had to scan it for the room, open it, then the AC. There was no search; `filterUnits` took a search, but the customer page always passed an empty one.
+
+1. **Search.** "Find a room or AC…" sits above the tree. Typing waits 300 ms, then sets the URL key `search`. The page lists the units whose display name or place (property › floor › room) contains the text, case-insensitively, together with any power or connection filter. The filtered list is the one the KPI links use: name, place, readings, power and connection badges, Open control. Its title shows the text in quotes.
+2. **Clearing.** A tree row and Clear filter remove `search`, and the box follows the URL. With no match, the list says no room or AC name contains the text and suggests checking the spelling.
+3. **Docs.** DD-C02 step 3 and SCR-C02's URL keys add `search`.
+
+## IR802 One automation for several ACs — 2026-11-16
+
+Found in the UI/UX loop (UX-49, scheduled operation: "switch Office A off at 19:00 on weekdays"). The list header said "each rule controls one AC" and the editor offered one Target AC. Turning a 21-AC office off after hours therefore took 21 rules, each filled in by hand. `automations.save` already took 1–50 `unitIds`, the scheduler (`schedules.go`) fires each rule for all its units, and the editor kept extra units of rules saved elsewhere (`Draft.others`) without showing them.
+
+1. **Editor.** Under Target AC, "Also apply to other ACs" is folded by default, so a one-AC rule stays as before. It lists every other AC with its place, and offers "All ACs in {property}" (the target's property) and Clear. A rule with more ACs opens it with them ticked. A rule holds up to 50 ACs, and the boxes lock at 50.
+2. **Actions.** `commonActionOptions` (shared/lib/clientAutomations.ts) keeps only the actions every chosen AC supports. The API refuses any other with `unitIds: unsupported_action`. An action that does not fit reads "Not supported by every chosen AC — choose another action".
+3. **Texts.** Step 3 reads "Action for {n} ACs". The list header drops "each rule controls one AC". The card still names the first AC "(+n more ACs)".
+4. **Tests.** `clientAutomations.test.ts`: the common actions of a wide and a narrow AC (power, the shared temperatures, cool), one AC equal to its own options, none for no AC or an AC without capabilities.
+5. **Checked on the dev stack.** A rule for Lobby AC and Meeting room AC (Office A) was saved, listed as "(+1 more AC)", reopened with both, then deleted.
+
+## IR803 Energy & cost ranks the ACs by use — 2026-11-16
+
+Found in the UI/UX loop (UX-50: "which AC should I review?"). Energy & cost showed one AC, the first by name, or up to four that the customer picked. Nothing said which of the 23 ACs used the most, so finding the one to review took 23 selections.
+
+1. **Ranking.** For the period, the page also runs one `energy.summary` per unit of the customer. `topUsers` (shared/lib/clientEnergy.ts) keeps the five highest and leaves out units without measured energy. Ties go by name. Each unit's share is of the measured total.
+2. **Card.** "Highest use in this period" lists the AC, its kWh, its share of measured and its data coverage, in warning colour under 80%. A note says low coverage means the AC may have used more than shown. Show selects that AC alone. Compare adds it, up to four, and is hidden when the AC is already shown or four are chosen. The card is hidden with fewer than two ranked ACs.
+3. **Docs and tests.** DD-C06 step 5. `energy.test.ts` checks the order, the shares and leaving out units without measured use.
+
+## IR804 The command history says who sent a command: you or someone else — 2026-11-16
+
+Found in the UI/UX loop (UX-51, several users on one account). A customer owner and their family or staff share one account. When an AC's setting changed, its command history said "Set power OFF — acknowledged by device" with no hint of who sent it. Only automations, restrictions and test runs named their source. `commands.list` already returns `actorMembershipId` to the client; IR216 hides only another actor's reason.
+
+1. **Rows.** `historyRow` takes the reader's membership. A command with no other source (sent by hand) ends "· by you" when its actor is the reader, else "· by someone else". No name is shown, so nothing new is disclosed. Automation, restriction and test-run commands keep "· by an automation" and the others.
+2. **Where.** The customer unit page's command history. The page passes `me.membershipId` from the session.
+3. **Tests.** `units.test.ts`: by you, by someone else, an automation's command, and no reader (unchanged).
+
+## IR805 A narrow list card names each value — 2026-11-16
+
+Found in the UI/UX loop (UX-52, a contractor coordinator on a phone). Below a breakpoint, the partner Jobs list and the customer Overview's unit list hide their column headings. Each row becomes a card, and the values stand without them. The partner card read "—  history only / —  access closed". The customer row read "— no data" three times, with no sign of which was temperature, humidity or power.
+
+1. **Partner Jobs list.** Below `@3xl`, the Technician and Slot / deadline values carry their heading above them, the same words as the hidden column headings.
+2. **Customer Overview.** Below `lg`, the three readings carry Room temp, Humidity and Power now.
+3. **Wide screens** are unchanged: the labels hide where the headings show. These were the only two lists of the four apps that hide headings this way (searched for `hidden grid-cols-[` headings).
+
+## IR806 Waiting for the AC counts down — 2026-11-16
+
+Found in the UI/UX loop (UX-53, the single-AC control on a phone, criterion 9). After Send, the panel said "Waiting for device response… (fails after 30 s)". The button was disabled, so double sends were already prevented, but nothing moved for up to 30 s, which reads as a hang.
+
+1. **Countdown.** `WaitBanner` on the customer unit page reads "Waiting for the AC to confirm… The result shows only after it acknowledges." followed by "{s} s left".
+   - The seconds come from `answerSeconds` (shared/lib/units.ts): request to expiry, else 30.
+   - It counts on the browser's clock from when the command was created. The command's own times are on the scenario clock.
+   - Each command of a multi-setting send restarts it (keyed by command id).
+   - At zero it reads "No answer yet — checking the result…" until the follow-up answers.
+2. **Accessibility.** The banner is a polite live region, so the sentence stays fixed and the seconds are `aria-hidden`. A screen reader hears the sentence once, not a count every second.
+3. **Tests.** `units.test.ts` covers `answerSeconds`: 30 s, 120 s, a missing expiry, a zero span and an unreadable time.
+
+## IR807 HQ's Unresolved alerts tile opens the alerts it counts — 2026-11-16
+
+Found in the UI/UX loop (UX-54, HQ anomaly response). The Overview tile "Unresolved alerts 4 · open or acknowledged · critical and warning" linked to `/admin/alerts`. That list opened on every open alert, 19 of them: the four warnings plus 15 filter-cleaning reminders (info). The count and the list disagreed, and the dispatcher had to filter by hand.
+
+1. **Filter.** The severity select of the alerts tab adds "Severity: Critical & warning" (`severity=attention`). `alerts.list` takes a single severity, so with this value the page reads without one and leaves out the `normal` rows. The status tiles and the list follow.
+2. **Link.** `overviewLinks().alerts` is `/admin/alerts?severity=attention`, so the tile's 4 is the list's Open 4.
+3. **Docs and tests.** DD-A05 step 5. `adminSummary.test.ts` checks the link.
+
+## IR808 A very low cooling setpoint gets a hint — 2026-11-16
+
+Found in the UI/UX loop (UX-55, criterion 12: notice the settings worth reviewing). Lowering a cooling setpoint to 16–21 °C went through the control and the confirmation with nothing said. A low setting is a common reason for high use, and it does not cool a room faster. The outdoor temperature is not available to the web apps (no weather operation), so the comparison with outside is left for later.
+
+1. **Hint.** `coolingHint(mode, celsius)` (shared/lib/units.ts) returns a sentence when the mode is Cool and the setpoint is below 22 °C. The sentence: "{celsius}°C is very cold for cooling: a lower setting does not cool the room faster, it runs longer and uses more power. 24–26°C is a common comfortable range." It returns null otherwise.
+2. **Where.** The customer unit page shows it under the temperature row, in warning colour with an info icon, while the user picks the value. It blocks nothing.
+3. **Tests.** `units.test.ts` covers cooling at 18 and 22 °C and the other modes.
+
+## IR809 The unit page shows others' changes without a reload — 2026-11-16
+
+Found in the UI/UX loop (UX-56, criterion 14: several users at once). The customer unit page read its data once, so a change by another user, an automation or the device showed only after a manual reload. No page in the four apps re-read by itself.
+
+1. **Hook.** `useAutoRefresh(enabled, seconds = 30)` (shared/lib/useAutoRefresh.ts) calls `router.refresh()` at the interval while enabled. It skips ticks while the tab is hidden.
+2. **Unit page.** `LiveNote` enables it unless the user is busy: a setting edited and not sent, the confirmation, the power confirmation, rename or attach dialog open, or a command being awaited. A newer device report resets the controls (the "adjust state during render" sync), so re-reading then would lose the user's change. The header card says which state it is in.
+3. **Tests.** `useAutoRefresh.test.tsx` uses fake timers: it refreshes at each interval, never while paused, stops when paused again, and skips hidden ticks.
+4. **Load.** One server render per open unit page every 30 s.
+
+## IR810 Undo the last change of an AC — 2026-11-16
+
+Found in the UI/UX loop (UX-57, criterion 14: undo of the last operation). A change sent by mistake had to be put back by hand: remember the old values, set them, review and send again.
+
+1. **What is undone.** `undoActions(actions, before)` (shared/lib/units.ts) maps each sent setting back to the confirmed value it replaced. That value comes from the observed state read before the send, and the commands keep the order of the send. Power, temperature, mode and fan are covered. A setting without a confirmed value before, or one that did not change, is left out.
+2. **Where.** On the customer unit page, when every command of a send is acknowledged, the result banner shows Undo beside Dismiss. Undo sends those commands through the same path as any send: own idempotency key, version check, waiting with the countdown, and a result. The user's click is the confirmation, since the commands restore what was confirmed a moment before. The undo itself offers no further Undo, and a send that failed part-way offers none.
+3. **Tests.** `units.test.ts` covers a temperature and fan send undone in order, a power send undone, and settings with no confirmed value before (nothing to undo).
+4. **Not checked live.** The mock fleet did not acknowledge commands on the dev stack (scenario clock), so the banner's Undo was not seen in the browser. Real devices were not used.
+
+## IR811 From turning the running ACs off to doing it every weekday — 2026-11-16
+
+Found in the UI/UX loop (UX-58, criterion 11: fewer manual steps; principle 15: fewer trips to other screens). After "Turn off running ACs" (IR798), the customer who does this every evening had to go to Automations, create a rule, pick the same ACs again and set Power OFF.
+
+1. **Link.** The Turn off panel on the Running list offers "Turn these off automatically every weekday…". It goes to `/customer/automations?automationId=new&preset=off&unitIds=<the ticked ACs>`, up to 50.
+2. **Preset.** `afterHoursDraft(unitIds, timezone, name)` (shared/lib/clientAutomations.ts) builds a schedule rule named "Switch off after hours". It runs on weekdays, starts at 19:00 with Power OFF and ends at 23:00. The end action stays empty, since DD-C04 never assumes it. The first AC is the target and the rest are `others`, up to 49. The rule is saved off, like every new one. The page reads `preset` and `unitIds` only with `automationId=new` and keeps only the customer's own unarchived ACs.
+3. **Leaving.** Done, Cancel and Create clear `preset` and `unitIds`, so the next new rule starts blank.
+4. **Tests.** `clientAutomations.test.ts` checks the filled fields, the empty end action and the 50-AC cap.
+
+## IR813 Book cleaning from an alert opens on that AC — 2026-11-16
+
+Found in the UI/UX loop (UX-60, principle 15: no searching again after following a link). A filter-cleaning reminder's Book cleaning opened Filter care (`tab=filter-care`), which lists every AC: 15 overdue in the demo. The customer had to find again the AC the reminder was about.
+
+1. **Link.** The alert row and detail link to `/customer/maintenance?tab=filter-care&unitId=<the alert's unit>`.
+2. **Filter care.** `FilterCareTab` takes `focus`, the `unitId` from the URL. That AC's row is marked (`aria-current`, a tinted background) and scrolled to the middle of the view once, on arrival. An area that folds it opens. Request cleaning and Mark cleaned work as before.
+3. **Docs.** SCR-C09 lists the URL key `unitId`, which is optional.
+
+## IR815 Energy & cost opens on the AC that used the most — 2026-11-16
+
+Found in the UI/UX loop (UX-62, criterion 12; noted in UX-50). Opening Energy & cost showed the first AC by name ("Bedroom AC"), whatever it used, so the first view rarely answered "where does the energy go?".
+
+1. **Default.** When the URL names no AC of the customer, the page waits for the per-unit ranking (IR803) and opens on its first AC. The ranking still runs in parallel with the other reads when ACs are named. With no measured use at all, it falls back to the first by name as before.
+2. **Note.** The Units row then reads "Showing the AC that used the most in this period · up to 4 units".
+3. **Docs.** DD-C06 step 6.
+
+## IR816 On a phone, the Overview says the most severe open alert first — 2026-11-16
+
+Found in the UI/UX loop (UX-64; noted in UX-47). On a phone the customer Overview stacks the KPI tiles one per row. The Needs attention tile is the fourth, about two screens down, under Running, Stopped and Unknown, so an open warning was not on the first screen.
+
+1. **Banner.** Below the `sm` breakpoint, a warning banner under the overdue notice names the most severe open alert from `attentionCard`: its title, unit and when, with "+n more" when there are others and View alerts. With no open warning or fault there is no banner.
+2. **Wider screens.** No change: the tile is in the first row there.
+3. **Docs.** DD-C01.
+
+## IR812 A demo event's evidence names its metric and comparison in words — 2026-11-16
+
+Found in the UI/UX loop (UX-59, HQ anomaly response; noted in UX-54). A policy rule's demo event is stored as "Demo event: heartbeat_gap gte threshold" (monitoring notifier). The alert detail and its activity showed it with the metric code and the comparison code. IR626 had worded the template but kept both values as stored.
+
+1. **Words.** `evidenceText` (shared/lib/evidence.ts) now reads the template as "Demo event: {metric} {operator} its alert threshold".
+   - The metric uses its alert name, for example Heartbeat gap or Temperature.
+   - The comparison reads above, at or above, below or at or below.
+   - All three are in the display language. An unknown metric or comparison keeps its stored form.
+2. **Shared names.** The metric names moved from adminAlerts.ts to `metricLabels.ts`. evidence.ts reads them there, because adminAlerts imports evidence. adminAlerts re-exports them, so nothing else changes.
+3. **Tests.** `evidence.test.ts` checks the Malay text for temperature and the English one for heartbeat_gap.
+
+## IR817 "Already signed in as another user" says what to do — 2026-11-16
+
+Found in the UI/UX loop (UX-66; seen in UX-54 and UX-63). Signing in to one app while this browser's identity-provider session belongs to another user ended on Keycloak's "You are already authenticated as different user 'customer-a' in this session. Please sign out first." It was a dead end, with no hint where to sign out.
+
+1. **Message.** The shared login theme `ac` overrides `differentUserAuthenticated` in en, ms, ja and id: "You are already signed in as {0} in this browser. To use another account here, sign out in the AC Project app you are signed in to (its menu, Sign out), then open this page again." "Sign out" uses each language's word from the apps (Log keluar, ログアウト, Keluar).
+2. **Scope.** This changes the text only. Keycloak's error template is not overridden, since it is tied to its version, so the page still has no button. The apps' own "Sign in with another account" (`prompt=login`) is unchanged.
+3. **Checked.** On the dev stack, with a partner session in the browser, HQ sign-in now shows the Japanese text. The theme is mounted read-only and needs no restart.
+
+## IR814 Pin ACs to the Overview — 2026-11-16
+
+Found in the UI/UX loop (UX-61, criterion 7: find the AC quickly; "favourites"). A customer who checks the same two or three ACs every day had to find them each time: Overview → Units & locations → the property → the room → the AC.
+
+1. **Pins.** The customer unit page's header has "Pin to Overview". It is a toggle button (`aria-pressed`), and once pinned it reads "Pinned to Overview" with a filled star. The pins live in this browser's localStorage (`ac:pinned-units`) as a per-viewer convenience. `parsePins` reads them back through a Zod schema, at most 8 ids. A missing, blocked or broken store reads as no pins. A new pin goes first, and the oldest drops beyond 8.
+2. **Overview.** "Pinned ACs" comes before the unit list. It shows each pinned AC of the current selection with its place, room temperature, and power and connection badges. Each links to the AC's page and has an unpin button. With no pin in the selection the card is not shown.
+3. **Not stored on the server.** Pins do not follow the user to another device. The card says "this browser only".
+4. **Tests.** `pinnedUnits.test.ts` covers valid and invalid stored values, the 8-pin cap, and pin and unpin order.
+
+## IR818 Customer Users says how a forgotten password is reset — 2026-11-16
+
+Found in the UI/UX loop (UX-70, criteria 4 and 10). The customer Users page said "For a password reset, contact HQ." Since IR646, the sign-in page's Forgot password? sends the reset e-mail itself (`resetPasswordAllowed`, SMTP set). An owner asked about a forgotten password was sent to HQ for something the user does alone.
+
+1. **Text.** The note now reads "A user who forgot their password resets it with “Forgot password?” on the sign-in page." In ms, ja and id it uses the sign-in page's own label: Lupa kata laluan? / パスワードをお忘れですか？ / Lupa kata sandi?. The demo view and the page comment say the same.
+2. **Docs.** DD-C19's two lines follow. The DEC-77 entry's "Password resets stay with HQ" is about another user's password: an owner still cannot reset it.
+
+## IR819 Pinned ACs are kept per user on the server (stage 1: API and DB) — 2026-11-16
+
+IR814 kept a customer's pinned ACs in the browser, so they did not follow the user to another device. This first stage stores them with the user's preferences. Stage 2 moves the web to it.
+
+1. **Data.** `identity.preferences.pinned_unit_ids uuid[] NOT NULL DEFAULT '{}'`, with at most eight. The change is migration 000008 with `IF NOT EXISTS` (000001 stays frozen, IR785), and `schema.sql` has the same column.
+2. **Contract.** `Preferences.pinnedUnitIds: ID[]`, newest first. `preferences.update` takes an optional `pinnedUnitIds?: ID[]`, which replaces the pins when given. When it is left out the pins stay as they were, so the existing language and time-zone saves are unaffected. At most eight distinct non-nil ids; else VALIDATION `pinnedUnitIds=error.invalid`. Only ids are kept: the screen shows those the user can still read, so a pin to another customer's AC shows nothing and discloses nothing.
+3. **Generated.** catalog_gen.go, contracts.gen.ts, contractInputs.gen.json and Swagger.
+4. **Tests.** `TestPreferencesAndConsents` covers saving two pins and reading them back in order. The pins are kept by an update that leaves them out. Nine, repeated or nil ids are refused, and an empty list clears them.
+5. **Dev DB.** The column was added by hand (ALTER), as with every migration.
+
+## IR820 Pinned ACs follow the user: the web keeps them on the server (stage 2) — 2026-11-16
+
+Stage 2 of IR819. The customer web reads and writes the pins through preferences instead of localStorage. A pin made on one device shows on the others.
+
+1. **Reading.** The Overview loader and the unit page read `preferences.get` alongside their other reads. A failed read means no pins, never a failed page.
+2. **Writing.** `togglePinned` (customer/_lib/pins.ts, a Server Action) reads the stored language and time zone and sends `preferences.update` with them and the new pins. The new pin goes first, and the oldest drops beyond eight. `usePins` shows the change at once. A refused save puts the pins back and shows "The pin was not saved — try again.".
+3. **Text.** The Overview card says "kept with your account" instead of "this browser only". The browser store from IR814 is no longer read; its old key is simply left unused.
+4. **Checked on the dev stack** with identity-api rebuilt with IR819. Pinning Bedroom AC stored its id in `identity.preferences.pinned_unit_ids`, and the Overview showed it. Unpinning cleared it.
+
+## IR821 Permissions are named in words (stage 1: the labels and Access & roles) — 2026-11-16
+
+The user decided on 2026-11-16 that the screens name a permission by what it allows, not by its code. This replaces the earlier rule, in the translation rounds and IR626, that kept permission codes as they are. The codes were shown in about 30 texts (for example "Not resolved — you don't have alert.resolve.") and in every checkbox of Access & roles. People outside HQ's administrators do not read them.
+
+1. **Labels.** `permissionLabel(code, t)` (shared/lib/permissionLabels.ts) gives each of the 39 permissions a label, for example "Resolve alerts", "View billing", "Run test runs" or "Force-delete data", in en, ms, ja and id. A code it does not know stays as it is.
+2. **Access & roles.** Each Read, Write and Action checkbox reads its label, with the code small beside it, so an administrator can still match the screen to a permission they were told about.
+3. **Tests.** `permissionLabels.test.ts` checks that every permission of the matrix has a label in every language, that a known one is worded, and that an unknown one is kept.
+4. **Stage 2.** The texts that name a permission use these labels instead of codes.
+
+## IR822 Texts name permissions in words (stage 2) — 2026-11-16
+
+Stage 2 of IR821. Every displayed text that named a permission by its code now names it by its label.
+
+1. **35 texts** in the HQ, partner and technician apps and the shared libraries. Examples: "Not resolved — you don't have “Resolve alerts”." "Needs “View devices & models”". "Coverage needs “View customers & units” or “View contracts”". "Diagnostic control needs “Run test runs” on an assigned job." In ms, ja and id the code became that language's label, in “ ” (ms, id) or 「」 (ja). The change was made by a script (scratchpad perm_texts.py), which rewrote the key in the source, the tests and each dictionary together.
+2. **Page unavailable.** `NeedsAccess` reads "To open {what}, your role needs the “{permission}” permission." with the label. It is what every HQ page shows when a read is refused (IR581), for example Restrictions for hq-operator.
+3. **Tests.** The unit tests that pinned the codes (techAlerts, partnerReview, actionMessage) and three E2E expectations (admin overview, audit, language) now expect the labels.
+
+## IR823 A property keeps a map pin (DEC-109, stage 1: API and DB) — 2026-11-16
+
+DEC-109: HQ sets a Home or Office's position with a pin on a map in Admin, and the position is used with GPS: a technician's site check-in is measured against it, and a customer's away/home automations use it as a geofence. This first stage stores the pin. Later stages add the Admin map, the GPS check-in and the geofence.
+
+1. **Data.** `assets.properties` gets `latitude` and `longitude` (double precision, WGS 84, set or cleared together) and `geofence_radius_m` (50–2000; NULL means 150 m). The change is migration 000009 with `IF NOT EXISTS` (000001 stays frozen, IR785), and `schema.sql` has the same columns.
+2. **Contract.** `GeoPoint = {latitude, longitude}`. `Property` carries `location: GeoPoint|null` and `geofenceRadiusMeters: number|null`, and `properties.save` takes both. The save replaces them as it replaces the address, so the Admin web passes the current values through a rename or an edit of the other fields. A point off the globe is VALIDATION `location=error.range`, and a radius outside 50–2000 is `geofenceRadiusMeters=error.range`.
+3. **Who reads it.** `properties.list` already answers HQ and the customer's own users, so a customer sees the pin of their own Home or Office. Contractors and technicians do not get the coordinates: the check-in distance will be measured on the server.
+4. **Generated.** catalog_gen.go, contracts.gen.ts, contractInputs.gen.json, contractResults.gen.json and Swagger.
+5. **Tests.** `TestPropertyLocation` covers saving a pin with a radius, reading it back from `properties.list`, moving it, clearing it, and the four range refusals.
+6. **Dev DB.** The columns were added by hand (ALTER), as with every migration.
+
+## IR824 HQ sets the property pin on a map (DEC-109, stage 2: Admin) — 2026-11-16
+
+Stage 2 of DEC-109. Admin's Edit details and Add property of a Home or Office set the pin that IR823 stores.
+
+1. **Form.** "Location on the map" has a MapLibre map (`maplibre-gl` 6.16.0): a click places the pin and a drag moves it. An address search shows up to five places, and choosing one moves the pin. "Use my location" takes the browser's position. Latitude and longitude can be typed: this is the keyboard way, and the only way when the environment has no map. "Remove pin" clears it. "Away/home radius (m)" takes 50–2000, and empty means 150 m. Off-globe coordinates and radii out of range keep the dialog open with the field's message. A pin set outside the map (typed, searched or located) is centred and zoomed in; a pin placed on the map leaves the view where it is.
+2. **Property page.** The summary shows the pin (six decimals) or "No pin yet" and the radius. A map with the pin follows when the environment has a map.
+3. **Environment.** `MAP_STYLE_URL` is an HTTPS MapLibre style; unset or invalid means no map. `GEOCODER` is `none` (the default), `nominatim` (development and test only: at most one request a second, a search on a button) or `aws` (Amazon Location Places with `AWS_LOCATION_REGION` and `AWS_LOCATION_API_KEY`). compose.yaml gives admin-web-api OpenFreeMap's key-free style and Nominatim. Production sets an Amazon Location style and `aws`. Both are read on the server at run time, so one image serves every environment.
+4. **Address search.** `searchAddress` is a Server Action. It calls no Core API operation, so it checks an Admin session with `asset.write` itself. Only the query goes to the provider, with a fixed URL and the query encoded. Answers are checked with Zod, and places without a position are dropped. A failure answers "not available" and the pin can still be placed on the map or typed.
+5. **Security headers.** See network-architecture.md: the Admin app allows `geolocation=(self)`, and its CSP adds the style's origin to `img-src` / `connect-src` plus `worker-src 'self'`. MapLibre finds its worker next to its own module, which in a bundled chunk is a file that does not exist. The component therefore points it to the bundler's copy (`setWorkerUrl`). Before this fix the map showed no tiles ("Worker failed to load").
+6. **Tests.** `geoPoint.test.ts` covers parsing, rounding, the radius, the settings and the search: Amazon Location's request and answer, refusals, and Nominatim's one-a-second limit. `securityHeaders.test.ts` covers the map origins. E2E `property-pin.e2e.ts` covers setting and showing a pin with a radius, and the refusals; it restores the pin in afterEach. The security-headers E2E expects `geolocation=(self)` on Admin. Checked in Chromium against a production build with the strict CSP: the tiles, a map click, the device position and a Nominatim search, with no console errors.
+7. **Not done.** Figma (DEC-109 open item). The customer and technician apps do not show the map.
+
+## IR825 The site check-in is measured on the server (DEC-109, stage 3: technician) — 2026-11-16
+
+Stage 3 of DEC-109. The technician's location check-in used a distance typed into the form (a demo value). It now uses the device's own position.
+
+1. **Contract.** `jobs.checkIn` takes `position: CheckInPosition|null` (`{latitude, longitude, accuracyMeters}`) instead of `distanceMeters`. `TimeOnSite.distanceMeters` stays: it now holds the distance the server measured.
+2. **Rules.** A `location_qr` check-in needs a position (`position=error.required`). A fix off the globe or with negative accuracy is `position=error.range`, and accuracy over 100 m is `position=errors.position_inaccurate`. Then come the scanned unit (as before) and the site. A unit whose property has no pin is `position=errors.site_location_missing`, and the technician checks in manually. A fix whose distance to the pin, less its accuracy, is over 200 m is `position=errors.too_far`. So a fix 250 m away with 60 m accuracy passes. The distance is the great-circle distance on the mean Earth sphere, rounded to the metre. A `manual` check-in may send a position: the distance is recorded when the property has a pin, and it never refuses. The position itself is not stored.
+3. **Between services.** Maintenance asks the equipment domain for the pin with the new internal query `assets.siteLocation` (unit → pin, found). It runs on `maintenance.SiteAddresses.SiteLocation`, beside `assets.siteAddress`, and no maintenance table copies the coordinates.
+4. **Technician app.** Check in at site has "Get my location" in place of the distance field. The browser's position is shown with its accuracy, and the server's refusals show under that field and take the focus (IR620/IR621). The app allows `geolocation=(self)`. The Server Action checks the position's shape with Zod. The demo preview (Phase 1A) is unchanged.
+5. **Tests.** `TestCheckInDistance` covers the distance (0 m, 200 m north and east, Kuala Lumpur to Singapore, across the antimeridian) and the accuracy rule. `TestOnSiteOperations` covers the site without a pin, then with a pin set by SQL: too far, no position, coarse fix, no QR, mismatch, a success at 200 m, and a manual check-in 999 m away that records the distance. `TestRequiredInputs` and `TestForeignTargets` follow the new input. `techJob.test.ts` covers the form's checks. The security-headers E2E expects `geolocation=(self)` on Technician. The full check-in cannot be an E2E, because the visit window needs the demo clock (as for DEC-106).
+
+## IR826 The customer's away/home geofence (DEC-109, stage 4: client) — 2026-11-16
+
+Stage 4 of DEC-109. Location automations ("Away power-save", "Arrival at Home A") ran on demo location events only. They now run on the customer's own devices.
+
+1. **Operation.** `presence.report` (client, `client:own-membership`, write) takes `{latitude, longitude, accuracyMeters}` and answers `PresenceResult {transitions: {propertyId, event: 'arrival'|'departure', commandIds}[]}`. It is the 233rd operation and the 255th route (`POST /v1/presence`). It needs the member's `location_automation` consent; without it the answer is CONFLICT `errors.consent_required`. A latitude off the globe is `latitude=error.range` and a longitude off it `longitude=error.range` (IR830). A negative accuracy is `accuracyMeters=error.range`, and one over 100 m is `accuracyMeters=errors.position_inaccurate`.
+2. **Rules.** For each property of the customer that has a pin (assets `PinnedProperties`, read through `control.Sites`), the distance (`internal/platform/geo`, shared with the IR825 check-in) decides whether the member is inside. Inside means within the radius (default 150 m). Away means beyond the radius plus 50 m. In between, the member keeps the state they had, so a fix at the edge does not flip. `control.presence_states` (migration 000010) keeps only inside, changed_at and reported_at per member and property. The rows of a property are taken under a transaction advisory lock, so two members reporting at once see each other. The household arrives when its first member comes inside and departs when its last one leaves. That change becomes one location fact per installed unit of the property (`metric location`, `unit event`, value arrival/departure, quality valid). It is evaluated by `Automations.evaluate` with fire, as the scheduler's ticks are, outside the one-UI-evaluation-per-minute tick rule (IR21), and an audit entry `presence.report` names the property and the event. Each location rule's owner must still hold the consent (evaluate, SR02). A withdrawn consent deletes the member's states (the IR53 consumer) and fires nothing.
+3. **Client app.** The consent card on the automations page has "Use this device's location" when the consent is granted. The choice is the device's (`localStorage`, read with `useSyncExternalStore`; memory only where storage is blocked). While the page is open and the switch is on, `watchPosition` reports a precise fix when it moved 50 m, or every 5 minutes, through a Server Action that checks the fix with Zod. The answer is checked with Zod too. The card names the change ("Arrived at Home A — 1 automation ran") or says nothing changed. It says a browser does not report in the background. The app allows `geolocation=(self)`. The consent texts drop "demo location events, no real GPS history" and say only home or away is kept.
+4. **Tests.** `TestPresenceReport` covers the consent, the refusals, far and near, the arrival with its rule's Command, staying home, the hysteresis band, a second member keeping the household home, the last departure, and the withdrawal deleting the states. `TestDistance` (geo) and `presence.test.ts` cover the report rule, the words and the result schema. `TestForeignTargets` exempts the operation: it uses the caller's own membership and customer, with no target. Counts move to 233 operations and 255 routes.
+5. **Not done.** Native apps and background reporting; a state that stops being reported stays as it was (no expiry yet). Figma (DEC-109 open item).
+
+## IR827 Stripe Checkout starts the invoice payment (DEC-68, DD-C11) — 2026-11-16
+
+The payment of an invoice was the demo provider only (`payments.simulate`). DEC-68 decided hosted Stripe Checkout in MYR with a signed webhook as the only confirmation; the design had the tables and the environment, not the operation.
+
+1. **The operation.** `payments.startCheckout` (`{invoiceId}`, write, `client:self`, expectedVersion on the invoice, `POST /v1/payments/checkout`) returns `{paymentId, checkoutUrl}`. It refuses by the same rules as `payments.simulate` initiate: a stale version is CONFLICT, an invoice that is not unpaid is CONFLICT `error.invalidState`, a payment in flight or confirmed is CONFLICT `errors.invoice_has_payment` (IR474, full amount only), another customer's invoice is NOT_FOUND. Those refusals come before the provider's availability.
+2. **Stripe.** The payment row is stored first (`channel = stripe_checkout`, `status = initiated`), then one Checkout Session is created (mode payment, one line in the invoice amount named by the invoice number, metadata `tenant_id` / `invoice_id` / `payment_id` on the session and its payment intent, Managed Payments off: the platform is the seller of its own invoices, and Stripe as merchant of record refuses a line without a product tax code). The session's idempotency key is the Idempotency-Key of the write (carried by `ops.WithIdempotencyKey`, D04) with the payment ID: the SDK's own retries create no second session, and a write retried after a rollback (a new payment row) is a new request to Stripe rather than a reuse of the key with other parameters, which Stripe refuses. A provider failure answers UNAVAILABLE and the transaction rolls the row back, so the same intent can be sent again. Stripe sends the payer back to the invoice's page, `/customer/payments/{invoiceId}?checkout=return` or `?checkout=cancelled`.
+3. **Starting again.** A payer who cancelled or closed Stripe's page starts again at once: when the open payment is a Stripe attempt still `initiated`, the operation asks Stripe for its session; an open session is expired there, an expired one is taken as is, and the payment moves to `expired` before the new session is created. A completed session (paid, its webhook not yet received) is not replaced: the start is CONFLICT `errors.invoice_has_payment`. So at most one session of an invoice can take money.
+4. **Confirmation.** Nothing confirms the payment on the return page. The signed webhook does: `POST /stripe` (signature checked with the 5-minute tolerance; no sign-in, the signature is the authentication; the event's API version is not compared, as the Stripe CLI sends the account's version and only fields every version keeps are read). A delivery is stored in `billing.stripe_events` first, keyed by the Stripe event ID, so a replay changes nothing; the answer is 2xx only after the store, so Stripe resends what was not recorded. `checkout.session.completed` with `paid`, `checkout.session.async_payment_succeeded` and `payment_intent.succeeded` confirm the payment when its session and amount match the invoice (reference = the PaymentIntent ID), then pay the invoice through the IR35 route. `checkout.session.completed` with `unpaid` (a method that settles later) moves the payment and the invoice to `processing`. `checkout.session.async_payment_failed` and `checkout.session.expired` move the payment to `failed` or `expired` and the invoice back to unpaid; `payment_intent.payment_failed` is stored and changes nothing (IR829). Any other delivery, and one with no tenant in its metadata (an event no checkout here started), is stored and changes nothing, answered 2xx. The delivery acts as the system actor (`ops.SystemPrincipal`), so its audit rows name the `system` role the audit table accepts. HQ's `payments.confirm` refuses a Stripe payment (CONFLICT `error.invalidState`): a bank payment Stripe still processes is settled by its webhook, and HQ's Invoices name it Stripe Checkout without the confirm action.
+   **Deviation from IR197:** the receiver is mounted on the billing service, not in a separate `cmd/webhook` process; the gateway forwards `POST /stripe` to it unchanged. One process serves the billing domain's wiring and transactions, and the events of a delivery are applied after its commit as after any write.
+5. **Contract.** `Payment` carries `channel` (`demo`, `stripe_checkout`, `manual`) and the status `expired`, as the CHECK lists of `billing.payments` already had them; `CheckoutStart` is the new result type. When two payments of an invoice have the same creation time, the invoice's `paymentStatus` names the open one.
+6. **Configuration.** `STRIPE_SECRET_KEY` (restricted) turns Stripe on; `STRIPE_WEBHOOK_SECRET` is required with it (a key without a webhook secret is refused at start-up); `STRIPE_API_BASE` is stripe-mock by default in compose and `https://api.stripe.com` in `.env.local` for a real test-mode run. Without a key `startCheckout` answers UNAVAILABLE and the demo path stays. The `stripe` profile's CLI forwards the six events above to `gateway:8080/stripe` (this CLI version needs `--events`) with `STRIPE_TEST_SECRET_KEY`, else `STRIPE_SECRET_KEY`.
+7. **Code.** `internal/platform/stripe` (SDK client `stripe-go/v85`: session creation, release, signature verification, delivery parsing), `internal/modules/billing/checkout.go` (the op) and `stripe_events.go` (the deliveries), `internal/server/stripe_webhook.go` (the route). `stripe-go` is on the depguard allowlist, as DEC-68 names it.
+8. **Counts.** 234 operations, 256 routes (common.md, backend architecture, the validators, the Go and web route tests).
+9. **Tests.** Go unit tests verify webhook signatures (valid, another API version, wrong secret, tampered, expired, missing). The integration tests run the op against a fake provider: the session carries the amount, currency, metadata and the invoice's return pages; starting again expires the left session and its payment, a completed one is not replaced; a provider failure leaves no payment and a retry succeeds; a foreign invoice is NOT_FOUND; without a provider the answer is UNAVAILABLE. The IDOR table lists the op as a client call on another customer's invoice. The webhook tests post signed deliveries to the route: a confirmed payment pays its invoice once, a replayed event and an intent for the same payment change nothing, a forged signature is refused (422), a wrong amount, another session or an unknown payment is stored and changes nothing, an expired session frees the invoice, a bank payment goes processing then paid with its intent as reference, an event of no checkout is answered 200. A regression found while writing them (an audit row with an empty actor role stalled the audit consumer for later writes) is fixed by the system actor.
+10. **Real test-mode run (2026-11-16).** Against Stripe's test mode with the account's key and the Stripe CLI: a session was created, a second start expired it at Stripe, the 4242 test card was paid on the hosted page (MYR 50.00, the invoice number as the line), and the signed deliveries through the CLI confirmed the payment and paid the invoice. The run found the two refusals fixed above (Managed Payments' tax code, the event API version).
+11. **Demo events closed with Stripe.** `payments.simulate` carried `client:self:demo-event-only`, but the authorization engine never enforced that qualifier: any customer could start and confirm a demo payment of an own invoice, and the invoice was paid with no money moving. With a Stripe key configured the core now refuses the customer's demo events (initiate, processing, confirm, fail: FORBIDDEN); instructions still show. Without a key the demo path is unchanged, for the demo environment only.
+12. **Customer app.** `PAYMENT_PROVIDER=stripe` (compose, `.env.local.example`; default `demo`, any case) makes Pay call `payments.startCheckout` and open the hosted page; the demo banner and the demo provider buttons are off in that mode. While a Stripe payment waits for its webhook the page re-reads itself every 5 seconds and offers to start again; a cancelled return says nothing was charged; history and results name the way as Stripe Checkout and an expired attempt as Expired. Texts in ms, ja and id.
+13. **Not done.** The endpoint registration in Stripe's dashboard for the deployed environments (the six events, its own signing secret), the review of the new ms/ja/id texts (drafts), the Figma boards (the payment states of SCR-C11 and the operation count on boards 01/02/03/06/08), and the deployment (no deploy was made).
+
+## IR828 Stripe test mode in the shared test environment (DEC-68, DEC-93) — 2026-11-17
+
+IR827 left the shared test environment on the demo payments: its environment file has no Stripe values, and the lab server cannot be reached from the internet, so Stripe could not deliver its webhooks there.
+
+1. **Switch.** `deploy/test/deploy.sh` turns Stripe on when the environment file sets `STRIPE_SECRET_KEY`: it adds the compose profile `stripe` (the Stripe CLI, `restart: unless-stopped` in `compose.test.yaml`), which forwards the six events billing handles to `gateway:8080/stripe`. It sets `STRIPE_API_BASE=https://api.stripe.com` and `PAYMENT_PROVIDER=stripe` unless the file names them.
+2. **Refusal first.** A key without `STRIPE_WEBHOOK_SECRET` stops the deployment at its first step with the reason (the billing service would refuse to start anyway).
+3. **Off again.** Without the key, `leave_out` removes a Stripe CLI container left from an earlier deployment, as it does for the mock fleet.
+4. **Secrets.** The workflow masks both values by name (`*_KEY`, `*SECRET`, IR733).
+5. **Checked.** `compose()` and the refusal were run with a stub `docker` for four files: none (demo), key and secret, key alone (refused), and a file that names its own API base and provider; the merged compose configuration gives the CLI its restart policy and the edge network.
+6. **Not done.** Setting the values in the Environment `test` secret or `~/ac-test/env`, and a deployment: both are the user's step.
+
+## IR829 A declined card leaves the Checkout attempt open (DEC-68, IR827) — 2026-11-17
+
+Review round 846 found that `payment_intent.payment_failed` moved a Stripe Checkout payment to `failed` and its invoice back to unpaid. In Checkout a declined card does not end the session: the payer stays on Stripe's page and may retry with another card. The retry's `checkout.session.completed` (`paid`) then found the payment `failed`, which no webhook moves, so the money was taken and the invoice stayed unpaid; and as the attempt no longer counted as open, a second Checkout could be started and paid as well.
+
+1. **Rule.** `payment_intent.payment_failed` is stored as evidence and changes nothing. Only the session's own end settles a failed attempt: `checkout.session.async_payment_failed` (a bank payment that did not settle) moves it to `failed`, `checkout.session.expired` to `expired`; a payer who leaves is handled by the session's expiry or by the next start's release (IR827).
+2. **Tests.** `TestStripeWebhookDeclinedCardKeepsTheSessionOpen`: a decline, then the retry on the same session pays the invoice (it failed before the change). `TestStartCheckoutRefusals` adds the missing `invoiceId` refusal and a provider failure while a left session is released (503, the open attempt stays `initiated`).
+3. **Docs.** IR827 §4 above and the Stripe row of `docs/02-design/backend-architecture.md`.
+
+## IR830 An ended membership no longer holds the household home (DEC-109, IR826) — 2026-11-17
+
+Review round 851 found that `control.presence_states` kept the inside state of a member whose access had ended. The states went only with a withdrawn location consent (`ConsentRevoked`). A client user disabled by the owner, a membership ended by HQ or run out, or a forced `members.delete` left `inside` behind, so the property's household never departed again (no departure automation fired) and no later arrival fired either. The same round found that a longitude off the globe was refused as `latitude=error.range`.
+
+1. **Rule.** Before the household is counted, `presence.report` asks identity (`identity.Members`, the active memberships at the call's time) about the property's other members who are inside, and deletes the states of those whose membership is no longer active. No event is needed, so a membership that simply runs out (`valid_until`) is covered too.
+2. **Validation.** A latitude outside ±90 is `latitude=error.range`; a longitude outside ±180 is `longitude=error.range` (IR826 §1).
+3. **Tests.** `TestPresenceReport`: the second member at home is now a real membership of the customer; its access ends while it is inside, and the next report of the other member is the household's departure and deletes the ended member's state (no departure before the change). A longitude of 181 is `longitude=error.range` (`latitude` before the change).
+4. **Not done.** A member whose phone stops reporting still stays as they were (IR826 §5).
+
+
+## IR831 One approval event per installation request; the healthcheck takes a host in ADDR (DEC-107) — 2026-11-17
+
+Review round 853 found that every installation job linked to a request emitted `InstallationRequestApproved`, also when the request was approved already and nothing changed (the second job of a request for two units), and that the event did not name the customer as the cancel and decline events do. The same round found that the container healthcheck built `http://127.0.0.1` + `ADDR`, so an `ADDR` with a host (`0.0.0.0:8080`) gave a broken address and an unhealthy container.
+
+1. **Rule.** The request moves from `submitted` to `approved` with the first job only, and only that change emits `InstallationRequestApproved`, with `customerOrgId`. The count that limits the jobs of a request is its non-cancelled jobs, completed ones included (the comment said "unfinished").
+2. **Healthcheck.** `health.Check` takes the port of `ADDR` (`:8080` or `host:port`) and asks `127.0.0.1` at that port; an `ADDR` without a port is unhealthy.
+3. **Tests.** `TestInstallationRequests`: after two jobs there is one approval event and it names the customer (two events and none named before the change). `TestCheck` (new): 200 is healthy with `:port` and `host:port` (`host:port` was unhealthy before the change), 503, a connection closed before the answer and an `ADDR` without a port are not. `TestInstallationRequestRefusals` (new, review coverage): a phone number or more than 200 characters in the contact window, a note over 2000 characters (2000 after trimming is accepted), a stale version on decline of a submitted request (`error.versionConflict`), and a job for a unit at another property of the customer (`unitId=error.invalid`).
+
+## IR832 The restriction detail offers a unit retry only where the Core API accepts it (FR-A09, IR141) — 2026-11-17
+
+Review round 855 found two buttons of the HQ restriction detail (`/admin/restrictions`) that could only fail. "Retry apply" showed for every requested restriction with a unit not sent or not applied, but the Core API refuses an apply retry when all cause invoices are paid or a grace period or exception is active (`errors.restriction_not_applicable`, `retryAllowed`). "Retry release" showed for every unit whose release failed, but the API sends the remove command again only to a unit that applied the restriction; any other unit is `errors.reconcile_required` (`retryRelease`), so a unit with an unknown result showed Reconcile and a Retry release that failed.
+
+1. **Rule.** `unitRows` takes whether an apply is still wanted (the page passes: not all causes paid and no active grace period or exception); without it no unit offers Retry apply. Retry release needs a release that failed or was not sent, on a unit whose apply state is `applied`. The API's rules are unchanged.
+2. **Tests.** `restrictions.test.ts`: the same requested units offer Retry apply when an apply is wanted and not otherwise; of six releasing units only the applied one with a failed release offers Retry release, and the one with an unknown result offers Reconcile (the unknown-result and not-applied units offered Retry release before the change).
+
+## IR833 A setpoint range the chosen units do not share, and a recovered metric in words (FR-A09, IR480, IR626) — 2026-11-17
+
+Review rounds 861 and 862 found two texts that told the user something wrong. `commonRange` (`shared/lib/temperatureRange.ts`) returns the highest minimum to the lowest maximum of the chosen units; when the ranges do not overlap (16–20 °C and 22–30 °C) that is an empty range, and the HQ automation and restriction forms said "Within 22–20 °C". The submission was already blocked (no setpoint passes), only the message was wrong. The resolution reason "Recovered: <metric> …" (`shared/lib/evidence.ts`) showed the metric code (`refrigerant_pressure`), while codes are never shown (IR626) and the demo event text already words its metric (IR812).
+
+1. **Rule.** `sharesNoSetpoint` tells an empty common range. The automation form (`autoErrors`) says "The target units share no temperature setting" and hides "(targets allow …)"; the restriction form says "The chosen units share no temperature setting". The recovered reason words its metric with `metricName`; a metric with no word stays as sent. The API is unchanged.
+2. **Tests.** `temperatureRange.test.ts`: disjoint ranges give an empty range, a one-value range is not empty. `automation.test.ts`: 21 °C on targets 16–20 and 22–30 gives the new message (it said "Within 22–20 °C" before the change). `evidence.test.ts`: "Recovered: refrigerant_pressure …" reads "Refrigerant pressure" (the code before the change), temperature reads "Suhu" in Malay, an unknown metric stays as sent; the "no cleaning recorded" cleaning text (untested before) is worded in Malay.
+
+## IR834 An e-mail address of at most 254 bytes in the web forms, as the Core API counts (FR-C19, FR-P11, FR-A03, IR416, IR461) — 2026-11-17
+
+Review round 867 found that the web forms counted an e-mail address in UTF-16 units (`partnerInviteError`, `inviteError`, `memberErrors`) or code points (`profileErrors`), while partnerUsers.save, clientUsers.save, members.create (newUser.email) and the contractor profile save refuse an address over 254 bytes (`len` in Go). An address with non-ASCII characters of 128–254 units (130 × "é" + "@x.com" = 136 units, 266 bytes) passed the form and came back as the server's field error. No data was harmed: the server refused it.
+
+1. **Rule.** `utf8Length` (`shared/lib/text.ts`) counts UTF-8 bytes; the four checks use it, so a form refuses exactly what the Core API refuses. clientUsers.save is worded "up to 254 bytes". The API is unchanged.
+2. **Tests.** `text.test.ts`: byte lengths of ASCII, é, 日 and an emoji. `partnerUsers.test.ts`: 254 ASCII bytes pass, 255 are refused, the 266-byte address is refused (it passed before the change); the same address in `clientBilling.test.ts`, `members.test.ts` and `adminContractors.test.ts` (each passed before the change). `ops.test.ts` (new): `callRelay` posts to /bff/ops/<operation>, sends an Idempotency-Key only on a write (a new one each call, or the caller's), X-Expected-Version when given, throws the refusal's DomainError with the HTTP status, and reads a non-DomainError refusal or an answer without an envelope as unavailable.
+
+## IR835 The property pin's address search: Enter keeps the button's guards, and a failed call frees the button (DEC-109, IR824) — 2026-11-17
+
+Review round 869 found two gaps in `LocationPicker` (`shared/components/LocationPicker.tsx`). Enter in the search field called the search without the Search button's guards, so a 1-character query was sent (the answer "No place found for this address." is the wrong message for a too-short query) and a second Enter during a search started another one (with Nominatim the quick "busy" answer could land first). And when the Server Action call itself rejected (network drop, a server error outside `searchPlaces`), `busy` stayed on: the Search button stayed disabled until the dialog was reopened, and the rejection went unhandled. No data was affected: the search only reads.
+
+1. **Rule.** One `canSearch` (not busy, at least 2 characters after trimming) guards the button and Enter alike. A rejected call is read as "unavailable": the button is freed and the note says "The address search is not available. Place the pin on the map or type it." The API and the Server Action are unchanged.
+2. **Tests.** `locationPicker.test.tsx` (new): Enter on " a " sends nothing; two Enters during a search send one, and its empty answer shows "No place found for this address." with the button enabled again; a rejected call frees the button and shows the not-available note. All three failed before the change.
+
+## IR836 The load test's web visits keep a session through one failed page, and a non-JSON token answer is a refusal (IR691) — 2026-11-17
+
+Review round 871 found that a web virtual user of the k6 load test (`service/web/load/lib/web.ts`) dropped its session on any failed page, also a single 5xx or timeout while the session was still good. Its next sign-in fetched /bff/auth/login, and the identity provider, which still held the virtual user's single sign-on cookie (`noCookiesReset`), sent it straight back to the app without the password form; `submitForm` found no form and the visit was counted as a failed sign-in, and so on at every following iteration until the run ended. One transient page failure made a virtual user a permanent error source and could fail the `ac_errors` threshold. And `auth.ts` parsed a 200 token answer outside a `try`, so a non-JSON 200 threw out of the iteration instead of being recorded as an auth failure. Only the measurement was affected; the product is unchanged.
+
+1. **Rule.** A sign-in whose start already lands on the app's home page with 200 is a sign-in (the form is skipped). A failed page drops the session only when it ended on a sign-in page (`/login`, where the DAL sends a lost session) or answered 401; any other failure is recorded and the session is kept. A token answer that is not JSON is a refusal, recorded like any other.
+2. **Tests.** None: the load library runs only inside k6 (its `k6/http` module has no Node runtime) and is checked by the load workspace's lint and typecheck and by the load workflow's smoke run.
+
+## IR837 The load test's `load` and `stress` scenarios honour TIME_SCALE and VU_SCALE, and the smoke checks are never called shortened (IR691) — 2026-11-17
+
+Review round 873 found that `load` and `stress` (`service/web/load/scenarios`) wrote their stages as literal durations and virtual users, while the web scenarios used `minutes()` and `vus()`. A run of them with `TIME_SCALE` or `VU_SCALE` other than 1, which [load-test.md](load-test.md#running-it) documents as shortening a scenario, still ran full length and size, yet the report printed "SHORTENED RUN … not a measurement of the stated scenario". `smoke` and `web-smoke` had the same mismatch. Only the measurement's label was affected; the product is unchanged.
+
+1. **Rule.** `load` and `stress` scale every stage with `minutes()` and `vus()` (the last stage of `stress` still goes to 0 users). `smoke` and `web-smoke` keep their fixed size and use `fixedSummary`, whose report never prints the SHORTENED line; every other scenario's report prints it when either setting is not 1.
+2. **Tests.** None: the load library runs only inside k6 and is checked by the load workspace's lint and typecheck, as in IR836.
+
+## IR838 An apply retry rechecks the restriction's notice evidence, as execute does (IR191, SR26) — 2026-11-17
+
+Review round 902 found that `restrictions.retry` with `phase=apply` (`retryAllowed` in `service/api/internal/modules/restrictions/actions.go`) checked only the state, unpaid causes and exemptions. It never called `checkNotice`, which `restrictions.execute` uses, although this document (IR191) and the operation's comment say that an apply retry rechecks the notice evidence. A restriction whose contract changed after the notice, or whose stored notice notifications no longer matched, still had its apply commands sent again under the old notice.
+
+1. **Rule.** An apply retry refuses with CONFLICT `errors.notice_invalid` unless the contract is still at the version the restriction was scheduled on and identity stored every notice notification for the restriction at notice time, the same check as execute. The time conditions are not rechecked: state `requested` means execute already passed them. A release retry is unchanged.
+2. **Tests.** `TestRestrictionExceptionReleaseRetry` moves the stored notice's time and expects `errors.notice_invalid` from an apply retry; it failed (200, commands resent) before the fix.
+
+## IR839 The jobs of an installation request are found through an index (DEC-107) — 2026-11-17
+
+Review round 913 found that `maintenance.jobs.installation_request_id` (migration 000006) had a foreign key but no index; PostgreSQL does not index the referencing columns of a foreign key. `installationRequests.list` looks up each request's linked jobs in a subquery per row, and creating an installation job for a request counts the request's open jobs, so both read the whole jobs table, a cost that grows with every job of the tenant.
+
+1. **Rule.** Migration 000011 adds `jobs_installation_request` on `maintenance.jobs (installation_request_id) WHERE installation_request_id IS NOT NULL`, and [schema.sql](db/schema.sql) has the same index. No query changes.
+2. **Tests.** `TestForeignKeysHaveIndexes` (new, integration) lists every foreign key without an index whose leading columns hold the key's columns other than `tenant_id`; it failed on this key before the migration. The 26 other keys it found are listed in the test for the decision of B-52, so a new foreign key without an index fails it.
+
+## IR840 The customer app follows only an HTTPS Stripe Checkout address (IR827, DEC-68) — 2026-11-17
+
+Review round 914 found that the customer invoice page's `startCheckout` action checked the `checkoutUrl` of `payments.startCheckout` with `z.url()` alone, which also accepts `javascript:`, `data:` and plain `http:` addresses, and the page passes the address straight to `location.assign`. The Core API forwards the URL of the Stripe session without checking it, so the boundary check was the only guard and did not hold.
+
+1. **Rule.** `checkoutStartSchema` (now in `service/web/shared/lib/clientBilling.ts`) takes `checkoutUrl` only with the `https` scheme; any other answer fails the action as UNAVAILABLE (`error.unavailable`), and the payer stays on the invoice page.
+2. **Tests.** `clientBilling.test.ts` refuses a `javascript:`, `data:`, `http:`, upper-case `JAVASCRIPT:` and empty address and accepts a `https://checkout.stripe.com` one; it failed on the first four before the fix. The same round adds the untested branches of `paymentWay` (Stripe Checkout), `paymentPhase` (expired and failed attempts are not open) and `statusQuery`.
+
+## IR841 A failed presence report is tried again with the next position (DEC-109, IR826) — 2026-11-17
+
+Review round 952 found that the customer's "Use this device's location" switch remembered a position as reported before `presence.report` answered. When the report failed (the network, a 503, a refusal), the next position was compared with the one that was never sent, so the next try waited until the device moved 50 m or 5 minutes passed, although the line says "the next one is tried in a moment". A server action that rejects (the network down) also left an unhandled rejection and no line.
+
+1. **Rule.** `presenceReporter` (`service/web/shared/lib/presence.ts`) sends one report at a time and compares each position with the last one that was *sent*; a failed or rejected report leaves it unchanged, so the next position of the watch is sent. Positions that come while a report is in flight are dropped. A rejected report shows the same "could not be sent" line as a refused one.
+2. **Tests.** `presence.test.ts` sends again after a failed and after a rejected report in the same place, holds positions while one is in flight, and covers the per-device choice (localStorage `"1"` only, the in-memory fallback when storage is blocked, subscribers told until they unsubscribe); the retry test failed with the position remembered before the answer.
+
+## IR842 The presence switch ignores answers of an ended watch and says when the browser has no location (DEC-109, IR826) — 2026-11-17
+
+Review rounds 954–955 found two gaps in the customer's "Use this device's location" switch. When the member turned it off and on again while a report was in flight, the old watch's answer still set the line, so a "could not be sent" or "Arrived at …" line of the earlier watch showed under the new one. And in a browser without geolocation the switch could be turned on but no watch started and no line was shown, so it looked on while nothing was ever reported.
+
+1. **Rule.** The switch (now `service/web/customer/app/customer/automations/_components/presence-switch.tsx`) ends a watch's reports when the switch changes: the answer to a report of an ended watch changes no line. A browser without `navigator.geolocation` shows "This browser cannot share a location — switch this off, or use another browser." while the switch is on (en, ms, ja, id).
+2. **Tests.** `customer/tests/presenceSwitch.test.tsx` (jsdom, a fake geolocation and a deferred `reportPresence`): the line of a sent and of a refused report, no line from the answer of a report sent before the switch was turned off and on again, and the no-geolocation line; the last two failed before the fix.
+
+## IR843 Placeholders use the secondary text colour; the unused lighter text colour is gone (IR359, IR403) — 2026-11-18
+
+Review round 999 found that the UI/UX specification said input placeholders on white use `text-subtle` (#64788E, 4.55:1), but since the shadcn/ui inputs (DEC-75) every placeholder uses `placeholder:text-muted-foreground` (#5B6E84), and no screen used `--color-subtle` any more. The token stayed in `shared/globals.css` with its old comment, at 4.16:1 to 4.38:1 on the page background and the tinted surfaces, so a label or placeholder given that colour would fall below WCAG 2.2 AA 1.4.3.
+
+1. **Rule.** The web palette has one secondary text colour, `--muted-foreground` (#5B6E84), for secondary text, placeholders and chart labels; `--color-subtle` is removed. The Figma variable `color/text-subtle` is not changed in this round (the Figma connection is not available to the loop).
+2. **Tests.** `shared/lib/tests/themeContrast.test.ts` reads `globals.css`: every colour token is named as a text colour, a surface, an on-colour pair or a non-text colour; every text colour reads at 4.5:1 or more on every light surface; and each on-colour on its fill. It failed before the fix on the unnamed `color-subtle`, and, with `color-subtle` counted as a text colour, on eight surfaces.
+
+## IR844 A device fault under a restriction opens a restriction_bypass Alert (DEC-110, BIZ-21, FR-A09) — 2026-11-18
+
+A restriction (power off or a temperature limit) reaches the air conditioner as infrared from the unit's ESP32 node (device-firmware.md §1, §3). The node's `result:"sent"` makes the restriction `applied` (`iotbridge/livecontrol.go`), but infrared is one way: it is not proof that the air conditioner obeyed, the node has no receiver for the original remote, and nothing tied a fault of the node to the restriction. So hiding, covering or unplugging the node, or switching the air conditioner on with its remote, ended a restriction while every screen still said `applied`.
+
+1. **Rule.** When a device reports a fault — `communication_lost`, `power_lost` or `tamper` (the live bridge sends `communication_lost` after three silent minutes, IR532) — for a bound unit whose `observedRestriction` is set (from the node's applied answer until the release), the same transition opens the unit's `restriction_bypass` Alert: `type restriction_bypass`, `severity critical`, `causeCode unknown`, `evidenceKind inferred`, the evidence text naming the device, the fault and the policy kind, no policy. Its ID is added to the DeviceEvent's `alertIds` (after the tamper Alert for a tamper).
+2. **One incident per unit (IR66).** While the unit's `restriction_bypass` Alert is unresolved, later faults name the same Alert. A `restored` does not resolve it, because a node back online does not prove the restriction held meanwhile; it resolves by hand only (`alerts.resolve`). A fault after it was resolved opens a new one with `previousAlertId`.
+3. **Contract.** `Alert.type` gains `restriction_bypass` (service-contracts.ts, `monitoring.alerts.type` CHECK by migration 000012; schema.sql). The web titles it "Restriction may be bypassed" with a next step (en, ms, ja, id).
+4. **Not in this round.** HQ notification of the Alert, the power reading against the restriction (50 W for 5 minutes by default), sending the restriction again at intervals, and an Admin badge on the restriction's units follow as separate changes (DEC-110). Firmware and an enforcing means need hardware and a business decision.
+5. **Tests.** `TestRestrictionBypassAlert` (applied power-off restriction acknowledged through control: silent node → one critical Alert; power lost → the same Alert; tamper → its tamper Alert and the same one; restored leaves it open; a fault after it was resolved opens a new one linking it; a unit under no restriction gets none). `notifications.test.ts` checks the title and next step.
+
+
+## IR845 The Idempotency-Key is counted in characters, as the API contract and the database say (D04) — 2026-11-18
+
+The API contract says a write carries an Idempotency-Key of 8–128 characters, and `platform.idempotency_keys` checks `length(key) BETWEEN 8 AND 128` (characters, migration 000001). The registry counted bytes (`len(key)`), so a key of three to seven multi-byte characters (three CJK characters are nine bytes) passed the registry and failed the database CHECK, which answered a status-only `VALIDATION error.validation` without the field (against IR331); a key of more than 42 three-byte characters was refused although it is within 128 characters; and a key that is not UTF-8 (Go's server accepts such header bytes) failed the text column with an error the API answers as `UNAVAILABLE`. Review rounds 1003–1004 found it.
+
+1. **Rule.** The registry counts the key in characters (`utf8.RuneCountInString`) and refuses a key that is not valid UTF-8; both refusals are `VALIDATION` with `fieldErrors {"Idempotency-Key": "error.required"}`, as for a missing key. `writes.getResult` already counted its `idempotencyKey` in characters.
+2. **Tests.** `TestIdempotencyKeyLength` (7 ASCII, 3 and 7 three-byte characters, invalid UTF-8 and 129 ASCII are refused with the field; 8 and 128 three-byte characters and 128 ASCII pass). It failed on four cases before the fix. `TestWriteLimit` covers the write limit of the same step (IR375): over the limit → `RATE_LIMITED` with `Retry-After` and nothing runs or claims its key, reads are not counted, and a limit store that does not answer lets the write through.
+
+## IR846 HQ's restriction managers hear of a suspected restriction bypass (DEC-110, IR844) — 2026-11-18
+
+A `restriction_bypass` Alert (IR844) has no policy, so no policy recipients and no escalation time (IR784) reached anyone: HQ saw it only by opening the Alerts list.
+
+1. **Rule.** The equipment scheduler runs `monitoring.BypassNotices`: a `restriction_bypass` Alert with status `open` and no `escalated_at` is marked (`escalated_at` = the tick, no version bump, as IR784) and each HQ member who holds `restriction.write` gets one critical `alert` notice (type `fault`) about the unit, with the Alert as its source and the status `restriction_bypass`. One audit entry `alerts.escalate` per Alert with the reason `restriction_bypass`.
+2. **Once per incident.** Later faults name the same Alert (IR844 item 2), which is already marked, so HQ is told once per Alert. An Alert acknowledged or resolved before the next tick is not told. The notice is readable by the members who read the unit (IR142: alert.read for an alert notice).
+3. **Web.** The notice's detail line says "Restriction may be bypassed — HQ checks the unit" (en, ms, ja, id).
+4. **Tests.** `TestRestrictionBypassAlert`: one notice to hq-restriction-manager at the next tick, none more at the following tick with a second fault; it fails with the job's query broken. `notifications.test.ts` checks the detail line in English and Japanese.
+
+## IR846 A unit that keeps drawing power under a power_off restriction opens a restriction_bypass Alert (DEC-110) — 2026-11-18
+
+IR844 catches a node that is hidden, unplugged or opened. A node that stays online while the air conditioner is switched on with its original remote reports nothing wrong: the node's `state` is what the node last sent, not the air conditioner's (device-firmware.md §4). Where a power meter (PZEM, DEV-33) is wired into the air conditioner's supply, its readings show whether the air conditioner runs.
+
+1. **Rule.** The equipment scheduler runs `monitoring.BypassPower` before `monitoring.BypassNotices`. A unit gets a `restriction_bypass` Alert (IR844's incident key, evidence `inferred`, the text naming the threshold, the lowest reading and the time) when all hold: its `observedRestriction` is a `power_off` policy observed at or before the window's start; it has no unresolved `restriction_bypass` Alert; its valid power readings in the last 5 minutes, `(tick − 5 min, tick]`, all exceed **50 W**; and they cover the window (the first at most 1 minute after its start, the last at most 1 minute before the tick).
+2. **Values.** 50 W is above an indoor unit's standby and below any cooling; 5 minutes are five of the live nodes' minute readings (IR529). Both are constants of the job (`bypassPowerWatts`, `bypassPowerFor`), the initial values recommended in DEC-110.
+3. **Not checked.** A temperature limit lets the air conditioner run, so its power is not compared. A unit without power readings (no power meter wired, `parts.pzem:false`) is not checked; DEC-110 makes the meter a required part of an RTO installation in the firmware phase.
+4. **HQ.** BypassNotices (IR845) tells HQ at the same tick, as for any `restriction_bypass` Alert.
+5. **Tests.** `TestRestrictionBypassPower`: power drawn the whole window under `power_off` → one Alert with its text, none more at the next tick; one reading of 20 W, readings of the last two minutes only, a restriction observed two minutes before the tick, and a temperature limit → none. It fails with the threshold raised to 500 W and with the observed-before-the-window condition removed.
+
+## IR847 The restriction-bypass Alert's evidence is shown in the display language (DEC-110, IR844, IR480) — 2026-11-18
+
+The evidence text IR844 writes ("Device <serial> stopped reporting | lost power | reported its cover opened while the unit is under a <kind> restriction: the restriction may no longer hold") had no entry in the web's evidence templates, so ms, ja and id users saw this critical Alert in English with the policy code (`power_off`) in it, against IR480. Review round 1007 found it.
+
+1. **Rule.** `shared/lib/evidence.ts` words the three fault texts in the display language, keeping the serial, and names the restriction kind in words ("Power off", "Temperature limit"); a kind with no word stays as sent. The stored English text does not change.
+2. **Tests.** `evidence.test.ts` checks one fault per kind in en, ja and ms and an unknown kind, and that ja and id have every evidence key (before, only ms was checked). `TestBypassFault` (devices) pins the three fault texts the templates read; it fails when a text changes.
+
+## IR849 Admin and the customer see a suspected restriction bypass on the restriction (DEC-110, IR844–IR846) — 2026-11-18
+
+1. **Admin.** The restriction detail (`/admin/restrictions/[id]`, FR-A10) reads the unresolved Alerts (`open` and `acknowledged`) of the restriction's units with `alerts.list` (`unitIds`), for `alert.read` holders only. When any unit has an unresolved `restriction_bypass` Alert, a critical banner names those units — "Restriction may be bypassed on {units}: its device went silent, lost power or was opened, or the unit draws power under power off. Check the unit." — with a link to Alerts, where the Alert is acknowledged and resolved. `shared/lib/restrictions.ts` `bypassNames` picks the units.
+2. **Customer.** While the restriction is `requested`, `applied` or `release_requested`, the restriction tab of the invoice (FR-C12) says: "Keep the AC's control device plugged in and in sight of the AC while the restriction lasts. If it goes silent, loses power or is opened, or the AC runs under power off, HQ is told." The customer also sees the `restriction_bypass` Alert itself in their alert inbox (IR844).
+3. **Texts.** en, ms, ja, id.
+4. **Tests.** `restrictions.test.ts` `bypassNames`: an open and an acknowledged `restriction_bypass` Alert name their units; a resolved one, a tamper Alert and another unit's Alert do not; no Alerts name none. i18n tests keep the four dictionaries in step.
+
+## IR855 The shared test environment deploys without downtime (DEC-111) — 2026-11-18
+
+1. **One container at a time.** After a tag that has `deploy/test/compose.rolling.yaml`, `deploy.sh` first starts the services it does not replace one by one, with `--no-deps` (the stores, Keycloak, migrate and the workers, which wait for migrate as before; the IoT bridge), then replaces, in this order, the five domain services, the gateway and the five apps: `docker compose up --no-deps --no-recreate --scale <service>=2` starts the new container next to the old one; once its health check passes, the old one stops (`docker stop -t 30`) and is removed. A service whose container already has the tag's configuration hash is left alone (the way back to a tag that did not change it). A new container that is not healthy within 5 minutes is removed, the old one keeps serving, and the deployment fails and goes back to the tag before it, one container at a time again.
+2. **web-edge.** `compose.rolling.yaml` moves the apps' ports (3200–3204) to `web-edge`, an nginx (the image of keycloak-edge, pinned by digest) on the edge network; two containers of one app cannot both publish a port. Its configuration is `deploy/test/web-edge.conf`, copied with the upstreams `deploy.sh` writes to `~/ac-test/web-edge/` (outside the checkout, whose path changes with the runner). Each upstream is the app's service name, resolved again through Docker's DNS every 5 s; while an app is replaced it is the old container alone until the new one is healthy, then the new one alone before the old one stops, and after `nginx -s reload` the deployment waits for the old worker processes to finish their requests. The apps get the browser's Host and headers as when they published their ports themselves; nginx adds none. Bodies up to 10 MiB (Report a problem's 8 MiB), streamed answers unbuffered.
+3. **The Go services** call each other by service name: while two containers answer to one, Docker's DNS gives both, a refused connection goes to the other address, and a stopping service finishes its requests in flight (graceful timeout 25 s, `stop_grace_period` 30 s). The overlay adds health checks to the apps (`/bff/version`, IR856; the portal's page) and a 2 s start interval to the API services' checks.
+4. **The whole stack restarts** (as before) when the data is built again from the seed, when a migration the tag adds has a `-- migrate:breaking <reason>` line, at the first deployment with the file (the apps still hold their ports), and after a reboot.
+5. **Migrations only add.** `internal/migrate` `TestMigrationsKeepTheDeployedCodeRunning` fails for a migration after the baseline that drops a table, view, schema or column, renames, changes a column's type, makes a column required or adds a required column without a default, unless it names its reason on a `-- migrate:breaking` line (`TestBreakingMigrationsAreFound` checks the rules). Migrations 000002–000012 pass.
+6. **Not covered.** The stores, Keycloak, Mailpit and the workers restart in place (background work pauses for seconds; the screens do not). The IoT bridge's readings during its restart are lost until it keeps a persistent broker session (next step). A request in flight between two services when the old one is forced to stop after 30 s fails. The local stack and E2E are unchanged.
+7. **Checks.** shellcheck; a sandbox repository with tags checks the choice of mode (no tag, a tag without the file, a plain migration, a `-- migrate:breaking` one) and the upstreams written; `docker compose config` shows the merged ports, health checks and grace periods. The rolling deployment itself runs on the lab server at the next tag.
+
+## IR856 An open page offers a reload after a deployment (DEC-111) — 2026-11-18
+
+1. **The build.** The apps' images take the build argument `APP_VERSION` (compose passes `IMAGE_TAG`: the deployed tag in the shared test environment, `dev` locally and `e2e` in E2E), which `next.config.ts` puts into the server and the browser bundles as `AC_APP_VERSION` (`shared/lib/appVersion.ts`; `dev` without it).
+2. **`GET /bff/version`** (customer, partner, technician and admin apps) answers `{ "version": … }` with `Cache-Control: no-store`, without a session; the deployment's health check reads it too (IR855).
+3. **The offer.** Every page of the app shell (`UpdateNotice`, under the header) asks `/bff/version` every 60 s while the page is in view and when it comes back into view (focus, visibility); a page that has just loaded does not ask. When the server answers another build, a banner says "A new version of the app is available. Reload the page to use it; save what you are entering first." with **Reload page**, and the page asks no more. An answer that cannot be read (offline, an error, another shape) shows nothing. The page keeps working until the person reloads, so nothing being entered is lost.
+4. **Texts.** en, ms, ja, id.
+5. **Tests.** `updateNotice.test.tsx`: the banner appears after another build answers and stops asking; the same build, a non-string version, a 502 and a failed request show nothing; a hidden page does not ask and asks on focus; `/bff/version` answers its build, never stored.
+
+## IR857 The portal keeps port 3204 behind web-edge (IR855, IR791) — 2026-11-18
+
+1. **The fault.** `compose.rolling.yaml` published the portal on `${PORTAL_WEB_PORT:-3004}`, while `compose.test.yaml` had published it on `${PORTAL_WEB_PORT:-3204}`. The lab server's environment file predates the portal and names no `PORTAL_WEB_PORT`, so after test1.0.1r5 the portal answered on 3004 and no longer on 3204.
+2. **The fix.** web-edge takes compose.test.yaml's default, 3204. The next deployment recreates web-edge for the changed port, so the apps' ports close for the second or so web-edge takes to start.
+3. **Checked at each deployment.** `deploy.sh` waits for the portal too: `PORTAL_WEB_URL`, or, in an environment file without it, the customer app's host on `PORTAL_WEB_PORT` (3204 by default). Before, a file without the URL left the portal out of the check, so its move went unnoticed. The environment file is a write-only secret, so the file itself is not changed.
+
+## IR858 An emptied refrigerant amount is refused, not recorded as 0 kg (IR625) — 2026-11-19
+
+1. **The fault.** `refrigerantErrors` (shared/lib/techJob.ts) took `Number(v)` of the Recovered and Charged fields; `Number("")` is 0, so a technician who cleared a field added a line with 0 kg, and the per-unit refrigerant log (leak checks, regulatory records) kept an amount nobody gave.
+2. **The fix.** An empty or blank field is refused with "Kilograms, 0 or more" under it, as a negative or non-numeric one already was. A typed 0 is still a valid amount.
+3. **Tests.** `techJob.test.ts`: an empty and a blank amount are refused; `workspaceModals.test.tsx` (technician): the dialog shows the error under the emptied field and adds nothing.
+
+## IR859 An HQ installation job shows the HQ request badge to contractors and technicians (IR113, DEC-106) — 2026-11-19
+
+1. **The fault.** The technician overview's job list and three contractor screens (the Jobs list, a job's offer card, Job history) chose the origin badge with `origin === "periodic_plan" ? "plan" : "request"`. An installation job HQ creates has the origin `hq_request` (DEC-106), so the contractor and the technician saw "Client request" on it, although no client asked for it. The Admin and customer screens already showed "HQ request", through `originOf` (shared/lib/origin.ts).
+2. **The fix.** The four screens use `originOf` as well: `periodic_plan` → Periodic plan, `hq_request` → HQ request, any other origin → Client request.
+3. **Tests.** `overviewView.test.tsx` (technician) badges a plan, an HQ request, a client request and a job without an origin. `jobsView.test.tsx`, `historyView.test.tsx` and `jobView.test.tsx` (partner) show "HQ request" for an `hq_request` job. Each of these fails with the old mapping.
+
+## IR860 The iOS apps' sign-in and Core API address (DEC-112) — 2026-11-20
+
+1. **Clients.** The realm has two public clients, `ac-customer-ios` ("Customer iOS app", login theme ac-customer) and `ac-technician-ios` ("Technician iOS app", ac-technician): the authorization code flow with PKCE S256, no secret (an app on a phone cannot keep one), no direct grants, redirect `ac-customer://oauth/callback` and `ac-technician://oauth/callback`, sign-out return `…://oauth/signed-out`, and the `tenant_id`, `membership_id` and `role` claims of the web apps' clients. `docker/keycloak/configure.sh` creates them on a realm imported before (`ensure_native_client`).
+2. **The Core API accepts their tokens.** `OIDC_APP_CLIENT_ID` of the domain services and the gateway lists both clients beside the web apps' (IR790). Nothing else changes in the API: the token's `azp` names an allowed client, `X-Tenant-Id` and `X-Membership-Id` must name a membership of the token's subject, and each operation authorizes the membership as before (an HQ membership still needs the HQ app's client, IR510). The app checks the `role` claim itself (client, technician) and signs out a token of another role, as the web apps' proxies do.
+3. **The address.** IR373 kept the gateway off the network. The shared test environment now publishes the gateway's `/v1/` routes on web-edge port 3205 (`CORE_API_PORT`, `deploy/test/web-edge.conf`); any other path answers 404 there, so `/healthz`, `/stripe` and the Swagger pages stay inside (the portal still relays the documentation, IR791). deploy.sh replaces the gateway behind web-edge the way it replaces the apps (`EDGE_SERVICES`). Locally the apps on the simulator use the gateway's 127.0.0.1:8080 and Keycloak's localhost:8081, which the simulator shares with the Mac.
+4. **Checks.** The realm file parses; `nginx -t` accepts web-edge's configuration with the gateway upstream; shellcheck passes deploy.sh and configure.sh; the merged compose configuration publishes 3205 on web-edge.
+
+## IR861 The iOS apps' project, generated contract and tests (DEC-112) — 2026-11-20
+
+1. **Layout.** `service/ios`: the Swift package `ACKit` with the targets ACKit (the Core API types and operations, the REST client, the sign-in), ACShared (the display language, the refusal texts, the session, the sign-in screen), CustomerFeature and TechnicianFeature (each app's screens and models), and the two app targets, which only start a feature (`project.yml`, written into `AC.xcodeproj` by XcodeGen 2.46.0; the project file is not committed). iOS 17.4 and later, Swift 6 with complete concurrency checking and warnings as errors. The tools are fixed releases checked by their SHA-256 (`scripts/tools.sh`: XcodeGen, SwiftLint 0.65.1).
+2. **The contract in Swift.** Swagger 2.0 does not say which fields may be null, nor the contract's unions (a unit action, a job's projection), so the types are generated from `docs/02-design/service-contracts.ts` itself: `service/web/codegen/swift-contracts.ts` lets the TypeScript checker resolve Pick, Omit, Extract, intersections and generics, and writes, for the operations `service/ios/operations.json` names, their input and result types and every type they reach (`Contracts.gen.swift`), and the operations with their REST routes from the catalog (`Operations.gen.swift`, `Ops.JobsCheckIn`). An object is a struct whose required fields are decoded strictly (a nullable field must be present, as the contract's results write null); an optional field is left out when nil; a union of string literals is a String enum, one enum per union TypeScript keeps once (MaintenanceJob['type'] is one enum wherever it is used); a union of objects told apart by one literal field (a string or a boolean) is an enum with a case per member; a literal field is a constant, checked when decoding and written when encoding; a number is a Double. A type the mapping cannot express stops the generator with its place. `npm run gen:swift -- --check` fails when a generated file is not current (CI web typecheck job, scripts/check.sh).
+3. **The client.** `RestRequest` builds an operation's request by the rules of `shared/lib/rest.ts` (the route the input holds, path parameters taken out and percent-encoded, `.` and `..` naming no route as in IR372, GET and DELETE in the query, the rest as the JSON body); its tests are the web's cases. `CoreClient` sends the bearer token with `X-Tenant-Id` and `X-Membership-Id`, an `Idempotency-Key` on a write and `X-Expected-Version` when given; a refusal keeps the Core API's DomainError, a 401 ends the sign-in, an answer that is no answer of the contract reads as UNAVAILABLE, and a call the network did not carry is OFFLINE (`ios.noConnection`: the phone has no network, not `error.offline`, which is an AC's), TIMEOUT or UNAVAILABLE.
+4. **The sign-in.** The authorization code flow with PKCE S256 through the provider's discovery document (no provider's paths in the app), opened in SwiftUI's web authentication session without shared cookies, so the next sign-in can be another account. The session is in the Keychain, readable after the first unlock on this device only; the access token is refreshed 30 s before it expires, one refresh for calls that overlap. The session ends when the provider refuses the refresh, the new token names another membership or the Core API answers 401; a provider the phone cannot reach (no network when the token expires) keeps it, and the call reads as UNAVAILABLE. An account of another role (a technician in the Customer app, a customer in the Technician app) is refused, and its provider session ends, so the next sign-in asks for an account again.
+5. **Texts.** Every text a screen shows goes through `tr("…")` with the web apps' English text as its key. `service/web/codegen/swift-strings.ts` collects the keys from the Swift sources and the refusal tables of `shared/lib/actionMessage.ts` (read from its syntax tree), takes their translations from `shared/lib/i18n-{ms,ja,id}.ts` and `service/ios/strings.json` (texts no web page shows), and writes the String Catalog (`service/ios/Shared/Localizable.xcstrings`, 128 texts) and `ErrorTexts.gen.swift`; a text without a translation in one of the three languages stops it. A refusal is worded as `actionMessage` words it. Before sign-in the device's first language the apps have chooses; a language without a table shows the keys, never another language's texts.
+6. **The first screens.** AC Customer lists the customer's ACs (units.list, by name) with their power and connection; AC Technician lists the jobs the Core API returns to the technician (open ones by due date, then the history), an offer never being a technician's row. Both sign out from the list. The colours are the web's (`--primary` #005bea); titles are inline and headings in the body colour, as the accessibility audit asks.
+7. **Tests.** Swift Testing for the package: the REST rules, the client, the sign-in (PKCE, state, refresh, role, sign-out), the Keychain, the texts and languages, the refusal texts, the models; contract tests decode real answers of the dev stack to the iOS clients' tokens (session, preferences, units, a unit, properties, commands, notifications, a technician's jobs and a past job) and write them back to the same JSON. `scripts/coverage.sh` measures each module by its own tests and requires 100 % of lines and functions of the hand-written code (the generated code, the screens and the UI tests' stub excepted). XCUITest per app: the sign-in, the list and sign-out, an account of another app, the device's language (Japanese), each screen with `performAccessibilityAudit`, against a stub built from the contract's types (`AC_UI_TEST=stub`, Debug builds only); the live test signs in to the running stack's Keycloak and reads its Core API (`TEST_RUNNER_AC_UI_LIVE=1`).
+8. **Checks.** `sh service/ios/scripts/check.sh` (SwiftLint `--strict`, `swift format lint --strict`, the coverage, both apps' UI tests) runs in CI job `ios` on a GitHub-hosted Mac and in `scripts/check.sh` (skipped, and said so, on a machine without Xcode). CLAUDE.md has the Swift rules (section 3a): no force unwrap, cast or try; the generated code never edited; the texts through `tr`. Figma is not updated for the apps (DEC-112).
+
+## IR862 AC Customer controls an AC; a command's failure codes in the contract (DEC-112) — 2026-11-20
+
+1. **The contract.** `Command.failureCode` and `DiagnosticRun.failureCode` said `ErrorCode|null`, while the API records a command the AC's node refused as `DEVICE_REJECTED` (IR528, `internal/server/demo.go`) and a command without an answer as `TIMEOUT`; the web apps' `commandFailure` already worded both. They are `CommandFailureCode|null`: `'DEVICE_REJECTED'|'TIMEOUT'|'OFFLINE'|'UNAVAILABLE'|'CONFLICT'`. A client that decodes the contract strictly (the iOS apps) read a refused command as a broken answer, and with it the whole command history; the web apps' types follow (`contracts.gen.ts`), and no web code changes.
+2. **The AC screen** (FR-C03, as the web's customer unit page). A row of the AC list opens the AC: its place, power and connection, the room temperature, the confirmed setting and the humidity (a reading not valid keeps its quality beside it), the restriction banners (HQ's check pauses the control; a power-off restriction keeps the power as it is; a cooling restriction raises the lowest setpoint), the remote control and the command history (newest first, "by you" or "by someone else", IR804). The power is sent on its own after a confirmation; the setpoint (the model's range and step), the mode and the fan are chosen, reviewed ("1 change: Set temperature 26°C → 24°C") and sent after a confirmation, only what changed and the AC does not have, one command each; each command is created with the AC's current version and followed every 2 s, at most 25 times, until it is acknowledged, failed, expired or cancelled. The result shows where the controls start; a fully confirmed send offers its undo (IR810); a refused send says why ("Not sent: another command is still waiting for this AC"); an answer that cannot be read says the command was sent (IR728). An offline AC, a paused one or one that only measures takes nothing. The screen is re-read every 30 s while nothing is being chosen or sent (IR809). Nothing is sent from the AC list.
+3. **The display.** After sign-in the app reads `preferences.get` and shows every screen in the membership's language and time zone; unreadable preferences keep the device's, as the web apps show their defaults.
+4. **Layout for every text size.** A detail screen stacks cards in a scroll view: a List leaves its rows out of view out of the screen's elements, and the accessibility audit, which enlarges the text, then cannot check them (it reported every text as not scaling). The mode and the fan are segmented choices under their names, the steps of the setpoint 44 pt, the Review & send button shown only when there is a change (a disabled one is below the audit's contrast). A UI test opens the AC at the largest accessibility text size and audits it.
+5. **Fixes found by the tests.** `units.list` refuses `sort=name` (VALIDATION sort.field): the list is put in order by name on the phone; the live UI test now fails when a list shows a refusal instead of its rows. A generated type without fields (`Empty`, the input of `preferences.get` and `session.get`) did not encode, so those calls never left the phone: it writes `{}`. The generator gives one Swift type to a union TypeScript keeps once even with null (`Mode|null` is `Mode`) and to an object met in two places (UnitAction's members are `Command.action`'s), and names the contract types that clash with Swift, Foundation or SwiftUI `Core…` (`CoreAlert`, `CoreLocale`, `CoreMeasurement`, `CoreNotification`, `CoreRange`).
+6. **Tests.** Unit tests at 100 % of lines and functions per module: the control against the UI tests' stub (an AC that takes every setting: send, confirm, undo, power) and against scripted answers (refusals, an unread answer, a refused command, one never answered, the restrictions, a paused, offline or measuring AC, a model without mode or fan control, the history), the words of settings, commands, states, failures and readings, the preferences. UI tests: the temperature reviewed, sent, confirmed and undone; the power after its confirmation; the AC at the largest text size; each screen audited; the live test signs in to the running stack and opens an AC (read only). The `ios` job is a required check of `release/ios`.
+
+## IR863 AC Customer reports home or away with the phone's geofence; both apps have the notifications (DEC-112) — 2026-11-20
+
+1. **Home or away** (DEC-109, IR826), as the web's presence switch on the automations page, but also while the app is closed. The Location tab shows the location consent (location_automation, IR53): without a record it says location automations cannot be used; not granted, it explains what the consent is for and grants it; granted, it offers the switch and the withdrawal (after a confirmation; withdrawing turns this phone's reports off too). With the switch on, the app asks for the "Always" location permission, reads the customer's homes and offices (properties.list), and has the phone watch a circle around each pin (the property's radius, else the Core API's 150 m; Core Location's monitor, kept by the system while the app is closed). It reports the phone's position at once and at each crossing (presence.report); a fix coarser than 100 m (the Core API's limit) or none is not sent. The answer says the arrival or departure and how many automations it ran, as the web words it. No coordinate is stored. The switch is this phone's (UserDefaults); signing out stops the watching without changing it. The app sets the watching up when it starts, also when the phone starts it in the background for a crossing, when no screen is shown.
+2. **Notifications** (FR-X07), in both apps: newest first, all or unread only; a tap marks one read with its version (a notification that changed shows its latest state; one gone says so), and Mark all as read marks the listed unread ones in one write (IR379). Titles and detail lines as the web's inbox words them (notifications.ts): by template, the status and the release reason in words, a reminder's day or amount, a firmware notice dated again (IR339), an alert's evidence (evidence.ts, IR480), the channel when it is not in-app.
+3. **Permission prompts.** The Info.plist's location texts are in the four languages (`CustomerApp/InfoPlist.xcstrings`, generated from `service/ios/infoplist.json`).
+4. **Fixes found by the tests.** The text generator missed a `tr(` whose key the formatter had moved to the next line, so some texts of the AC screen were shown in English only: it reads `tr(` followed by any space (302 texts then, 309 now, all in four languages). Core Location refuses a monitor name with a dot ("Monitor name is not valid"): the name is `ACPresence`. A pushed detail screen hides the tab bar, and long screens are cards in a scroll view (the accessibility audit could not check the rows a list leaves out, nor text under the bar's translucency); the notifications' filter is two buttons, a secondary button the body colour on grey.
+5. **Tests.** Unit tests at 100 % of lines and functions per module: the presence against a stand-in of the location services (the pins and their circles, a crossing, the switch, the permission, no pins, unreadable places, a coarse or missing fix, a refused report, the consent missing, granted and withdrawn, the words of a report, the choice kept on the phone), the notifications (the list and its filter, marking one with its version and its refusals, marking all), the inbox words and the evidence. The Core Location adapter (`*Platform.swift`) is checked by the live UI test instead: with a pin and the simulator's location set, the app signs in to the running stack, grants the consent, switches on, and the Core API answers the report ("Location sent · nothing changed."); the consent is withdrawn again after the run. UI tests on the stub: the notifications read and all marked read, the consent then home or away, each screen audited.
+
+## IR864 AC Technician: the assigned jobs, the answer to an assignment, the check-in and the time on site (DEC-112) — 2026-11-20
+
+1. **Jobs** (FR-T01, the web's overview rows, techOverview.ts techRow). The list names each job's unit (units.list) and says what the technician can do now, from the status, the acknowledgement and the work window: not accepted, can't make it, work not started (opens at … while before the window, else check in to start), work window ended (ask the contractor or HQ), in progress, on hold, rework requested, submitted, completed; the window, the unit's critical alert or warning, and the window's last 15 minutes are on the row's line. New assignments are announced over the list. A past job is its history snapshot; one whose window ended unfinished says who to ask (IR642). The times are the Core API's (the answer's snapshotAt), as the web reads them from session.get.
+2. **The job** (FR-T04, T08, T13, T14, DD-T13, the web's technician job page). It reads jobs.get, then units.get with the job (before the window units.list names the unit, IR570). A job that is not the technician's, or an offer, is not found; one whose viewing window ended is its history (status, report, when the assignment ended, IR124). The screen shows what the status asks (the web's banners, with their texts), the job and its unit (window, site, access, unit and model, job and origin, request, linked alerts), the work window and the time on site.
+3. **Steps.** Accept the assignment, or say the time does not work with a reason (1–1000 characters) and optionally another two-hour window on a day, in the display time zone (NFR-08). Check in at site: the phone's fresh fix (Core Location, "while using"; a fix coarser than 100 m is refused by the form) with the unit's QR label, scanned by the camera (VisionKit) or typed, resolved with units.resolveQr first (a label the Core API does not find is another unit's, IR486); or manually with a reason. A refusal of a field (too far, another unit's label, the fix, the reason) is shown under that field. Pause and resume the time on site while the job is in progress inside its window; resume a returned report (HQ's reason for the return is read with the report, in the report phase). Every write carries the job's version; the job is read again after it, also after a refusal.
+4. **Permission prompts.** The Technician app asks for the camera (the QR label) and the location while in use (the check-in), in four languages (`TechnicianApp/InfoPlist.xcstrings`).
+5. **Fixes found by the tests.** The text generator collects `tr("…")`; a key chosen inside the call (`tr(c ? "A" : "B")`) was not collected, so those texts were shown in English in every language (the consent's outcome, the power confirmation, the change count of the AC screen). They are written `c ? tr("A") : tr("B")`, and a SwiftLint rule (`tr_literal_key`) refuses a key that is not a literal. The card screens' navigation bar is solid: text scrolled under its translucent material was below the contrast the accessibility audit asks for. The jobs list is cards in a scroll view (a list's rows failed the Dynamic Type audit), and the growing fields (reasons, the QR code) keep their text at the larger sizes.
+6. **Tests.** Unit tests at 100 % of the lines and functions of each module: the rows (each status, answer, window, alert and the last minutes; past jobs; the units' names), the job (reading it, not found, history, the unit named by the list; each banner; the facts and the time on site; accepting, can't make with its reason and other time, locating, the check-in's form, its label lookup and its field refusals, pausing, resuming rework), the work window and the texts, decoded from answers of the dev stack (jobs.get of an assigned job and of a past one, units.get as the technician). UI tests on the stub: the job accepted, the check-in refused for its missing fix and label and for another unit's label, then checked in, paused and resumed; can't make refused without a reason, then sent; each screen audited. The live UI test signs in as tech-internal-a and, on a job inserted for the check, accepts, checks in manually, pauses and resumes against the Core API (the time on site and the acknowledgement were then in the database); the job and what it left were deleted afterwards.
+
+## IR865 AC Technician: the work report, the sign-off and the submit; a report's reading keeps its component (DEC-112) — 2026-11-21
+
+1. **The report** (FR-T04–T06, T09, T15, T16, DD-T04–T06, the web's workspace, techJob.ts). The job screen opens it once the work has started (in progress, or a report saved or submitted). It reads the open draft, or the last report (reports.get), and the parts catalog while editable (parts.list). It is editable while the job is in progress inside its window and the read version is the open draft's; a new draft after a return starts empty until it is first saved. The checklist is every component of the unit's service scope (an installation's own group, DEC-106) in canonical order, the result empty until chosen (normal is never preselected); attention, not inspected and not applicable need a reason. Readings are a component, a metric and a value in the metric's fixed unit (an empty value is unmeasured, never 0). Parts (a catalog part or a name, 1–999, the source, the item it replaces) and refrigerant records (cylinder, kilograms recovered and charged, 0 or more, leak check). The work performed (10–4000 characters) and an optional follow-up (a future date and a note). Photos: from the library or the camera, JPEG at most 2048 points on the long side, at most 5 MiB and 10 per report; a photo can be linked to a finding (IR352); an installation needs one each of the name plate, the indoor unit and the outdoor unit (tag), with the model confirmed and the serial.
+2. **Saving.** An edit that changes the draft is saved by itself 20 s later; the draft is also saved before a photo, a sign-off or the submit, and with Save draft. The first save creates the draft, later ones carry its version. A refused save keeps the draft on the phone and is not sent again by itself (DD-T08). An edit that leaves the draft as it was (a field set to its own value) is no edit: a save after the sign-off would clear it.
+3. **Sign-off** (FR-T15): the signer's name and a signature drawn on the phone (PencilKit, PNG on white), or why the customer could not sign with a site photo; bound to the draft version (a later save clears it).
+4. **Submit.** A submit first lists every issue that blocks it, as the web's submitIssues (the Core API stays the authority), then asks to confirm; the saved draft is submitted with the job's version, the report becomes read-only and the job is read again. A returned report's banner gives HQ's reason (the last review's).
+5. **Contract.** The Core API returns a report's reading with the component it was taken on (`componentKey`), which the contract left out (WorkReport.measurements was Measurement[]); it is now ReportMeasurement = Measurement & {componentKey}. Without it the app would have moved every saved reading to the first component on the next save.
+6. **Fixes.** The web dictionaries had no translation of "Name plate", "Added" and "Missing" (chosen inside `t(…)` on the web as on the phone before IR864): added in ms, ja and id. Eight more such web texts of the device screens are still untranslated; they are added with the device screens of the app. The iOS UI tests find a growing field by its identifier (a text view on iOS 17, a text field on iOS 26); CI uploads the UI tests' result bundle when one fails; the coverage starts from no earlier raw profiles (merging one of another build dropped counters at random).
+7. **Tests.** Unit tests at 100 % of the lines and functions of each module: the checklist tables, the draft from a saved report and its save body, the photo links, every submit issue and the installation's, the progress, the part and refrigerant forms, and the report model (reading it, editable or not, the first save, the autosave and a refusal, photos and their limits, the sign-off and its checks, the submit and its refusals, the return reason), decoded from answers of the dev stack (reports.get of a saved draft). UI tests on the stub: a report refused for its nine issues, then filled (results, a reason, a reading, a catalog part, the work text), saved, signed on the pad and submitted, the sign-off kept; each screen audited. The live UI test, on a job inserted for the check, accepts, checks in, fills the 18 results and the work text, saves, signs and submits against the Core API (the job was then submitted, the report version 1 submitted with its sign-off); the job, its report, its rows and the signature's file were deleted afterwards.
+
+## IR866 AC Technician: the job's unit — register, monitoring, alerts and history (DEC-112) — 2026-11-21
+
+1. **The unit** (FR-T02, FR-T03, DD-T02, DD-T03, the web's technician unit page, techUnit.ts). The job screen opens it. It reads units.get with the job; before the work window starts it says when the AC can be seen (the job's window, IR76); a unit outside the technician's assignments is not found (IR169). The times are the Core API's (the answer's snapshotAt).
+2. **Register**: location, manufacturer and model, installed, capability version, maintenance scope and access; what the register lacks says "Not registered", never a similar model's value or today's date (DD-T02). The components of the service scope by group, in the canonical order.
+3. **Monitoring**: temperature, power, operation and connection with their times, "last known" while the unit is not online, a reading of another quality than valid with its quality (IR213), and the banner of a stopped connection. A chart of one metric, or two of at most two units, over 1 h, 24 h (rolling) or 7 days (Kuala Lumpur calendar days): a day or a week as its 5- or 60-minute averages with the period's count (IR605, IR606), an hour as its latest readings, up to 4 pages of 100, saying when earlier readings are not loaded (IR598); only valid readings are plotted and a gap is not crossed by the line. The period's events newest first: alerts raised, acknowledged and resolved (the resolution in words) and the device's connection, power and tamper events (devices.list, devices.events).
+4. **Alerts and history**: the unit's unresolved alerts worst and newest first with their evidence and who acknowledged them; completing the job does not resolve one. They are read per status (open, acknowledged, the latest resolved), as the web does since IR712. The technician's own jobs on the unit, current ones with their visit, then ended ones.
+5. **Found against the dev stack**: a query's filters go by their own names; telemetry.series takes at most 100 readings a page (the first version asked for 400 and was refused).
+6. **Tests.** Unit tests at 100 % of the lines and functions of each module: the periods, the numbers (IR44), the register and its gaps, the tiles in every connection and quality, the chart lines (order, gaps, counts, cut), alert titles by cause and type, resolutions, open alerts, the period's events and each device event, the jobs and the job diagnostics work for; the model's reads (the unit, alerts per status, jobs, the day's averages, an hour page by page, the device events), its refusals and the chart's metrics (two units at most, the last one kept), decoded from answers of the dev stack (units.get, telemetry.series of a day and of an hour, devices.list). A UI test on the stub opens the unit from the job: the register, the open alert, the monitoring with its chart and the latest temperature, and a period changed; both tabs audited.
+
+## IR867 AC Technician: alert evidence, acknowledgement and resolution (DEC-112) — 2026-11-21
+
+1. **The alert evidence** (FR-T07, DD-T07, the web's technician alerts page, techAlerts.ts and alertEvidence.ts). It opens from an open alert of the unit screen, or from the job ("Alert evidence"). It reads the unit's alerts per status (IR712), the unit, the job and the session (whether the technician holds "Resolve alerts", alert.resolve); a refusal says why (the window ended, no active assignment, not in the assignments), and before the window when it opens (IR76). The alert shown is the chosen one, else the worst unresolved, else the newest; the unit's other alerts can be chosen, unresolved first.
+2. **What it shows**: the condition that raised it (the rule: metric, threshold, recovery and duration, D08) or that it has no policy; the evidence at detection and the latest reading of the rule's metric with its quality (an estimate says its confidence is unknown); how it resolves (a remeasurement within the recovery, or a reason); its history (raised, acknowledged, resolved with the resolution in words); and what it relates to (the job, the unit and its place, the policy, the recovery rule, the previous alert, whether the technician can resolve it).
+3. **Steps**: acknowledge an open alert, and resolve one with a reason (1–1000 characters) citing evidence candidates of alerts.evidence (IR327): at least one for an alert without a policy, at most 20; both with the alert's version. A refusal is said in words (no "Resolve alerts" says how it can still resolve; a version conflict or a changed state shows the latest; an evidence record that is no longer a candidate); the reason and the picks are kept. Completing the job never resolves an alert.
+4. **Tests.** Unit tests at 100 % of the lines and functions of each module: durations, a rule in words (a high and a low limit), the alert opened and the choices, the view of an open alert with a policy and its latest reading, of a resolved one without a policy, who can resolve what, states without their time, the evidence candidates of each kind and origin, the resolution's checks and every refusal; the model's reads, refusals, the window not started, the choice of another alert, the acknowledgement and the resolution with their versions and bodies. A UI test on the stub acknowledges the job's alert, is refused a resolution without evidence, cites the remeasurement and resolves it; the screen is audited open and resolved.
+
+## IR868 AC Technician: diagnostic control and test runs (DEC-112) — 2026-11-21
+
+1. **Diagnostic control** (FR-T10, DD-T10, the web's technician control page, techControl.ts). It opens from the job ("Diagnostics") or from the unit screen for the technician's active job on it (in progress, then assigned, then returned for rework). It reads the unit (before the window it says when control opens, IR76), the session ("Run test runs", control.diagnose), and with it the job, its test runs and its commands. Commands can be sent only for a job of the technician inside its work window, with the permission, while control is not blocked; otherwise the screen says why.
+2. **What it shows**: the current state (power, mode, setpoint, fan, the room's temperature with its quality), what the capability version allows and the connection, an active restriction (it applies to diagnostics too), the test run's state (awaiting the start, running until its end, end requested, completed, start or end failed, end blocked: stopped only after the end acknowledgement), and the job's commands newest first with the device's outcome (a test run's commands name their run).
+3. **Steps**: a diagnostic action the capability offers (power, each setpoint, mode, fan, ventilation) with a reason (1–1000 characters), sent with the unit's version; a test run (a start action now, an end action after 1–15 minutes, a reason), with the unit's and the job's versions. The screen reads again every 2 s while a command or the run waits for the device (at most 30 times). A refusal is said in words (restriction, busy, reconciliation, the window, offline, permission, a changed version), a field's refusal under its field; the entries are kept.
+4. **Accessibility on iOS 26.** A link shown as a secondary button keeps its words in the body colour (iOS 26 drew it in the accent colour, below the audit's contrast); the unit chart is one accessibility element with its title and counts, and its grey legend is hidden (the lines are named below it); a drag down puts the keyboard away on the card screens, so the screen under it can be read (and audited); not any scroll, since the scroll that brings a focused field into view would close its keyboard again. The card screens show no soft edge at their foot (iOS 26 blurs what scrolls under the home indicator). The UI tests' audit names each finding's frame and leaves the contrast of an element the screen's edge cuts off to when it is in view; a failing screen is audited once more a moment later. The checks run the UI tests on the first iPhone simulator Xcode also offers (by its id), and iOS 26.5 (the CI runner's) was installed on the Mac, so a finding of the runner's iOS is reproduced locally.
+5. **Keyboard.** The card screens have a Done button over the keyboard: Return in a field that grows adds a line, so it is the way to put the keyboard away and see the screen under it; on iOS 26 its bar floats over the content just above the keyboard. The UI tests put the keyboard away before they tap anything but a field (as a person does) and replace a field's text whole (a tap puts the cursor where it lands).
+6. **CI in parallel.** The iOS checks run as five parallel jobs on macos-26, by part of `service/ios/scripts/check.sh` (`lint`, `unit`, `ui <scheme> [k/n]`; without an argument it runs them all, as `scripts/check.sh` does): the lint, the unit tests with their coverage, the Customer app's UI tests and the Technician app's in two halves (every other test method). The required check "iOS (lint, unit tests, UI tests)" is a job over them that passes only when all five passed; each UI part uploads its own result bundle when it fails.
+7. **Tests.** Unit tests at 100 % of the lines and functions of each module: the options of a capability, every command code, the state tiles, the capability, restriction and blocked texts, the history of each command status and a running test run, every run state's banner, every refusal and field; the model's reads, its refusals, the window, the permission and the job missing, a command and a test run with their checks and bodies, the following until the device answers and its limit. A UI test on the stub sends a command (refused without a reason first), sees it acknowledged in the history, starts a test run and sees it completed; the screen is audited before and after.
+
+## IR869 AC Technician: devices of the assigned units (DEC-112) — 2026-11-21
+
+1. **Devices tab** (FR-T11, FR-T12, DD-T11, DD-T12, the web's technician devices page). The list reads the devices of the technician's assigned units with the unit, connection, firmware, sensor count and tamper, filtered by All, Online, Offline or Tamper. A device is registered on an assigned unit that has none and has a job (in progress, then assigned, then returned for rework), with a serial (trimmed and upper-cased by the Core API) and the sensor types of the unit's IoT model; a device planned for a unit holds it.
+2. **Device screen.** The tiles (connection with the open fault's time, the dedicated power signal, tamper, firmware with the newest candidate of the device's IoT model), the firmware update's state (running, queued, failed with the kept version, installed), the sensors with their last calibration, the operation history and the calibrations (both while device work is allowed), and the device events with their state, the alerts they raised and their response notes.
+3. **Steps** under the unit's job with device.maintain, each with the device's version: a connection check, a firmware update to a newer candidate only, a calibration of a sensor (reference and measured value, at the Core API's time), binding the device to another assigned unit with its job and a reason (1–1000 characters; history stays with the previous binding). A response note (1–1000 characters, the event's version) and acknowledging an event's open alert (alert.read, the alert's version) need no job. Without device.maintain or a job the screen is read-only. A refusal says why (duplicate serial, device offline, another operation running, outside the assignment) and names its fields.
+4. **Texts.** The screens use the web device page's texts; eight Admin device texts got their Malay, Japanese and Indonesian translations. A key that names its context before "::" (for example "tamper::Clear", a state, not the button) shows only its words in English on iOS too, as the web's translator does.
+5. **Tests.** Unit tests at 100 % of the lines and functions of each module: the jobs a device write runs under, the rows and filters, the open fault of each axis, newer firmware, every tile, the firmware card, each operation and failure, calibrations and sensors, the events with their alerts and notes, every refusal and field; the list model's candidates, registration and its refusal, a planned device, unreadable parts; the device model's reads, the read-only case, each step with its version and refusals, notes and acknowledgements, unreadable operations, calibrations, device and unit. A UI test (stub device d1) opens the device from the Devices tab, checks the connection, updates the firmware, records a calibration, adds a response note and acknowledges the alert, with the accessibility audit on each screen.
+
+## IR870 AC Technician: the overview over the jobs, the report's versions and photos (DEC-112) — 2026-11-21
+
+1. **Overview** (FR-T01, DD-T01, the web's technician overview, techOverview.ts). Over the job list: the technician summary's tiles (summaries.get kind=technician: assigned units, not started with the first three jobs named, overdue), and under it the alerts on the technician's units and their reports. The alerts are read per unresolved status (open, acknowledged; IR711), only those on a unit with a current job (not completed or cancelled) are kept, worst first, then newest; each opens its job. The reports are the jobs whose draft is in progress, returned for rework or submitted for review. A part the Core API does not answer stays empty; the list stays.
+2. **Report versions** (DD-T05, DD-T08, the web workspace's versions card, techJob.ts versionRows). The open draft with its saved time, results and photos, then every submitted version newest first: accepted or returned with the review's time and reason, or awaiting the quality review.
+3. **Report photos.** A photo of the shown version opens full size (attachments.getContent of that version); bytes that are not an image, or a refusal, say why under the photos.
+4. **Accessibility on iOS 26.** The UI tests' audit leaves the contrast of text under the floating tab bar and the blur above it (40 pt) to when the text is scrolled above it, as for an element the screen's edge cuts off.
+5. **Tests.** Unit tests at 100 % of the lines and functions of each module: the tiles with and without jobs waiting or overdue, the alerts' filter and order, the reports of each state, the requests; the versions of a draft and of each review, singular counts, a photo read, refused or not an image, no report. The UI tests check the tiles and open the job from its alert, and the saved draft in the versions card. Opening a photo has no UI test: adding one needs the photo picker, which the UI tests do not drive.
+
+## IR876 A sign-in that finds another app's account asks for this app's password (IR385, IR790) — 2026-11-24
+
+1. **The fault.** The four apps' Keycloak clients are in one realm, so a browser has one single sign-on session for all of them. When an app's own session ended, its sign-in went straight on (IR790) and the single sign-on answered with whichever account had signed in last, to any app. If that was another app's account, the callback sent the person to `/login?error=role` ("This account belongs to another AC Project service"), and only "Sign in with another account" and the identity provider's change-account button got them in. This happened after every expired session for anyone who used two apps in one browser.
+2. **The fix.**
+   - The BFF callback no longer stops at another role's account on a plain sign-in. It ends that single sign-on session (back-channel logout with the sign-in's refresh token, as sign-out does, IR357) and starts the sign-in again with `prompt=login` (`reauth=1`). The identity provider then shows its e-mail and password form. Its own change-account button ends the other account's session in the same way.
+   - The role error stays for another role's account entered on that form (`reauth=1` already set), so there is no loop.
+   - A sign-in that succeeds keeps the account's e-mail address (the `email` claim) in a sealed, httpOnly cookie `ac_login_hint_<role>` on `/bff/auth`, for 30 days; sign-out keeps it. Every sign-in start sends it as `login_hint`, so the form is filled in with this app's last account. A single sign-on that is still open answers with its own account instead, as before.
+   - Consequence: signing in to one app with another account ends the other app's account at the identity provider, so that app asks for a sign-in once its access token needs refreshing. This was already so with the change-account button.
+3. **Tests.** `callbackRole.test.ts`: another role's account on a plain sign-in ends that session and asks for the password, back to `returnTo`; after `reauth` it is the role error; a sign-in remembers its e-mail address, and nothing without the claim. `loginRoute.test.ts`: `login_hint` from the cookie on a plain and a `reauth` start, none for a missing, altered or invalid cookie. E2E `session.e2e.ts` (four apps): with another app's account in the single sign-on, opening the app shows the password form with this app's e-mail address, not the role error.
+
+## IR877 The technician's alert says what to do on site (IR800) — 2026-11-24
+
+Found in the UI/UX loop (UX-73, the technician's "anomaly response" on a phone). tech-external-a opened "Possible open window" on Bedroom AC from the Overview. The alert evidence showed the evidence, the remeasurements and a reason box, but nothing said what to check on site. IR800 gave the customer a next step, and the technician had none. The resolution note also said "Resolve it with a reason below with “Resolve alerts”", while the button reads Resolve alert ("Resolve alerts" is the permission). "no policy" in the banner was a word from HQ's settings.
+
+1. **Next step.** `techAlertNext` (shared/lib/techAlerts.ts) gives the on-site step of an unresolved alert. An inspection record needs nothing. Otherwise the step goes by the cause first, then the type, and a fault comes last.
+   - window_open: check that the windows and doors are closed and that nothing blocks the airflow, and record it in the work report.
+   - insulation_loss: look for gaps around windows, doors and pipe openings, and note them in the work report.
+   - maintenance: clean the filter during the visit. quality: check the ventilation and the sensor, then take a new reading.
+   - tamper: check the cover and the restriction device. restriction_bypass: check that the restriction device has power and is in sight of the AC. reconciliation_required: nothing to do on site.
+   - Anything else is a fault: find the cause and record it in the work report.
+
+   A resolved alert has no step. The texts speak to the person at the AC, not to the room's user (IR800).
+2. **Screen.** The alert banner adds "What to do on site: …" under its title. The resolution note now depends on what the technician may do:
+   - with a policy and alert.resolve: it resolves once a remeasurement holds, or below with a reason;
+   - with a policy and without alert.resolve: a reason needs “Resolve alerts”;
+   - without a policy: a new reading does not resolve it, and once checked it is resolved below with a reason, or a user with “Resolve alerts” is asked.
+
+   The banner reads "{kind} · resolves only with a reason", without "no policy". DD-T07 says so.
+3. **Tests.** `techAlerts.test.ts` checks the step by cause, type and inspection, the fault fallback, no step once resolved, the Malay text, and the three resolution notes. `alertEvidence.test.tsx` checks the line is shown, and not for a resolved alert.
+
+## IR878 The Overview's alerts, billing and energy links keep the customer and property — 2026-11-25
+
+Found while writing the admin Overview tests (coverage loop round 3, PR #677). With a customer or property chosen, the KPIs count that scope (`admin.summary`). The links of three of them dropped it:
+- Unresolved alerts → `/admin/alerts?severity=attention`;
+- Overdue billing → `/admin/billing?overdueOnly=true`;
+- Energy → `/admin/energy`.
+
+A dispatcher who scoped the Overview to Demo Customer A, saw "Unresolved alerts 1" and opened it got every customer's alerts. DD-A01 step 7 and the Overview's own note ("The links keep the customer and property") say these links carry the scope. The alerts, billing and energy screens all read `customerId` and `propertyId`.
+
+1. **Links.** `overviewLinks` adds the scope to `alerts`, `billing` and `energy`, as it does for units and jobs. The period stays out of all three: alerts and unpaid invoices are current, and billing and energy take their periods as Kuala Lumpur months and local times, not the Overview's instants.
+   Energy's analysis tab took only the customer for its default unit set. With a property in the URL and no unit set or baseline, it now starts on that property's units, the ones the Overview's Energy KPI counts.
+2. **Docs.** DD-A01 step 7 lists the three links with their keys.
+3. **Tests.** `adminSummary.test.ts` checks the three links with no scope, a customer, and a customer and property with a period. `admin/tests/energyScope.test.ts` checks the analysis tab's default units for a customer and for a property.
+
+## IR879 The restriction exception screen names permissions by their labels (2026-11-16 decision) — 2026-11-25
+
+Found while writing the exception-screen tests (coverage loop round 6, PR #681). The user decided on 2026-11-16 that permission codes in texts become word labels, the ones Access & roles shows (`permissionLabel`, shared/lib/permissionLabels.ts). The exception screen still showed the codes in three places:
+- the Summary's "Your permissions" row read `restriction.write · restriction.override · audit.read`;
+- the Audit card's subtitle read `audit.read`;
+- the Override release card added `· restriction.override` after its operation name.
+
+1. **Screen.** "Your permissions" lists the held permissions with `permissionLabel` ("Edit restrictions · Override restrictions · View the audit log"), or "read only". The Audit card's subtitle is "View the audit log". The override card shows its operation name only, like the other three cards.
+2. **Search.** No other screen of the four apps shows a permission code as text (the demos aside).
+3. **Tests.** `admin/tests/exceptionPermissions.test.tsx` checks the labels, that no code is shown, and "read only".
+
+## IR880 Propose another time refuses the client's own times, compared as instants — 2026-11-25
+
+Found while writing the Jobs tab tests (coverage loop round 23, PR #700). An HQ proposal must be a time the client did not already offer; one of their own times is booked directly. The Propose another time dialog checked this, but it compared the times as text. The form writes an instant as `2026-09-22T02:00:00.000Z`; the Core API sends `2026-09-22T02:00:00Z` (Go `time.Time`). The two never matched, so the warning "This is one of the client’s own times — book it directly instead." never appeared, and Send proposal was not stopped.
+
+1. **Screen.** The dialog compares the start and end as instants (`Date.parse`), however each side writes them. One of the client's preferred times shows the warning, and Send proposal sends nothing.
+2. **Search.** No other screen of the four apps compares slot times as text.
+3. **Tests.** `admin/tests/jobsPropose.test.tsx` proposes the 1st preferred time, as the API writes it: the warning shows and nothing is sent. A time an hour shorter has no warning. The test fails on the old comparison.
+
+## IR881 AC Customer: fewer taps — a change is sent once settled, one location switch, Settings tab (DEC-112) — 2026-11-26
+
+User 2026-11-26: the iOS apps should be simpler, with fewer buttons. This supersedes the confirmations of IR862 ② and the two-step consent of IR863 in the Customer app only; the web's customer unit page keeps its confirmation.
+
+1. **The AC screen.** A change of the setpoint, the mode or the fan is sent 1.5 s after the last tap (a new tap starts the wait again, so a few taps of − go as one command), without the Review & send button and its confirmation; a line under the controls says what is about to be sent. The power switch sends at once, without its dialog. A confirmed send's line and its Undo stay 10 s and then go; a failure stays until the next send (the Dismiss button is gone), and the changes a refused send did not take wait under a Try again button. The command history is folded under its title; the explanations "Sent as its own command" and "Target: … only · you will confirm before sending" are gone, and the setpoint's range line says only its lowest and highest.
+2. **Settings tab.** The Location tab is Settings: the location card and Sign out, which leaves the bottom of the AC list. The location card has one switch, "Use this device's location": switching it on records the location consent first when it is not granted (a refused grant leaves it off) and then starts the reports; switching it off stops this phone's reports and keeps the consent. Withdraw consent shows only while the consent is granted and the switch is off, with its confirmation as before.
+3. **Tests.** Unit tests: the send once settled, a cancelled wait sending nothing, a refused send's changes waiting for Try again, the outcome going away (not a failure, not a newer outcome, not when cancelled); the switch granting the consent first, not asking it again when granted, a refused grant leaving it off, and off keeping it. UI tests: the temperature sent without a confirmation and undone, the power with one tap, the switch on the Settings tab, sign-out from it.
+
+## IR882 The documents follow the implementation (2026-11-24)
+
+Renumbered from IR860 at the merge of release/ios (the iOS foundation kept IR860).
+
+1. **The decision.** The user asked for no difference between `main`'s implementation and the documents and named the implementation as the source of truth: where they differed, the documents were changed, not the code. Figma stays as it is.
+2. **What changed.** The as-built text of the container, Go backend, architecture, database, network and load-test designs; the screen catalog's operations, queries, result contracts and URL keys, traced from each `page.tsx` through the imported functions; the role design tables and the operation catalog's design IDs; the component contracts' new `as_built` column; the UIUX tokens, navigation and breakpoints; the shared screens, the sign-in and the session (D04, D09, DDC-07, FR-X01); the READMEs; the edge behaviour of the review rounds R1082–R1137, which added no IR. The validators' fixed screen rules follow the same screens.
+3. **What did not.** The IR log keeps its history: an older IR describes the state of its day, and the newest IR on a topic applies (IR72). The Phase 1A acceptance cases (AT-*) keep their demo wording; each role's cases and the common ones carry an as-built note on what /demo offers in API mode, and a case whose expected result differs from the Core API says so.
+4. **Later rounds (2026-11-24).** The DD prose of the four roles and the common design now say how the screens behave as built — no query cache or subscriptions, the default sorts, the filters, the tabs (the technician's checklist group is not a URL key; HQ has the installation-requests and IoT-model tabs) — and the shared contracts (DDC-03 to DDC-08, D07, D10, UX-03) add the as-built handling of failures, files, events and the test environments. The write-version catalog, the query catalog's filters and sorts, the permission codes, the operation names and the routes named in the documents were checked against the code and match.
+
+## IR883 The iOS apps' UI tests run every night and by hand, not on each push (DEC-112) — 2026-11-26
+
+User 2026-11-26: CI takes too long; the iOS UI tests should run like the E2E tests — on a schedule and whenever asked, not in every CI run. This supersedes IR868 ⑥'s five parallel iOS jobs in CI.
+
+1. **CI** (`.github/workflows/ci.yml`) keeps the iOS lint and unit tests (SwiftLint, swift-format, the package's unit tests at 100 % of lines and functions) as two parallel jobs on macos-26; their check is "iOS (lint, unit tests)". A run took 15 to 20 minutes with the UI tests, the longest of its jobs, and one audit that did not finish in time on the runner (`Audit failed to complete in time`) failed main's run of the release/ios merge.
+2. **iOS UI tests** (`.github/workflows/ios-ui.yml`): the Customer app's UI tests and the Technician app's in two halves, in parallel on macos-26, by hand (Actions > iOS UI tests > Run workflow, any branch) and every night at 03:00 WIB on main. The night is skipped when no commit of the last 25 hours touched `service/ios`, the generators (`service/web/codegen`), the contracts or the shared web library the texts come from. A failed test uploads its results for 7 days; GitHub mails a failed night.
+3. **Locally** nothing changes: `sh scripts/check.sh` still runs every iOS part, the UI tests included, before a commit.
+
+## IR884 The iOS apps' design system: tokens, shared components, both appearances (DEC-112) — 2026-11-27
+
+User 2026-11-27: a design system for the iOS apps on Apple's Human Interface Guidelines, so every screen and every new one is consistent, accessible and changed in one place; Dark Mode supported properly (the web apps stay light only, UX-04). Described in the [iOS design system](../03-uiux/ios-design-system.md).
+
+1. **Tokens** (`service/ios/ACKit/Sources/ACShared/DesignSystem`): `Palette` (accent, primary fill, ok, warn, critical, unknown, background, surface) as colours of both appearances with the web's light values; `Spacing` (2, 4, 8, 12, 16, 24), `Radius` (12, 8), `Size.minTap` (44); `Font.factLabel`; `Symbol`, the SF Symbols by meaning; `Tone`, the colour and symbol of a status, which the job models now use. `Brand` is replaced by `Palette`; a card is the grouped surface colour (in the dark the plain background was black, the same as the screen's).
+2. **Components**: the button kinds (`primaryAction`, `secondaryAction`, `linkAction`, `destructiveAction`), `Card`, `cardScreen`, `SectionHeading`, `Fact`/`Facts` (the Customer and Technician versions in one), `DisclosureRow`, `StatusLabel`, `loadingOverlay`, each with previews. A primary button keeps #005BEA in both appearances; the job banners take their symbol and colour from their tone.
+3. **Enforced**: SwiftLint's `sf_symbol_name`, `palette_colour`, `primary_action_style` and `spacing_token` refuse symbol names, system colour literals, `.borderedProminent` and numbers of spacing, padding and radius outside `DesignSystem/`; every screen was moved to the tokens.
+4. **Tests**: the unit tests hold every text colour at 4.5:1 or more on the card and the screen background in both appearances, white on the primary fill, every symbol's existence and every tone's mapping (100 % of lines and functions). Each UI test's accessibility audit runs in the light and then the dark appearance.
+5. **Not changed**: texts, navigation, what each screen offers; no external library (evaluated in the document's §6).
+6. **The Customer app on the components**: the AC list in cards (it was the one List; its rows are `DisclosureRow`s with the power and the connection on their own lines), the AC screen's lines by tone (offline and a refused send critical, a restriction or a pause in their cards, a sent change ok), the success or error haptic of a send's answer, `Loadable.isLoading` for the first read's spinner, and Withdraw consent as a destructive action (its confirmation unchanged).
+7. **The Technician app on the components**: the job, overview, alert and device rows are `DisclosureRow`s (the device and alert rows gain the chevron), every write's note (ok) and refusal (critical) and the job banners (their tone) are `StatusLabel`s, the check-in fields' errors and the report's blocking issues `StatusLabel.fieldError`s, the job screen gives the success or error haptic of a write and the report screen the error one (its draft saves itself every 20 s, so a success haptic would repeat), the semibold labels are `Font.factLabel`, and Remove in a report draft is a destructive action without a confirmation (the draft is not saved yet).
+
+## IR885 AC Technician: fewer buttons — one primary step per job state, one Unit link, autosaved report (DEC-112) — 2026-11-27
+
+User 2026-11-26: the iOS apps should be simpler, with fewer buttons (all recommendations taken; the Customer app was IR881). User 2026-11-27: the check-in keeps the Core API's location + QR rule (IR111) and is simplified in the app only. The web's technician pages are unchanged.
+
+1. **The job screen.** One primary button at the foot of the screen for what the state asks (`JobDetailModel.primaryStep`): Accept assignment, Start job (check in), Resume rework, Open the work report, or Resume work while paused; the other steps of the state (Can't make this time…, Pause work, the report while paused) are in a menu beside it (`moreSteps`). The banners keep their words without buttons; Time on site has no Pause button; the Work report card shows only before the check-in.
+2. **One Unit link.** Job & unit links only the unit; its screen has the open alerts (each opens its evidence) and Diagnostics for the job, so the job's Alert evidence and Diagnostics links are gone.
+3. **The jobs list** shows the open jobs; the past ones are behind a Job history link with their count, on a screen of their own.
+4. **Check-in.** The phone's fix is taken as the sheet opens (Locate again stays for a retry); the unit's QR label is the one thing to scan, Scan above its text field; the manual check-in with a reason is a link below, and back. The Core API still requires the fix and the label for a location check-in.
+5. **Report.** No Save draft button: the draft saves itself 20 s after an edit (as before), before the sign-off and the submit, and now when the report screen is left. Parts and refrigerant are added from one Add menu. Submit report is full width.
+6. **Choices** are segmented pickers: the unit screen's Register / Monitoring and the chart's period, the devices filter, the sign-off's Signature / Customer not available.
+7. **Texts.** One new text, "More actions" (the menu's VoiceOver label), in all four languages.
+8. **Tests.** Unit tests: the primary step and the menu of each state (new assignment, accepted, rework, in progress, paused inside and after the window, submitted, can't make, unread). UI tests: the check-in with the fix already taken, the pause from the menu and Resume as the primary step, Can't make from the menu, alerts and diagnostics reached from the unit, the part added from the Add menu, the report signed and submitted without a save. The audit treats the opaque action bar as it treats the tab bar: text scrolled under it is checked once scrolled above it, the bar's own buttons where they are.
+
+## IR886 PostgreSQL 19, with the data of 18 moved by dump and restore — 2026-12-01
+
+User 2026-12-01: take Dependabot's PostgreSQL 19 (#736) and keep the shared test environment's data (the accounts and the real units' history) by dump and restore. This supersedes IR441 ④'s version; the rest of IR441 stands.
+
+1. **Stack and CI.** `compose.yaml` runs `postgres:19` (pinned by digest) with its data in a new volume `pgdata19`: the images keep PGDATA under `/var/lib/postgresql/<major>/docker`, so 19 on 18's volume would start an empty cluster beside the old one. CI's Go suites run on `postgres:19`. The production target is Aurora PostgreSQL 19, to be confirmed for ap-southeast-5 before provisioning (as IR441). Migration 000001 keeps its comment (migrations are frozen, IR785).
+2. **Moving the data** (`scripts/pg-upgrade.sh PROJECT IMAGE`): with the stack stopped, a PostgreSQL 18 server of its own reads `<project>_pgdata18`; PostgreSQL 19's `pg_dumpall` (the newer tool, as PostgreSQL's upgrade notes ask) dumps it over that server's socket into a new `<project>_pgdata19`; the restore may report only that the bootstrap role exists; every table's row count is compared between both servers, and the planner statistics are built. Any failure removes the new volume. The old volume is never changed and stays until it is removed by hand. Nothing is done when the new volume exists or the old one does not. Tried on a copy of the development database: 4,336 tables and 1,888,991 rows the same in about a minute; the domain logins sign in with their passwords and the 127 RLS policies are there.
+3. **Shared test environment** (`deploy/test/deploy.sh`): the first deployment of a tag with `pgdata19` stops the stack, runs the script and starts the whole stack (not one container at a time). When the deployment fails after the move, the tag before starts on `pgdata18` again and `pgdata19` is removed, so the next deployment moves the data again with what was written meanwhile. A deployment that builds the data again from the seed does not move it (the old volume stays unused).
+4. **Development machines**: stop the stack and run `bash scripts/pg-upgrade.sh ac-project "$(docker compose config --images | grep '^postgres:')"`, or build the data again from the seed. E2E and the load test start on new volumes and need nothing.
+
+## IR887 The iOS apps' server: this Mac, the lab network or Tailscale, and builds for a phone (DEC-112) — 2026-12-01
+
+User 2026-12-01: the iOS apps should reach the shared test environment on both its local address and its Tailscale address, as the web apps do (IR651), chosen in the app (all recommendations taken), and run on a phone. Until now both apps called only this Mac's dev stack (127.0.0.1:8080, localhost:8081), which only the simulator reaches.
+
+1. **The servers.** A build lists its servers in `AC_SERVERS` (`service/ios/project.yml`, Info.plist `ACServers`): `kind=<Core API> <issuer>` entries separated by `;`. Debug has `mac` (the dev stack), `lab` (`http://10.100.1.17:3205`, Keycloak `:8281`) and `tailnet` (`http://100.99.169.116:3205`, `:8281`); Release has `lab` and `tailnet`. A malformed list, an unknown kind or a kind twice is `Info.plist: ACServers` at launch. On a phone `mac` is left out, since 127.0.0.1 is the phone itself. The test environment already answers on both addresses: Keycloak gives the issuer of the address asked, and the APIs accept either issuer (IR651, IR860).
+2. **The choice.** When a build offers more than one server, the sign-in screen shows "Server" with This Mac, Lab network or Tailscale (in all four languages). The choice is kept on the phone (`ac.server` in UserDefaults), and the first server is used until one is chosen. Another server can be chosen only while signed out, because a session belongs to its server's provider. Choosing one starts a new session on that server (`ServerSession`); the screens start again on it, and the Customer app's geofence reports to that server's Core API. The live UI tests name the dev stack (`AC_SERVER=mac`, Debug only), whatever the simulator chose before.
+3. **Transport security.** ATS lets http reach this Mac and the lab network (local networking) but blocks the Tailscale address (100.64.0.0/10 is not local). Both apps therefore allow http to `100.99.169.116` alone, as an exception domain that must match the `tailnet` entry. A phone asks once before it reaches the lab network (`NSLocalNetworkUsageDescription`, four languages). Checked on the simulator: the provider's sign-in page opens on both addresses; without the exception, the Tailscale address failed with -1022.
+4. **A phone.** The signing team comes from `service/ios/Signing.xcconfig`, which includes the git-ignored `Signing.local.xcconfig` (`DEVELOPMENT_TEAM = <team ID>`): a team is a person's or the company's and is not committed. The simulator needs none. Both apps were built for an iPhone with a personal team (`xcodebuild -allowProvisioningUpdates`), installed with `xcrun devicectl device install app`, and launched. A personal team's profile lasts 7 days.
+5. **Tests.** Unit tests: the list read and refused, the stored server or the first, a phone leaving out this Mac, the UserDefaults choice, a new session only while signed out, no choice with one server or without a connection, and the live tests' `AC_SERVER`. Every module stays at 100 % of lines and functions. UI test: Tailscale chosen on the sign-in screen and signed in, with the accessibility audit.
+
+## IR888 The technician Overview's figures on one row of a phone (UX-74) — 2026-12-01
+
+UI/UX loop UX-74 (criteria 13, 6). At 390×844 the three figure tiles of the technician Overview (assigned units, not started, overdue) were 180 px wide at least, so they stood one under another. They took about 440 px, and the heading of today's jobs started at 594 px, at the bottom of the first screen.
+
+1. **Layout.** The three tiles are always on one row (`grid-cols-3`, 8 px apart on a phone). `Kpi` takes `compact`: below the `sm` breakpoint it uses 12 px padding and a 24 px number, and the line under the number (for example "No overdue jobs") is for screen readers only, because the list below names the same jobs. From `sm` up the tiles look as before.
+2. **Effect.** At 390 px the jobs' heading starts at 314 px instead of 594 px, and the page is 1,098 px tall instead of 1,378 px. At 320 px nothing is wider than the page (the label "Assigned units" takes two lines). At 1280 px the screen is unchanged.
+3. **Tests.** `uiPrimitives.test.tsx`: a compact tile's line under the number is `max-sm:sr-only`, and a plain tile's is not. `overviewView.test.tsx`: the tiles sit in a three-column grid.
+
+## IR889 Selectable cards keep their layout on a touch screen (UX-75) — 2026-12-01
+
+UI/UX loop UX-75 (criteria 13, 1, 8). A customer at 390×844 with touch opened the Running list and "Turn off running ACs…" (IR798). Each AC's card showed its name, place, readings and badges side by side in one row, so the name was broken into four lines and the place into three. With a mouse, on any width, the same cards stood in lines as designed.
+
+1. **Cause.** `Plain` makes a button with `aria-pressed` a chip on a touch screen: 44 px tall and `inline-flex items-center` (IR617). A selectable card is a button with `aria-pressed` too, so on a phone or a tablet its lines became items of one centred row.
+2. **Fix.** `Plain` takes `card`: such a button keeps its parent's layout on a touch screen. It is taller than 44 px already, so IR617's height is not lost. The cards marked `card` are the bulk-control and turn-off cards on Units & locations, the payment method cards of an invoice (live and demo), the alert policy's metric groups, Air quality's metric cards, and HQ's alert status cards and restriction-exception action cards (live and demo). Chips, tabs and actions marked `touch` are unchanged.
+3. **Effect.** At 390 px with touch, every card of the turn-off list reads in lines (name, place, readings, badges). Each card is about 100 px tall, as before; the list is 3,007 px tall instead of 2,880 px. Nothing is wider than the page.
+4. **Tests.** `touch.test.tsx`: a `card` has only `pointer-coarse:min-h-0` (no chip classes), and chips and tabs keep theirs.
+
+## IR890 Turn off running ACs on a phone: the count and the action stay in sight (UX-76) — 2026-12-01
+
+UI/UX loop UX-76 (criteria 5, 6, 8), continuing UX-75. On a phone the turn-off panel (IR798) showed "N selected" above the cards and Review & turn off below them. With nine running ACs, the button was about 1,250 px down, so a customer unticking an AC in the middle of the list saw neither the new count nor the action.
+
+1. **Bar.** Below `sm`, while the panel lists ACs, a bar sticks to the bottom of the screen (above the home indicator, `env(safe-area-inset-bottom)`) with the selected count and Review & turn off. The count is a polite live region, so a screen reader hears the new count after each tick. The card's own button is hidden below `sm`, so a phone has one such button. From `sm` up, nothing changes. When the list is empty (every AC turned off), the bar goes and the card's button shows again.
+2. **Effect.** At 390×844, after unticking the fifth AC, the count ("8 selected") and the button are on screen at 775 px; the review dialog opens from the bar with the eight ACs. At 1280 px the card's button opens it as before. Nothing is wider than the page.
+3. **Tests.** `propertiesView.test.tsx`: the bar carries the count and the button, the card's button is `max-sm:hidden`, and the review opens from the bar.
+
+## IR891 HQ Maintenance jobs fits a 1280 px screen (UX-77) — 2026-12-01
+
+UI/UX loop UX-77 (criteria 13, 6). HQ opened a requested job on Maintenance jobs at 1280×900, one of the two computer widths HQ uses. Two parts scrolled sideways inside their frames.
+- The stage counts were 980 px wide at least, in 976 px beside the sidebar, so "On hold" was cut at the right edge.
+- The client's preferred times were 640 px wide at least, in the job card's 616 px, so Use this time, the action that books the job, was cut in half and needed a sideways scroll.
+
+1. **Widths.** The stage counts take 960 px at least, and the preferred times 560 px. Both fit at 1280 px, and narrower screens still scroll them as before. The preferred times' columns have 12 px between them: "Rank" and "Time" ran together as "RANKTIME".
+2. **Effect.** At 1280 px no part of the screen scrolls sideways, and Use this time is whole (it ends at 1,232 px, inside the card). At 1920 px nothing changes.
+3. **Tests.** `jobsView.test.tsx`: the preferred times' table is 560 px at least.
+
+## IR892 HQ New job always opens step 2 after "Next: choose delivery" (UX-78) — 2026-12-01
+
+UI/UX loop UX-78 (criteria 6, 15, 4). HQ created a job with New job, step 1 of 2, and pressed "Next: choose delivery". The dialog closed and the toast said "Job created — choose who does the work", but step 2 (the booking dialog) did not open in 2 of 5 tries. HQ then had to find the preferred times on the job and press Use this time. The next 3 tries opened it after 0.8–1.8 s.
+
+1. **Cause.** The create action re-renders the old URL first. With the default sort (earliest stage first), the new requested job is first in the list, so its detail opened before the dialog's `onCreated` marked it as new. The detail decided whether to open step 2 only in `useState`'s initial value, so when the mark arrived later it was only used to clean the URL (`?jobId=…` without `created`), and step 2 never came.
+2. **Fix.** The detail also opens step 2 (or says the job was saved as requested) when the mark arrives after it opened. It uses React's "adjust state when a prop changes" pattern: the last mark handled is kept, and a new one opens the dialog once.
+3. **Effect.** Six tries in a row on the dev stack each opened step 2 after 0.8–1.8 s, and it stayed open.
+4. **Tests.** `jobsView.test.tsx`: with the new job's detail already on screen, Next: choose delivery opens "New maintenance job · step 2 of 2" and cleans the URL.
+5. **The rest of the flow, checked live with a test job.**
+   - HQ's offer dialog opens with valid defaults.
+   - The contractor's Overview lists the offer under "Needs your action".
+   - After acceptance, Assign technician opens the schedule with the job, the technician and the visit time chosen.
+   - The test jobs (11) were cancelled afterwards.
+
+## IR893 The contractor's offer: the team's capacity beside the offer, Accept first (UX-79) — 2026-12-01
+
+UI/UX loop UX-79 (criteria 12, 5, 6). The contractor's offer page was one 640 px column: the offer card, then the decline reason field, Decline, Propose another time… and Accept job, and only under them "Can your team take it?" with each technician's free hours and Fits. At 1280×900 the capacity started below the buttons, so a contractor scrolled down to check the team and back up to answer. The destructive answer (the reason field and Decline) also came before Accept job. The demo view (Figma 02-7) already set the two cards side by side and asked the reason in the decline dialog.
+
+1. **Layout.** The offer card and "Can your team take it?" sit side by side (`split`: from 880 px, stacked below). In the offer card, Accept job comes first and full width, then Propose another time… (or Withdraw my proposal) and Decline side by side.
+2. **Decline.** Decline opens its confirmation, which now holds the decline reason (required, 1–1000). Confirm decline asks for it when empty; once a reason is typed, the line "The job returns to HQ with your reason …" shows under it. The taps are the same as before (Decline, type the reason, Confirm decline), and no reason field stands before Accept job.
+3. **Effect.** At 1280×900 and 1920×1080 the whole offer, the capacity (Fits) and the three answers fit the first screen, with no scroll. At 390 px nothing is wider than the page; the two cards stack.
+4. **Tests.** `jobView.test.tsx`: the answers' order (Accept job, Propose another time…, Decline), no reason field on the page, the reason asked inside the dialog, and the decline and refusal paths through the dialog.
+
+## IR894 A schedule's end action takes no value until the customer picks it (UX-80) — 2026-12-01
+
+UI/UX loop UX-80 (criteria 5, 4, 11). A customer on a phone made a weekday schedule, 18:00–22:00, on Bedroom AC, and chose Power as the end's setting. The editor filled in ON at once (the ON button pressed), under the line "Never assumed — choose explicitly." The rule saved as "End 22:00 · Power ON". A customer who meant to switch the AC off at night got a schedule that switches it on. The start action keeps its default (25 °C); only the end is never assumed (DD-C04, UI/UX loop R11).
+
+1. **Fix.**
+   - Choosing the end's setting keeps only the setting (`power:`, `temp:` …). Power shows neither ON nor OFF pressed, and temperature shows "Choose a value" first.
+   - `isChosen` tells a chosen action from a setting alone. The draft check then says "Choose what happens at the end", the summary says "(not chosen yet)", and the rule is not saved until the value is picked.
+   - An action the AC does not support is still called "(not supported)" only once a value is chosen.
+2. **Text.** "Choose a value" in all four languages.
+3. **Effect.**
+   - Live at 390×844 with touch: after Power is chosen for the end, ON and OFF are both unpressed.
+   - The test rules made in the round were deleted.
+4. **Tests.**
+   - `clientAutomations.test.ts`: a setting without its value is not chosen, the draft refuses it, and the summary says not chosen.
+   - `automationsView.test.tsx`: temperature, then power for the end leave the value empty, Save refuses, and OFF picked saves power off.
+
+## IR895 The contractor Overview's Recent activity: the time above its line (UX-81) — 2026-12-01
+
+UI/UX loop UX-81 (criteria 13, 1). At 1280×900, Recent activity sits in the Overview's side column, about 280 px wide. Each entry put its time ("13 Sept 2026, 10:00 am MYT", kept on one line) beside its text. The time took most of the column, so a line such as "Technician assigned — 41de64d5 · Preventive maintenance" wrapped into four or five lines, each 93 px tall.
+
+1. **Layout.** The time stands above its line, in the small muted text it had. The line takes the column's full width.
+2. **Effect.**
+   - At 1280 px each entry is one or two lines (35–53 px instead of 37–93 px). The card is 377 px tall instead of 501 px, and the page 1,041 px instead of 1,166 px.
+   - At 1920 px and 390 px the entries are 35–53 px as well.
+   - The demo view's short times ("09:05") keep their fixed column.
+3. **Tests.** `overviewView.test.tsx`: an activity entry is a column with its time above its line.
+
+## IR896 Automations: the location consent under the list until it matters (UX-82) — 2026-12-01
+
+UI/UX loop UX-82 (criteria 2, 6). A customer opening Automations for the first time on a phone (390×844, no rule, consent never granted) saw the location consent card first: its title, a Not granted badge, Grant consent and four lines of text. It is used only for arrival and departure rules. "Create automation", the page's one action, came under it at about 690 px.
+
+1. **Order.**
+   - The consent card stays above the rules when it matters now: consent granted (the card holds the home/away switch), a withdrawal that turned rules off (the warning and its remedy, IR619), or at least one location rule.
+   - Otherwise the card stands under the list or its empty state, above the priority note.
+   - The editor of a location rule still shows its compact consent card.
+2. **Effect.** At 390 px with no rule, Create automation starts at 452 px instead of about 690 px, and the consent card follows at 554 px. At 1280 px Create starts at 429 px. Nothing is wider than the page.
+3. **Tests.** `automationsView.test.tsx`: the card's place with no rule, with a schedule rule only, with a location rule, and with consent granted.
+
+## IR897 Automations: the schedule suggestions above the rules only when one is shown (UX-83) — 2026-12-01
+
+UI/UX loop UX-83 (criteria 2, 6), continuing IR896. With nothing to suggest, the list still began with "Schedule suggestions", "No schedule suggestions yet." and "Full automation · Coming Soon", about 100 px above "Create automation" on a phone.
+
+1. **Order.** `shownProposals` lists the suggestions the section would show: their AC is listed, and their rule is still at the suggestion's version. The list puts the section above the rules when one is shown (it has an Approve button), and under the list otherwise, before the consent card when that waits there too (IR896).
+2. **Effect.** At 390 px with no rule and no suggestion, Create automation starts at 352 px instead of 452 px (about 690 px before IR896). At 1280 px it starts at 329 px. Nothing is wider than the page.
+3. **Tests.** `automationsView.test.tsx`: with no suggestion the section stands under the rules, and with one to approve it stands above them.
+
+## IR898 The HQ Overview at 1920 px: nine figures in one row, units beside the numbers (UX-84) — 2026-12-01
+
+UI/UX loop UX-84 (criteria 13, 1, 12). HQ monitors on a 1920×1080 screen. The Overview kept the default 1280 px page, so its nine figure tiles were about 150 px wide. Eight stood in the first row and Connection alone in the second. "65.5 kWh", "120.00 MYR" and "18 online" each broke onto two lines in the 28 px figure type. The page was 1,253 px tall at 1920 px and 1,289 px at 1280 px.
+
+1. **Width.** The Overview takes up to 1600 px (`Page max-w-[1600px]`), as Maintenance jobs takes 1440 px. The figures keep their grid (140 px at least), so 1920 px fits all nine in one row and 1280 px six and three.
+2. **Units.** `kpisFrom` gives the energy figure and its unit apart (`kwh` "66.3", `kwhUnit` "kWh"), and the overdue amount and its currency apart when there is one currency (`billing` "120.00", `billingUnit` "MYR"; "0.00" MYR with none). Several currencies stay one text, never added up (IR707), and "Not permitted" stays without a unit. Connection shows the online count with "Online". `Kpi`'s `unit` sets the unit small beside the number. The demo view follows.
+3. **Effect.**
+   - At 1920 px the nine tiles stand in one row, each 164 px tall, and the whole dashboard fits the first screen: the page is 1,080 px tall instead of 1,253 px.
+   - At 1280 px the page is 1,217 px instead of 1,289 px.
+   - Nothing scrolls sideways.
+4. **Tests.** `adminSummary.test.ts`: the units apart, several currencies as one text without a unit, none as 0.00 MYR, forbidden without a unit, no energy without a unit.
+
+## IR899 Units & locations: the room and AC search above both columns (UX-85) — 2026-12-01
+
+UI/UX loop UX-85 (criteria 7, 6, 13). A customer answering a complaint ("the meeting room is hot") searches Units & locations by name (IR801). On a phone the page puts the chosen results first and the tree after them (the results column is `order-first` below 880 px). The search lived inside the tree's card, so after typing "meeting" its five ACs started at 100 px and the search box was at 989 px. Refining the search meant scrolling about 900 px down.
+
+1. **Place.** The search stands above both columns, at most 448 px wide, outside the tree's card. On a phone it is above the results; on a computer it is above the tree and the panel.
+2. **Effect.** At 390×844, after typing "meeting", the box is at 84 px and the results start at 160 px. At 1280 px the box is at 84 px and the results at 148 px. Nothing is wider than the page.
+3. **Tests.** `propertiesView.test.tsx`: the search comes before the tree and the results.
+
+## IR900 Energy & cost: Highest use links each AC to its control (UX-86) — 2026-12-01
+
+UI/UX loop UX-86 (criteria 12, 15, 6). A customer reviewing excess use on Energy & cost (1280×900, 7 days) found the top ACs in "Highest use in this period" (IR803). The rows offered only Show and Compare, which change the charts. To act on an AC, the customer left for Units & locations, found the AC again and opened it: two more steps and a search.
+
+1. **Link.** Each row has Open control → `/customer/units/<id>`, the AC's screen, where its setting is changed or a schedule is started. The words are the Units & locations rows' "Open control"; no new text.
+2. **Effect.** From the ranked AC to its control is one tap. Before, it took Units & locations, a search and the row.
+3. **Tests.** `energyView.test.tsx`: the row's Open control links to the AC's screen.
+
+## IR901 The customer Overview finds a room or AC (UX-87) — 2026-12-01
+
+UI/UX loop UX-87 (criteria 7, 6). A complaint ("the director's office is hot") often starts on the Overview, the customer's first page. Its Viewing selects scope the page's figures by property and unit. To find the room's AC and change it, the customer left for Units & locations from the sidebar and searched there (IR801, IR899).
+
+1. **Search.** Beside the Viewing selects, a search form (`role=search`, "Find a room or AC…", the Units & locations words) takes a name. Enter opens `/customer/properties?search=<text>` with the text trimmed and encoded. A blank search goes nowhere. The page's figures are not scoped by it.
+2. **Effect.** At 1280 px the box sits at 144 px and at 390 px at 259 px. Typing "director" and pressing Enter lists the Director's office ACs with Open control. The sidebar step and the second page load are gone. At 1280 px the Viewing bar gains a line (the cards below move down about 50 px). Nothing is wider than the page.
+3. **Tests.** `findRoom.test.tsx`: Enter opens the search, blanks go nowhere, and "&" or "=" stay inside the search instead of adding a URL key.
+
+## IR902 The contractor Overview warns about qualifications ending within 30 days (UX-88) — 2026-12-01
+
+UI/UX loop UX-88 (criteria 11, 12). At 1280×900, contractor-a's only technician held three qualifications, all "Expiring · 10 d". After their end, `members.eligible` lists the technician for no job and assignments fail (the dev seed's 1 Oct). Only Team & capacity said so, a page a contractor opens when planning. The Overview, opened every day, said nothing.
+
+1. **Warning.** `expiringGrants` reads the `members.list` the Overview already loads. It takes the qualifications of the active technicians (`onTeam`) that are not revoked, not over yet, and end within 30 days. A warning above the figures gives their count and the first end date: "3 qualifications end within 30 days (the first 1 Oct 2026) — upload the renewals before then: a technician without them cannot be assigned". With one, it names the technician. It links Team & capacity, where Upload renewal is. Without such a qualification, nothing is shown.
+2. **Text.** Two texts (one, several) in all four languages.
+3. **Effect.** contractor-a's Overview shows the warning with the link. Nothing is wider than the page. contractor-b sees only its own technicians' qualifications.
+4. **Tests.** `partnerOverview.test.ts`: the count, the first date, revoked, over, unbounded and off-team grants left out, one named, the Japanese text. `overviewView.test.tsx`: the warning with its link, and none without.
+
+## IR903 An AC opened from an alert leads back to the alerts (UX-89) — 2026-12-01
+
+UI/UX loop UX-89 (criteria 15, 6, 10). A customer on a phone answered "Possible open window" (Bedroom AC). The alert said what to do ("… If nobody is in the room, turn the AC off"), and View unit opened the AC. There the back link read "Back to Bedroom" and went to Units & locations. After switching the AC off, the customer had to find Alerts again in the menu to resolve or check the alert.
+
+1. **Link.** The alerts' View unit (in the row and in the alert's dialog) opens `/customer/units/<id>?from=alerts`. The AC's page reads `from` and uses only `alerts`: its back link then reads "Back to Alerts" and goes to `/customer/alerts`. Without `from`, or with any other value, the link goes to Units & locations as before, so it never leads out of the app. The words are the existing "Back to {place}" and "Alerts".
+2. **Code.** `backTo` decides the link outside `UnitView`, which was over its complexity limit with the new choice.
+3. **Effect.** Live at 390×844: alert → View unit → "Back to Alerts" → the alerts. Before, the way back went to Units & locations, and Alerts was one more menu step.
+4. **Tests.** `unitView.test.tsx`: from the alerts back to them, and a foreign `from` ignored. `alertsLive.test.tsx`: View unit carries `?from=alerts`.
+
+## IR904 The HQ sidebar names the alerts page "Alerts" (UX-90) — 2026-12-01
+
+UI/UX loop UX-90 (criteria 4, 7). HQ answering an anomaly at 1920×1080 looks for the alerts. The page `/admin/alerts` opens on its Alerts tab (5 open), with Policies as the second tab. Yet the sidebar item and the page heading read "Alert policies", which names the second tab. The Client sidebar names the same kind of page "Alerts".
+
+1. **Name.** The HQ sidebar item, and so the page heading, is "Alerts" (`shared/lib/nav.ts`; the text is translated already). The permission message reads "To open Alerts, your role needs the 'View alerts' permission". Inside the page the tabs stay Alerts and Policies, and the policies' card stays "Alert policies". The URL and the icon do not change.
+2. **Effect.** At 1920 px the sidebar lists Alerts (with its count), the heading reads Alerts, and no menu item says Alert policies. Nothing else on the page changes.
+3. **Tests.** `appShellNav.test.tsx` (the sidebar link "Alerts" with its count), `alertsPage.test.ts` (the permission message), and the E2E `overview.e2e.ts` permission list.
+
+## IR905 A sensor alert is titled by its rule (UX-91) — 2026-12-01
+
+UI/UX loop UX-91 (criteria 1, 4, 12). In HQ's and the customer's alert lists, three open alerts of Demo Customer B's live site read only "Sensor alert", with cause "not determined". Two came from the default rule AC offline (a heartbeat gap) and one from Dust / filter (PM2.5). The reader had to open each to learn what it was. The technician app already titled them by their rule (`rule?.name`), so the same alert had two titles across apps.
+
+1. **Title.** `alertTitle` (shared, used by the customer, HQ, partner and technician screens that call it) tries three things in order. First the suspected cause ("Possible open window"). Then, for a sensor alert, the rule that raised it, from the `rule` the Core API returns with the alert (IR284): a default rule's fixed name (IR120) in the display language, or a customer's own policy name as given. Last the type ("Filter cleaning reminder"), and "Sensor alert" only for a sensor alert without a rule. The technician app's own titles are unchanged.
+2. **Texts.** Five default rule names in ms, ja and id: Dust / filter, Refrigerant low pressure, Compressor short-cycling, Clogged filter, AC offline. Ventilation had them already.
+3. **Effect.** HQ's open alerts read AC offline, AC offline, Dust / filter, Possible open window, Filter cleaning reminder. customer-b's Alerts and its Overview's Needs attention read the same, with no "Sensor alert" left.
+4. **Tests.** `notifications.test.ts`: a default rule in English, Japanese and Malay; a customer's name trimmed; the cause first; no rule, a blank name and other types keep their titles.
+
+## IR906 The job's request and site come before the checklist (UX-92) — 2026-12-02
+
+UI/UX loop UX-92 (criteria 6, 2, 13). A technician on a phone (390×844) opens today's client-request job, "the room does not get cool". The workspace stacked the checklist (18 rows), the checklist progress and only then the Job & unit card, about 900 px down. To read the customer's words, the site (Home A › 1F › Bedroom), the access note and the window, the technician scrolled past the whole checklist.
+
+1. **Order.** The Job & unit card is the first card under the status banner. It sits in the page's main column, so the document order and the focus order follow the new visual order, with no CSS `order`. Under it, the checklist and the side column (equipment, progress) keep their order.
+2. **Effect.** On the phone the card's heading is at y = 263 instead of about 925, and the request and the site are on the first screen with Start job. At 1280 px it spans the main column above the checklist and the progress, with the work report beside it.
+3. **Unchanged.** The card's rows and links (Unit, Alert evidence, Diagnostics) and what a technician may see (IR49, IR124).
+
+## IR907 The technician's job row quotes the request (UX-93) — 2026-12-02
+
+UI/UX loop UX-93 (criteria 6, 7, 1). Continued from UX-92: on a phone, today's row of a client-request job read "00000000 · Bedroom AC", the type, the window and "check in to start". What the customer said ("the room does not get cool") was only inside the job. A technician with several jobs opened each one to tell a complaint from another.
+
+1. **Contract.** `JobSummary` (the jobs.list summary row) picks `symptom` from `MaintenanceJob`. jobs.list and jobs.get read with the same scope (`jobScope`), so a caller sees in the list only the text that jobs.get already shows it. The Go summary selects `j.symptom`. The web and Swift contract types are regenerated.
+2. **Row.** The technician Overview row quotes the request under the title ("“Customer says the room does not get cool”"), trimmed and up to two lines. A periodic plan's job shows none, because its fixed text ("Scheduled periodic maintenance") only repeats the type. The timeline rows and the other apps' lists do not change.
+3. **Effect.** The complaint reads on the Overview, with no job to open. The row grows by one or two lines.
+4. **Tests.** `techOverview.test.ts` (trimmed text; none for a plan's job or without one), `overviewView.test.tsx` (the quote on the client request's row, none on the plan's row).
+
+## IR908 The technician's timeline bars name the unit (UX-94) — 2026-12-02
+
+UI/UX loop UX-94 (criteria 1, 7). On the technician Overview, today's timeline (08:00–18:00) drew each job's slot as a bar labelled with the job's short ID ("00000000"). The row below names the same job "00000000 · Bedroom AC". With two or more jobs a day, the bars said which slot is when but not where.
+
+1. **Label.** A bar shows the row's title, the unit's name ("Bedroom AC"), truncated to the bar's width. `TimelineBlock` carries `title` in place of the unused `text` (window · ID). `windowText`, used only for that text, is removed.
+2. **Unchanged.** The bars' place, width and style (solid for the job in progress, dashed otherwise), the now line, and the rows under the timeline, which keep the window, ID and unit.
+3. **Tests.** `techOverview.test.ts` (each block's title), `overviewView.test.tsx` (the bars by unit name, solid and dashed).
+
+## IR909 Units & locations offers the running ACs beside the search (UX-95) — 2026-12-02
+
+UI/UX loop UX-95 (criteria 6, 8, 11; principle 15). Customer-a at 1920×1080 checks what was left on at the end of the day. The list of running ACs (`/customer/properties?powerState=on`), with Turn off running ACs…, opened only from the Overview's Running tile. On Units & locations itself, no control led to it: a customer already on that page went back to the Overview and came back.
+
+1. **Button.** Beside "Find a room or AC…", **Show running ACs (n)** (secondary, power icon) opens `?powerState=on` the way the tile does, clearing a selected location and a search. *n* is the units whose latest observation is on (`filterUnits` with power on, the same rule as the list it opens). The button hides when nothing runs or that list is already shown. It only navigates, and the turn-off stays owner-only.
+2. **Effect.** From Units & locations the running list is one click away at 1920 px (beside the search) and on a phone (below it), instead of Overview → Running tile. customer-a: "Show running ACs (9)" → "Air conditioners · Power: Running", 9 of 23, Turn off running ACs….
+3. **Texts.** "Show running ACs ({n})" in ms, ja and id.
+4. **Tests.** `propertiesView.test.tsx`: the button opens the running list, and hides when it is shown or none runs.
+
+## IR910 The contractor's history rows word their status (UX-96) — 2026-12-02
+
+UI/UX loop UX-96 (criteria 4, 1). contractor-a at 1920×1080 opens Jobs. A job whose delegation ended reads in the history projection, which keeps the job's last status. The row "41de64d5 · Preventive maintenance" showed the badge "assigned" and the line "assigned · delegation ended, history only": the raw code, lower-case and untranslated in every language. The row under it said "Cancelled", because only completed and cancelled had words.
+
+1. **Words.** `partnerJobs.ts` words every job status for a history row (Requested, Offered, Accepted, Assigned, In progress, On hold, Submitted, Rework requested, Completed, Cancelled), all translated already. An unknown code keeps the readable fallback. Job history (`partnerHistory.ts`) already worded them.
+2. **Effect.** The row reads "Assigned · delegation ended, history only" with the badge Assigned, next to Cancelled; in Japanese and the other languages the badge is translated.
+3. **Tests.** `partnerJobsRows.test.ts`: assigned and in progress as badge words, and the Japanese badge and line.
+
+## IR911 The assignment form quotes the client's request (UX-97) — 2026-12-02
+
+UI/UX loop UX-97 (criteria 12, 6, 15). contractor-a at 1280×900 assigns an accepted job: Overview → Needs your action → Assign opens Schedule & assignments with the job selected, its technicians, the agreed times and Confirm assignment. Two clicks, no back and forth. The form named the job "00000000 · Bedroom AC" and the delegation period, but not what the client asked ("Water drips from the indoor unit onto the desk"). That text decides who to send, and it was only on the job's own page.
+
+1. **Form.** Under the delegation period: "Request: “…”", from the selected job's `jobs.get` detail (`symptom`, trimmed). The job page's Request row uses the same field, so the contractor sees no new data. Nothing shows without a request. The blocked form (no longer delegated) is unchanged.
+2. **Effect.** The request sits right above the technician choice. Choosing without opening the job saves a visit to the job page and back.
+3. **Tests.** `scheduleView.test.tsx`: the quote with a request, nothing without one.
+
+## IR912 HQ's register search finds an AC by its name or room (UX-98) — 2026-12-02
+
+UI/UX loop UX-98 (criteria 7, 6). hq-operator at 1920×1080 takes a call: "the director's office is hot". Customers & units searched only customer names, IDs and properties: "Director" and "never answers" found 0 of 2. HQ had to know the customer and walk its tree (customer → Mock fleet → 3F → Director's office → the unit: 5 clicks after knowing where to look). The customer app solved the same complaint path in IR801.
+
+1. **Search.** The register's search ("Search customer, property, AC or room…") still filters the customers. From two characters it also lists, above them, "ACs matching “…”": every live unit of the listed customers whose name or place (property › floor › room) contains the text, ignoring case. The list holds up to 20 ACs by name, with "n of total" when more match. Each row names the customer and the place, and opens the unit under its customer (`?customerId=&unitId=`).
+2. **Data.** The page already reads `units.list` and `properties.list` for every customer. The places need `spaces.list`, read once without a filter on the register only. The units HQ sees are those `units.list` returns in its scope, and the page needs asset.read as before.
+3. **Effect.** "Director" lists Mock · never answers commands and Mock · rejects commands (Demo Customer A · Mock fleet › 3F › Director's office). One click opens the unit, instead of five after knowing the customer.
+4. **Lint.** The register's view file reached the 1000-line limit with this change, although the list itself lives in `unit-hits.tsx`. Its limit is 1050 in `eslint.base.mjs`, with the reason given there, rather than moving unrelated parts of the screen out (the user's rule of 2026-11-06).
+5. **Texts.** "Search customer, property, AC or room…" and "ACs matching “{q}”" in ms, ja and id. The old placeholder text is removed from the dictionaries.
+6. **Tests.** `assets.test.ts`: `unitIndex` (places, archived units and other customers left out) and `unitHits` (case, two characters, the limit). `unitsList.test.tsx`: the list appears for a room and opens the unit under its customer.
+
+## IR913 The automation summary waits for the target AC (UX-99) — 2026-12-02
+
+UI/UX loop UX-99 (criteria 1, 5). customer-a at 1280×900 creates a schedule. Before a target AC is chosen, the Start and End setting fields read "Choose the target AC first". The summary beside them already read "When Weekdays at 18:00 → set the AC to 25°C. At 22:00 → (not chosen yet)". It named the start preset as if the customer had chosen it, in a panel whose job is to say what will run.
+
+1. **Summary.** `summaryText` shows "(not chosen yet)" for every action while the draft has no target AC, for the schedule's start and end and for an event's action. Once an AC is chosen, its preset (25°C) fills the field and the summary names it, as before.
+2. **Effect.** Before: "→ set the AC to 25°C" beside an empty field. After: "When Weekdays at 18:00 → (not chosen yet). At 22:00 → (not chosen yet)."; with Bedroom AC: "→ set Bedroom AC to 25°C. At 22:00 → (not chosen yet)."
+3. **Tests.** `clientAutomations.test.ts`: the summary of a draft without a target.
+
+## IR914 HQ's register says why no customer is listed (UX-100) — 2026-12-02
+
+UI/UX loop UX-100 (criteria 1, 10). Continued from UX-98 (IR912). A search for a room ("Director") listed the two matching ACs, and under them the customer table read "No data", as if the search had found nothing. The same table read "No data" for a search or filter that matched no customer at all.
+
+1. **Empty result.** When customers exist but none matches the search and filters, the table gives way to one line. If ACs matched, it reads "No customer matches — the matching ACs are listed above." Otherwise: "No customer matches the search and filters." The register's own empty state (no customers yet) and the footer count are unchanged.
+2. **Texts.** Both in ms, ja and id.
+3. **Tests.** `unitsList.test.tsx`: the pointer under AC matches (and no "No data"), the plain line when nothing matches.
+
+## IR915 The customer's requests say when their times are over (UX-101) — 2026-12-02
+
+UI/UX loop UX-101 (criteria 1, 10, 13). customer-a on a phone (390×844) opens Maintenance on 21 Sept. The row of 41de64d5 read "Confirmed 14 Sept, 8:00 am – 20 Sept, 8:00 am MYT · technician confirmed" under "Scheduled", and 7ff84f18 read "Preferred 15 Sept, 10:00 am – 12:00 pm MYT (not confirmed yet)". Both times were over; nothing told the customer that the visit had not happened or that the request had stalled. The contractor's list says "Work window ended" for the same job.
+
+1. **Past visit.** An assigned job (not started) whose agreed time has ended reads "The visit time {slot} has passed and no visit is recorded — contact HQ if nobody came", in the warning tone with the warning icon.
+2. **Past preferred times.** A requested job whose preferred times are all over reads "Your preferred times have passed and nothing is booked yet — contact HQ or send a new request", in the warning tone. One preferred time still ahead keeps the usual line.
+3. **Unchanged.** The status badge and tab (Scheduled, Requested), the order, and every other status. `clientRows` takes the demo clock's now from the loader; without it nothing is judged past. jobs.create already refuses preferred times before tomorrow (`PreferredSlotsOK`).
+4. **Texts.** Both in ms, ja and id.
+5. **Tests.** `customerMaintenanceLines.test.ts`: the past visit, all preferred times past, one still ahead, a future visit unchanged.
+
+## IR916 On a phone the opened request comes before the list (UX-102) — 2026-12-02
+
+UI/UX loop UX-102 (criteria 13, 6). Continued from UX-101. customer-a on a phone (390×844) taps a request in Maintenance. The row turned blue and nothing else seemed to happen: below the xl breakpoint the list and the detail stack, and the detail came after all 14 rows, its heading at y ≈ 2176. Reading the confirmed time and the technician meant scrolling past the whole list.
+
+1. **Order.** The detail card carries `max-xl:order-first`. Below xl it comes before the list, and the page opens at its top: the heading is at y = 488, under the status tabs and the origin filter. Tapping a row near the end of the list opens there as well, since the navigation starts at the top of the page. At xl and wider, list and detail stay side by side. The card's × returns to the list.
+2. **Trade-off.** As on Units & locations, whose chosen panel uses the same `order-first`, the order is visual only: the document keeps the list first, so a keyboard user reaches the list before the detail. The detail's heading and × are its first controls.
+3. **Tests.** `maintenanceView.test.tsx`: the opened request's card carries the order.
+
+## IR917 The opened request says when its visit time has passed (UX-103) — 2026-12-02
+
+UI/UX loop UX-103 (criteria 1, 4, 10). Continued from UX-101 (IR915) and UX-102. The list now says that 41de64d5's visit time has passed with no visit recorded. Opening the request still showed "Confirmed time: Mon, 14 Sept, 8:00 am – Sun, 20 Sept, 8:00 am MYT" with the technician, read as a visit to come, so the list and the detail disagreed.
+
+1. **Fact.** `detailFacts` takes the loader's now. For an assigned job (not started) whose scheduled time has ended, the Confirmed time row (a plan visit's Scheduled row) reads "{slot} · passed — no visit is recorded; contact HQ if nobody came". A completed job's time and a time still ahead read as before. Without a now, nothing is judged past.
+2. **Texts.** In ms, ja and id.
+3. **Tests.** `customerMaintenanceLines.test.ts`: a past visit, the same time on a completed job, a time still ahead.
+
+## IR918 HQ's Energy analysis ranks the ACs of its scope (UX-104) — 2026-12-02
+
+UI/UX loop UX-104 (criteria 12, 6, 15). hq-operator at 1920×1080 reviews today's use across all customers: 207.3 kWh for 26 ACs, coverage 46.8%. The page gave totals, cost and conditions, but not which AC used the most. A review had to start from guesses or another app. The customer app has ranked a customer's own ACs since IR803.
+
+1. **Ranking.** With two ACs or more in the scope and a summary shown, the page reads one `energy.summary` per AC for the same period. "Highest use in this period" lists the top 5 by measured energy: AC · customer, energy, share of what was measured, data coverage (below 80 % in the warning colour). An AC without measured energy, or whose summary fails, is left out (`topUsers`, as in the customer app). Each row's "Open unit" goes to `/admin/units?unitId=`, which opens the unit under its customer (IR320).
+2. **Data and access.** The same operation and permission as the page's totals (energy.read, asset.read). No new data is shown. The page loaded in about 1 s with 26 ACs in the dev stack.
+3. **Texts.** The card's sub-line in ms, ja and id. The other texts were translated for the customer app already.
+4. **Tests.** `energyView.test.tsx`: the ranking's rows and links, and no ranking for a single AC.
+
+## IR919 HQ's Emissions tile names its sub-line (UX-105) — 2026-12-02
+
+UI/UX loop UX-105 (criteria 1, 4). Continued from UX-104. On Energy analysis without a baseline, the Emissions tile read "103.7 kgCO₂e" with the sub-line "Cannot calculate · demo factor" right under it. The sub-line was the saving against the baseline, which cannot be calculated without one, but it read as if the figure above could not be calculated.
+
+1. **Sub-line.** With a baseline, the tile reads "vs baseline: {saving} · demo factor" (for example "vs baseline: Increase 11.8 kgCO₂e · demo factor"). Without one: "demo factor · no baseline to compare". The figure itself is unchanged. The old text "{saved} · demo factor" is removed from the dictionaries.
+2. **Texts.** Both in ms, ja and id.
+3. **Tests.** `energyView.test.tsx`: the sub-line with a baseline and without one, and no "Cannot calculate · demo factor".
+
+## IR920 The technician's device list says what it holds (UX-106) — 2026-12-02
+
+UI/UX loop UX-106 (criteria 4, 1, 10). tech-internal-a on a phone (390×844) opens Devices. The list was titled "Devices — assigned units · your jobs only" and held four devices, each of which read "no assigned job on this unit" and "the device is read-only". An internal technician sees the devices of the units in their scope, not only of their jobs, so the heading contradicted every card under it, and nothing said why the devices were read-only.
+
+1. **Heading.** "Devices — your units", with the sub-line "the units you can see · device work needs an assigned job on the unit". It matches the operations' authorization: device work (check, calibrate, firmware) needs a valid assigned job (`technician:device.maintain:assigned-valid-job`). The list and the cards are otherwise unchanged. The demo component keeps its own fixture texts.
+2. **Texts.** Both in ms, ja and id, replacing the old two.
+3. **Tests.** `devicesView.test.tsx`: the heading and sub-line, and no "your jobs only".
+
+## IR921 The contractor's ended job no longer shows its type as the unit (UX-107) — 2026-12-02
+
+UI/UX loop UX-107 (criteria 1, 4). contractor-a at 1280×900 opens Job history › 41de64d5, whose delegation ended. The summary read "Unit: Preventive maintenance". The unit is hidden after the delegation (IR49), and the field fell back to the job's title, which is its type. The type is already in the job selector beside it ("41de64d5 · Preventive maintenance").
+
+1. **Field.** The Unit field reads "not shown after the delegation" for an ended job, the same text as the Technician field's note. For a job whose unit name is unknown it reads "—". The job type stays in the selector and the list.
+2. **Tests.** `historyView.test.tsx`: the ended job's Unit field, and "—" for an unknown unit (the earlier test that expected the title is updated).
+
+The type was put there when the screen was first built (IR228), with no reason recorded.
+
+## IR922 The customer Overview's figures sit two by two on a phone (UX-108) — 2026-12-02
+
+UI/UX loop UX-108 (criteria 13, 6, 1). customer-b (the live site) on a phone (390×844) opens the Overview to see its ACs. The four figures (Running, Stopped, Unknown, Needs attention) were full-width cards one under another, about 600 px together. Energy started at y ≈ 1144, and "Units in all properties", the way to an AC, at y ≈ 2000.
+
+1. **Grid.** The four figures form a 2 × 2 grid on a phone (`grid-cols-2`), as compact KPIs (IR888). On a phone the number is smaller and the line under it is for screen readers only; the label and the link (View running units …) stay. From sm upwards the grid is two columns as before.
+2. **Badge.** On a phone a compact KPI hides its badge: it repeats the label (Running / Stopped / Power unknown / Warning) and "Power unknown" ran out of the half-width card. The badge stays from sm upwards. The technician Overview's compact KPIs have no badge, so they are unchanged.
+3. **Effect.** Energy used at y = 744 instead of 1144, and Units in all properties at 1599 instead of 1999. At 1280 px nothing moves.
+4. **Tests.** `uiPrimitives.test.tsx`: a compact KPI's badge is hidden on a phone, a plain one's is not.
+
+## IR923 HQ's job list says when the preferred times are over (UX-109) — 2026-12-02
+
+UI/UX loop UX-109 (criteria 1, 4, 12). hq-operator at 1920×1080 opens Maintenance jobs on 21 Sept. 41de64d5 already read "Overdue · window ended". The request 7ff84f18 read "1 preferred time · book one or propose", but its only preferred time (15 Sept) was over. Booking it is refused (`jobs.assign` with KeyPast, IR456), so the line pointed to an action that cannot succeed. The client's list now says the same request's times have passed (IR915).
+
+1. **Line.** A requested job whose preferred times are all over reads "preferred times have passed · propose a new time" in the warning tone. With one time still ahead the line is unchanged ("{n} preferred times · book one or propose"), as are plan occurrences and requests without preferred times.
+2. **Texts.** In ms, ja and id.
+3. **Tests.** `adminJobsRows.test.ts`: all times past (line and tone). The "book one" cases now use a time ahead, as only those can be booked.
+
+## IR924 An offline AC's banner offers Request repair (UX-110) — 2026-12-02
+
+UI/UX loop UX-110 (criteria 10, 6, 13). customer-b on a phone (390×844) opens Live · Daikin AC, which is offline (last seen 4:08 am). The page's first screen said "This AC is offline. Remote actions are disabled until the connection returns." and then showed the remote controls, disabled. The way forward, "Request repair", was only in the controls' own notice at the end of the card, about 1100 px down.
+
+1. **Banner.** The offline banner carries a "Request repair" link to `/customer/maintenance?new=<unit>`, the same href as the notice below, which stays. On a phone it is at y ≈ 385, in the first screen.
+2. **Unchanged.** Nothing is sent to an offline AC. The link only opens the new request with this AC chosen; the maintenance page takes `new` only for the customer's own active units.
+3. **Tests.** `unitView.test.tsx`: both links, and the banner's.
+
+## IR925 HQ's device detail links its unit (UX-111) — 2026-12-02
+
+UI/UX loop UX-111 (criteria 6, 15, 7). hq-operator at 1920×1080 filters IoT devices to Offline (5) and opens AC-DEMO-0003 (offline 8 days). The detail named its unit "Meeting room AC · Office A › Office 1F · model …" as plain text. Following it up with the customer meant Customers & units → the customer → the property → the room → the unit.
+
+1. **Link.** A bound device's unit name links to `/admin/units?unitId=<unit>` (with an arrow), which opens the unit under its customer (IR320). An unbound device is unchanged.
+2. **Access.** The link only navigates. A role without the register's permission gets the register's permission message, and a role without the devices permission never sees the device (both checked with hq-override-only).
+3. **Effect.** One click from the device to the unit, its customer and its actions, instead of five after looking up the customer.
+4. **Tests.** `devicesTab.test.tsx`: the bound unit's link.
+
+## IR926 A read-only contract lists only its own units (UX-112) — 2026-12-02
+
+UI/UX loop UX-112 (criteria 2, 1). hq-operator at 1920×1080 opens Contracts › e24afe6e (RTO, Demo Customer A), which is read-only while a restriction is active. Its Customer & units section listed all 21 active units of the customer as disabled checkboxes, 3 of them ticked. Reading which units the contract covers meant scanning the whole list, and the page was 1811 px tall.
+
+1. **List.** While the contract is read-only (an active restriction or an unresolved recovery case), the section lists only the contract's own units, grouped by property as before, under "Only this contract's units are shown (n) — the customer's other units show once it can be edited." An editable contract and a new one list every active unit as before.
+2. **Code.** `contractUnits` (the contract's units among the customer's) keeps the rule named. An extra condition was dropped so the view stays within sonarjs' complexity limit, rather than splitting it further.
+3. **Effect.** e24afe6e lists Meeting room AC, Lobby AC (Office A) and Bedroom AC (Home A), and the page is 1285 px tall.
+4. **Texts.** The note in ms, ja and id.
+5. **Tests.** `contracts.test.tsx`: the note and the contract's unit only, for a read-only contract.
+
+## IR927 The iOS checks no longer fail at random — 2026-12-02
+
+During the UI/UX loop, `sh scripts/check.sh` failed in its ios job in 5 of 15 rounds, each time in code the round had not touched, and passed on a rerun (about 12 minutes each). There were two causes.
+
+1. **Coverage.** ACKit's `RestRequest.swift` lines 142–143 (the nested-object case of `flatten`) at times read as missed, although one ACKitTests test (`period`) always reaches them. Per bundle, the raw profile showed that region counted once, in ACKitTests only.
+   - Swift Testing runs a bundle's tests in parallel threads unless `--no-parallel` is given explicitly. The `swift test` default of no parallelism applies to XCTest only.
+   - Coverage counters are not atomic, so a lost increment of a busy counter (the function's entry) can bring a region derived from it to 0.
+   - `service/ios/scripts/coverage.sh` now runs `swift test --enable-code-coverage --no-parallel`. The log shows the tests one after another, and the run still takes about 8 s.
+2. **UI tests.** `testHomeOrAwayIsReportedOnceSwitchedOn` failed with "Failed to tap 'Settings' Button: No matches found". The test tapped the tab bar right after signing in, before the tab bar was drawn.
+   - `openTab(_:in:)` in `UITestsShared/Audit.swift` waits up to 15 s for the tab, then taps it.
+   - All seven tab taps in the Customer and Technician UI tests use it.
+   - `wait(for:label:)`, which waits for a stub's outcome on screen (`testThePowerIsSentWithOneTap` once ran out of it), now waits up to 30 s instead of 15. A passing test waits no longer than before.
+   - The same test also failed later on: the presence switch stayed off after its tap, as the failure's UI hierarchy showed (value 0). `audit()` sets the dark appearance and then the light one again, and the tap that came right after landed while the screen was still redrawing. `audit()` now waits a second for the light appearance to be drawn before the test goes on, as it already waited for a scroll to settle.
+3. **Check.** `sh service/ios/scripts/check.sh`: SwiftLint and swift-format 0, unit tests at 100 % of the hand-written lines and functions, and both apps' UI tests pass.
+
+## IR928 minimatch 11.0.7 for the development tools (Dependabot #6) — 2026-12-02
+
+Dependabot alert #6 (GHSA-cf2h-pxjq-68xw): minimatch 11.0.0 to 11.0.6 compiles a long wildcard pattern in quadratic time (a regression of 11.0.0's `mergeRows`), fixed in 11.0.7.
+
+1. **Where.** `service/web/package-lock.json` resolved minimatch 11.0.5 in five places. Every one belongs to the development tools: ESLint (`@eslint/config-array`), typescript-eslint, `eslint-plugin-sonarjs` (through the override of IR734, `"minimatch@^10": "11.0.5"`) and the shadcn CLI (a devDependency, through ts-morph), all deduplicated onto one copy. No web app bundle and no server code uses it. The two copies of minimatch 3.1.5 (eslint-plugin-react and other older tools) are outside the affected range.
+2. **Change.** The override now reads `"minimatch@^10": "11.0.7"`, and `npm install` moves all five to 11.0.7. The lockfile changes only minimatch's version, URL and integrity. No other lockfile in the repository holds an affected version.
+3. **Check.** `sh scripts/check.sh` (lint of every workspace, tests, knip) passes on the new version.
+
+## IR930 Test checklist with results and coverage — 2026-12-02
+
+The team needs a checklist of the tests that the repository runs, with each test's result and the coverage.
+
+1. **Checklist.** `docs/06-test/` holds the checklist as CSV files, which the shared Sheet takes in:
+   - `test-checklist.csv`: one row for each kind of test and target, with the count passed, failed, skipped and not run, the coverage and the run the results come from.
+   - `coverage.csv`: Go statements per package, Vitest lines, statements, functions and branches per workspace, and the iOS package's lines and functions per module.
+   - `sheets/01-go-unit.csv` to `09-static.csv`: one row for each test (Go test functions, Vitest cases, Playwright tests, iOS unit and UI tests, load scenarios, and each static check).
+2. **Results.** A test is 実施済み (passed) only when a run says so:
+   - a local run of the working tree (`run`: Go with test2json, Vitest's JSON reporter, the xunit output of `swift test`);
+   - else the latest finished CI run on main, when the job passed and the run's commit holds the test (its log has no line per test, so a test that skipped itself counts as passed);
+   - the nightly E2E log, one line per test and app;
+   - the nightly iOS UI run: a failed job's result bundle, read with `xcresulttool`; in a job that passed, every test passed except those that skip themselves without the dev stack (`XCTSkip`).
+   A test that no run reached is 未実施 (not run). Without a new result, a test keeps its last one with its date and source.
+3. **Script.** `scripts/test_checklist.py` (standard library only):
+   - `fetch` reads CI's results with `gh`.
+   - `run` runs the local suites with coverage, as `make cover` and `scripts/coverage.sh` measure it.
+   - `build` writes the CSVs and keeps the 担当者 (owner) and 備考 (notes) columns, also from CSVs exported from the Sheet (`--merge`).
+   - `build --check` fails when the lists of tests are out of date.
+   The results stay in the git-ignored `.test-checklist/`.
+
+## IR929 Customer owners add and remove their properties, locations and air conditioners (DEC-113, FR-C02) — 2026-12-02
+
+Until now the client's Units & locations was read-only apart from renaming (IR109, 2026-09-30): HQ created, moved and deleted every property, space and unit. The user asked (2026-12-02) that the customer keeps where its properties, floors, rooms and air conditioners are, while device control still needs an installation request and a contract. The choices, all as recommended: owners only; the model from HQ's register; a unit with any history cannot be removed by the client; an installation request may also name existing units (a later change, phase 2).
+
+1. **Four client operations** (`client:self-customer:owner`, Assets): `locations.addProperty` (home or office, name, optional address ≤500), `locations.addSpace` (floor, area, room or space under the property or one of its spaces), `locations.addUnit` (an installed split unit with the model, the whole service scope and no installation date, warranty or IoT model) and `locations.remove` (`{target: LocationTarget}` at the expected version, answering `DeletedResource`). The inputs leave out what only HQ sets (map pin, access instructions, service scope, warranty, IoT model, install state), so a client write never overwrites HQ's values; HQ's own operations stay `admin:asset.write`. A member is FORBIDDEN; another customer's property, space or unit is NOT_FOUND.
+2. **Remove.** A property or space is archived under the rule of `properties.archive` / `spaces.archive` (CONFLICT `error.notEmpty` while it holds a unit or a child space that is not archived), a unit is deleted under the rule of `units.delete` (CONFLICT `error.unitInUse` once a contract, job or device binding names it), and a property or space named by a submitted installation request is CONFLICT `error.locationRequested` (an internal query of Maintenance, `maintenance.locationRequested`). The audit log names the client operation.
+3. **What stays.** Names 1–120 characters, unique among siblings (IR208); the client still cannot move a unit or create a job (BR-T16); a unit the client adds has no device, so the control screens show it as not connected until HQ installs one and a contract covers it.
+4. **Screen.** `/customer/properties` gives an owner Add property, Add location, Add aircon, Remove (with a confirmation, off with the reason while the location holds something) and Request installation, which opens Installations with the property and room filled in. Members see the tree and Rename as before.
+5. **Counts.** Operations 236 → 240, REST routes 258 → 262. No migration: the tables are unchanged.
+
+## IR931 An installation request names existing air conditioners for an IoT device (DEC-113 phase 2, FR-C20) — 2026-12-02
+
+IR929 let a customer owner add its own aircons, which have no device; DEC-113 also decided that an installation request may name existing units, so that the owner can ask HQ to fit an IoT device to them. Until now a request only asked for new aircons, and HQ answered it with planned units.
+
+1. **Input and result.** `installationRequests.create` takes `unitIds?: ID[]` and `InstallationRequest` answers `unitIds: ID[]` (empty for new aircons). With units the quantity is their count (VALIDATION `quantity` = `error.count`), there is no model (`modelId` = `error.notAllowed`) and `withIot` is true (`withIot` = `error.invalid`); the IDs are distinct, and each is an installed, non-archived unit of the property, of the space when one is given (VALIDATION `unitIds` = `error.invalid`, checked with the equipment domain's `assets.installSite`, which now answers `unitsOk`). A unit another submitted request of the customer names is CONFLICT `error.unitRequested`; a transaction lock per customer (`pg_advisory_xact_lock`) makes two such requests wait for each other.
+2. **Storage.** Migration 000015 adds `maintenance.installation_requests.unit_ids uuid[] NOT NULL DEFAULT '{}'` with CHECK `installation_requests_units` (no units, or exactly `quantity` of them with no model and `with_iot`). No database is rebuilt.
+3. **HQ's jobs.** `jobs.create(type=installation, installationRequestId)` accepts an installed unit when the request names it (VALIDATION `type` = `error.invalidState` otherwise, as for any installed unit); a request that names units takes a job only for one of them (VALIDATION `unitId`) and one non-cancelled job per unit (CONFLICT). No planned unit is made, and `UnitInstalled` leaves an installed unit as it is, so the installation date stays. Admin › Jobs › Installation requests shows the named aircons and offers “Make jobs” (work description only) for the ones still without a job.
+4. **Removal.** `maintenance.locationRequested` also finds a unit named by a submitted request, so `locations.remove` refuses it with CONFLICT `error.locationRequested` (IR929 item 2).
+5. **Screen.** `/customer/installations` reads `units.list` and offers, under What to install, An IoT device on existing air conditioners: a checkbox per installed aircon of the property (or space), at most 10. `unitIds` in the URL chooses them. Operations and routes are unchanged (240 / 262).
+
+## IR932 E2E screen coverage — 2026-12-02
+
+The E2E suite had no coverage figure. Its specs reached most screens, but nothing showed which screens none of them opened.
+
+1. **Measure.** E2E coverage counts screens: an app's screens are its Next.js pages (`app/**/page.tsx`, without route groups or the not-found catch-all; 74 in the four apps).
+   - `e2e/fixtures/visits.ts` records each page URL that the run's browser contexts load or reach by client-side navigation: the test's own context and those a spec opens with `browser.newContext`. A screen reached by a click or a redirect counts too.
+   - `e2e/fixtures/screens.ts`, the global teardown, maps the URLs to the pages. It writes one log line per app (`E2E screens <app>: n/m (p%) not opened: …`) and `test-results/screen-coverage.json`.
+2. **Close the gaps.** The first measured run (branch run 46850571470) opened 64 of 74 screens. New specs open the other 10:
+   - `shared/entry-addresses`: the bare address opens the role's Overview, and in API mode Forgot password leads to the identity provider's sign-in (IR646).
+   - `technician/addresses`: `/technician/jobs` opens all assigned jobs (`?tab=all`).
+   - `partner/review`: the quality review opens for a job of the company's list, and a job outside the delegation is not found. The Malay language spec reached it only through a completed job, and the seed has none.
+3. **Checklist.** `scripts/test_checklist.py` takes the lines from the E2E log into the カバレッジ sheet (a 画面 column, the screens not opened in 計測元) and the summary. `fetch --e2e-run ID` reads a branch's run instead of the nightly one of main, which `fetch` now picks by branch.
+
+## IR933 E2E coverage per control and per requirement — 2026-12-02
+
+The screen count (IR932) said which pages the E2E suite opens, not what it does on them, nor which requirements it checks.
+
+1. **Controls.** `e2e/fixtures/controls.ts` adds a script to every page of the run's browser contexts. The script only reads the page.
+   - After each change of the page, it reports the visible controls (buttons, links, form fields, tabs, menu items, switches): their role and their name.
+   - It also reports each control that a spec clicks, types into or changes.
+   - The global teardown counts a control once per app, screen, role and name. The controls of the app frame (sidebar, header) count once per app.
+   - A control keeps its name when the name is a display text (an English dictionary key, or a key followed by a count such as `Alerts 3`).
+   - A name made from a display text with a placeholder counts as that text's key, for example `Rename {name}`.
+   - A control named by the screen's data (a unit, a device or a job in a list row) counts once per screen and kind, as `(データの名前: 一覧の行など)`.
+   - Only English pages count: the language specs show the same controls again in translation.
+   - The teardown writes `E2E controls <app>: used/seen (p%)` to the log and `test-results/e2e-coverage/controls.json`. `e2e.yml` keeps that folder as the `e2e-coverage` artifact.
+2. **Requirements.** The checklist counts a functional requirement as tested when an E2E spec file names its ID; a range such as `FR-T10–FR-T13` names each ID in it. The requirement's result is that of its specs in the latest E2E run.
+   - 56 of the 77 requirements in force were named by a spec; FR-X02 is withdrawn. Counting ranges adds FR-T02, T11 and T12.
+   - Where a spec already checked a requirement, its header now names it: FR-A12, A22, T08, T14, X03, X04 and X06.
+   - New tests cover the others where the seed allows:
+     - `admin/units-import`: the CSV import preview (FR-A18) and the warranty and coverage tab (FR-A19).
+     - `admin/devices`: a new firmware campaign's refusals (FR-A20).
+     - `customer/monitoring`: the overview, the alerts, and contracts & payments (FR-C01, C08, C10).
+     - `technician/report-checks`: the outdoor and electrical inspection tabs and the customer sign-off's refusals (FR-T05, T06, T15).
+   - Nothing is written by them.
+   - Not tested:
+     - FR-C14 group control needs a room with two ACs, or two running ACs. The seed has neither.
+     - FR-C17 needs a completed job. The seed has none.
+3. **Checklist.** `scripts/test_checklist.py` adds two pages, built from the E2E run and kept with their 担当者 and 備考:
+   - E2E 操作 (`sheets/10-e2e-controls.csv`, one row per control). A control marked 対象外 there stays so while no spec operates it. `EXCLUDED_CONTROLS` marks the ones left alone on purpose, with the reason: resetting the demo data, moving the demo clock, starting a payment, deleting for good, sending e-mail.
+   - E2E 要件 (`sheets/11-e2e-requirements.csv`).
+   - The カバレッジ sheet gets 操作 and 要件 columns. `fetch` downloads the run's `e2e-coverage` artifact.
+4. **Tests for the controls no spec operated.** The first measured run (branch run 46883516075) operated 30–37 % of the controls. New tests, none of which writes:
+   - `partner/history`: the list's tabs, sort and period in the URL; a job's event filter and job switcher; the message form's refusal of an empty message and its Clear.
+   - `<app>/tabs` with `fixtures/tabs.ts`: every tab of each screen with tabs is pressed and becomes the selected one; each option of each filter of the main screens is chosen; the technician's device chips and search.
+   - `customer/remote-control`: the setpoint, mode and fan up to the Confirm command dialog, and the power switch's confirmation, both cancelled; Pin to Overview; the Attach policy dialog.
+   - `shared/sidebar`: every sidebar link of each app opens its page.
+   - The checklist lists a test whose title is made in a loop once per title the run gave it.
+5. **Figures** (branch run 46913878238, 対象外 not counted): customer 41.1 % of 348 controls, partner 50.7 % of 142, technician 50.0 % of 106, HQ 40.1 % of 589. 75 of the 77 requirements are tested.
+6. **Workflow.** The wait for the apps in `e2e.yml` stopped the job when an app's port reset the connection while the app started (curl exit 56 under `bash -e`). It now waits on.
+
+## IR934 E2E runs on a GitHub-hosted runner, on each pull request too — 2026-12-02
+
+E2E ran on the lab server's runners from IR632 (DEC-95), when the repository was private and GitHub's runners had 2,000 free minutes a month. The repository is public since IR732, so GitHub-hosted minutes are free. The user asked to move E2E to GitHub Actions and chose the recommendation: each pull request, every night and by hand, in a pull request of its own.
+
+1. **Runner.** `e2e.yml` runs on `ubuntu-latest`. A run no longer waits for the lab server's three runners, which the load test and the test deployment also use, and no longer shares the server's memory, disk and ports with the test environment.
+2. **When.** On each pull request, every night on `main` at 02:00 WIB (19:00 UTC), and by hand on any branch. A newer push to a pull request cancels its running E2E; the night and the runs by hand are never cancelled. E2E is not a required check of `main`. The night runs only in this repository, not in a fork.
+3. **Disk.** A first step removes the runner's preinstalled SDKs that the job never uses (.NET, Android, Haskell, CodeQL), so the stack's images and build cache fit.
+4. **Removed.** The final steps that removed the stack, the replaced images and the build cache: the runner is a fresh machine each run. The apps keep their ports 3300–3303, which the realm and the specs use.
+5. **Checked.** actionlint and zizmor (`--offline`) report no finding on the workflows.
+6. **First run on the hosted runner** (pull request run 46929989093): 249 passed, 18 skipped and 2 failed in 43 minutes, with 109 GB of the disk free. One failure is the Malay technician timeline test, which fails on main too. The other, the customer screens in Malay, ran past the 90-second test limit: it walks through every customer screen, which took a minute in the lab. It is marked slow (`test.slow()`, three times the limit).
+
+## IR935 Security and quality findings of 2026-12-03: CodeQL ReDoS and minimatch 11.0.8 — 2026-12-03
+
+The repository's Security tab had five open alerts, and govulncheck found one more. The user asked to resolve them and merge.
+
+1. **CodeQL `py/redos` (#3–#6), `scripts/test_checklist.py`.** Three patterns that read test titles let a backslash match two branches of a repeated group: `(?:\\.|(?!\2).)*` in `TITLE` and `DESCRIBE`, and `(?:\\.|[^"])*` in `SWIFT_TEST`. A title made of many backslashes then took exponential time. The plain branch now excludes the backslash (`(?!\2)[^\\]`, `[^"\\]`), so each character has one way to match.
+   - The checklist parses the same 147 E2E and iOS tests as before (the lists compared equal), and a title of 5,000 backslashes is read in under a millisecond.
+2. **Dependabot #7 (GHSA-c859-jr93-m5j4), minimatch.** `minimatch.escape()` left some magic characters unescaped up to 11.0.7. The development tools' override (IR928) now reads `"minimatch@^10": "11.0.8"`, and `npm install` moves the five copies to 11.0.8; the lockfile changes only minimatch. The three copies of 3.1.5 that other tools take are outside the advisory's range. The apps do not use `escape()`.
+3. **govulncheck GO-2026-6859, the Go standard library.** An HTTP/1 server can crash on a race between `MaxBytesReader` and a header (net/http), fixed in Go 1.26.11. `make vuln` found it reached from the gateway's and the services' servers. The module's toolchain (`go.mod`) and the three Go Dockerfiles (`GO_VERSION`) move from 1.26.10 to 1.26.11, and `make vuln` then finds nothing.
+
+## IR936 Security tests in the test checklist, one page per tool — 2026-12-03
+
+The user asked to put the security tests in the test checklist, static ones first, with a page for each test.
+
+1. **Pages.** `scripts/test_checklist.py` writes nine sheets, `sheets/12-security-codeql.csv` to `20-security-secrets.csv`. Each has one row per thing checked:
+   - CodeQL: one row per language of the default set-up (GitHub Actions, C/C++, Go, JavaScript/TypeScript, Python, Swift).
+   - gosec (part of golangci-lint), ESLint security (one row per lint job: six workspaces and e2e), zizmor, hadolint.
+   - Dependabot: npm, Go modules, GitHub Actions.
+   - govulncheck; npm audit of the shipped dependencies and of all of them; secret scanning and push protection.
+   - The summary has one row per page.
+2. **Results.**
+   - `fetch` reads main's open alerts and CodeQL's last analysis per language from the GitHub API (`.test-checklist/ci/security.json`). No open alert is 実施済み; one or more is 不合格, with the count in 根拠.
+   - gosec, ESLint security, zizmor and hadolint take the result of main's CI job that runs them.
+   - `run --only security` runs `make vuln` and `npm audit --json` (with and without `--omit=dev`), which need the network; 根拠 names what they found.
+3. govulncheck moves from the 静的チェック page, where no run filled it, to its own page.
+
+## IR937 Black-box vulnerability scan with OWASP ZAP (DAST) — 2026-12-03
+
+After the static tests, the user asked for a black-box vulnerability scan with its results in the test checklist.
+
+1. **Where.** `.github/workflows/dast.yml` builds and starts the whole compose stack on a GitHub-hosted runner, with a fresh demo seed, the same way `e2e.yml` does. The runner is thrown away after the run, so the active scan's requests (posted forms, injection attempts) change nothing that anyone uses. The scan never targets the shared test environment or any other running system.
+2. **Sign-in.** The E2E sign-in set-up projects sign the four apps' demo users in once. `deploy/dast/plan.py` writes one ZAP automation plan per target, which sends that app's session cookie on every request. It leaves out the sign-out addresses and the operations that end sessions (`demoSession.signOut`, `members.revokeSessions`), so the scan does not sign itself out.
+3. **What is scanned.**
+   - The customer, partner, technician and HQ apps, signed in: the spider, the browser spider, the passive scan, and an active scan of at most 15 minutes each.
+   - The portal: the same, not signed in.
+   - The sign-in pages of the identity provider: passive scan only, because Keycloak is a product of its own.
+4. **Reports.** ZAP's JSON and HTML reports form the `dast-reports` artifact. `deploy/dast/summary.py` writes one line per target to the log, with its alerts by risk. A finding does not fail the run. The scan runs by hand and every Monday at 03:00 WIB.
+5. **Checklist.** `fetch` downloads the latest finished run's reports (or `--dast-run ID`).
+   - The page セキュリティ DAST (OWASP ZAP) (`sheets/21-security-dast.csv`) has one row per target: 実施済み with no High or Medium alert, 不合格 otherwise, with the counts by risk in 根拠.
+   - セキュリティ DAST アラート (`sheets/22-security-dast-alerts.csv`) lists every alert by target, risk, name, CWE, count and an example URL: High and Medium are 要対応, the others 確認. People's 担当者 and 備考 stay.
+

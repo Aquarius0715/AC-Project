@@ -155,7 +155,7 @@ func sameSet(a, b []uuid.UUID) bool {
 //	@Summary		restrictions.schedule (write)
 //	@ID				restrictions.schedule
 //	@Description	Authorization: admin:restriction.write
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates
+//	@Description	Validation: D01; input constraints in the corresponding DD
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A09 · Input versions: expectedContractVersion=Contract.version
 //	@Tags			restrictions
@@ -278,6 +278,17 @@ func scheduledContract(
 		eligible             bool
 		termStart, termUntil time.Time
 	)
+
+	// every version of the contract first (IR766): a schedule that waited for a new contract version reads that
+	// version, instead of NOT_FOUND for the row that is no longer current
+	_, lockErr := call.Tx.Exec(
+		ctx,
+		`SELECT 1 FROM billing.contracts WHERE id = $1 ORDER BY version FOR UPDATE`,
+		input.ContractID,
+	)
+	if lockErr != nil {
+		return scheduleContract{}, apperr.Wrap(lockErr, "select billing.contracts")
+	}
 
 	err := call.Tx.QueryRow(ctx, `SELECT k.version, k.plan_type, k.restriction_eligible, k.rules_version, k.customer_id,
 		k.customer_org_id, lower(k.term), upper(k.term),
@@ -581,13 +592,26 @@ func causesPaid(ctx context.Context, c *ops.Call, id uuid.UUID) (bool, error) {
 	return !unpaid, apperr.Wrap(err, "select restrictions.restriction_invoices")
 }
 
+// causesProcessing reports whether a cause invoice of the restriction has a payment under way (status processing).
+func causesProcessing(ctx context.Context, c *ops.Call, id uuid.UUID) (bool, error) {
+	var processing bool
+
+	err := c.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM restrictions.restriction_invoices ri JOIN billing.invoices i ON
+		i.id = ri.invoice_id
+		WHERE ri.restriction_id = $1 AND i.status = 'processing')`, id).
+		Scan(&processing)
+
+	return processing, apperr.Wrap(err, "select restrictions.restriction_invoices")
+}
+
 // execute serves restrictions.execute.
 //
 //	@Summary		restrictions.execute (write)
 //	@ID				restrictions.execute
 //	@Description	Authorization: admin:restriction.write
 //	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR90 device operation running: not_sent intent
+//	@Description	IR90 device operation running: not_sent intent; IR773 a cause invoice with a payment under way \
+//	@Description	(processing) answers CONFLICT errors.payment_processing
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A09
 //	@Tags			restrictions
@@ -650,6 +674,15 @@ func (m Restrictions) execute(
 
 	if paid { // all causes paid right before execution: cancel without apply requests (DD-A09)
 		return cancelPaid(ctx, call, restriction)
+	}
+
+	processing, err := causesProcessing(ctx, call, restriction.ID)
+	if err != nil {
+		return restriction, err
+	}
+
+	if processing { // IR773: a payment under way is what the restriction is meant to bring about; wait for its outcome
+		return restriction, apperr.E(apperr.Conflict, "errors.payment_processing")
 	}
 
 	action, err := commandAction(restriction, phaseApply)
@@ -754,7 +787,7 @@ func cancelPaid(ctx context.Context, call *ops.Call, restriction Restriction) (R
 		ops.Event{
 			AggregateType: kindRestriction,
 			AggregateID:   restriction.ID,
-			Type:          "RestrictionCancelled",
+			Type:          eventRestrictionCancelled,
 			Payload:       map[string]any{keySource: "payment"},
 		},
 	)
@@ -1015,7 +1048,7 @@ func (m Restrictions) cancel(
 			ops.Event{
 				AggregateType: kindRestriction,
 				AggregateID:   restriction.ID,
-				Type:          "RestrictionCancelled",
+				Type:          eventRestrictionCancelled,
 				Payload:       map[string]any{keySource: "cancel"},
 			},
 		)

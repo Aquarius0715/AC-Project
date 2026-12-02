@@ -1,6 +1,6 @@
 requirement_id,origin,company_item_ids,original_phrases,design_supplement
 FR-C01,Company original SRC-06 + added design details,BIZ-04;BIZ-08,For End Users/Clients / Technicians / Admin/HQ; Purpose is to monitor every aspect,Aggregation scope and missing data display
-FR-C02,Company original SRC-06 + added design details,BIZ-07,Select for Categories,Read-only hierarchy with rename (2026-10-01)
+FR-C02,Company original SRC-06 + added design details,BIZ-07,Select for Categories,Owner-managed hierarchy with rename (2026-10-01; DEC-113 2026-12-02)
 FR-C03,Company original SRC-06 + added design details,BIZ-13,Thermostat / Remote Control,"Mode, fan speed, and response states"
 FR-C04,Company original SRC-06 + added design details,BIZ-14,Lower Energy Bills / auto turn off,Weekday inputs and time conflict rules
 FR-C05,Company original SRC-06 + added design details,BIZ-14;BIZ-15;BIZ-17,Lower Energy Bills / auto turn off; Dynamic Geofencing; Automated Comfort / open window or uninsulated wall,Consent withdrawal and condition priority
@@ -18,6 +18,7 @@ FR-C16,Figma-confirmed screen specification 2026-10-01,BIZ-16;BIZ-23,"Figma wire
 FR-C17,Figma-confirmed screen specification 2026-10-01,BIZ-12,"Figma wireframe (VOeKPrid46kOf24ktEfe8r), confirmed by the user 2026-10-01","Confirm, rate, and follow-up requests"
 FR-C18,Figma-confirmed screen specification 2026-10-01,BIZ-18;BIZ-12,"Figma wireframe (VOeKPrid46kOf24ktEfe8r), confirmed by the user 2026-10-01",Run-time based filter reminders
 FR-C19,Figma-confirmed screen specification 2026-10-06,BIZ-04,"Figma wireframe (VOeKPrid46kOf24ktEfe8r), confirmed by the user 2026-10-06",Owner adds client users from the customer app
+FR-C20,User request 2026-11-13 (DEC-107),BIZ-07;BIZ-12;BIZ-20,"クライアント側から、エアコン・デバイスの導入申請をできるようにしたい",Owner asks HQ to install new aircons; HQ approves into planned units and installation jobs or declines
 FR-P01,Production instructions SRC-02 + added design details,BIZ-04;BIZ-12,"For End Users/Clients / Technicians / Admin/HQ; general maintenance (regular, reactive and preventive)",Accepted-job dashboard
 FR-P02,Production instructions SRC-02 + added design details,BIZ-12,"general maintenance (regular, reactive and preventive)",Acceptance and decline steps
 FR-P03,Production instructions SRC-02 + added design details,BIZ-12,"general maintenance (regular, reactive and preventive)",Own staff assignment and qualification checks
@@ -68,7 +69,7 @@ FR-A21,Figma-confirmed screen specification 2026-10-01,BIZ-12,"Figma wireframe (
 FR-A22,Figma-confirmed screen specification 2026-10-01,BIZ-12,"Figma wireframe (VOeKPrid46kOf24ktEfe8r), confirmed by the user 2026-10-01",SLA definitions and scorecard
 FR-A23,Figma-confirmed screen specification 2026-10-01,BIZ-12;BIZ-21,"Figma wireframe (VOeKPrid46kOf24ktEfe8r), confirmed by the user 2026-10-01",Monthly contractor payouts
 FR-X01,Company original SRC-06 + added design details,BIZ-01;BIZ-02,Sign In / Sign Out / Forget Password; In any language text,"Four-role demo, initial en/ms, and reset wording"
-FR-X02,Company original SRC-06 + added design details,BIZ-03,respond to voice ai,"Extend voice responses to temperature queries, device control, and inquiries; voice demo, text fallback, and change confirmation"
+FR-X02,Company original SRC-06 (out of scope),BIZ-03,respond to voice ai,"Withdrawn (DEC-101): the assistant was removed"
 FR-X03,Company original SRC-06 + added design details,BIZ-09;BIZ-18,Signals & Notifications; How do you calculate the CO2 and air quality,"Color meanings, units, quality, and non-color cues"
 FR-X04,Added design details (supporting a company goal),BIZ-04,For End Users/Clients / Technicians / Admin/HQ,"Display limits by role, assignment, period, and capability"
 FR-X05,Company original SRC-06 + added design details,BIZ-05,For Split Unit Air Con (phase 1),"Shared mocks, reset, and distinction from real processing"

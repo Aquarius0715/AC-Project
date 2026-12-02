@@ -218,6 +218,39 @@ func TestRateAndReportProblem(t *testing.T) {
 	); code != 404 {
 		t.Errorf("another customer opens the photo: %d", code)
 	}
+	// a contractor who reads the job only as an offer (accepted, its access window not yet open) does not get the photo:
+	// only the detail projection lists it (IR755)
+	owner(
+		t,
+		`INSERT INTO maintenance.offers (tenant_id, job_id, contractor_org_id, terms_version, candidate_slots, offered_at,
+			offer_expires_at, access_valid_from, access_valid_until, decision, decided_at)
+		VALUES ($1,$2,$3,'t',`+oneSlotSQL(
+			"$5",
+			"$6",
+		)+`,$4,$5,$5,$6,'accept',$4)`,
+		seed.ID("tenant-a"),
+		follow,
+		seed.ID("org-contractor-a"),
+		clock(),
+		clock().Add(time.Hour),
+		clock().Add(2*time.Hour),
+	)
+
+	if code, g := post(srv, contrA(), "jobs.get", `{"jobId":"`+follow+`"}`); code != 200 ||
+		data(g)["projection"] != "offer" {
+		t.Errorf("the contractor reads the offer: %d %v", code, g)
+	}
+
+	if code, _ := post(
+		srv,
+		contrA(),
+		"jobs.getAttachment",
+		`{"jobId":"`+follow+`","attachmentId":"`+pid+`"}`,
+	); code != 404 {
+		t.Errorf("a contractor with only an offer opens the photo: %d", code)
+	}
+
+	owner(t, `DELETE FROM maintenance.offers WHERE job_id = $1`, follow)
 
 	if code, m := prob(
 		`"reasonCode":"other","details":"Another issue with the louver","photos":[],"preferredSlot":null`,
@@ -534,11 +567,7 @@ func TestCostsAccessWarrantyAndProjections(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job2+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			-1,
@@ -687,11 +716,7 @@ func TestExtendAccessRefreezesHistory(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			0,
@@ -776,5 +801,52 @@ func TestExtendAccessRefreezesHistory(t *testing.T) {
 
 	if at := asOf(); at == nil || !at.Equal(clock().Add(2*time.Hour)) {
 		t.Errorf("frozen again at the new end: %v", at)
+	}
+}
+
+// A problem reported on a unit archived after the visit opens no new job on it: an archived unit takes no new
+// business operation (IR39), as jobs.create and plans.generateNext refuse (IR746).
+//
+//nolint:paralleltest // the integration tests share one server and the seeded test database
+func TestReportProblemOnArchivedUnit(t *testing.T) {
+	srv := server(t)
+	unit := newUnit(t, srv, "Archived after visit")
+
+	code, m := write(srv, customerB(), "jobs.create", jobBody(unit, nil), 0)
+	if code != 200 {
+		t.Fatalf("create: %d %v", code, m)
+	}
+
+	job := asStr(t, data(m)["id"])
+	owner(
+		t,
+		`UPDATE maintenance.jobs SET status = 'completed', completed_at = $2 WHERE id = $1`,
+		job,
+		clock().Add(-time.Hour),
+	)
+	owner(t, `UPDATE assets.units SET archived = true WHERE id = $1`, unit)
+
+	code, res := write(
+		srv,
+		customerB(),
+		"jobs.reportProblem",
+		`{"jobId":"`+job+`","reasonCode":"same_problem","details":"Still dripping water after the visit",`+
+			`"photos":[],"preferredSlot":null}`,
+		1,
+	)
+	if code != 409 || res["messageKey"] != apperr.KeyUnitArchived {
+		t.Errorf("problem on an archived unit: %d %v", code, res)
+	}
+
+	var follow int
+	ownerScan(
+		t,
+		`SELECT count(*) FROM maintenance.jobs WHERE follow_up_of_job_id = $1`,
+		[]any{job},
+		&follow,
+	)
+
+	if follow != 0 {
+		t.Errorf("follow-up jobs on the archived unit: %d", follow)
 	}
 }

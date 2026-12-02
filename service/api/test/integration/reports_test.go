@@ -1,6 +1,7 @@
 package integration_test
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -443,6 +444,66 @@ func TestWorkReports(t *testing.T) {
 		t.Error("resume twice")
 	}
 
+	// a photo added to the rework draft (version 6) is no part of the returned version 5 (IR782)
+	img := pngHeader(8, 8)
+
+	code, added := write(
+		srv,
+		techInt(),
+		"attachments.add",
+		`{"jobId":"`+job+`","reportId":"`+rep+`","file":`+blobJSON(
+			"rework.png",
+			"image/png",
+			img,
+			len(img),
+		)+`}`,
+		6,
+	)
+	if code != 200 {
+		t.Fatalf("add to the rework draft: %d %v", code, added)
+	}
+
+	photo := asStr(t, data(added)["id"])
+	listsPhoto := func(version int) bool {
+		_, res := getRep(hq(), version)
+
+		for _, ref := range asArr(t, data(res)["attachmentRefs"]) {
+			if asObj(t, ref)["id"] == photo {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	if !listsPhoto(7) {
+		t.Error("the rework draft does not list its own photo")
+	}
+
+	if listsPhoto(5) {
+		t.Error("the returned version 5 lists the rework draft's photo")
+	}
+
+	content := func(version int) int {
+		code, _ := post(
+			srv,
+			hq(),
+			"attachments.getContent",
+			`{"jobId":"`+job+`","reportId":"`+rep+`","reportVersion":`+itoa(
+				version,
+			)+`,"attachmentId":"`+photo+`"}`,
+		)
+
+		return code
+	}
+	if content(5) != 404 || content(7) != 200 {
+		t.Errorf(
+			"getContent of the rework photo: version 5 %d, version 7 %d",
+			content(5),
+			content(7),
+		)
+	}
+
 	if _, m := getRep(
 		hq(),
 		5,
@@ -533,6 +594,19 @@ func TestWorkReports(t *testing.T) {
 	); code != 200 || data(res)["status"] != statusCompleted ||
 		data(res)["completedAt"] == nil {
 		t.Fatalf("accept: %d %v", code, res)
+	}
+	// IR740 (B-22): each review's event names its decision, the return of v5 and the acceptance of v7
+	var decisions []string
+	ownerScan(
+		t,
+		`SELECT coalesce(array_agg(action || ':' || report_version ORDER BY occurred_at, report_version), '{}')
+		FROM maintenance.job_events WHERE job_id = $1 AND action LIKE 'job.review%'`,
+		[]any{job},
+		&decisions,
+	)
+
+	if !slices.Equal(decisions, []string{"job.review_returned:5", "job.review_accepted:7"}) {
+		t.Errorf("review events: %v", decisions)
 	}
 	// DEC-73 / IR234: completion releases the assignment — the technician is free again, the detail still names who did
 	// the work, the technician keeps the job as a history snapshot at once (no worker tick), writes end, and the
@@ -668,11 +742,7 @@ func TestContractorReview(t *testing.T) {
 		"jobs.offer",
 		`{"jobId":"`+job+`","contractorOrgId":"`+seed.ID("org-contractor-a").
 			String()+
-			`","visitSlot":`+slotJSON(
-			49,
-			2,
-		)+
-			`,"offerExpiresAt":"`+stamp(
+			`","offerExpiresAt":"`+stamp(
 			12,
 		)+`","accessValidFrom":"`+stamp(
 			0,

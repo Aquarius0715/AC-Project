@@ -22,6 +22,8 @@ import (
 // Models is what Assets needs from the Devices module.
 type Models interface {
 	CurrentVersion(ctx context.Context, c *ops.Call, modelID uuid.UUID) (int, bool, error)
+	// IoTCurrentVersion is CurrentVersion of an IoT model (DEC-105).
+	IoTCurrentVersion(ctx context.Context, c *ops.Call, modelID uuid.UUID) (int, bool, error)
 }
 
 // The longest texts the forms take, in characters (the DDs' input constraints).
@@ -30,6 +32,13 @@ const (
 	maxFileName = 200  // an import file's name
 	maxAddress  = 500  // a property's address
 	maxText     = 1000 // access instructions and reasons
+)
+
+// The geofence radius a property may have, in metres (DEC-109): wide enough for a GPS fix's error, small enough
+// that a neighbour's house is outside.
+const (
+	minGeofenceRadius = 50
+	maxGeofenceRadius = 2000
 )
 
 func strLen(s string, lo, hi int) bool {
@@ -82,14 +91,33 @@ type Property struct {
 	Name               string    `json:"name"`
 	Address            *string   `json:"address"`
 	AccessInstructions *string   `json:"accessInstructions"`
-	Archived           bool      `json:"archived"`
+	// Location is the map pin HQ set (DEC-109); nil until one is set.
+	Location *GeoPoint `json:"location"`
+	// GeofenceRadiusMeters is the away/home radius around Location; nil means the default (150 m).
+	GeofenceRadiusMeters *int `json:"geofenceRadiusMeters"`
+	Archived             bool `json:"archived"`
+}
+
+// GeoPoint is GeoPoint of service-contracts.ts: WGS 84 degrees.
+type GeoPoint struct {
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+}
+
+// valid reports whether the point is on the globe (latitude −90..90, longitude −180..180).
+func (g GeoPoint) valid() bool {
+	return g.Latitude >= -90 && g.Latitude <= 90 && g.Longitude >= -180 && g.Longitude <= 180
 }
 
 const propertyCols = `id, tenant_id, version, created_at, updated_at, customer_org_id, kind, name, address, ` +
-	`access_instructions, archived`
+	`access_instructions, latitude, longitude, geofence_radius_m, archived`
 
 func scanProperty(row pgx.Row) (Property, error) {
-	var property Property
+	var (
+		property  Property
+		latitude  *float64
+		longitude *float64
+	)
 
 	err := row.Scan(
 		&property.ID,
@@ -102,10 +130,20 @@ func scanProperty(row pgx.Row) (Property, error) {
 		&property.Name,
 		&property.Address,
 		&property.AccessInstructions,
+		&latitude,
+		&longitude,
+		&property.GeofenceRadiusMeters,
 		&property.Archived,
 	)
+	if err != nil {
+		return property, apperr.Wrap(err, "scan (scanProperty)")
+	}
 
-	return property, apperr.Wrap(err, "scan (scanProperty)")
+	if latitude != nil && longitude != nil { // the table's CHECK keeps the two together
+		property.Location = &GeoPoint{Latitude: *latitude, Longitude: *longitude}
+	}
+
+	return property, nil
 }
 
 // PropertySave is properties.save input.
@@ -116,6 +154,9 @@ type PropertySave struct {
 	Name               string     `json:"name"`
 	Address            *string    `json:"address"`
 	AccessInstructions *string    `json:"accessInstructions"`
+	// Location is the map pin (DEC-109); null clears it. The save replaces it, as it replaces the address.
+	Location             *GeoPoint `json:"location"`
+	GeofenceRadiusMeters *int      `json:"geofenceRadiusMeters"`
 }
 
 // Validate implements ops.Validator (DD-A02 field table).
@@ -127,7 +168,7 @@ func (in *PropertySave) Validate() map[string]string {
 		fieldErrs["customerOrgId"] = apperr.KeyRequired
 	}
 
-	if in.Kind != "home" && in.Kind != "office" {
+	if !validPropertyKind(in.Kind) {
 		fieldErrs["kind"] = apperr.KeyInvalid
 	}
 
@@ -143,7 +184,25 @@ func (in *PropertySave) Validate() map[string]string {
 		fieldErrs["accessInstructions"] = apperr.KeyLength
 	}
 
+	if in.Location != nil && !in.Location.valid() {
+		fieldErrs["location"] = apperr.KeyRange
+	}
+
+	if r := in.GeofenceRadiusMeters; r != nil &&
+		(*r < minGeofenceRadius || *r > maxGeofenceRadius) {
+		fieldErrs["geofenceRadiusMeters"] = apperr.KeyRange
+	}
+
 	return fieldErrs
+}
+
+// latLng splits the pin into the two nullable columns.
+func (in *PropertySave) latLng() (*float64, *float64) {
+	if in.Location == nil {
+		return nil, nil
+	}
+
+	return &in.Location.Latitude, &in.Location.Longitude
 }
 
 // dupSibling maps the properties_name / spaces_name unique indexes (lower(name) per parent) to the sibling-name
@@ -239,6 +298,11 @@ type SpaceSave struct {
 	Name          string     `json:"name"`
 }
 
+// validPropertyKind reports whether kind is a kind of property.
+func validPropertyKind(kind string) bool {
+	return kind == "home" || kind == "office"
+}
+
 // validSpaceKind reports whether kind is a kind of location.
 func validSpaceKind(kind string) bool {
 	switch kind {
@@ -283,10 +347,15 @@ type UnitSave struct {
 	SpaceID       *uuid.UUID `json:"spaceId"`
 	DisplayName   string     `json:"displayName"`
 	ModelID       uuid.UUID  `json:"modelId"`
-	Type          string     `json:"type"`
-	InstalledAt   *time.Time `json:"installedAt"`
-	ServiceScope  []string   `json:"serviceScope"`
-	ChangeReason  *string    `json:"changeReason,omitempty"`
+	// IoTModelID is the unit's planned IoT model (DEC-105); null or omitted is none.
+	IoTModelID *uuid.UUID `json:"iotModelId,omitempty"`
+	Type       string     `json:"type"`
+	// InstallState is planned for a unit not installed yet (DEC-106): omitted is installed for a new unit and the
+	// stored state for a saved one; it never changes by a save (an accepted installation report installs the unit).
+	InstallState *string    `json:"installState,omitempty"`
+	InstalledAt  *time.Time `json:"installedAt"`
+	ServiceScope []string   `json:"serviceScope"`
+	ChangeReason *string    `json:"changeReason,omitempty"`
 	// WarrantyEndsAt is optional: omitted keeps the stored end (none for a new unit), null clears it (IR209).
 	WarrantyEndsAt json.RawMessage `json:"warrantyEndsAt,omitempty" swaggertype:"object"`
 	warranty       *time.Time
@@ -322,6 +391,11 @@ func (in *UnitSave) Validate() map[string]string {
 
 	if in.Type != "split" {
 		fieldErrs["type"] = apperr.KeyInvalid
+	}
+
+	if in.InstallState != nil && *in.InstallState != installPlanned &&
+		*in.InstallState != installInstalled {
+		fieldErrs[keyInstallState] = apperr.KeyInvalid
 	}
 
 	if !strLen(in.DisplayName, 1, maxName) {
@@ -380,6 +454,34 @@ func (in *UnitSave) readWarranty() string {
 	return ""
 }
 
+// stateOf is the install state a new unit is saved with: installed unless the form says planned.
+func stateOf(state *string) string {
+	if state == nil {
+		return installInstalled
+	}
+
+	return *state
+}
+
+// plannedFieldErrs refuses what a planned unit cannot have (DEC-106): it is not installed, so it has no installation
+// date and no warranty end until an accepted installation report sets them.
+func plannedFieldErrs(input *UnitSave, state string) map[string]string {
+	fieldErrs := map[string]string{}
+	if state != installPlanned {
+		return fieldErrs
+	}
+
+	if input.InstalledAt != nil {
+		fieldErrs[keyInstalledAt] = apperr.KeyNotAllowed
+	}
+
+	if input.warranty != nil {
+		fieldErrs[keyWarrantyEndsAt] = apperr.KeyNotAllowed
+	}
+
+	return fieldErrs
+}
+
 // ---- archive ----
 
 // ArchiveInput is the input of properties/spaces/units.archive.
@@ -411,7 +513,7 @@ type ArchivedResource struct {
 
 // MoveToCapabilityVersion points every unit of the model at its new capability version (called by Devices on
 // capabilities.save, DD-A04 step 3); returns the number of units changed.
-func (m *Module) MoveToCapabilityVersion(
+func (*Module) MoveToCapabilityVersion(
 	ctx context.Context,
 	call *ops.Call,
 	modelID uuid.UUID,
@@ -454,17 +556,62 @@ func (m *Module) MoveToCapabilityVersion(
 	return moved, apperr.Wrap(rows.Err(), "update assets.units")
 }
 
+// MoveToIoTModelVersion points every unit and device of the IoT model at its new version (called by Devices on
+// iotModels.save); returns the number of units changed.
+func (*Module) MoveToIoTModelVersion(
+	ctx context.Context,
+	call *ops.Call,
+	modelID uuid.UUID,
+	version int,
+) (int, error) {
+	rows, err := call.Tx.Query(
+		ctx,
+		`UPDATE assets.units SET iot_model_version = $2, version = version + 1, updated_at = platform.app_now()
+		WHERE iot_model_id = $1 AND iot_model_version IS DISTINCT FROM $2 RETURNING id`,
+		modelID,
+		version,
+	)
+	if err != nil {
+		return 0, apperr.Wrap(err, "update assets.units")
+	}
+	defer rows.Close()
+
+	moved := 0
+
+	for rows.Next() {
+		var unitID uuid.UUID
+
+		err := rows.Scan(&unitID)
+		if err != nil {
+			return moved, apperr.Wrap(err, "update assets.units")
+		}
+
+		call.Emit(
+			ops.Event{
+				AggregateType: kindUnit,
+				AggregateID:   unitID,
+				Type:          eventUnitChanged,
+				Payload:       nil,
+			},
+		)
+
+		moved++
+	}
+
+	return moved, apperr.Wrap(rows.Err(), "update assets.units")
+}
+
 // UnitInfo answers unit lookups for Devices (scope is applied by the calling operation's own rules).
-func (m *Module) UnitInfo(
+func (*Module) UnitInfo(
 	ctx context.Context,
 	c *ops.Call,
 	unit uuid.UUID,
 ) (devices.UnitInfo, bool, error) {
 	var unitInfo devices.UnitInfo
 
-	err := c.Tx.QueryRow(ctx, `SELECT customer_org_id, property_id, model_id, capability_version FROM assets.units WHERE id
-		= $1 AND NOT archived`, unit).
-		Scan(&unitInfo.OrgID, &unitInfo.PropertyID, &unitInfo.ModelID, &unitInfo.CapabilityVersion)
+	err := c.Tx.QueryRow(ctx, `SELECT customer_org_id, property_id, model_id, capability_version, iot_model_id FROM
+		assets.units WHERE id = $1 AND NOT archived`, unit).
+		Scan(&unitInfo.OrgID, &unitInfo.PropertyID, &unitInfo.ModelID, &unitInfo.CapabilityVersion, &unitInfo.IoTModelID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return unitInfo, false, nil
 	}
@@ -473,7 +620,7 @@ func (m *Module) UnitInfo(
 }
 
 // UnitsOfProperty lists the units of a property (Monitoring propertyId filters).
-func (m *Module) UnitsOfProperty(
+func (*Module) UnitsOfProperty(
 	ctx context.Context,
 	c *ops.Call,
 	property uuid.UUID,
@@ -501,7 +648,7 @@ func (m *Module) UnitsOfProperty(
 }
 
 // OrgOfCustomer maps a customer ID to its organization.
-func (m *Module) OrgOfCustomer(
+func (*Module) OrgOfCustomer(
 	ctx context.Context,
 	c *ops.Call,
 	customer uuid.UUID,
@@ -518,7 +665,7 @@ func (m *Module) OrgOfCustomer(
 }
 
 // AttachedUnits returns the units carrying each alert policy (IR108: units are the attachment source).
-func (m *Module) AttachedUnits(
+func (*Module) AttachedUnits(
 	ctx context.Context,
 	c *ops.Call,
 	policies []uuid.UUID,
@@ -550,7 +697,7 @@ func (m *Module) AttachedUnits(
 }
 
 // PoliciesOfUnits returns the alert policies attached to any of the units.
-func (m *Module) PoliciesOfUnits(
+func (*Module) PoliciesOfUnits(
 	ctx context.Context,
 	c *ops.Call,
 	units []uuid.UUID,
@@ -583,7 +730,7 @@ func (m *Module) PoliciesOfUnits(
 
 // DetachPolicy removes an alert policy from every unit and bumps the version of each changed unit (policies.delete,
 // IR108).
-func (m *Module) DetachPolicy(ctx context.Context, call *ops.Call, policy uuid.UUID) error {
+func (*Module) DetachPolicy(ctx context.Context, call *ops.Call, policy uuid.UUID) error {
 	rows, err := call.Tx.Query(
 		ctx,
 		`DELETE FROM assets.unit_alert_policies WHERE policy_id = $1 RETURNING unit_id`,
@@ -643,7 +790,7 @@ func (m *Module) DetachPolicy(ctx context.Context, call *ops.Call, policy uuid.U
 }
 
 // OrgsOfUnits maps units to their customer organization.
-func (m *Module) OrgsOfUnits(
+func (*Module) OrgsOfUnits(
 	ctx context.Context,
 	c *ops.Call,
 	units []uuid.UUID,
@@ -675,7 +822,7 @@ func (m *Module) OrgsOfUnits(
 }
 
 // CustomerOfOrg maps an organization to its customer.
-func (m *Module) CustomerOfOrg(
+func (*Module) CustomerOfOrg(
 	ctx context.Context,
 	c *ops.Call,
 	org uuid.UUID,
@@ -692,7 +839,7 @@ func (m *Module) CustomerOfOrg(
 }
 
 // CustomerState returns the organization of a customer and whether it is active.
-func (m *Module) CustomerState(
+func (*Module) CustomerState(
 	ctx context.Context,
 	call *ops.Call,
 	customer uuid.UUID,
@@ -758,7 +905,7 @@ func (m *Module) SpaceInfo(
 }
 
 // SpacesOfUnits returns the spaces of the given units (units without a space are skipped).
-func (m *Module) SpacesOfUnits(
+func (*Module) SpacesOfUnits(
 	ctx context.Context,
 	c *ops.Call,
 	units []uuid.UUID,
@@ -798,7 +945,7 @@ func (m *Module) ScopedUnits(ctx context.Context, c *ops.Call) ([]uuid.UUID, err
 }
 
 // SpacesOfOrg returns every space in the properties of a customer organization.
-func (m *Module) SpacesOfOrg(ctx context.Context, c *ops.Call, org uuid.UUID) ([]uuid.UUID, error) {
+func (*Module) SpacesOfOrg(ctx context.Context, c *ops.Call, org uuid.UUID) ([]uuid.UUID, error) {
 	rows, err := c.Tx.Query(
 		ctx,
 		`SELECT s.id FROM assets.spaces s JOIN assets.properties p ON p.id = s.property_id WHERE p.customer_org_id = $1`,
@@ -826,7 +973,7 @@ func (m *Module) SpacesOfOrg(ctx context.Context, c *ops.Call, org uuid.UUID) ([
 }
 
 // UnitState returns the customer organization of a unit and whether it is archived (Maintenance job intake).
-func (m *Module) UnitState(
+func (*Module) UnitState(
 	ctx context.Context,
 	call *ops.Call,
 	unit uuid.UUID,
@@ -845,8 +992,88 @@ func (m *Module) UnitState(
 	return org, archived, err == nil, apperr.Wrap(err, "select assets.units")
 }
 
+// UnitInstall returns the install state and the model of a unit, "" for the state when there is no such unit
+// (Maintenance installation jobs).
+func (*Module) UnitInstall(
+	ctx context.Context,
+	call *ops.Call,
+	unit uuid.UUID,
+) (string, uuid.UUID, error) {
+	var (
+		state string
+		model uuid.UUID
+	)
+
+	err := call.Tx.QueryRow(ctx, `SELECT install_state, model_id FROM assets.units WHERE id = $1`, unit).
+		Scan(&state, &model)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", uuid.Nil, nil
+	}
+
+	return state, model, apperr.Wrap(err, "select assets.units")
+}
+
+// PropertySite answers who owns a property and whether it is archived, and whether space (when given) is a live space
+// of that property: what an installation request is checked against (Maintenance, DEC-107).
+func (*Module) PropertySite(
+	ctx context.Context,
+	call *ops.Call,
+	property uuid.UUID,
+	space *uuid.UUID,
+) (uuid.UUID, bool, bool, bool, error) {
+	var (
+		org      uuid.UUID
+		archived bool
+	)
+
+	err := call.Tx.QueryRow(ctx, `SELECT customer_org_id, archived FROM assets.properties WHERE id = $1`, property).
+		Scan(&org, &archived)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return org, false, false, false, nil
+	}
+
+	if err != nil {
+		return org, false, false, false, apperr.Wrap(err, "select assets.properties")
+	}
+
+	spaceOK := space == nil
+
+	if space != nil {
+		err = call.Tx.QueryRow(
+			ctx,
+			`SELECT EXISTS (SELECT 1 FROM assets.spaces WHERE id = $1 AND property_id = $2 AND NOT archived)`,
+			*space,
+			property,
+		).Scan(&spaceOK)
+		if err != nil {
+			return org, archived, true, false, apperr.Wrap(err, "select assets.spaces")
+		}
+	}
+
+	return org, archived, true, spaceOK, nil
+}
+
+// UnitsAtSite answers whether every unit is an installed, active unit of the property, and of the space when one is
+// given: the units an installation request names (DEC-113). The IDs are distinct (the request's validation).
+func (*Module) UnitsAtSite(
+	ctx context.Context,
+	call *ops.Call,
+	property uuid.UUID,
+	space *uuid.UUID,
+	units []uuid.UUID,
+) (bool, error) {
+	var count int
+
+	err := call.Tx.QueryRow(ctx, `SELECT count(*) FROM assets.units WHERE id = ANY($1) AND property_id = $2
+		AND ($3::uuid IS NULL OR space_id = $3) AND NOT archived AND install_state = 'installed'`,
+		units, property, space).
+		Scan(&count)
+
+	return count == len(units), apperr.Wrap(err, "select assets.units")
+}
+
 // UnitService returns the organization, property and service scope of a unit (Maintenance qualification checks).
-func (m *Module) UnitService(
+func (*Module) UnitService(
 	ctx context.Context,
 	call *ops.Call,
 	unit uuid.UUID,
@@ -864,7 +1091,7 @@ func (m *Module) UnitService(
 }
 
 // SiteAddress returns the IR25 installation address of a unit (null for blank) and the unit's service scope.
-func (m *Module) SiteAddress(
+func (*Module) SiteAddress(
 	ctx context.Context,
 	call *ops.Call,
 	unit uuid.UUID,
@@ -881,8 +1108,38 @@ func (m *Module) SiteAddress(
 	return addr, scope, apperr.Wrap(err, "select assets.units")
 }
 
+// SiteLocation returns the map pin of a unit's property (DEC-109); found is false when HQ set none, or for a unit
+// that does not exist.
+func (*Module) SiteLocation(
+	ctx context.Context,
+	call *ops.Call,
+	unit uuid.UUID,
+) (GeoPoint, bool, error) {
+	var (
+		none                GeoPoint
+		latitude, longitude *float64
+	)
+
+	err := call.Tx.QueryRow(ctx, `SELECT p.latitude, p.longitude FROM assets.units u JOIN assets.properties p ON p.id =
+		u.property_id WHERE u.id = $1`, unit).
+		Scan(&latitude, &longitude)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return none, false, nil
+	}
+
+	if err != nil {
+		return none, false, apperr.Wrap(err, "select assets.units")
+	}
+
+	if latitude == nil || longitude == nil {
+		return none, false, nil
+	}
+
+	return GeoPoint{Latitude: *latitude, Longitude: *longitude}, true, nil
+}
+
 // WarrantyEnd returns a unit's warrantyEndsAt (Maintenance warranty claims).
-func (m *Module) WarrantyEnd(ctx context.Context, c *ops.Call, unit uuid.UUID) (*time.Time, error) {
+func (*Module) WarrantyEnd(ctx context.Context, c *ops.Call, unit uuid.UUID) (*time.Time, error) {
 	var t *time.Time
 
 	err := c.Tx.QueryRow(ctx, `SELECT warranty_ends_at FROM assets.units WHERE id = $1`, unit).
@@ -897,7 +1154,7 @@ func (m *Module) UnitsOfOrg(ctx context.Context, c *ops.Call, org uuid.UUID) ([]
 }
 
 // CustomerProfiles maps customer organizations to {customerId, serviceProfile} (Maintenance SLA, IR131).
-func (m *Module) CustomerProfiles(
+func (*Module) CustomerProfiles(
 	ctx context.Context,
 	c *ops.Call,
 	orgs []uuid.UUID,
@@ -933,7 +1190,7 @@ func (m *Module) CustomerProfiles(
 
 // BriefUnits lists the caller-readable, not archived units matching the optional customer / property / space / unit
 // filters.
-func (m *Module) BriefUnits(
+func (*Module) BriefUnits(
 	ctx context.Context,
 	call *ops.Call,
 	customer, property, space, unit *uuid.UUID,
@@ -990,7 +1247,7 @@ func (m *Module) BriefUnits(
 }
 
 // UnitVersion returns a unit's current version (Control expectedUnitVersion).
-func (m *Module) UnitVersion(ctx context.Context, c *ops.Call, unit uuid.UUID) (int, error) {
+func (*Module) UnitVersion(ctx context.Context, c *ops.Call, unit uuid.UUID) (int, error) {
 	var v int
 
 	err := c.Tx.QueryRow(ctx, `SELECT version FROM assets.units WHERE id = $1`, unit).Scan(&v)
@@ -998,10 +1255,12 @@ func (m *Module) UnitVersion(ctx context.Context, c *ops.Call, unit uuid.UUID) (
 	return v, apperr.Wrap(err, "select assets.units")
 }
 
-func (m *Module) customerActive(ctx context.Context, c *ops.Call, org uuid.UUID) error {
+// customerActive requires an active customer, read with a share lock: customers.delete waits for the save, or is waited
+// for and seen, so a property or unit is never added to a customer that is being deleted.
+func (*Module) customerActive(ctx context.Context, c *ops.Call, org uuid.UUID) error {
 	var status string
 
-	err := c.Tx.QueryRow(ctx, `SELECT status FROM assets.customers WHERE organization_id = $1`, org).
+	err := c.Tx.QueryRow(ctx, `SELECT status FROM assets.customers WHERE organization_id = $1 FOR SHARE`, org).
 		Scan(&status)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return notFound()
@@ -1048,51 +1307,16 @@ func (m *Module) propertiesSave(
 	input *PropertySave,
 ) (Property, error) {
 	if input.ID == nil {
-		err := m.customerActive(ctx, call, input.CustomerOrgID)
-		if err != nil {
-			return Property{}, err
-		}
-
-		propertyID := uuid.Must(uuid.NewV7())
-
-		property, err := scanProperty(
-			call.Tx.QueryRow(
-				ctx,
-				`INSERT INTO assets.properties (id, tenant_id, customer_org_id, kind, name, address, access_instructions)
-			VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6) RETURNING `+propertyCols,
-				propertyID,
-				input.CustomerOrgID,
-				input.Kind,
-				input.Name,
-				input.Address,
-				input.AccessInstructions,
-			),
-		)
-		if err != nil {
-			return Property{}, dupSibling(err)
-		}
-
-		err = locationSaved(
-			ctx,
-			call,
-			"properties.save",
-			kindProperty,
-			propertyID,
-			nil,
-			property.Version,
-		)
-		if err != nil {
-			return Property{}, err
-		}
-
-		return property, nil
+		return m.createProperty(ctx, call, "properties.save", input)
 	}
+
+	latitude, longitude := input.latLng()
 
 	updated, err := scanProperty(
 		call.Tx.QueryRow(
 			ctx,
 			`UPDATE assets.properties SET kind=$3, name=$4, address=$5, access_instructions=$6,
-		version = version + 1, updated_at = platform.app_now()
+		latitude=$8, longitude=$9, geofence_radius_m=$10, version = version + 1, updated_at = platform.app_now()
 		WHERE id = $1 AND version = $2 AND customer_org_id = $7 AND NOT archived RETURNING `+propertyCols,
 			*input.ID,
 			*call.ExpectedVersion,
@@ -1101,10 +1325,13 @@ func (m *Module) propertiesSave(
 			input.Address,
 			input.AccessInstructions,
 			input.CustomerOrgID,
+			latitude,
+			longitude,
+			input.GeofenceRadiusMeters,
 		),
 	)
 	if err != nil {
-		return Property{}, versionedUpdate(ctx, call, "assets.properties", *input.ID, err)
+		return Property{}, versionedUpdate(ctx, call, tableProperties, *input.ID, err)
 	}
 
 	err = locationSaved(
@@ -1121,6 +1348,58 @@ func (m *Module) propertiesSave(
 	}
 
 	return updated, nil
+}
+
+// createProperty adds a property to an active customer; action names the operation in the audit log.
+func (m *Module) createProperty(
+	ctx context.Context,
+	call *ops.Call,
+	action string,
+	input *PropertySave,
+) (Property, error) {
+	err := m.customerActive(ctx, call, input.CustomerOrgID)
+	if err != nil {
+		return Property{}, err
+	}
+
+	propertyID := uuid.Must(uuid.NewV7())
+	latitude, longitude := input.latLng()
+
+	property, err := scanProperty(
+		call.Tx.QueryRow(
+			ctx,
+			`INSERT INTO assets.properties (id, tenant_id, customer_org_id, kind, name, address, access_instructions,
+		latitude, longitude, geofence_radius_m)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING `+propertyCols,
+			propertyID,
+			input.CustomerOrgID,
+			input.Kind,
+			input.Name,
+			input.Address,
+			input.AccessInstructions,
+			latitude,
+			longitude,
+			input.GeofenceRadiusMeters,
+		),
+	)
+	if err != nil {
+		return Property{}, dupSibling(err)
+	}
+
+	err = locationSaved(
+		ctx,
+		call,
+		action,
+		kindProperty,
+		propertyID,
+		nil,
+		property.Version,
+	)
+	if err != nil {
+		return Property{}, err
+	}
+
+	return property, nil
 }
 
 // locationSaved finishes the save of a property or space: its name must stay unique among its siblings, and the
@@ -1165,7 +1444,7 @@ func locationSaved(
 
 // activeProperty requires an active property, read with a share lock: an archive of it waits, or is waited for and seen
 // (IR478).
-func (m *Module) activeProperty(ctx context.Context, c *ops.Call, id uuid.UUID) error {
+func (*Module) activeProperty(ctx context.Context, c *ops.Call, id uuid.UUID) error {
 	err := c.Tx.QueryRow(ctx, `SELECT 1 FROM assets.properties WHERE id = $1 AND NOT archived FOR SHARE`, id).
 		Scan(new(int))
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -1177,7 +1456,7 @@ func (m *Module) activeProperty(ctx context.Context, c *ops.Call, id uuid.UUID) 
 
 // checkParent requires the parent to be an active space of the same property and, for an existing space, not one
 // of its own descendants (no hierarchy cycles).
-func (m *Module) checkParent(
+func (*Module) checkParent(
 	ctx context.Context,
 	call *ops.Call,
 	self *uuid.UUID,
@@ -1258,30 +1537,7 @@ func (m *Module) spacesSave(ctx context.Context, call *ops.Call, input *SpaceSav
 	}
 
 	if input.ID == nil {
-		spaceID := uuid.Must(uuid.NewV7())
-
-		space, err := scanSpace(
-			call.Tx.QueryRow(
-				ctx,
-				`INSERT INTO assets.spaces (id, tenant_id, property_id, parent_space_id, kind, name)
-			VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5) RETURNING `+spaceCols,
-				spaceID,
-				input.PropertyID,
-				input.ParentSpaceID,
-				input.Kind,
-				input.Name,
-			),
-		)
-		if err != nil {
-			return Space{}, dupSibling(err)
-		}
-
-		err = locationSaved(ctx, call, "spaces.save", kindSpace, spaceID, nil, space.Version)
-		if err != nil {
-			return Space{}, err
-		}
-
-		return space, nil
+		return createSpace(ctx, call, "spaces.save", input)
 	}
 
 	space, err := scanSpace(
@@ -1299,7 +1555,7 @@ func (m *Module) spacesSave(ctx context.Context, call *ops.Call, input *SpaceSav
 		),
 	)
 	if err != nil {
-		return Space{}, versionedUpdate(ctx, call, "assets.spaces", *input.ID, err)
+		return Space{}, versionedUpdate(ctx, call, tableSpaces, *input.ID, err)
 	}
 
 	err = locationSaved(
@@ -1311,6 +1567,39 @@ func (m *Module) spacesSave(ctx context.Context, call *ops.Call, input *SpaceSav
 		call.ExpectedVersion,
 		space.Version,
 	)
+	if err != nil {
+		return Space{}, err
+	}
+
+	return space, nil
+}
+
+// createSpace adds a space to a property whose parent was checked; action names the operation in the audit log.
+func createSpace(
+	ctx context.Context,
+	call *ops.Call,
+	action string,
+	input *SpaceSave,
+) (Space, error) {
+	spaceID := uuid.Must(uuid.NewV7())
+
+	space, err := scanSpace(
+		call.Tx.QueryRow(
+			ctx,
+			`INSERT INTO assets.spaces (id, tenant_id, property_id, parent_space_id, kind, name)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5) RETURNING `+spaceCols,
+			spaceID,
+			input.PropertyID,
+			input.ParentSpaceID,
+			input.Kind,
+			input.Name,
+		),
+	)
+	if err != nil {
+		return Space{}, dupSibling(err)
+	}
+
+	err = locationSaved(ctx, call, action, kindSpace, spaceID, nil, space.Version)
 	if err != nil {
 		return Space{}, err
 	}
@@ -1355,16 +1644,21 @@ func (m *Module) unitsSaveUnit(ctx context.Context, call *ops.Call, input *UnitS
 		return Unit{}, apperr.Fields(map[string]string{keyInstalledAt: apperr.KeyFuture})
 	}
 
-	capVer, err := m.unitPlace(ctx, call, input)
+	models, err := m.unitPlace(ctx, call, input)
 	if err != nil {
 		return Unit{}, err
 	}
 
 	if input.ID == nil {
-		return m.addUnit(ctx, call, input, capVer)
+		fieldErrs := plannedFieldErrs(input, stateOf(input.InstallState))
+		if len(fieldErrs) > 0 {
+			return Unit{}, apperr.Fields(fieldErrs)
+		}
+
+		return m.addUnit(ctx, call, "units.save", input, models)
 	}
 
-	return m.updateUnit(ctx, call, input, capVer)
+	return m.updateUnit(ctx, call, input, models)
 }
 
 // unitValues are the values of a unit its form changes, as stored or as the form sends them.
@@ -1373,6 +1667,8 @@ type unitValues struct {
 	space     *uuid.UUID
 	name      string
 	model     uuid.UUID
+	iotModel  *uuid.UUID
+	state     string
 	installed *time.Time
 	scope     []string
 	warranty  *time.Time
@@ -1385,6 +1681,8 @@ func (values unitValues) history() map[string]any {
 		keySpaceID:        values.space,
 		"displayName":     values.name,
 		keyModelID:        values.model,
+		keyIoTModelID:     values.iotModel,
+		keyInstallState:   values.state,
 		keyInstalledAt:    values.installed,
 		"serviceScope":    values.scope,
 		keyWarrantyEndsAt: values.warranty,
@@ -1401,11 +1699,12 @@ func (values unitValues) moved(property uuid.UUID, space *uuid.UUID) bool {
 func storedUnit(ctx context.Context, call *ops.Call, id, org uuid.UUID) (unitValues, error) {
 	var values unitValues
 
-	err := call.Tx.QueryRow(ctx, `SELECT property_id, space_id, display_name, model_id, installed_at, service_scope,
-		warranty_ends_at FROM assets.units WHERE id = $1 AND customer_org_id = $2 AND NOT archived`,
+	err := call.Tx.QueryRow(ctx, `SELECT property_id, space_id, display_name, model_id, iot_model_id, install_state,
+		installed_at, service_scope, warranty_ends_at FROM assets.units
+		WHERE id = $1 AND customer_org_id = $2 AND NOT archived`,
 		id, org).
-		Scan(&values.property, &values.space, &values.name, &values.model, &values.installed, &values.scope,
-			&values.warranty)
+		Scan(&values.property, &values.space, &values.name, &values.model, &values.iotModel, &values.state,
+			&values.installed, &values.scope, &values.warranty)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return values, notFound()
 	}
@@ -1420,11 +1719,20 @@ func (m *Module) updateUnit(
 	ctx context.Context,
 	call *ops.Call,
 	input *UnitSave,
-	capVer int,
+	models unitModels,
 ) (Unit, error) {
 	current, err := storedUnit(ctx, call, *input.ID, input.CustomerOrgID)
 	if err != nil {
 		return Unit{}, err
+	}
+
+	fieldErrs := plannedFieldErrs(input, current.state)
+	if input.InstallState != nil && *input.InstallState != current.state {
+		fieldErrs[keyInstallState] = apperr.KeyNotAllowed
+	}
+
+	if len(fieldErrs) > 0 {
+		return Unit{}, apperr.Fields(fieldErrs)
 	}
 
 	reason := ""
@@ -1450,10 +1758,11 @@ func (m *Module) updateUnit(
 
 	err = call.Tx.QueryRow(ctx, `UPDATE assets.units SET property_id=$3, space_id=$4, display_name=$5, model_id=$6,
 		installed_at=$7, service_scope=$8,
-		capability_version=$9, warranty_ends_at=$10, version = version + 1, updated_at = platform.app_now()
+		capability_version=$9, warranty_ends_at=$10, iot_model_id=$11, iot_model_version=$12, version = version + 1,
+		updated_at = platform.app_now()
 		WHERE id = $1 AND version = $2 AND NOT archived RETURNING version`,
 		*input.ID, *call.ExpectedVersion, input.PropertyID, input.SpaceID, input.DisplayName, input.ModelID,
-		input.InstalledAt, input.ServiceScope, capVer, warranty).
+		input.InstalledAt, input.ServiceScope, models.capVer, warranty, input.IoTModelID, models.iotVer).
 		Scan(&version)
 	if err != nil {
 		return Unit{}, versionedUpdate(ctx, call, "assets.units", *input.ID, err)
@@ -1478,6 +1787,8 @@ func (m *Module) updateUnit(
 		space:     input.SpaceID,
 		name:      input.DisplayName,
 		model:     input.ModelID,
+		iotModel:  input.IoTModelID,
+		state:     current.state,
 		installed: input.InstalledAt,
 		scope:     input.ServiceScope,
 		warranty:  warranty,
@@ -1502,22 +1813,33 @@ func (m *Module) updateUnit(
 
 // unitPlace checks the unit's place and model: the property is the customer's, the space is in the property, and the
 // model is in the register. It returns the model's current capability version.
-func (m *Module) unitPlace(ctx context.Context, call *ops.Call, input *UnitSave) (int, error) {
+// unitModels are the versions a unit is saved with: the aircon model's capability version and the IoT model's version
+// (nil without an IoT model).
+type unitModels struct {
+	capVer int
+	iotVer *int
+}
+
+func (m *Module) unitPlace(
+	ctx context.Context,
+	call *ops.Call,
+	input *UnitSave,
+) (unitModels, error) {
 	var propOrg uuid.UUID
 	// the property and the space are read with a share lock: their archive waits, or is waited for and seen (IR478)
 	err := call.Tx.QueryRow(ctx, `SELECT customer_org_id FROM assets.properties WHERE id = $1 AND NOT archived FOR
 		SHARE`, input.PropertyID).
 		Scan(&propOrg)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, notFound()
+		return unitModels{}, notFound()
 	}
 
 	if err != nil {
-		return 0, apperr.Wrap(err, "select assets.properties")
+		return unitModels{}, apperr.Wrap(err, "select assets.properties")
 	}
 
 	if propOrg != input.CustomerOrgID {
-		return 0, apperr.Fields(map[string]string{keyPropertyID: "error.otherCustomer"})
+		return unitModels{}, apperr.Fields(map[string]string{keyPropertyID: "error.otherCustomer"})
 	}
 
 	if input.SpaceID != nil {
@@ -1525,32 +1847,49 @@ func (m *Module) unitPlace(ctx context.Context, call *ops.Call, input *UnitSave)
 			SHARE`, *input.SpaceID, input.PropertyID).
 			Scan(new(int))
 		if errors.Is(err, pgx.ErrNoRows) {
-			return 0, apperr.Fields(map[string]string{keySpaceID: "error.otherProperty"})
+			return unitModels{}, apperr.Fields(map[string]string{keySpaceID: "error.otherProperty"})
 		}
 
 		if err != nil {
-			return 0, apperr.Wrap(err, "select assets.spaces")
+			return unitModels{}, apperr.Wrap(err, "select assets.spaces")
 		}
 	}
 
 	capVer, ok, err := m.Models.CurrentVersion(ctx, call, input.ModelID)
 	if err != nil {
-		return 0, apperr.Wrap(err, "assets.Models.CurrentVersion")
+		return unitModels{}, apperr.Wrap(err, "assets.Models.CurrentVersion")
 	}
 
 	if !ok {
-		return 0, apperr.Fields(map[string]string{keyModelID: "error.unknownModel"})
+		return unitModels{}, apperr.Fields(map[string]string{keyModelID: "error.unknownModel"})
 	}
 
-	return capVer, nil
+	models := unitModels{capVer: capVer, iotVer: nil}
+	if input.IoTModelID == nil {
+		return models, nil
+	}
+
+	iotVer, ok, err := m.Models.IoTCurrentVersion(ctx, call, *input.IoTModelID)
+	if err != nil {
+		return unitModels{}, apperr.Wrap(err, "assets.Models.IoTCurrentVersion")
+	}
+
+	if !ok {
+		return unitModels{}, apperr.Fields(map[string]string{keyIoTModelID: "error.unknownModel"})
+	}
+
+	models.iotVer = &iotVer
+
+	return models, nil
 }
 
 // addUnit creates the unit of an active customer with the model's current capability version.
 func (m *Module) addUnit(
 	ctx context.Context,
 	call *ops.Call,
+	action string,
 	input *UnitSave,
-	capVer int,
+	models unitModels,
 ) (Unit, error) {
 	err := m.customerActive(ctx, call, input.CustomerOrgID)
 	if err != nil {
@@ -1562,8 +1901,8 @@ func (m *Module) addUnit(
 	_, err = call.Tx.Exec(
 		ctx,
 		`INSERT INTO assets.units (id, tenant_id, customer_org_id, property_id, space_id, display_name, model_id, type,
-			installed_at, service_scope, capability_version, warranty_ends_at)
-		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+			install_state, installed_at, service_scope, capability_version, warranty_ends_at, iot_model_id, iot_model_version)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
 		unitID,
 		input.CustomerOrgID,
 		input.PropertyID,
@@ -1571,10 +1910,13 @@ func (m *Module) addUnit(
 		input.DisplayName,
 		input.ModelID,
 		input.Type,
+		stateOf(input.InstallState),
 		input.InstalledAt,
 		input.ServiceScope,
-		capVer,
+		models.capVer,
 		input.warranty,
+		input.IoTModelID,
+		models.iotVer,
 	)
 	if err != nil {
 		return Unit{}, apperr.Wrap(err, "insert assets.units")
@@ -1597,7 +1939,7 @@ func (m *Module) addUnit(
 	one := 1
 	call.Audit(
 		ops.AuditEntry{
-			Action:          "units.save",
+			Action:          action,
 			TargetKind:      kindUnit,
 			TargetID:        unitID.String(),
 			NextVersion:     &one,
@@ -1624,6 +1966,15 @@ func (m *Module) load(ctx context.Context, c *ops.Call, id uuid.UUID) (Unit, err
 
 	return units[0], nil
 }
+
+// propertyBusySQL and spaceBusySQL find what blocks an archive: a unit or a space that is not archived, in the
+// property or directly in the space.
+const (
+	propertyBusySQL = `SELECT EXISTS (SELECT 1 FROM assets.units WHERE property_id = $1 AND NOT archived) OR EXISTS
+		(SELECT 1 FROM assets.spaces WHERE property_id = $1 AND NOT archived)`
+	spaceBusySQL = `SELECT EXISTS (SELECT 1 FROM assets.units WHERE space_id = $1 AND NOT archived) OR EXISTS
+		(SELECT 1 FROM assets.spaces WHERE parent_space_id = $1 AND NOT archived)`
+)
 
 // propertiesArchive answers properties.archive: refused while the property has units or spaces that are not archived.
 //
@@ -1657,10 +2008,10 @@ func (m *Module) propertiesArchive(
 	input *ArchiveInput,
 ) (ArchivedResource, error) {
 	return m.archive(
+		"properties.archive",
 		kindProperty,
-		"assets.properties",
-		`SELECT EXISTS (SELECT 1 FROM assets.units WHERE property_id = $1 AND NOT archived) OR EXISTS (SELECT 1 FROM
-			assets.spaces WHERE property_id = $1 AND NOT archived)`,
+		tableProperties,
+		propertyBusySQL,
 	)(
 		ctx,
 		call,
@@ -1700,10 +2051,10 @@ func (m *Module) spacesArchive(
 	input *ArchiveInput,
 ) (ArchivedResource, error) {
 	return m.archive(
+		"spaces.archive",
 		kindSpace,
-		"assets.spaces",
-		`SELECT EXISTS (SELECT 1 FROM assets.units WHERE space_id = $1 AND NOT archived) OR EXISTS (SELECT 1 FROM
-			assets.spaces WHERE parent_space_id = $1 AND NOT archived)`,
+		tableSpaces,
+		spaceBusySQL,
 	)(
 		ctx,
 		call,
@@ -1711,8 +2062,8 @@ func (m *Module) spacesArchive(
 	)
 }
 
-func (m *Module) archive(
-	kind, table, busySQL string,
+func (*Module) archive(
+	action, kind, table, busySQL string,
 ) func(context.Context, *ops.Call, *ArchiveInput) (ArchivedResource, error) {
 	return func(ctx context.Context, call *ops.Call, input *ArchiveInput) (ArchivedResource, error) {
 		// the row is locked before the check for active children: a unit or space added at the same moment reads its
@@ -1757,7 +2108,7 @@ func (m *Module) archive(
 		call.Emit(ops.Event{AggregateType: kind, AggregateID: input.ID, Type: typ, Payload: nil})
 		call.Audit(
 			ops.AuditEntry{
-				Action:          kind + "s.archive",
+				Action:          action,
 				TargetKind:      kind,
 				TargetID:        input.ID.String(),
 				PreviousVersion: call.ExpectedVersion,
@@ -1813,10 +2164,10 @@ func (m *Module) unitsArchive(
 		}
 	}
 
-	return m.archive(kindUnit, "assets.units", "")(ctx, call, input)
+	return m.archive("units.archive", kindUnit, "assets.units", "")(ctx, call, input)
 }
 
-func (m *Module) unitIDs(
+func (*Module) unitIDs(
 	ctx context.Context,
 	c *ops.Call,
 	where string,

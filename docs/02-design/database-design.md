@@ -1,6 +1,6 @@
 ---
 document_id: DD-DATABASE
-version: 0.40.0
+version: 0.41.0
 status: draft
 owner: design-agent
 consumers: [implementation-agent, test-agent, review-agent, operations]
@@ -11,7 +11,7 @@ scope: production-target-implementation
 
 ## 1. Purpose and scope
 
-This document designs the production relational database for the Go backend ([backend Go design](backend-go-design.md), [backend architecture](backend-architecture.md)). The executable schema is [db/schema.sql](db/schema.sql) (99 tables including default partitions as of 2026-10-08, 38 permission rows). It was applied to PostgreSQL 16 on 2026-10-07 and checked for tenant isolation (RLS), the append-only audit trigger, and the no-overlap assignment constraint. Status `PROPOSED` (IR118, DEC-69).
+This document designs the production relational database for the Go backend ([backend Go design](backend-go-design.md), [backend architecture](backend-architecture.md)). The executable schema is [db/schema.sql](db/schema.sql) (99 tables including default partitions as of 2026-10-08, 39 permission rows). It was applied to PostgreSQL 16 on 2026-10-07 and checked for tenant isolation (RLS), the append-only audit trigger, and the no-overlap assignment constraint. Status `PROPOSED` (IR118, DEC-69).
 
 The source of truth for fields and states is [service-contracts.ts](service-contracts.ts); this document says how each type is stored. Phase 1A still uses the in-browser mock and does not use this schema.
 
@@ -20,27 +20,26 @@ The source of truth for fields and states is [service-contracts.ts](service-cont
 | Schema | Owning module | Main tables |
 |---|---|---|
 | platform | shared infrastructure | tenants, outbox, idempotency_keys, scheduled_items, processed_events, event_failures (IR427), stream_checkpoints, demo_clock (demo environment only, IR168) |
-| identity | Identity & access | users, organizations, memberships, membership_permissions, membership_scopes, qualification_grants, permissions (38), preferences, two_factor, consents, client_users (the customer owners' user lists, IR417), partner_users (the contractors' user lists, IR416) |
+| identity | Identity & access | users, organizations, memberships, membership_permissions, membership_scopes, qualification_grants, permissions (39), preferences, two_factor, consents, client_users (the customer owners' user lists, IR417), partner_users (the contractors' user lists, IR416) |
 | assets | Assets | customers, properties, spaces, units, unit_alert_policies, unit_imports, unit_import_previews (30-minute CSV validation results written outside the read transaction of `units.importPreview`, purged after expiry), warranty_reminders (the BR-A19 reminders sent, IR340), unit_offer_access and unit_assignment_access (projections of accepted Offers and of Assignments with an `active` flag for the unit scope and the diagnostic-run scope, fed by change-capture events, IR186, IR187) |
-| devices | Devices | capabilities (versioned), devices, sensors, device_bindings, device_operations, device_events, device_event_notes, calibration_records, firmware_campaigns, firmware_campaign_devices |
-| control | Control | commands, diagnostic_runs, automations, automation_units, automation_policies, automation_policy_units, automation_runs, evaluation_events, schedule_watermarks |
+| devices | Devices | capabilities (versioned; the aircon models), iot_models (versioned; the IoT models, DEC-105, migration 000003), devices, sensors, device_bindings, device_operations, device_events, device_event_notes, calibration_records, firmware_campaigns, firmware_campaign_devices |
+| control | Control | commands, diagnostic_runs, automations, automation_units, automation_policies, automation_policy_units, automation_runs, evaluation_events, schedule_watermarks, presence_states (DEC-109, migration 000010), power_observations (independent on / off observations per binding, migration 000013) and start_power_bands (the verified standby and running power ranges per binding, migration 000014) for the start-time proposals (`automations.startProposals`) |
 | monitoring | Monitoring & alerts | alert_policies, default_rule_settings, alerts, ventilation_logs, allergen_observations, measurements (partitioned), measurements_15m, measurements_1h, alert_notifications (requested alert notifications for the cooldown, IR191) |
-| maintenance | Maintenance | plans, jobs, job_alerts, slot_proposals, offers, partner_slot_proposals, assignments, work_reports (versioned), report_reviews, attachments, job_notes, job_events, job_history_snapshots, contractors, rate_cards, certificates, certificate_reminders (the BR-P09 expiry reminders sent, IR336), unavailability, sla_targets, filter_care_settings, filter_cleanings, filter_reminders, filter_reminder_watermarks, parts_catalog, ref_memberships reference copy (IR192) |
+| maintenance | Maintenance | plans, jobs, job_alerts, slot_proposals, offers, partner_slot_proposals, assignments, work_reports (versioned), report_reviews, attachments, job_notes, job_events, job_history_snapshots, contractors, rate_cards, certificates, certificate_reminders (the BR-P09 expiry reminders sent, IR336), unavailability, sla_targets, filter_care_settings, filter_cleanings, filter_reminders, filter_reminder_watermarks, parts_catalog, installation_requests (the clients' installation requests, DEC-107, migration 000006), ref_memberships reference copy (IR192) |
 | billing | Billing | contracts (versioned), contract_units, invoices, payments, stripe_events, inquiries, payout_statements, payout_lines, payout_queries, payout_runs (the scheduler's monthly draft runs, IR341), ref_customers and ref_units reference copies (IR194, IR199) |
 | restrictions | Restrictions | restrictions, restriction_invoices, restriction_units, restriction_commands (billing's record of the commands it requested, IR194) |
 | energy | Energy & carbon | baselines (versioned), emission_factors (versioned), mrv_reports (versioned), mrv_reviews, offset_quotes, offset_records, offset_attempts, reference copies (IR189): ref_units, ref_customers, ref_properties, ref_organizations, ref_jobs, ref_alerts, ref_attachments, ref_power_samples (minute-slot power samples) |
 | notify | Notifications | notifications, deliveries, templates, reference copies of other domains' rows kept from RowChanged events (IR188): ref_units, ref_customers, ref_properties, ref_jobs, ref_offers, ref_assignments, ref_invoices, ref_inquiries, ref_restrictions, ref_restriction_units, ref_devices, ref_certificates, ref_job_histories (IR601) |
 | audit | Audit | audit_log (append-only, partitioned) |
 
-As built (IR335), six tables are created but not used yet:
+As built (IR335), five tables are created but not used yet (`billing.stripe_events` is used since IR827: the billing service stores each Stripe delivery there):
 
-- `billing.stripe_events`: the webhook service is planned (IR197);
 - `monitoring.measurements_15m` and `monitoring.measurements_1h`: the rollup worker is not built. `telemetry.series` reads the raw measurements, and the energy figures integrate the minute power samples copied to `energy.ref_power_samples`;
 - `notify.templates`: the notification texts come from the code. `notify.deliveries` is used since IR418: the notification worker records each e-mail delivery there;
 - `platform.scheduled_items`: the schedulers update the domain tables directly (backend architecture §10);
 - `platform.stream_checkpoints`: no stream consumer yet.
 
-`identity.permissions` is used through its foreign key: schema.sql inserts the 38 codes.
+`identity.permissions` is used through its foreign key: schema.sql inserts the 39 codes.
 
 Rules:
 
@@ -67,8 +66,13 @@ Mapping of notable TypeScript types:
 
 | TypeScript | Storage |
 |---|---|
-| `Membership.permissions: Permission[]` | `identity.membership_permissions` rows referencing `identity.permissions` (38 codes, IR107) |
+| `Membership.permissions: Permission[]` | `identity.membership_permissions` rows referencing `identity.permissions` (39 codes, IR107, IR690) |
 | `Membership.scopes: ScopeRef[]` | `identity.membership_scopes (kind, ref_id)` |
+| `ACUnit.installState` | `assets.units.install_state` `planned`/`installed` (DEC-106, IR789, migration 000005): a planned unit has no `installed_at`; the `UnitInstalled` event from an accepted installation report sets `installed` and `installed_at` (the warranty end is set in the unit edit) |
+| `MaintenanceJob.type = 'installation'`, `origin = 'hq_request'` | `maintenance.jobs` CHECK lists widened; a partial unique index allows one unfinished installation job per unit; `work_reports.installation` and `attachments.tag` (migration 000005) |
+| `InstallationRequest` | `maintenance.installation_requests` (DEC-107, IR794, migration 000006): a customer owner's request for 1–10 new aircons with 3 preferred slots; `maintenance.jobs.installation_request_id` links the installation jobs HQ creates for it, and the first such job sets the request `approved` in the same transaction. Since migration 000015 (DEC-113, IR931) `unit_ids` may name the customer's installed units instead (then quantity = their count, no model, `with_iot`; CHECK `installation_requests_units`): HQ makes one installation job on each named unit and no planned unit |
+| `PresenceState` | `control.presence_states` (DEC-109, IR826, migration 000010): per member and pinned property, whether the member's device is inside the property's away/home radius, when that last changed and when it was last reported. No position is stored; a withdrawn location consent deletes the member's rows |
+| `StartProposal` | Not stored: `automations.startProposals` computes it when read from `control.automations`, `control.commands`, `control.power_observations` (migration 000013) and the minute power of `monitoring.measurements` inside a verified `control.start_power_bands` period (migration 000014); `automations.approveStartProposal` updates or splits the automation |
 | `ACUnit.observedState`, `observedRestriction` | `jsonb` read-model columns on `assets.units`, written only from device events (IR47) |
 | `ACUnit.alertPolicyIds` | `assets.unit_alert_policies`; the HQ default policy is implicit and never stored per unit (IR108) |
 | `Policy` (`automation` / `alert` / `default_alert`) | `control.automation_policies` and `monitoring.alert_policies` (kind alert or default_alert); `policies.*` operations dispatch on kind |
@@ -81,7 +85,7 @@ Mapping of notable TypeScript types:
 | `Measurement` | `monitoring.measurements` (hot, 35 days) + aggregates; raw history in S3 Parquet |
 | `TwoFactorStatus`, passwords, sessions | Not stored here: two-step verification and credentials live in Amazon Cognito; server sessions in ElastiCache (as built, the BFF's session store, IR382) (`twoFactor.*`, `auth.*`, `demoSession.*` call Cognito / the session store) |
 
-Production-only enumeration values (not in the Phase 1A contract; add them to service-contracts.ts when the API adapter is built): `billing.payments.status` adds `expired` (Stripe Checkout Session expiry) and `method` / `channel` describe real methods instead of the demo `PaymentMethod`; `notify.notifications.template_key` adds `invite` (FR-C19 e-mail invites); `energy.baselines.method` adds `measured_period`; `energy.mrv_reports.status` adds `reviewed`; `energy.offset_records.state` adds `requested` / `purchased` / `retired` for a future real registry. All other CHECK lists equal the TypeScript unions, and every write operation that requires an expected version in the write version catalog has a `version` column on its target table (checked 2026-10-07).
+Production-only enumeration values (not in the Phase 1A contract; add them to service-contracts.ts when the API adapter is built): `notify.notifications.template_key` adds `invite` (FR-C19 e-mail invites); `energy.baselines.method` adds `measured_period`; `energy.mrv_reports.status` adds `reviewed`; `energy.offset_records.state` adds `requested` / `purchased` / `retired` for a future real registry. Since IR827 `Payment` carries `channel` (`demo`, `stripe_checkout`, `manual`) and the status `expired` (a Stripe Checkout Session that ended unpaid), as the CHECK lists of `billing.payments` have them. All other CHECK lists equal the TypeScript unions, and every write operation that requires an expected version in the write version catalog has a `version` column on its target table (checked 2026-10-07).
 
 ## 4. Entity relationships (per schema)
 
@@ -91,7 +95,7 @@ identity:  organizations 1─* memberships *─1 users
            memberships 1─* membership_scopes · 1─* qualification_grants · 1─* consents
 assets:    customers(1 organization) · properties 1─* spaces (self-parent) · properties 1─* units
            units 1─* unit_alert_policies
-devices:   capabilities(id,version) · devices 1─* sensors · devices 1─* device_bindings (one active)
+devices:   capabilities(id,version) · iot_models(id,version) · devices 1─* sensors · devices 1─* device_bindings (one active)
            devices 1─* device_operations · 1─* device_events 1─* device_event_notes · firmware_campaigns *─* devices
 control:   commands · diagnostic_runs → commands(start/end) · automations *─* units · automation_policies *─* units
            automation_runs → commands
@@ -166,11 +170,11 @@ At the design capacity (20,000 units, about 120,000 measurements per minute) the
 
 ## 9. Migrations
 
-- `cmd/migrate` (IR167, IR174) applies sequential files embedded from `service/api/internal/migrations` (golang-migrate naming and `schema_migrations` table, so the golang-migrate CLI can inspect or `force` the same database); [db/schema.sql](db/schema.sql) is `000001_init.up.sql`, and a test fails when the two differ until the first release freezes it. Applied migrations are never edited. `migrate up` refuses a database that has the schemas but no recorded version (`migrate force 1` records a psql-built schema) and stops on a dirty version left by a failed non-transactional migration.
+- `cmd/migrate` (IR167, IR174) applies sequential files embedded from `service/api/internal/migrations` (golang-migrate naming and `schema_migrations` table, so the golang-migrate CLI can inspect or `force` the same database); `000001_init.up.sql` is the frozen baseline (a unit test checks its checksum, IR785): a change of the schema is a new numbered migration with ALTERs that tolerates a database that has it already, and [db/schema.sql](db/schema.sql) is the schema the migrations add up to (`TestMigrationsMatchSchema` builds a database from each and compares their columns, constraints and indexes). Applied migrations are never edited, and no database is rebuilt for a schema change. `migrate up` refuses a database that has the schemas but no recorded version (`migrate force 1` records a psql-built schema) and stops on a dirty version left by a failed non-transactional migration.
 - Expand → migrate → contract: add nullable columns or new tables first, deploy code that writes both, backfill in batches, then drop the old shape in a later release. CHECK changes for new enum values ship before the code that uses them.
 - Large index builds use `CREATE INDEX CONCURRENTLY` in their own migration (no transaction).
 - Go tests use their own database `ac_test` (`make testdb` in service/ rebuilds it with cmd/migrate; `AC_TEST_DATABASE_URL` / `AC_TEST_OWNER_DATABASE_URL` override it), never the development database `ac` that a running local API, worker or BFF uses (IR171).
-- Each migration runs in CI against PostgreSQL 18 (IR441) with the store tests; production runs it as a one-off ECS task before the service deploy (backend Go design §10).
+- Each migration runs in CI against PostgreSQL 19 (IR441, IR886) with the store tests; production runs it as a one-off ECS task before the service deploy (backend Go design §10).
 
 ## 10. Main read patterns and their indexes
 
@@ -180,10 +184,12 @@ At the design capacity (20,000 units, about 120,000 measurements per minute) the
 | Units & locations tree (`units.list`, `spaces.list`) | by customer / property / space | `properties_customer`, `spaces_property`, `units_property` |
 | Unit control (`commands.create`, `commands.get`) | pending command per unit, latest commands | `commands_one_pending_per_unit`, `commands_unit` |
 | 24-hour chart (`telemetry.series`) | unit + metric + time range | `measurements_unit_metric` (hot) or `measurements_15m` (as built: the hot index only, IR335) |
+| Duplicate check of a received reading (`demo.trigger`) | event ID | `measurements_event` (IR694: without it every reading scans the table) |
 | Energy analysis / MRV | unit set + period | `measurements_1h` primary key (as built: `energy.ref_power_samples` by unit and time, IR335) |
 | Alerts inbox (`alerts.list`) | open alerts by customer and severity | `alerts_open` |
 | Jobs lists (HQ / partner / technician) | by status, contractor, assigned technician | `jobs_status`, `jobs_contractor`, `assignments_technician` |
 | Follow-ups to classify (IR114) | `follow_up_class = 'pending'` | `jobs_follow_up_pending` |
+| Installation requests (`installationRequests.list`, installation `jobs.create`) | the jobs of a request | `jobs_installation_request` (IR839, migration 000011) |
 | Invoices & payments | by customer and due date, overdue | `invoices_customer`, `invoices_overdue`, `payments_invoice` |
 | Audit search (`audit.list`) | by target, correlation ID, actor | `audit_target`, `audit_correlation`, `audit_actor` |
 | Notifications | inbox by recipient, unread count | `notifications_inbox`, `notifications_unread` |

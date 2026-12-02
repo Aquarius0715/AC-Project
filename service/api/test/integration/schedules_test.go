@@ -527,7 +527,7 @@ func TestAutomationExtraConditions(t *testing.T) {
 			base+`,"onlyIf":`+extra+`}`,
 			0,
 		); code != 422 ||
-			asObj(t, resp["fieldErrors"])["onlyIf"] == nil {
+			asObj(t, resp["fieldErrors"])[fieldOnlyIf] == nil {
 			t.Errorf("%s: %d %v", name, code, resp)
 		}
 	}
@@ -536,11 +536,33 @@ func TestAutomationExtraConditions(t *testing.T) {
 		srv,
 		customerB(),
 		"automations.save",
-		scheduleRule(unitID, map[string]string{"onlyIf": `[{"type":"weekday","weekdays":[1]}]`}),
+		scheduleRule(unitID, map[string]string{fieldOnlyIf: `[{"type":"weekday","weekdays":[1]}]`}),
 		0,
 	); code != 422 ||
 		fields(resp) != "onlyIf=errors.weekday_on_schedule" {
 		t.Errorf("weekday on a schedule: %d", code)
+	}
+
+	// a weather extra on an occupancy rule compares the temperature with a value in range (-50…100 °C)
+	occupancyRule := strings.Replace(
+		base,
+		`"condition":{"type":"weather","metric":"temperature","operator":"gte","value":33}`,
+		`"condition":{"type":"occupancy","occupied":true}`,
+		1,
+	)
+	for name, extra := range map[string]string{
+		"weather over 100 °C": `[{"type":"weather","metric":"temperature","operator":"gte","value":101}]`,
+		"weather humidity":    `[{"type":"weather","metric":"humidity","operator":"gte","value":30}]`,
+		"weather operator":    `[{"type":"weather","metric":"temperature","operator":"eq","value":30}]`,
+	} {
+		code, resp := write(
+			srv,
+			customerB(),
+			"automations.save",
+			occupancyRule+`,"onlyIf":`+extra+`}`,
+			0,
+		)
+		refusal(t, name, code, resp, "onlyIf=error.invalid")
 	}
 
 	code, res := write(
@@ -550,7 +572,7 @@ func TestAutomationExtraConditions(t *testing.T) {
 		base+`,"onlyIf":[{"type":"weekday","weekdays":[1]},{"type":"occupancy","occupied":true}]}`,
 		0,
 	)
-	if code != 200 || len(asArr(t, data(res)["onlyIf"])) != 2 || data(res)["lastRun"] != nil {
+	if code != 200 || len(asArr(t, data(res)[fieldOnlyIf])) != 2 || data(res)["lastRun"] != nil {
 		t.Fatalf("save: %d %v", code, res)
 	}
 
@@ -683,7 +705,7 @@ func TestAutomationExtraConditions(t *testing.T) {
 		base+`,"id":"`+automationID+`","onlyIf":[{"type":"weekday","weekdays":[6,7]}]}`,
 		1,
 	)
-	if code != 200 || len(asArr(t, data(res)["onlyIf"])) != 1 {
+	if code != 200 || len(asArr(t, data(res)[fieldOnlyIf])) != 1 {
 		t.Fatalf("weekend only: %d %v", code, res)
 	}
 
@@ -699,7 +721,7 @@ func TestAutomationExtraConditions(t *testing.T) {
 		fieldStartLocal: jsonHalfPastNine,
 		fieldEndLocal:   jsonTenOClock,
 		fieldEnabled:    jsonTrue,
-		"onlyIf":        `[{"type":"occupancy","occupied":true}]`,
+		fieldOnlyIf:     `[{"type":"occupancy","occupied":true}]`,
 	}), 0)
 	if code != 200 {
 		t.Fatalf("schedule with onlyIf: %d %v", code, res)
@@ -778,6 +800,10 @@ func TestScheduleBoundaries(t *testing.T) {
 	archived, lost := boundUnit(t, srv, "online"), boundUnit(t, srv, "online")
 	save(archived, "09:30", "09:45", `{"kind":"set_temperature","celsius":24}`)
 	zone := save(lost, "09:30", "09:45", `{"kind":"set_temperature","celsius":24}`)
+
+	t.Cleanup(func() {
+		owner(t, `DELETE FROM control.automations WHERE id = $1`, zone)
+	})
 
 	owner(t, `UPDATE assets.units SET archived = true WHERE id = $1`, archived)
 	owner(t, `UPDATE control.automations SET timezone = 'Mars/Olympus_Mons' WHERE id = $1`, zone)

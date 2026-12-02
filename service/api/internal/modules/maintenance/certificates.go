@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -313,7 +314,7 @@ func reminderStage(expires, now time.Time) int {
 // goes for a certificate that waits for HQ, was rejected or has expired, that a valid renewal or a later valid
 // certificate of the same qualification replaced, or whose technician is no longer an active member. A pending renewal
 // does not stop the reminders: the current expiry applies until HQ verifies it.
-func (m Certificates) Remind(ctx context.Context, call *ops.Call) (int, error) {
+func (Certificates) Remind(ctx context.Context, call *ops.Call) (int, error) {
 	rows, err := call.Tx.Query(
 		ctx,
 		`SELECT c.id, c.organization_id, c.expires_at FROM maintenance.certificates c
@@ -452,7 +453,7 @@ func remindCertificate(
 	return true, nil
 }
 
-func (m Certificates) lock(
+func (Certificates) lock(
 	ctx context.Context,
 	call *ops.Call,
 	certificateID uuid.UUID,
@@ -489,7 +490,7 @@ func (m Certificates) lock(
 	return certificate, stored, nil
 }
 
-func (m Certificates) reload(ctx context.Context, c *ops.Call, id uuid.UUID) (Certificate, error) {
+func (Certificates) reload(ctx context.Context, c *ops.Call, id uuid.UUID) (Certificate, error) {
 	return scanCert(
 		c.Tx.QueryRow(ctx, "SELECT "+certCols+" FROM maintenance.certificates WHERE id = $1", id),
 		c.Now,
@@ -501,8 +502,8 @@ func (m Certificates) reload(ctx context.Context, c *ops.Call, id uuid.UUID) (Ce
 //	@Summary		certificates.submit (write)
 //	@ID				certificates.submit
 //	@Description	Authorization: contractor:partner.assign:own-company
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR111 PDF/JPEG/PNG up to 10 MB; issuedAt < expiresAt
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR111 PDF/JPEG/PNG up to 10 MB; issuedAt \
+//	@Description	< expiresAt
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-P09
 //	@Tags			certificates
@@ -692,8 +693,9 @@ func (m Certificates) verify(
 	return certificate, nil
 }
 
-// approve makes the certificate valid; one of a qualification code sets the membership's grant to its validity, and an
-// assignment that grant no longer covers is released (IR440).
+// approve makes the certificate valid; one of a qualification code sets the membership's grant to what the member's
+// valid certificates of that code cover together, and an assignment that grant no longer covers is released (IR440,
+// IR781).
 func (m Certificates) approve(ctx context.Context, call *ops.Call, certificate Certificate) error {
 	_, err := call.Tx.Exec(
 		ctx,
@@ -707,34 +709,104 @@ func (m Certificates) approve(ctx context.Context, call *ops.Call, certificate C
 		return apperr.Wrap(err, "update maintenance.certificates")
 	}
 
-	if certificate.Code != codeOther {
-		err := m.Grants.SetGrant(
-			ctx,
-			call,
-			certificate.MembershipID,
-			certificate.Code,
-			certificate.IssuedAt,
-			certificate.ExpiresAt,
-		)
-		if err != nil {
-			return apperr.Wrap(err, "maintenance.Grants.SetGrant")
-		}
+	if certificate.Code == codeOther {
+		return nil
+	}
 
-		err = releaseQualificationEnded(
-			ctx,
-			call,
-			m.Delivery.Units,
-			certificate.MembershipID,
-			certificate.Code,
-			certificate.IssuedAt,
-			certificate.ExpiresAt,
-		)
-		if err != nil { // IR440
-			return err
-		}
+	from, until, err := coveredSpan(ctx, call, certificate)
+	if err != nil {
+		return err
+	}
+
+	err = m.Grants.SetGrant(ctx, call, certificate.MembershipID, certificate.Code, from, until)
+	if err != nil {
+		return apperr.Wrap(err, "maintenance.Grants.SetGrant")
+	}
+
+	err = releaseQualificationEnded(
+		ctx,
+		call,
+		m.Delivery.Units,
+		certificate.MembershipID,
+		certificate.Code,
+		from,
+		until,
+	)
+	if err != nil { // IR440
+		return err
 	}
 
 	return nil
+}
+
+// coveredSpan is the time the approved certificate and the member's other valid certificates of its code cover
+// together: its own span, widened by every valid certificate that overlaps or touches it, again and again (IR781). A
+// shorter certificate approved beside a longer one never cuts what the longer one still proves, and a gap between two
+// certificates is not covered.
+func coveredSpan(
+	ctx context.Context,
+	call *ops.Call,
+	certificate Certificate,
+) (time.Time, time.Time, error) {
+	rows, err := call.Tx.Query(
+		ctx,
+		`SELECT issued_at, expires_at FROM maintenance.certificates WHERE membership_id = $1 AND code = $2 AND id <> $3
+			AND status IN ('valid', 'expiring') AND expires_at > $4`,
+		certificate.MembershipID,
+		certificate.Code,
+		certificate.ID,
+		call.Now,
+	)
+	if err != nil {
+		return time.Time{}, time.Time{}, apperr.Wrap(err, "select maintenance.certificates")
+	}
+
+	type span struct{ from, until time.Time }
+
+	others, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (span, error) {
+		var other span
+
+		return other, row.Scan(&other.from, &other.until)
+	})
+	if err != nil {
+		return time.Time{}, time.Time{}, apperr.Wrap(err, "select maintenance.certificates")
+	}
+
+	from, until := certificate.IssuedAt, certificate.ExpiresAt
+
+	for widened := true; widened; {
+		widened = false
+
+		for i, other := range others {
+			if other.from.After(until) || other.until.Before(from) {
+				continue
+			}
+
+			from, until = minTime(from, other.from), maxTime(until, other.until)
+			others = slices.Delete(others, i, i+1)
+			widened = true
+
+			break
+		}
+	}
+
+	return from, until, nil
+}
+
+func minTime(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+
+	return a
+}
+
+func maxTime(a, b time.Time) time.Time {
+	if b.After(a) {
+		return b
+	}
+
+	return a
 }
 
 // reject refuses the certificate with the reason.
@@ -928,7 +1000,7 @@ func (m Certificates) content(
 //	@Failure		504					{object}	apperr.DomainError	"TIMEOUT"
 //	@Security		BearerAuth
 //	@Router			/v1/certificates [get]
-func (m Certificates) list(
+func (Certificates) list(
 	ctx context.Context,
 	call *ops.Call,
 	query *paging.Query,
@@ -1069,7 +1141,7 @@ func (filters certFilters) where(call *ops.Call, args *[]any) string {
 //	@Failure		504				{object}	apperr.DomainError	"TIMEOUT"
 //	@Security		BearerAuth
 //	@Router			/v1/parts [get]
-func (m Certificates) parts(
+func (Certificates) parts(
 	ctx context.Context,
 	call *ops.Call,
 	query *paging.Query,

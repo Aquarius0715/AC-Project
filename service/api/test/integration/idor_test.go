@@ -172,6 +172,33 @@ func TestForeignTargets(t *testing.T) {
 
 	unavA := asStr(t, data(resp)["id"])
 
+	code, resp = write(
+		srv,
+		customerA(),
+		"installationRequests.create",
+		`{"propertyId":"`+propA+`","quantity":1,"modelId":null,"withIot":false,"preferredSlots":[`+slotJSON(
+			25,
+			2,
+		)+","+
+			slotJSON(
+				49,
+				2,
+			)+","+slotJSON(
+			73,
+			2,
+		)+`]}`,
+		0,
+	)
+	if code != 200 {
+		t.Fatalf("customer A's installation request: %d %v", code, resp)
+	}
+
+	requestA := asStr(t, data(resp)["id"])
+
+	t.Cleanup(func() {
+		owner(t, `DELETE FROM maintenance.installation_requests WHERE id = $1`, requestA)
+	})
+
 	t.Cleanup(func() { owner(t, `DELETE FROM maintenance.unavailability WHERE id = $1`, unavA) })
 
 	stmtA, lineA := uuid.NewString(), uuid.NewString()
@@ -234,6 +261,7 @@ func TestForeignTargets(t *testing.T) {
 			`{"event":"initiate","invoiceId":"` + invA + `","method":"demo_credit_card","demoConfirmed":true}`,
 			1,
 		},
+		{customerB(), "payments.startCheckout", `{"invoiceId":"` + invA + `"}`, 1},
 		{customerB(), opJobsGet, `{"jobId":"` + jobA + `"}`, 0},
 		{
 			customerB(),
@@ -244,6 +272,37 @@ func TestForeignTargets(t *testing.T) {
 		{customerB(), opJobsEvents, `{"jobId":"` + jobA + `","query":{"limit":5}}`, 0},
 		{customerB(), "jobs.create", jobBody(unitA, nil), 0},
 		{customerB(), "jobs.cancel", `{"jobId":"` + jobA + `","cancelReason":"Not needed"}`, 1},
+		{customerB(), "installationRequests.cancel", `{"id":"` + requestA + `"}`, 1},
+		{
+			customerB(),
+			"installationRequests.create",
+			`{"propertyId":"` + propA + `","quantity":1,"modelId":null,"withIot":false,"preferredSlots":[` +
+				slotJSON(
+					25,
+					2,
+				) + "," + slotJSON(
+				49,
+				2,
+			) + "," + slotJSON(
+				73,
+				2,
+			) + `]}`,
+			0,
+		},
+		{
+			customerB(),
+			"locations.addSpace",
+			`{"propertyId":"` + propA + `","parentSpaceId":null,"kind":"floor","name":"Foreign floor"}`,
+			0,
+		},
+		{
+			customerB(),
+			"locations.addUnit",
+			`{"propertyId":"` + propA + `","spaceId":null,"displayName":"Foreign AC","modelId":"` + uuid.NewString() + `"}`,
+			0,
+		},
+		{customerB(), "locations.remove", `{"target":{"kind":"unit","id":"` + unitA + `"}}`, 1},
+		{customerB(), "locations.remove", `{"target":{"kind":"property","id":"` + propA + `"}}`, 1},
 		{
 			customerB(),
 			opJobsAddNote,
@@ -441,12 +500,6 @@ func TestForeignTargets(t *testing.T) {
 			`{"target":{"kind":"unit","id":"` + unitA + `"},"templateKey":"alert","channel":"inApp","query":{}}`,
 			0,
 		},
-		{
-			customerB(),
-			"voice.resolveIntent",
-			`{"text":"temperature Bedroom","locale":"en","selectedUnitId":"` + unitA + `"}`,
-			0,
-		},
 		// contractor B → contractor A
 		{contrB(), opPartnerUsersResendInvite, `{"id":"` + partnerUserA + `"}`, 0},
 		{contrB(), "certificates.getContent", `{"certificateId":"` + certA + `"}`, 0},
@@ -584,7 +637,7 @@ func TestForeignTargets(t *testing.T) {
 		{
 			techB(),
 			opJobsCheckIn,
-			`{"jobId":"` + jobW + `","method":"manual","distanceMeters":null,"qrUnitId":null,"reason":"No QR label"}`,
+			`{"jobId":"` + jobW + `","method":"manual","position":null,"qrUnitId":null,"reason":"No QR label"}`,
 			3,
 		},
 		{techB(), "jobs.pauseWork", `{"jobId":"` + jobW + `","paused":true}`, 3},
@@ -776,6 +829,12 @@ func TestForeignTargets(t *testing.T) {
 		},
 		{
 			customerB(),
+			"installationRequests.list",
+			`{"limit":100,"filters":{"propertyId":"` + propA + `"}}`,
+			[]string{propA, requestA},
+		},
+		{
+			customerB(),
 			opAlertsList,
 			`{"limit":100,"filters":{"unitId":"` + unitA + `"}}`,
 			[]string{unitA},
@@ -884,6 +943,7 @@ func TestForeignTargets(t *testing.T) {
 			[]string{unitA},
 		},
 		{customerB(), "capabilities.list", bodyFirstHundred, []string{unitA, unitW}},
+		{customerB(), "iotModels.list", bodyFirstHundred, []string{unitA, unitW}},
 		{
 			contrB(),
 			opJobsList,
@@ -1062,6 +1122,8 @@ func TestForeignTargets(t *testing.T) {
 
 	// every operation a role other than admin may call is above, or takes no foreign target
 	exempt := map[string]string{
+		listStartProposals:            "lists only the caller’s own customer; no target",
+		approveStartProposal:          "cross-customer approval is refused in the proposal integration test",
 		"auth.previewPasswordReset":   "public demo read of the demo e-mail's reset preview",
 		"demo.advanceClock":           "demo panel; no target",
 		"demo.reset":                  "demo panel; no target",
@@ -1077,8 +1139,10 @@ func TestForeignTargets(t *testing.T) {
 		"twoFactor.enable":            ownSession,
 		"twoFactor.disable":           ownSession,
 		"consents.get":                "own membership",
-		"consents.update":             "own membership",
+		opConsentsUpdate:              "own membership",
+		"presence.report":             "own membership and own customer's pinned properties; no target (TestPresenceReport)",
 		"filterCare.getSettings":      "own customer; no target",
+		"locations.addProperty":       "adds to the caller's own customer; no target (TestClientLocations)",
 		"filterCare.saveSettings":     "own customer; no target",
 		"notifications.list":          "recipient only; no filter names a recipient",
 		opWritesGetResult:             "another member's key is NOT_FOUND (TestWritesGetResult)",

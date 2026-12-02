@@ -1,4 +1,6 @@
 "use client";
+const BORDER_LINE_BG_SURFACE = "border-line bg-surface";
+const CREATE_AUTOMATION = "Create automation";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Badge, Banner, Btn, Card, Choice, cx, EmptyState, Field, Input, Modal, Page, PageHead, Select, Toggle, Plain } from "@ac/web/components/ui";
@@ -6,21 +8,33 @@ import { useAction } from "@ac/web/lib/useAction";
 import { useOp } from "@ac/web/lib/useOp";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import {
-  actionGroupOf, actionLabel, actionOf, actionOptions, apiErrors, compares, compareText, dayLong, dayShort, draftErrors, draftOf, eventTest, extraChoices, extraLabel, firstAction, fitExtras, newDraft, newExtra, runClock, runText,
-  saveInput, scheduleDraft, scheduleTest, summaryNote, summaryText, testFact, triggerInfo, triggers,
+  actionGroupOf, actionLabel, actionOf, apiErrors, isChosen, commonActionOptions, compares, compareText, dayLong, dayShort, draftErrors, draftOf, eventTest, extraChoices, extraLabel, firstAction, fitExtras, blankDraft, blankExtra, runClock, runText,
+  afterHoursDraft, saveInput, scheduleDraft, scheduleTest, summaryNote, summaryText, testFact, triggerInfo, triggers,
   type ApiAutomation, type ApiOccurrence, type Caps, type Draft, type ExtraDraft, type RuleCard, type TestRow,
 } from "@ac/web/lib/clientAutomations";
 import { useI18n, useT } from "@ac/web/components/I18n";
+import type { T } from "@ac/web/lib/i18n";
 import { deleteAutomation, saveAutomation, testEvent, updateConsent } from "../actions";
+import { PresenceSwitch } from "./presence-switch";
 import { Icon } from "@ac/web/components/Icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ac/web/components/ui/dropdown-menu";
 import { Button } from "@ac/web/components/ui/button";
+import { oneOf } from "@ac/web/lib/oneOf";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
+import { isAfter } from "@ac/web/lib/order";
+import { entryOf, lookup } from "@ac/web/lib/lookup";
+import { ScheduleProposals, shownProposals } from "./schedule-proposals";
+import type { StartProposal } from "@ac/web/lib/contracts.gen";
+import { TimeSelect } from "@ac/web/components/TimeSelect";
 
 interface Ac { id: string; name: string; property: string; path: string }
 export interface AutomationsLive {
-  rules: ApiAutomation[]; cards: RuleCard[]; acs: Ac[]; caps: Record<string, Caps | null>; timezone: string; editing: string | null;
+  proposals: StartProposal[]; rules: ApiAutomation[]; cards: RuleCard[]; acs: Ac[]; caps: Record<string, Caps | null>; timezone: string; editing: string | null;
   consent: { version: number | null; granted: boolean; title: string; text: string; tone: "ok" | "warn" | "muted" }; nextRuns: Record<string, string | null>;
+  /** the ACs of a new after-hours rule opened from the Running list (IR811); empty otherwise */
+  preset: string[];
+  /** the customer's property names by id, for the away/home switch's line (DEC-109) */
+  places: Record<string, string>;
 }
 interface Notice { title: string; text: string }
 
@@ -30,27 +44,45 @@ export function AutomationsView({ live }: Readonly<{ live: AutomationsLive }>) {
   const patch = useUrlPatch();
   const [notice, setNotice] = useState<Notice | null>(null);
   if (live.editing) {
-    return <Editor key={live.editing} live={live} onDone={(n) => { setNotice(n); patch({ automationId: null }); }} onCancel={() => { patch({ automationId: null }); }} />;
+    return <Editor key={live.editing} live={live} onDone={(n) => { setNotice(n); patch({ automationId: null, preset: null, unitIds: null }); }} onCancel={() => { patch({ automationId: null, preset: null, unitIds: null }); }} />;
   }
-  return <List live={live} notice={notice} setNotice={setNotice} create={() => { setNotice(null); patch({ automationId: "new" }); }} edit={(id) => { setNotice(null); patch({ automationId: id }); }} />;
+  return <List live={live} notice={notice} setNotice={setNotice} create={() => { setNotice(null); patch({ automationId: "new", preset: null, unitIds: null }); }} edit={(id) => { setNotice(null); patch({ automationId: id }); }} />;
 }
 
+// a card's or a status's badge icon per tone (dot for the others)
+const TONE_ICON = new Map<string, "live" | "unsupported">([["ok", "live"], ["warn", "unsupported"]]);
+const CONSENT_TONE = new Map<string, "ok" | "warn">([["ok", "ok"], ["warn", "warn"]]);
+/** The consent card's frame: warned, compact (in the editor) or on the page. */
+function consentBox(tone: string, compact = false): string {
+  if (tone === "warn") return "border-warn bg-warn-soft/60";
+  return compact ? "border-line bg-primary-soft/40" : BORDER_LINE_BG_SURFACE;
+}
+/** A rule's on/off line: on, disabled by the system (warn) or switched off. */
+function ruleState(enabled: boolean, tone: string): { cls: string; text: string } {
+  if (enabled) return { cls: "text-ok", text: "On" };
+  return tone === "warn" ? { cls: "text-warn", text: "Disabled" } : { cls: "text-muted-foreground", text: "Off" };
+}
 function ConsentCard({ live, compact }: Readonly<{ live: AutomationsLive; compact?: boolean }>) {
   const t = useT();
   const [pending, run] = useAction();
   const c = live.consent;
-  const flip = () => c.version !== null && run(() => updateConsent(!c.granted, c.version!), t(c.granted ? "Location consent withdrawn — location automations are off" : "Location consent granted"));
-  const badge = <Badge tone={c.tone === "ok" ? "ok" : (c.tone === "warn" ? "warn" : "muted")} icon={c.granted ? "check" : (c.tone === "warn" ? "unsupported" : "dot")}>{c.title}</Badge>;
+  const consentVersion = c.version;
+  const flip = () => { if (consentVersion !== null) run(() => updateConsent(!c.granted, consentVersion), t(c.granted ? "Location consent withdrawn — location automations are off" : "Location consent granted")); };
+  const badgeIcon = c.tone === "warn" ? "unsupported" : "dot";
+  const badge = <Badge tone={CONSENT_TONE.get(c.tone) ?? "muted"} icon={c.granted ? "check" : badgeIcon}>{c.title}</Badge>;
+  const withdrawText = compact ? "Withdraw" : "Withdraw consent";
+  const grantText = compact ? "Grant" : "Grant consent";
   // the page's one primary action is Create automation; granting is primary only where it is the remedy — location
   // automations turned off by a withdrawal, or the editor of a location automation (IR619)
-  const action = c.version !== null && <Btn size="sm" variant={c.granted || (c.tone !== "warn" && !compact) ? "secondary" : "primary"} disabled={pending} onClick={flip}>{t(c.granted ? (compact ? "Withdraw" : "Withdraw consent") : (compact ? "Grant" : "Grant consent"))}</Btn>;
+  const action = c.version !== null && <Btn size="sm" variant={c.granted || (c.tone !== "warn" && !compact) ? "secondary" : "primary"} disabled={pending} onClick={flip}>{t(c.granted ? withdrawText : grantText)}</Btn>;
   return (
-    <div className={cx("rounded-2xl border p-4", c.tone === "warn" ? "border-warn bg-warn-soft/60" : (compact ? "border-line bg-primary-soft/40" : "border-line bg-surface"))}>
+    <div className={cx("rounded-2xl border p-4", consentBox(c.tone, compact))}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2 text-[13px]"><b className="inline-flex items-center gap-1.5">{!compact && <Icon name="location" />}{t(compact ? "Location consent" : "Location consent — for arrival/departure automations only")}</b>{badge}</div>
         {action}
       </div>
-      <p className="mt-1.5 text-xs text-muted-foreground">{compact ? t("Required for this automation. Used only for arrival/departure automations; phase 1A uses predefined demo events — no real GPS history is collected.") : c.text}</p>
+      <p className="mt-1.5 text-xs text-muted-foreground">{compact ? t("Required for this automation. Used only for arrival/departure automations: your device’s location is compared with the map pin of your home or office, and only home or away is kept.") : c.text}</p>
+      {!compact && c.granted && <PresenceSwitch places={live.places} />}
     </div>
   );
 }
@@ -60,8 +92,15 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
   const [pending, run] = useAction();
   const [del, setDel] = useState<RuleCard | null>(null);
   const on = live.cards.filter((c) => c.enabled).length;
-  const rule = (id: string) => live.rules.find((r) => r.id === id)!;
-  const toggle = (c: RuleCard) => { run(() => saveAutomation({ ...saveInput(draftOf(rule(c.id))), enabled: !c.enabled }, c.version), t(c.enabled ? "“{name}” switched off" : "“{name}” switched on", { name: c.name })); };
+  // the consent comes first only where it matters now: granted (it holds the home/away switch), a withdrawal that turned
+  // rules off, or a location rule; otherwise it waits under the list, so a first visit starts with Create (IR896)
+  const proposalsFirst = shownProposals({ proposals: live.proposals, units: live.acs, rules: live.rules }).length > 0;
+  const consentFirst = live.consent.granted || live.consent.tone === "warn" || live.cards.some((c) => c.trigger === "location");
+  const toggle = (c: RuleCard) => {
+    const rule = live.rules.find((r) => r.id === c.id);
+    if (!rule) return;
+    run(() => saveAutomation({ ...saveInput(draftOf(rule)), enabled: !c.enabled }, c.version), t(c.enabled ? "“{name}” switched off" : "“{name}” switched on", { name: c.name }));
+  };
   const remove = (c: RuleCard) => {
     run(() => deleteAutomation(c.id, c.version), t("“{name}” deleted", { name: c.name }), () => {
       setDel(null);
@@ -70,17 +109,20 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
   };
   return (
     <Page>
-      <PageHead title={t("Your automations")} sub={t(live.cards.length === 1 ? "{n} automation · {on} on · each rule controls one AC · checked again when it runs" : "{n} automations · {on} on · each rule controls one AC · checked again when it runs", { n: live.cards.length, on })} action={<Btn variant="primary" onClick={create}><Icon name="add" /> {t("Create automation")}</Btn>} />
+      <PageHead title={t("Your automations")} sub={t(live.cards.length === 1 ? "{n} automation · {on} on · checked again when it runs" : "{n} automations · {on} on · checked again when it runs", { n: live.cards.length, on })} action={live.cards.length > 0 && <Btn variant="primary" onClick={create}><Icon name="add" /> {t(CREATE_AUTOMATION)}</Btn>} />
+      {/* with no automation the empty state carries the one Create button, not the header as well (UI/UX loop R132) */}
       {notice && <Banner tone="ok" action={<Btn size="sm" variant="ghost" onClick={() => { setNotice(null); }}>{t("Dismiss")}</Btn>}><b>{notice.title}</b><div className="text-xs text-muted-foreground">{notice.text}</div></Banner>}
-      <ConsentCard live={live} />
-      {live.cards.length === 0 ? <EmptyState title={t("No automations yet")} action={<Btn size="sm" onClick={create}><Icon name="add" /> {t("Create automation")}</Btn>}>{t("Create one to pre-cool before you arrive or to stop an empty room. Saving sends no command — the automation runs at its time or event.")}</EmptyState> : (
+      {/* suggestions come first when there is one to approve; "none yet" waits under the list (IR897) */}
+      {proposalsFirst && <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />}
+      {consentFirst && <ConsentCard live={live} />}
+      {live.cards.length === 0 ? <EmptyState title={t("No automations yet")} action={<Btn size="sm" onClick={create}><Icon name="add" /> {t(CREATE_AUTOMATION)}</Btn>}>{t("Create one to pre-cool before you arrive or to stop an empty room. Saving sends no command — the automation runs at its time or event.")}</EmptyState> : (
         <div className="flex flex-col gap-3">
           {live.cards.map((c) => (
             <Card key={c.id} className={cx(c.status.tone === "warn" && "border-crit")}>
               {/* the switch and the buttons beside the text on a wide card, in a row under it on a narrow one */}
               <div className="@container"><div className="flex flex-col gap-3 @md:flex-row @md:items-start @md:justify-between">
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2"><b className="text-[15px]">{c.name}</b><Badge tone="primary" icon={triggerInfo[c.trigger].icon}>{t(triggerInfo[c.trigger].label)}</Badge><Badge tone={c.status.tone} icon={c.status.tone === "ok" ? "live" : (c.status.tone === "warn" ? "unsupported" : "dot")}>{c.status.text}</Badge></div>
+                  <div className="flex flex-wrap items-center gap-2"><b className="text-[15px]">{c.name}</b><Badge tone="primary" icon={triggerInfo[c.trigger].icon}>{t(triggerInfo[c.trigger].label)}</Badge><Badge tone={c.status.tone} icon={TONE_ICON.get(c.status.tone) ?? "dot"}>{c.status.text}</Badge></div>
                   <p className="mt-2 text-sm"><span className="mr-1.5 font-semibold text-muted-foreground">{t("When")}</span>{c.when}</p>
                   {/* the actions, one row each: a schedule's start and end at their own times */}
                   <dl className="mt-2 grid grid-cols-[auto_auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1.5 rounded-lg bg-surface2 px-3 py-2 text-sm">
@@ -98,7 +140,7 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
                 </div>
                 <div className="relative flex items-center justify-between gap-2 border-t border-line pt-3 @md:flex-col @md:items-end @md:justify-start @md:border-0 @md:pt-0">
                   <span className="flex items-center gap-2 text-xs font-semibold">
-                    <span className={c.enabled ? "text-ok" : (c.status.tone === "warn" ? "text-warn" : "text-muted-foreground")}>{t(c.enabled ? "On" : (c.status.tone === "warn" ? "Disabled" : "Off"))}</span>
+                    <span className={ruleState(c.enabled, c.status.tone).cls}>{t(ruleState(c.enabled, c.status.tone).text)}</span>
                     <span title={c.toggle.hint ?? undefined}><Toggle on={c.enabled} disabled={pending || !c.toggle.allowed} onChange={() => { toggle(c); }} label={t(c.enabled ? "Switch {name} off" : "Switch {name} on", { name: c.name })} /></span>
                   </span>
                   <span className="flex gap-2">
@@ -116,17 +158,25 @@ function List({ live, notice, setNotice, create, edit }: Readonly<{ live: Automa
           ))}
         </div>
       )}
+      {!proposalsFirst && <ScheduleProposals proposals={live.proposals} units={live.acs} rules={live.rules} />}
+      {!consentFirst && <ConsentCard live={live} />}
       <p className="text-xs text-muted-foreground">{t("Priority when rules overlap: device capabilities & active restrictions → HQ policy → your automations. List order is not run priority. Missing condition data never counts as a match.")}</p>
-      <Modal open={!!del} onClose={() => { setDel(null); }} title={t("Delete automation?")} footer={<><Btn onClick={() => { setDel(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => del && remove(del)}>{t("Delete automation")}</Btn></>}>
+      <Modal open={!!del} onClose={() => { setDel(null); }} title={t("Delete automation?")} footer={<><Btn onClick={() => { setDel(null); }}>{t("Cancel")}</Btn><Btn variant="danger" disabled={pending} onClick={() => { if (del) remove(del); }}>{t("Delete automation")}</Btn></>}>
         <p className="text-[13px]">{t("“{name}” will no longer run.", { name: del?.name ?? "" })}</p>
-        <p className="text-xs text-muted-foreground">{del && `${del.place.split(t(" · next run {when}", { when: "" }).trimEnd())[0]} · ${t(triggerInfo[del.trigger].label)} · ${del.when}.`} {t("Manual control and other automations are not affected. Commands it already sent stay in the history.")}</p>
+        <p className="text-xs text-muted-foreground">{del && `${del.place.split(t(" · next run {when}", { when: "" }).trimEnd())[0] ?? del.place} · ${t(triggerInfo[del.trigger].label)} · ${del.when}.`} {t("Manual control and other automations are not affected. Commands it already sent stay in the history.")}</p>
       </Modal>
     </Page>
   );
 }
 
+/** Why the event test is not offered: a routine (try it with Demo controls) or unsaved changes; none for a schedule. */
+function eventHint(isSchedule: boolean, isRoutine: boolean, isDirty: boolean, t: T): string | null {
+  if (isSchedule) return null;
+  if (isRoutine) return t("A routine runs at its usual time — try it with Demo controls");
+  return isDirty ? t("Save first — the test runs your saved automations for this AC") : null;
+}
 /** Debounces a value (the schedule preview reads after typing pauses). */
-function useDebounced<T>(value: T, ms: number): T {
+function useDebounced<Value>(value: Value, ms: number): Value {
   const [v, setV] = useState(value);
   useEffect(() => {
     const t = setTimeout(() => { setV(value); }, ms);
@@ -135,18 +185,23 @@ function useDebounced<T>(value: T, ms: number): T {
   return v;
 }
 
+const step = (n: number, title: string, sub?: string) => <div className="flex items-start gap-2"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-white">{n}</span><div><div className="text-[15px] font-bold">{title}</div>{sub && <div className="text-xs text-muted-foreground">{sub}</div>}</div></div>;
 function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; onDone: (n: Notice) => void; onCancel: () => void }>) {
   const i18n = useI18n();
   const { t } = i18n;
   const rule = live.editing === "new" ? null : live.rules.find((r) => r.id === live.editing) ?? null;
-  const [draft, setDraft] = useState<Draft>(() => (rule ? draftOf(rule) : newDraft(live.acs[0]?.id ?? "", live.timezone)));
-  const [apiErr, setApiErr] = useState<Record<string, string>>({});
+  const soleAc = live.acs.length === 1 ? live.acs[0]?.id ?? "" : ""; // a new rule names its AC only when there is one
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (rule) return draftOf(rule);
+    return live.preset.length > 0 ? afterHoursDraft(live.preset, live.timezone, t("Switch off after hours")) : blankDraft(soleAc, live.timezone);
+  });
+  const [apiError, setApiError] = useState<Record<string, string>>({});
   const [shown, setShown] = useState(false); // client checks shown after the first Save / Test
   const [test, setTest] = useState<TestRow[] | null>(null);
   const [pending, run] = useAction();
-  const set = (p: Partial<Draft>) => { setDraft((d) => ({ ...d, ...p })); setApiErr({}); };
+  const set = (p: Partial<Draft>) => { setDraft((d) => ({ ...d, ...p })); setApiError({}); };
   const local = draftErrors(draft, t);
-  const errors = { ...(shown && local), ...apiErr };
+  const errors = { ...(shown && local), ...apiError };
   const isSched = draft.trigger === "schedule";
   const isScheduleOk = isSched && !local.weekdays && !local.startLocal && !local.endLocal && !local.endsNextDay;
   const preview = useOp<ApiOccurrence[], ApiOccurrence[]>("automations.nextRuns", { draft: scheduleDraft(useDebounced(draft, 400)), count: 8 }, [], (d) => d, isScheduleOk);
@@ -154,11 +209,14 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
     return <Page><EmptyState title={t("This automation no longer exists")} action={<Btn size="sm" onClick={onCancel}><Icon name="arrowLeft" /> {t("Automations")}</Btn>}>{t("It may have been deleted on another device.")}</EmptyState></Page>;
   }
   const ac = live.acs.find((u) => u.id === draft.unitId);
-  const options = actionOptions(live.caps[draft.unitId] ?? null, t);
+  // one rule may control several ACs (IR802): the actions all of them take
+  const targets = [draft.unitId, ...draft.others].filter(Boolean);
+  const options = commonActionOptions(targets.map((id) => live.caps[id] ?? null), t);
   const supported = (k: string) => options.some((g) => g.options.some((o) => o.key === k));
-  const unsupported = (k: string) => (draft.unitId && !supported(k) ? t("Not supported by this AC — choose another action") : undefined);
+  const notSupported = t(targets.length > 1 ? "Not supported by every chosen AC — choose another action" : "Not supported by this AC — choose another action");
+  const unsupported = (k: string) => (draft.unitId && isChosen(k) && !supported(k) ? notSupported : undefined);
   const isDirty = !rule || JSON.stringify(saveInput(draft)) !== JSON.stringify(saveInput(draftOf(rule)));
-  const runsShown = preview.data.filter((o) => o.phase === "schedule_start").slice(0, 2).map((s) => ({ start: s, end: preview.data.find((o) => o.phase === "schedule_end" && o.at > s.at) }));
+  const runsShown = preview.data.filter((o) => o.phase === "schedule_start").slice(0, 2).map((s) => ({ start: s, end: preview.data.find((o) => o.phase === "schedule_end" && isAfter(o.at, s.at)) }));
   const previewError = preview.error ? apiErrors(preview.error.error.fieldErrors, t) : {};
   const isValid = Object.keys(local).length === 0 && [draft.startAction, draft.endAction, draft.action].every((k, i) => !((isSched ? i < 2 : i === 2) && unsupported(k)));
   const save = () => {
@@ -166,9 +224,10 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
     if (!isValid) return;
     run(() => saveAutomation(saveInput(draft), draft.version), t("Automation saved"), (a) => {
       const next = a.kind === "schedule" && a.enabled ? preview.data.find((o) => o.phase === "schedule_start") : undefined;
+      const savedText = a.enabled ? "“{name}” saved · on. Saving sends no command now." : "“{name}” saved · off — switch it on to run it. Saving sends no command now.";
       onDone({ title: t("Automation saved"), text: next ? t("“{name}” saved · next run {when} ({zone}). Saving sends no command now.", { name: a.name, when: runText(next.at, a.timezone, i18n), zone: a.timezone })
-        : t(a.enabled ? "“{name}” saved · on. Saving sends no command now." : "“{name}” saved · off — switch it on to run it. Saving sends no command now.", { name: a.name }) });
-    }, (f) => { setApiErr(apiErrors(f.fieldErrors, t)); });
+        : t(savedText, { name: a.name }) });
+    }, (f) => { setApiError(apiErrors(f.fieldErrors, t)); });
   };
   const runTest = () => {
     setShown(true);
@@ -179,13 +238,26 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
     if (!rule) return;
     run(() => testEvent(draft.unitId, testFact(draft)), t("Simulated — no command was sent"), (r) => { setTest([eventTest(r.decision ?? undefined, rule.id, new Map(live.rules.map((x) => [x.id, x.name])), ac?.name ?? t("the AC"), actionOf(draft.action), r.at, i18n)]); });
   };
-  const eventTestHint = isSched ? null : draft.trigger === "routine" ? t("A routine runs at its usual time — try it with Demo controls") : isDirty ? t("Save first — the test runs your saved automations for this AC") : null;
+  const eventTestHint = eventHint(isSched, draft.trigger === "routine", isDirty, t);
+  // the schedule's next runs: the preview's first two, its problem, or why there is none yet
+  const nextRuns = () => {
+    if (!isScheduleOk) return <>{t("Fix the schedule to preview")}</>;
+    if (preview.loading) return <>{t("Checking…")}</>;
+    const problem = Object.values(previewError).at(0);
+    if (problem !== undefined) return <span className="text-crit">{problem}</span>;
+    if (runsShown.length === 0) return <>{t("None in the next weeks")}</>;
+    return <>{runsShown.map((r) => <span key={r.start.at} className="block">{runText(r.start.at, draft.timezone, i18n)}{r.end ? ` · ${runClock(r.end.at, draft.timezone, i18n)}` : ""}</span>)}</>;
+  };
   // the action in two parts, each under its own label: the Setting (power, temperature, mode, fan, ventilation) and its
   // Value — side by side when the box is wide enough, stacked on a narrow screen
+  const settingPrompt = (value: string) => {
+    if (!draft.unitId) return t("Choose the target AC first");
+    return !value || supported(value) ? t("Choose a setting") : t("{action} (not supported)", { action: actionLabel(actionOf(value), t) });
+  };
   const actionSelect = (label: string, key: "startAction" | "endAction" | "action", hint?: string) => {
     const value = draft[key];
     const group = options.find((g) => g.id === actionGroupOf(value));
-    const pick = (v: string) => { set({ [key]: v } as Partial<Draft>); };
+    const pick = (v: string) => { set({ [key]: v }); };
     const part = (title: string, control: ReactNode, name?: string) => (
       <div role={name ? "group" : undefined} aria-label={name} className="flex min-w-0 flex-col gap-1">
         <span aria-hidden className="font-semibold">{title}</span>
@@ -193,17 +265,20 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
       </div>
     );
     return (
-      <Field label={t("Action")} labelHidden hint={hint} error={errors[key] ?? (shown ? unsupported(value) : undefined)}>
+      <Field label={t("Action")} labelHidden hint={hint} error={lookup(errors, key) ?? (shown ? unsupported(value) : undefined)}>
         <div className="@container"><div className="grid grid-cols-1 items-start gap-3 @[22rem]:grid-cols-[minmax(120px,170px)_minmax(0,1fr)]">
           {part(t("Setting"), (
-            <Select aria-label={t("{label} — setting", { label })} value={group?.id ?? ""} onChange={(e) => { pick(firstAction(options, e.target.value)); }}>
-              {!group && <option value="">{supported(value) ? t("Choose a setting") : t("{action} (not supported)", { action: actionLabel(actionOf(value), t) })}</option>}
+            <Select aria-label={t("{label} — setting", { label })} value={group?.id ?? ""} disabled={!draft.unitId} onChange={(e) => { pick(key === "endAction" ? `${e.target.value}:` : firstAction(options, e.target.value)); }}>
+              {/* the settings follow the AC's model: none is offered, nor called unsupported, before the AC is chosen (UI/UX loop R79) */}
+              {!group && <option value="">{settingPrompt(value)}</option>}
               {options.map((g) => <option key={g.id} value={g.id}>{g.group}</option>)}
             </Select>
           ))}
           {group && (group.id === "temp" ? part(t("Value"), (
             <Select aria-label={t("{label} — value", { label })} value={value} onChange={(e) => { pick(e.target.value); }}>
-              {!supported(value) && <option value={value}>{t("{action} (not supported)", { action: actionLabel(actionOf(value), t) })}</option>}
+              {/* the end's value is the customer's to choose (IR894) */}
+              {!isChosen(value) && <option value={value} disabled>{t("Choose a value")}</option>}
+              {isChosen(value) && !supported(value) && <option value={value}>{t("{action} (not supported)", { action: actionLabel(actionOf(value), t) })}</option>}
               {group.options.map((o) => <option key={o.key} value={o.key}>{o.short}</option>)}
             </Select>
           )) : part(t("Value"), <Choice options={group.options.map((o) => ({ id: o.key, label: o.short }))} value={value} onChange={pick} />, t("{label} — value", { label })))}
@@ -211,10 +286,9 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
       </Field>
     );
   };
-  const step = (n: number, title: string, sub?: string) => <div className="flex items-start gap-2"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-[11px] font-bold text-white">{n}</span><div><div className="text-[15px] font-bold">{title}</div>{sub && <div className="text-xs text-muted-foreground">{sub}</div>}</div></div>;
   return (
     <Page>
-      <div className="text-[13px] text-muted-foreground"><Plain type="button" className="font-semibold text-primary" onClick={onCancel}><Icon name="arrowLeft" /> {t("Automations")}</Plain> › <b className="text-ink">{t(rule ? "Edit automation" : "Create automation")}</b></div>
+      <div className="text-[13px] text-muted-foreground"><Plain type="button" className="font-semibold text-primary" onClick={onCancel}><Icon name="arrowLeft" /> {t("Automations")}</Plain> › <b className="text-ink">{t(rule ? "Edit automation" : CREATE_AUTOMATION)}</b></div>
       <div className="split">
         <Card>
           <div className="flex flex-col gap-4">
@@ -222,9 +296,9 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
             {step(1, t("When …"), rule ? undefined : t("Choose what starts the automation"))}
             <div className="grid-fluid" style={{ ["--min" as string]: "150px" }} role="radiogroup" aria-label={t("Trigger")}>
               {triggers.map((tr) => (
-                <Plain key={tr} type="button" role="radio" aria-checked={draft.trigger === tr} disabled={!!rule && (tr === "schedule") !== isSched} onClick={() => { set({ trigger: tr, extras: fitExtras({ ...draft, trigger: tr }) }); }}
+                <Plain key={tr} type="button" role="radio" aria-checked={draft.trigger === tr} disabled={(!!rule && (tr === "schedule") !== isSched) || (tr === "presence" && draft.trigger !== "presence")} onClick={() => { set({ trigger: tr, extras: fitExtras({ ...draft, trigger: tr }) }); }}
                   className={cx("rounded-xl border px-3 py-2 text-left disabled:cursor-not-allowed disabled:opacity-50", draft.trigger === tr ? "border-primary bg-primary-soft text-primary ring-1 ring-primary" : "border-line bg-surface hover:bg-surface2")}>
-                  <div className="flex items-center gap-1.5 text-[13px] font-semibold"><Icon name={triggerInfo[tr].icon} />{t(triggerInfo[tr].label)}</div><div className="text-[11px] text-muted-foreground">{t(triggerInfo[tr].sub)}</div>
+                  <div className="flex items-center gap-1.5 text-[13px] font-semibold"><Icon name={entryOf(triggerInfo, tr).icon} />{t(entryOf(triggerInfo, tr).label)}{tr === "presence" && draft.trigger !== "presence" && <span className="rounded-full bg-surface2 px-1.5 text-[11px] font-medium text-muted-foreground">{t("Coming soon")}</span>}</div><div className="text-[11px] text-muted-foreground">{t(entryOf(triggerInfo, tr).sub)}</div>
                 </Plain>
               ))}
             </div>
@@ -236,14 +310,14 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
                     {dayLong.map((d, k) => {
                       const isOn = draft.weekdays.includes(k + 1);
                       return <Plain key={d} type="button" aria-pressed={isOn} onClick={() => { set({ weekdays: isOn ? draft.weekdays.filter((x) => x !== k + 1) : [...draft.weekdays, k + 1] }); }}
-                        className={cx("rounded-full border px-3 py-1 text-[13px] font-semibold", isOn ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface")}>{t(dayShort[k])}</Plain>;
+                        className={cx("rounded-full border px-3 py-1 text-[13px] font-semibold", isOn ? "border-primary bg-primary-soft text-primary" : BORDER_LINE_BG_SURFACE)}>{t(dayShort.at(k) ?? String(k + 1))}</Plain>;
                     })}
                   </div>
                 </Field>
                 {/* start and end side by side; the time zone on its own row until all three fit unclipped */}
                 <div className="@container"><div className="grid grid-cols-2 gap-3 @xl:grid-cols-3">
-                  <Field label={t("Start")} hint={t("24-hour HH:mm")} error={errors.startLocal}><Input inputMode="numeric" maxLength={5} placeholder="HH:mm" value={draft.startLocal} onChange={(e) => { set({ startLocal: e.target.value }); }} /></Field>
-                  <Field label={t("End")} hint={t("24-hour HH:mm")} error={errors.endLocal}><Input inputMode="numeric" maxLength={5} placeholder="HH:mm" value={draft.endLocal} onChange={(e) => { set({ endLocal: e.target.value }); }} /></Field>
+                  <Field label={t("Start")} error={errors.startLocal}><TimeSelect value={draft.startLocal} onChange={(v) => { set({ startLocal: v }); }} /></Field>
+                  <Field label={t("End")} error={errors.endLocal}><TimeSelect value={draft.endLocal} onChange={(v) => { set({ endLocal: v }); }} /></Field>
                   <Field className="col-span-2 @xl:col-span-1" label={t("Time zone")} hint={t("From your preferences")}><Input value={draft.timezone} readOnly className="bg-surface2" /></Field>
                 </div></div>
                 <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={draft.endsNextDay} onCheckedChange={(v) => { set({ endsNextDay: v }); }} />{t("Ends next day (overnight) — off: end must be later than start; equal start/end is invalid")}</label>
@@ -256,7 +330,7 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
             {draft.trigger === "location" && (
               <>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-                  <Field label={t("Event")}><Select value={draft.event} onChange={(e) => { set({ event: e.target.value as Draft["event"] }); }}><option value="arrival">{t("Everyone arrives")}</option><option value="departure">{t("Everyone leaves")}</option></Select></Field>
+                  <Field label={t("Event")}><Select value={draft.event} onChange={(e) => { set({ event: oneOf(["arrival", "departure"] as const, e.target.value, draft.event) }); }}><option value="arrival">{t("Everyone arrives")}</option><option value="departure">{t("Everyone leaves")}</option></Select></Field>
                   <Field label={t("Place")} hint={t("Where the target AC is")}><Input value={ac?.property ?? "—"} readOnly className="bg-surface2" /></Field>
                 </div>
                 {errors.condition && <p className="flex items-center gap-1 text-xs font-medium text-crit"><Icon name="error" />{errors.condition}</p>}
@@ -264,23 +338,25 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
               </>
             )}
             {draft.trigger === "routine" && (
-              <Field label={t("Your usual time")} hint={t("Demo routine — no real behaviour history is collected")} error={errors.localTime}><Input inputMode="numeric" maxLength={5} placeholder="HH:mm" value={draft.localTime} onChange={(e) => { set({ localTime: e.target.value }); }} className="w-40" /></Field>
+              <Field label={t("Your usual time")} hint={t("Demo routine — no real behaviour history is collected")} error={errors.localTime}><TimeSelect value={draft.localTime} onChange={(v) => { set({ localTime: v }); }} className="w-48" /></Field>
             )}
             {draft.trigger === "weather" && (
               <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
-                <Field label={t("Outdoor temperature")}><Select value={draft.operator} onChange={(e) => { set({ operator: e.target.value as Draft["operator"] }); }}>{compares.map((c) => <option key={c} value={c}>{compareText(c)}</option>)}</Select></Field>
+                <Field label={t("Outdoor temperature")}><Select value={draft.operator} onChange={(e) => { set({ operator: oneOf(compares, e.target.value, draft.operator) }); }}>{compares.map((c) => <option key={c} value={c}>{compareText(c)}</option>)}</Select></Field>
                 <Field label={t("°C (demo weather)")} error={errors.value}><Input inputMode="decimal" value={draft.value} onChange={(e) => { set({ value: e.target.value }); }} /></Field>
               </div>
             )}
             {step(2, t("Only if … (optional)"), t("Extra conditions — all must be true"))}
             <OnlyIf draft={draft} errors={errors} set={set} />
-            {step(3, t("Then …"), t("Action for one AC"))}
+            {step(3, t("Then …"), t(targets.length > 1 ? "Action for {n} ACs" : "Action for one AC", { n: targets.length }))}
             <Field label={t("Target AC")} error={errors.unitId}>
               <Select value={draft.unitId} onChange={(e) => { set({ unitId: e.target.value }); }}>
-                {live.acs.length === 0 && <option value="">{t("No AC available")}</option>}
+                {/* no AC is chosen for the user (one AC aside): a preselected first AC was easy to save unnoticed */}
+                <option value="" disabled>{t(live.acs.length === 0 ? "No AC available" : "Choose the AC to control…")}</option>
                 {live.acs.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.path}</option>)}
               </Select>
             </Field>
+            {draft.unitId && <OtherAcs acs={live.acs} primary={draft.unitId} others={draft.others} onChange={(others) => { set({ others }); }} />}
             {isSched ? (
               // the start and the end in their own boxes, each headed by its time
               <div className="grid gap-3 md:grid-cols-2">
@@ -307,8 +383,8 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
             {isSched && (
               <div className="mt-3 grid grid-cols-[90px_1fr] gap-2 border-t border-line pt-2 text-xs">
                 <span className="text-muted-foreground">{t("Next runs")}</span>
-                <span>{isScheduleOk ? preview.loading ? t("Checking…") : Object.keys(previewError).length > 0 ? <span className="text-crit">{Object.values(previewError)[0]}</span>
-                  : runsShown.length === 0 ? t("None in the next weeks") : runsShown.map((r) => <span key={r.start.at} className="block">{runText(r.start.at, draft.timezone, i18n)}{r.end ? ` · ${runClock(r.end.at, draft.timezone, i18n)}` : ""}</span>) : t("Fix the schedule to preview")}</span>
+                {/* saved off, nothing runs: the times say when it would run once turned on */}
+                <span>{nextRuns()}{!draft.enabled && <span className="mt-0.5 block font-semibold text-warn">{t("Only after you turn it on — it is saved off")}</span>}</span>
               </div>
             )}
             <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2 text-xs">
@@ -341,6 +417,41 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
 }
 
 /** Step 2 “Only if …” (Figma 03b/03e, IR215): up to three extra conditions that must all hold when the rule runs. */
+/** More ACs for the same rule (IR802): "switch the office off at 19:00" is one rule, not one per AC. Folded until opened,
+so a one-AC rule stays as simple as before; the API takes up to 50 ACs per rule. */
+const MAX_ACS = 50;
+const alsoText = (t: T, n: number) => {
+  if (n === 0) return t("Also apply to other ACs");
+  return t(n === 1 ? "Also apply to {n} other AC" : "Also apply to {n} other ACs", { n });
+};
+function OtherAcs({ acs, primary, others, onChange }: Readonly<{ acs: Ac[]; primary: string; others: string[]; onChange: (others: string[]) => void }>) {
+  const t = useT();
+  const chosen = others.filter((id) => id !== primary);
+  const property = acs.find((u) => u.id === primary)?.property ?? "";
+  const rest = acs.filter((u) => u.id !== primary);
+  const sameProperty = rest.filter((u) => u.property === property).map((u) => u.id);
+  const isFull = chosen.length + 1 >= MAX_ACS;
+  const toggle = (id: string, on: boolean) => { onChange(on ? [...chosen, id] : chosen.filter((x) => x !== id)); };
+  // open when the rule already has more ACs; after that the user opens and closes it (Clear does not fold it away)
+  const [isOpen, setIsOpen] = useState(chosen.length > 0);
+  return (
+    <details className="rounded-xl border border-line bg-surface p-3" open={isOpen} onToggle={(e) => { setIsOpen(e.currentTarget.open); }}>
+      <summary className="cursor-pointer text-[13px] font-semibold">{alsoText(t, chosen.length)}</summary>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {sameProperty.length > 0 && <Btn size="sm" disabled={sameProperty.every((id) => chosen.includes(id))} onClick={() => { onChange([...new Set([...chosen, ...sameProperty])].slice(0, MAX_ACS - 1)); }}>{t("All ACs in {property} ({n})", { property, n: sameProperty.length + 1 })}</Btn>}
+        <Btn size="sm" variant="ghost" disabled={chosen.length === 0} onClick={() => { onChange([]); }}>{t("Clear")}</Btn>
+      </div>
+      <div className="mt-2 flex max-h-56 flex-col gap-1 overflow-y-auto">
+        {rest.map((u) => {
+          const isOn = chosen.includes(u.id);
+          return <label key={u.id} className="flex items-center gap-2 text-xs"><Checkbox checked={isOn} disabled={!isOn && isFull} onCheckedChange={(v) => { toggle(u.id, v); }} /><span><b>{u.name}</b> · <span className="text-muted-foreground">{u.path}</span></span></label>;
+        })}
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">{t("Every chosen AC gets the same actions; only actions all of them support are offered. Up to {max} ACs per automation.", { max: MAX_ACS })}</p>
+    </details>
+  );
+}
+
 function OnlyIf({ draft, errors, set }: Readonly<{ draft: Draft; errors: Record<string, string>; set: (p: Partial<Draft>) => void }>) {
   const t = useT();
   const [adding, setAdding] = useState(false);
@@ -359,7 +470,7 @@ function OnlyIf({ draft, errors, set }: Readonly<{ draft: Draft; errors: Record<
           )}
           {x.type === "weather" && (
             <>
-              <Select className="w-auto py-1" value={x.operator} onChange={(e) => { put(i, { ...x, operator: e.target.value as typeof x.operator }); }}>{compares.map((c) => <option key={c} value={c}>{compareText(c)}</option>)}</Select>
+              <Select className="w-auto py-1" value={x.operator} onChange={(e) => { put(i, { ...x, operator: oneOf(compares, e.target.value, x.operator) }); }}>{compares.map((c) => <option key={c} value={c}>{compareText(c)}</option>)}</Select>
               <Input className="w-24 py-1" inputMode="decimal" value={x.value} onChange={(e) => { put(i, { ...x, value: e.target.value }); }} aria-label={t("Outdoor temperature °C")} /><span className="text-xs text-muted-foreground">{t("°C (demo weather)")}</span>
             </>
           )}
@@ -368,7 +479,7 @@ function OnlyIf({ draft, errors, set }: Readonly<{ draft: Draft; errors: Record<
               {dayLong.map((d, k) => {
                 const isOn = x.weekdays.includes(k + 1);
                 return <Plain key={d} type="button" aria-pressed={isOn} onClick={() => { put(i, { ...x, weekdays: isOn ? x.weekdays.filter((w) => w !== k + 1) : [...x.weekdays, k + 1] }); }}
-                  className={cx("rounded-full border px-2 py-0.5 text-xs font-semibold", isOn ? "border-primary bg-primary-soft text-primary" : "border-line bg-surface")}>{t(dayShort[k])}</Plain>;
+                  className={cx("rounded-full border px-2 py-0.5 text-xs font-semibold", isOn ? "border-primary bg-primary-soft text-primary" : BORDER_LINE_BG_SURFACE)}>{t(dayShort.at(k) ?? String(k + 1))}</Plain>;
               })}
             </span>
           )}
@@ -378,7 +489,9 @@ function OnlyIf({ draft, errors, set }: Readonly<{ draft: Draft; errors: Record<
       ))}
       {errors.onlyIf && <p className="flex items-center gap-1 text-xs font-medium text-crit"><Icon name="error" />{errors.onlyIf}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        {adding && choices.length > 0 ? choices.map((c) => <Btn key={c} size="sm" onClick={() => { set({ extras: [...extras, newExtra(c)] }); setAdding(false); }}>{t(extraLabel[c])}</Btn>)
+        {adding && choices.length > 0 ? choices.map((c) => c === "occupancy"
+          ? <Btn key={c} size="sm" disabled>{t(entryOf(extraLabel, c))} <span className="rounded-full bg-surface2 px-1.5 text-[11px] font-medium text-muted-foreground">{t("Coming soon")}</span></Btn>
+          : <Btn key={c} size="sm" onClick={() => { set({ extras: [...extras, blankExtra(c)] }); setAdding(false); }}>{t(entryOf(extraLabel, c))}</Btn>)
           : <Btn size="sm" disabled={choices.length === 0} onClick={() => { setAdding(true); }}><Icon name="add" /> {t("Add condition")}</Btn>}
         <span className="text-xs text-muted-foreground">{t(choices.length === 0 && extras.length > 0 ? "No more condition types for this trigger" : "e.g. only if someone is home · only if outdoor ≥ 30°C")}</span>
       </div>

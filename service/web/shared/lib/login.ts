@@ -1,22 +1,16 @@
-// Sign-in page helpers (FR-X01, DDC-07, SCR-X-login, IR251; Figma Login frames): where Continue goes, the other services,
-// and why a sign-in came back (the BFF callback's ?error=, or an expired session).
-import { ROLES, type Role } from "@ac/web/lib/nav";
+// Sign-in page helpers (FR-X01, DDC-07, SCR-X-login, IR251, IR790; Figma Login frames): where a sign-in returns to, and
+// why it came back (the BFF callback's ?error=, or an expired session).
+import { roleConfig, type Role } from "@ac/web/lib/nav";
+import { lookup } from "@ac/web/lib/lookup";
 
 /** returnTo kept only inside this role's area (the BFF validates it again); otherwise the role home. */
 export function safeReturnTo(role: Role, asked: string | undefined): string {
-  const base = ROLES[role].base;
+  const base = roleConfig(role).base;
   return asked && (asked === base || asked.startsWith(base + "/")) && !asked.startsWith("//") ? asked : base;
 }
 
-/** API mode: the BFF OIDC sign-in with the demo identity as login hint; the browser demo opens the role home. */
-export function continueHref(api: boolean, role: Role, returnTo: string): string {
-  const cfg = ROLES[role];
-  return api ? `/bff/auth/login?login_hint=${encodeURIComponent(cfg.loginUser)}&returnTo=${encodeURIComponent(returnTo)}` : cfg.base;
-}
-
-const ORDER: Role[] = ["client", "admin", "contractor", "technician"];
-/** The other services in Figma's order (“Admin, Partner, and Technician”). */
-export const otherServices = (role: Role): Role[] => ORDER.filter((r) => r !== role);
+/** The browser demo (no identity service in that build) opens the role home; API mode signs in through the BFF form. */
+export const demoHref = (role: Role): string => roleConfig(role).base;
 
 const ERRORS: Record<string, string> = {
   state: "The sign-in expired or was opened in another tab — start again.",
@@ -32,5 +26,13 @@ export const signedOutReason = (messageKey?: string): "revoked" | "expired" => (
 /** Sign-in again after a refused session, back to the page it was on (IR385). */
 export const signInAgainHref = (reason: "revoked" | "expired", path: string): string => `/login?error=${reason}&returnTo=${encodeURIComponent(path)}`;
 
+/** The sign-in came back because of the account itself (another service's, or no membership): signing in again through
+single sign-on would bring the same account back, so the start asks the identity provider for the sign-in form
+(prompt=login) where another account can be entered. */
+export const needsOtherAccount = (code: string | undefined): boolean => code === "role" || code === "membership";
+
+/** Where the Sign in button starts the BFF flow; `reauth` asks the identity provider for the password (prompt=login). */
+export const signInStart = (returnTo: string, reauth: boolean): string => `/bff/auth/login?returnTo=${encodeURIComponent(returnTo)}${reauth ? "&reauth=1" : ""}`;
+
 /** Why the browser is back on sign-in, or null for a plain visit. */
-export const loginError = (code: string | undefined): string | null => (code ? ERRORS[code] ?? "The sign-in did not complete — try again." : null);
+export const loginError = (code: string | undefined): string | null => (code ? lookup(ERRORS, code) ?? "The sign-in did not complete — try again." : null);

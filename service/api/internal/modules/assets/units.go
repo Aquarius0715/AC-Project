@@ -38,12 +38,15 @@ type ACUnit struct {
 	DisplayName         string          `json:"displayName"`
 	ModelID             uuid.UUID       `json:"modelId"`
 	Type                string          `json:"type"`
+	InstallState        string          `json:"installState"`
 	InstalledAt         *time.Time      `json:"installedAt"`
 	ServiceScope        []string        `json:"serviceScope"`
 	WarrantyEndsAt      *time.Time      `json:"warrantyEndsAt"`
 	AlertPolicyIDs      []uuid.UUID     `json:"alertPolicyIds"`
 	Archived            bool            `json:"archived"`
 	CapabilityVersion   int             `json:"capabilityVersion"`
+	IoTModelID          *uuid.UUID      `json:"iotModelId"`
+	IoTModelVersion     *int            `json:"iotModelVersion"`
 	Connection          string          `json:"connection"`
 	ObservedState       ObservedState   `json:"observedState"`
 	ObservedRestriction json.RawMessage `json:"observedRestriction" swaggertype:"object"`
@@ -68,6 +71,7 @@ type UnitDetail struct {
 // DetailExtras are the UnitDetail fields owned by Devices, Control, Restrictions and Maintenance (assembled by app/).
 type DetailExtras struct {
 	Capabilities           any         `json:"capabilities"`
+	IoTModel               any         `json:"iotModel"`
 	EffectiveControlPolicy any         `json:"effectiveControlPolicy"`
 	ControlAvailability    any         `json:"controlAvailability"`
 	Components             []string    `json:"components"`
@@ -119,6 +123,7 @@ type Module struct {
 	Active    []UnitActivity
 	OrgActive []OrgActivity
 	Details   Details // UnitDetail parts owned by other modules
+	Requests  LocationRequests
 }
 
 // Register binds the Assets operations implemented so far.
@@ -133,9 +138,14 @@ func Register(reg *ops.Registry, module *Module) {
 	ops.Register(reg, "units.archive", module.unitsArchive)
 	ops.Register(reg, "customers.list", module.customersList)
 	ops.Register(reg, "customers.save", module.customersSave)
+	ops.Register(reg, "customers.delete", module.customersDelete)
 	ops.Register(reg, "properties.list", module.propertiesList)
 	ops.Register(reg, "spaces.list", module.spacesList)
 	ops.Register(reg, "locations.rename", module.locationsRename)
+	ops.Register(reg, "locations.addProperty", module.locationsAddProperty)
+	ops.Register(reg, "locations.addSpace", module.locationsAddSpace)
+	ops.Register(reg, "locations.addUnit", module.locationsAddUnit)
+	ops.Register(reg, "locations.remove", module.locationsRemove)
 	ops.Register(reg, "units.delete", module.unitsDelete)
 	ops.Register(reg, "units.setAlertPolicies", module.unitsSetAlertPolicies)
 	ops.Register(reg, "units.coverage", module.unitsCoverage)
@@ -156,6 +166,11 @@ type UnitFilters struct {
 	UnitIDs            *[]uuid.UUID `json:"unitIds,omitempty"`
 	OrganizationID     *uuid.UUID   `json:"organizationId,omitempty"`
 	UnassignedOnly     *bool        `json:"unassignedOnly,omitempty"`
+	// Search is part of the unit's name or its customer's, property's, space's, aircon model's name or the serial of
+	// its device (case-insensitive).
+	Search *string `json:"search,omitempty"`
+	// WithoutDevice true lists the units with no device bound: the candidates for a connection.
+	WithoutDevice *bool `json:"withoutDevice,omitempty"`
 }
 
 // validConnection reports whether state is a unit's connection.
@@ -178,8 +193,9 @@ func scopeSQL(
 
 const unitCols = `u.id, u.tenant_id, u.version, u.created_at, u.updated_at, u.customer_org_id, u.property_id, ` +
 	`u.space_id, u.display_name,
-	u.model_id, u.type, u.installed_at, u.service_scope, u.warranty_ends_at, u.archived, u.capability_version, ` +
-	`u.connection,
+	u.model_id, u.type, u.install_state, u.installed_at, u.service_scope, u.warranty_ends_at, u.archived, ` +
+	`u.capability_version, ` +
+	`u.iot_model_id, u.iot_model_version, u.connection,
 	u.observed_state, u.observed_restriction, u.last_seen_at,
 	COALESCE((SELECT array_agg(policy_id ORDER BY policy_id) FROM assets.unit_alert_policies ap WHERE ap.unit_id = ` +
 	`u.id), '{}')`
@@ -231,11 +247,14 @@ func (m *Module) query(
 			&unit.DisplayName,
 			&unit.ModelID,
 			&unit.Type,
+			&unit.InstallState,
 			&unit.InstalledAt,
 			&unit.ServiceScope,
 			&unit.WarrantyEndsAt,
 			&unit.Archived,
 			&unit.CapabilityVersion,
+			&unit.IoTModelID,
+			&unit.IoTModelVersion,
 			&unit.Connection,
 			&state,
 			&unit.ObservedRestriction,
@@ -302,18 +321,22 @@ func (m *Module) enrich(ctx context.Context, call *ops.Call, units []Unit) error
 		return apperr.Wrap(err, "assets.Monitoring.PowerMeasured")
 	}
 
-	counts, err := m.Mon.ActiveAlertCounts(ctx, call, ids)
-	if err != nil {
-		return apperr.Wrap(err, "assets.Monitoring.ActiveAlertCounts")
-	}
-
 	readable, err := unitscope.EquipmentReadable(
 		ctx,
 		call,
 		ids,
-	) // telemetry is an equipment read (IR49(b)): nothing before the work window
+	) // telemetry and alerts are equipment reads (IR49(b)): nothing before the work window
 	if err != nil {
 		return apperr.Wrap(err, "unitscope.EquipmentReadable")
+	}
+
+	counts, err := m.Mon.ActiveAlertCounts(
+		ctx,
+		call,
+		readable,
+	) // the count is an alert read too (IR705)
+	if err != nil {
+		return apperr.Wrap(err, "assets.Monitoring.ActiveAlertCounts")
 	}
 
 	latest, err := m.Mon.LatestMeasurements(ctx, call, readable)
@@ -351,9 +374,9 @@ func (m *Module) enrich(ctx context.Context, call *ops.Call, units []Unit) error
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
 //	@Description	Design: DD-A02, DD-C01, DD-C02, DD-C04, DD-C05, DD-C06, DD-C07, DD-C09, DD-C13, DD-T11, DD-A04, \
 //	@Description	DD-A06, DD-A07, DD-A09, DD-A11, DD-A12, DD-A13, DD-A14, DD-A15, DD-A05, DD-C14, DD-C15, DD-C03, \
-//	@Description	DD-T12, DD-P01, DD-P03, DD-P07, DD-T01, DD-T13, DD-C08 · Query: filters \
+//	@Description	DD-T12, DD-P01, DD-P03, DD-P07, DD-T01, DD-T13, DD-C08, DD-C20 · Query: filters \
 //	@Description	customerId,propertyId,status,spaceId,includeDescendants,connections,powerState,unitIds,\
-//	@Description	organizationId,unassignedOnly · sort id,createdAt,updatedAt (default id asc)
+//	@Description	organizationId,search,withoutDevice,unassignedOnly · sort id,createdAt,updatedAt (default id asc)
 //	@Tags			units
 //	@Accept			json
 //	@Produce		json
@@ -369,6 +392,8 @@ func (m *Module) enrich(ctx context.Context, call *ops.Call, units []Unit) error
 //	@Param			powerState			query		string		false	"filter → SR27 effectivePowerState (not observedState.power)"
 //	@Param			unitIds				query		[]string	false	"filter → id in unitIds (empty array returns zero) (repeat the parameter or separate values with commas; an empty value is the empty list)"	collectionFormat(multi)
 //	@Param			organizationId		query		string		false	"filter → ACUnit.customerOrgId"
+//	@Param			search				query		string		false	"filter → part of the unit or customer or property or space or aircon model name or the serial of its device"
+//	@Param			withoutDevice		query		boolean		false	"filter → true => units with no device bound"
 //	@Param			unassignedOnly		query		boolean		false	"filter → true => spaceId=null (combined with spaceId is VALIDATION)"
 //	@Success		200					{object}	ops.Envelope{data=UnitPage}
 //	@Failure		401					{object}	apperr.DomainError	"UNAUTHENTICATED"
@@ -534,6 +559,25 @@ func (filters UnitFilters) where(call *ops.Call, args *[]any) string {
 		conds = append(conds, "u.id = ANY("+add(*filters.UnitIDs)+")")
 	}
 
+	if filters.WithoutDevice != nil && *filters.WithoutDevice {
+		conds = append(
+			conds,
+			"NOT EXISTS (SELECT 1 FROM devices.device_bindings wb WHERE wb.unit_id = u.id AND wb.unbound_at IS NULL)",
+		)
+	}
+
+	if filters.Search != nil && strings.TrimSpace(*filters.Search) != "" {
+		like := add(paging.Contains(*filters.Search))
+		conds = append(conds, fmt.Sprintf(`(u.display_name ILIKE %[1]s
+			OR EXISTS (SELECT 1 FROM assets.customers sc WHERE sc.organization_id = u.customer_org_id AND sc.name ILIKE %[1]s)
+			OR EXISTS (SELECT 1 FROM assets.properties sp WHERE sp.id = u.property_id AND sp.name ILIKE %[1]s)
+			OR EXISTS (SELECT 1 FROM assets.spaces ss WHERE ss.id = u.space_id AND ss.name ILIKE %[1]s)
+			OR EXISTS (SELECT 1 FROM devices.capabilities cm WHERE cm.id = u.model_id AND cm.is_current
+				AND (cm.manufacturer || ' ' || cm.model) ILIKE %[1]s)
+			OR EXISTS (SELECT 1 FROM devices.device_bindings sb JOIN devices.devices sd ON sd.id = sb.device_id
+				WHERE sb.unit_id = u.id AND sb.unbound_at IS NULL AND sd.serial ILIKE %[1]s))`, like))
+	}
+
 	return strings.Join(conds, " AND ")
 }
 
@@ -607,8 +651,8 @@ func (in *UnitGetInput) Validate() map[string]string {
 //	@Description	read-time quality (stale past the sensor limit)
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
 //	@Description	Design: DD-A02, DD-A12, DD-C03, DD-C07, DD-P04, DD-T02, DD-T10, DD-C04, DD-C05, DD-T04, DD-T05, \
-//	@Description	DD-T06, DD-T08, DD-T09, DD-T11, DD-A04, DD-A09, DD-A11, DD-A05, DD-C14, DD-T12, DD-P05, DD-P10, \
-//	@Description	DD-P02, DD-P03, DD-T13, DD-A06, DD-T07
+//	@Description	DD-T06, DD-T08, DD-T09, DD-T11, DD-A04, DD-C14, DD-T12, DD-P05, DD-P10, DD-P02, DD-P03, DD-T13, \
+//	@Description	DD-A06, DD-T07
 //	@Tags			units
 //	@Accept			json
 //	@Produce		json
@@ -655,6 +699,7 @@ func (m *Module) unitsGet(
 		Unit: units[0],
 		DetailExtras: DetailExtras{
 			Capabilities:           nil,
+			IoTModel:               nil,
 			EffectiveControlPolicy: nil,
 			ControlAvailability:    nil,
 			Components:             nil,

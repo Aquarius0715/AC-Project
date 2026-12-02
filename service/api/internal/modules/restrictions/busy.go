@@ -43,6 +43,20 @@ func RegisterQueries(r *ops.Registry) {
 	ops.RegisterQuery(r, ops.DomainBilling, QueryUnitPolicy, unitPolicy)
 	ops.RegisterQuery(r, ops.DomainBilling, QueryUnitRestriction, unitRestriction)
 	ops.RegisterQuery(r, ops.DomainBilling, QueryUnitRecovering, unitRecovering)
+	ops.RegisterQuery(r, ops.DomainBilling, ops.QueryOrgRecordsRestrictions, orgRecords)
+}
+
+// orgRecords reports any restriction of the customer: a record that stays, so the customer is not deleted (DEC-103).
+func orgRecords(ctx context.Context, c *ops.Call, input *ops.OrgRecordsInput) (bool, error) {
+	var held bool
+
+	err := c.Tx.QueryRow(
+		ctx,
+		`SELECT EXISTS (SELECT 1 FROM restrictions.restrictions WHERE customer_id = $1)`,
+		input.CustomerID,
+	).Scan(&held)
+
+	return held, apperr.Wrap(err, "select restrictions.restrictions")
 }
 
 // UnitRestriction returns the newest restriction that currently restricts the unit (unit detail, IR46).
@@ -124,7 +138,7 @@ func (Busy) ContractState(
 	rows, err := c.Tx.Query(
 		ctx,
 		`SELECT id, state IN ('scheduled','requested','applied','release_requested'),
-		jsonb_path_exists(recovery_cases, '$[*] ? (@.status != "resolved")') FROM restrictions.restrictions WHERE contract_id
+		jsonb_path_exists(recovery_cases, '$[*] ? (@.state != "resolved")') FROM restrictions.restrictions WHERE contract_id
 		= $1 ORDER BY id`,
 		contract,
 	)
@@ -214,23 +228,28 @@ func (m Restrictions) OnInvoicePaid(
 		  $1)
 		  AND NOT EXISTS (SELECT 1 FROM restrictions.restriction_invoices ri JOIN billing.invoices i ON i.id = ri.invoice_id
 			WHERE ri.restriction_id = r.id AND i.status <> 'paid')
-		RETURNING r.id`, invoice, call.Now, call.Principal.MembershipID)
+		RETURNING r.id, r.state`, invoice, call.Now, call.Principal.MembershipID)
 	if err != nil {
 		return nil, apperr.Wrap(err, "update restrictions.restrictions")
 	}
 	defer rows.Close()
 
 	out := []uuid.UUID{}
+	cancelled := map[uuid.UUID]bool{}
 
 	for rows.Next() {
-		var restrictionID uuid.UUID
+		var (
+			restrictionID uuid.UUID
+			state         string
+		)
 
-		err := rows.Scan(&restrictionID)
+		err := rows.Scan(&restrictionID, &state)
 		if err != nil {
 			return nil, apperr.Wrap(err, "update restrictions.restrictions")
 		}
 
 		out = append(out, restrictionID)
+		cancelled[restrictionID] = state == stateCancelled
 	}
 
 	rowsErr := rows.Err()
@@ -239,22 +258,31 @@ func (m Restrictions) OnInvoicePaid(
 	}
 
 	for _, restrictionID := range out {
+		// a scheduled restriction sent nothing: cancelled as HQ's cancel and the execute-time check do (DD-A09), its units
+		// untouched and no release to evaluate (R897)
+		eventType := "RestrictionReleaseRequested"
+		if cancelled[restrictionID] {
+			eventType = eventRestrictionCancelled
+		}
+
 		call.Emit(
 			ops.Event{
 				AggregateType: kindRestriction,
 				AggregateID:   restrictionID,
-				Type:          "RestrictionReleaseRequested",
+				Type:          eventType,
 				Payload:       map[string]any{keySource: "payment", "invoiceId": invoice},
 			},
 		)
 
-		err := m.evaluateRelease(
-			ctx,
-			call,
-			restrictionID,
-		)
-		if err != nil { // D03 release evaluation in the same transition (IR35 ①)
-			return nil, err
+		if !cancelled[restrictionID] {
+			err := m.evaluateRelease(
+				ctx,
+				call,
+				restrictionID,
+			)
+			if err != nil { // D03 release evaluation in the same transition (IR35 ①)
+				return nil, err
+			}
 		}
 
 		call.Audit(

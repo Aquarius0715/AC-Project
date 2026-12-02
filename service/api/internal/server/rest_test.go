@@ -25,6 +25,7 @@ func assembled(t *testing.T) *server.Server {
 			Addr:              "",
 			Clock:             nil,
 			DemoOps:           false,
+			DemoShared:        false,
 			DemoStart:         time.Time{},
 			Logger:            nil,
 			Domains:           nil,
@@ -42,8 +43,11 @@ func assembled(t *testing.T) *server.Server {
 				Technician: "",
 				Admin:      "",
 			},
-			AccountsPerDay: 0,
-			WrapTx:         nil,
+			AccountsPerDay:      0,
+			WrapTx:              nil,
+			Checkout:            nil,
+			CustomerAppURL:      "",
+			StripeWebhookSecret: "",
 		},
 		nil,
 	)
@@ -93,7 +97,7 @@ func TestRESTRoutesResolve(t *testing.T) {
 		}
 	}
 
-	if routes != 233 {
-		t.Fatalf("%d routes, want 233", routes)
+	if routes != 262 {
+		t.Fatalf("%d routes, want 262", routes)
 	}
 }

@@ -47,6 +47,10 @@ const (
 	OfferAccessChanged      = "OfferAccessChanged"      // a contractor's access window to a unit (accepted Offers)
 	AssignmentAccessChanged = "AssignmentAccessChanged" // a technician's viewing and work window on a unit
 
+	// maintenance → equipment: an accepted installation report installed the unit (DEC-106).
+
+	UnitInstalled = "UnitInstalled" // a planned unit becomes installed, on the day the installation job started
+
 	// identity → equipment (IR53, IR214).
 
 	ConsentRevoked = "ConsentRevoked" // a membership withdrew location consent: disable its location automations
@@ -55,6 +59,13 @@ const (
 
 	FilterCleaningDue     = "FilterCleaningDue"     // open the maintenance Alert of the unit's cleaning cycle
 	FilterCleaningCleared = "FilterCleaningCleared" // resolve it: a later cleaning ended the cycle
+
+	// equipment (assets) → equipment (monitoring) and maintenance (IR739).
+
+	// CustomerDeleted: a customer was deleted (customers.delete, DEC-103), the event's AggregateID; its settings go with
+	// it: the alert policies made for it and its default rule switches (monitoring), its filter care settings
+	// (maintenance).
+	CustomerDeleted = "CustomerDeleted"
 )
 
 // FilterReminder is the payload of FilterCleaningDue / FilterCleaningCleared; maintenance assigns the Alert ID so the
@@ -99,6 +110,12 @@ type AssignmentAccess struct {
 	CreatedAt              time.Time  `json:"createdAt"`
 	ScheduledFrom          *time.Time `json:"scheduledFrom"`
 	ScheduledUntil         *time.Time `json:"scheduledUntil"`
+}
+
+// UnitInstalledPayload is the payload of UnitInstalled.
+type UnitInstalledPayload struct {
+	UnitID      uuid.UUID `json:"unitId"`
+	InstalledAt time.Time `json:"installedAt"`
 }
 
 // UnitRestriction is the payload of UnitRestrictionApplied / UnitRestrictionCleared.

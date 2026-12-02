@@ -321,7 +321,7 @@ func TestDiagnosticRuns(t *testing.T) {
 		hq(),
 		"diagnosticRuns.get",
 		`{"diagnosticRunId":"`+run4+`"}`,
-	); data(res)["state"] != "end_failed" || data(res)["failureCode"] != codeOffline ||
+	); data(res)["state"] != stateEndFailed || data(res)["failureCode"] != codeOffline ||
 		data(res)["endCommandId"] != nil {
 		t.Fatalf("end offline: %v", res)
 	}
@@ -430,6 +430,14 @@ func TestDiagnosticRuns(t *testing.T) {
 	); code != 404 {
 		t.Error("unknown run")
 	}
+
+	code, res := post(
+		srv,
+		hq(),
+		"diagnosticRuns.get",
+		`{"diagnosticRunId":"`+uuid.Nil.String()+`"}`,
+	)
+	refusal(t, "the nil run id", code, res, "diagnosticRunId=error.required")
 
 	if code, res := post(
 		srv,

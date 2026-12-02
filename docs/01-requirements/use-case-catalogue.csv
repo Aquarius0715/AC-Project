@@ -10,14 +10,12 @@ UC-X08,Turn two-step verification on / off,—,—,«extend» X07,FR-X08,C 10g �
 UC-X09,Use demo controls (reset · trigger · clock),Signed-in user,—,«include» X10,FR-X05,C 10e · A 15-5 · P 07-5 · T 04-5
 UC-X10,Check access (tenant · role · scope · period · capability),—,—,included by every use case,FR-X04 · IR112,C 10f · A 15-6 · P 01-4; 02-12; 07-6 · T 02-9; 04-6
 UC-C01,View monitoring dashboard,Client,—,—,FR-C01,01a; 01b
-UC-C02,Browse properties & units (read-only),Client,—,—,FR-C02,02a; 02d; 02i; 02j
+UC-C02,Browse and manage properties & units (owner adds/removes; DEC-113),Client,—,—,FR-C02,02a; 02d; 02i; 02j
 UC-C03,Rename location or unit,—,—,«extend» C02,FR-C02 · IR109,02b; 02c
 UC-C04,Control an AC,Client,—,«include» C05,FR-C03,02e; 02h; 02k
 UC-C05,Confirm & track AC command,—,AC unit / IoT device,included by C04; C06; C09,FR-C03,02f; 02g
 UC-C06,Control a group of ACs (one room / area),Client owner,—,«include» C05,FR-C14,02m; 02n
 UC-C07,Attach / detach alert policy on this AC,Client,—,—,FR-C15 · IR108,02e; 02l
-UC-C08,Ask status or help via assistant,Client,—,—,FR-X02,09a; 09b; 09d; 09g
-UC-C09,Change temperature via assistant,—,—,«extend» C08 · «include» C05,FR-X02,09c; 09e; 09f
 UC-C10,Manage schedules,Client,—,—,FR-C04,03a; 03b; 03c; 03d; 03g; 03h; 03i
 UC-C11,Manage condition automations,Client,—,—,FR-C05,03e; 03f
 UC-C12,Grant / withdraw location consent,—,—,«extend» C11,FR-C05 · IR53,03e; 03f; 10d
@@ -44,6 +42,7 @@ UC-C32,Pay invoice (demo card / instructions),Client,Payment service,—,FR-C11,
 UC-C33,Open payment guidance (e-mail / WhatsApp),—,Email / WhatsApp gateway,«extend» C32,FR-C11,08c
 UC-C34,View restriction & send inquiry,Client,—,—,FR-C12,08g; 02k
 UC-C35,"Manage customer users (invite, roles, access, remove)",Client owner,Email gateway (preview),—,FR-C19 · IR114 · IR417 · clientUsers.*,11a; 11b; 11c; 11d; 11e
+UC-C36,"Request installation of new aircons",Client owner,—,—,FR-C20 · IR794 · installationRequests.*,
 UC-C36,Send coordination note,—,—,«extend» C23,FR-C09 · IR114 · jobs.addNote,07b; 07o; 07p
 UC-A01,View overall dashboard,HQ user,—,—,FR-A01 · dashboard.read,01-1…01-10
 UC-A02,Manage customers,HQ user,—,—,FR-A02 · asset.write,02-1; 02-8

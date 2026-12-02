@@ -3,7 +3,17 @@ package integration_test
 import "github.com/pradita/ac-project/service/api/internal/platform/apperr"
 
 // The operations the tables and lists name.
+// tableEmissionFactors is the emission factors' table, which the race tests hold on a second connection.
+const tableEmissionFactors = "energy.emission_factors"
+
+// opFactorsSave saves an emission factor.
+const opFactorsSave = "factors.save"
+
+// valueMasked replaces an actor or membership id the client projection hides (IR42).
+const valueMasked = "masked"
+
 const (
+	opAdminSummary                = "admin.summary"
 	opAlertsList                  = "alerts.list"
 	opAutomationsNextRuns         = "automations.nextRuns"
 	opAutomationsSave             = "automations.save"
@@ -13,6 +23,7 @@ const (
 	opCommandsCreate              = "commands.create"
 	opCommandsGet                 = "commands.get"
 	opCommandsList                = "commands.list"
+	opConsentsUpdate              = "consents.update"
 	opContractorsList             = "contractors.list"
 	opDemoSessionExtend           = "demoSession.extend"
 	opDemoSessionSignIn           = "demoSession.signIn"
@@ -51,6 +62,7 @@ const (
 	opPreferencesUpdate           = "preferences.update"
 	opReportsGet                  = "reports.get"
 	opReportsSignOff              = "reports.signOff"
+	opRestrictionsDefer           = "restrictions.defer"
 	opRestrictionsForInvoice      = "restrictions.forInvoice"
 	opRestrictionsRetry           = "restrictions.retry"
 	opSessionGet                  = "session.get"
@@ -130,7 +142,6 @@ const (
 	fieldUserID                  = "userId"
 	fieldValidFrom               = "validFrom"
 	fieldValidUntil              = "validUntil"
-	fieldVisitSlot               = "visitSlot"
 	fieldWeekdays                = "weekdays"
 )
 
@@ -147,10 +158,12 @@ const (
 	refusedEnergyRange           = "from=errors.energy_range"
 	refusedFileInvalid           = "file=" + apperr.KeyInvalidFile
 	refusedFilterKindInvalid     = "filters.kind=" + apperr.KeyInvalid
+	refusedFixedRules            = "rules=" + apperr.KeyFixedRules
 	refusedFilterStatusInvalid   = "filters.status=" + apperr.KeyInvalid
 	refusedFilterStatusesInvalid = "filters.statuses=" + apperr.KeyInvalid
 	refusedFilterToRange         = "filters.to=" + apperr.KeyRange
 	refusedFiltersInvalid        = "filters=" + apperr.KeyInvalid
+	refusedIDRequired            = "id=" + apperr.KeyRequired
 	refusedInvoiceIDRequired     = "invoiceId=" + apperr.KeyRequired
 	refusedKindFixed             = "kind=" + apperr.KeyKindFixed
 	refusedKindInvalid           = "kind=" + apperr.KeyInvalid
@@ -165,6 +178,8 @@ const (
 	refusedSortFieldInvalid      = "sort.field=" + apperr.KeyInvalid
 	refusedStatusNotAllowed      = "status=" + apperr.KeyNotAllowed
 	refusedTimezoneInvalid       = "timezone=" + apperr.KeyInvalid
+	refusedFiltersToRange        = "query.filters.to=" + apperr.KeyRange
+	refusedSensorNotInCapability = "sensorTypes=error.notInCapability"
 	refusedToRange               = "to=" + apperr.KeyRange
 	refusedUnitArchived          = "unitId=" + apperr.KeyUnitArchived
 	refusedUnitIDsInvalid        = "unitIds=" + apperr.KeyInvalid
@@ -176,6 +191,8 @@ const (
 	keyAssignmentEnded      = "errors.assignment_ended"
 	keyAssignmentNotStarted = "errors.assignment_not_started"
 	keyOwnAccount           = "errors.own_account"
+	keyAccessExpired        = "errors.access_expired"
+	keyTechnicianBooked     = "errors.technician_booked"
 	keyUnitBusy             = "errors.unit_busy"
 )
 
@@ -211,8 +228,11 @@ const (
 	statusRunning          = "running"
 	statusScheduled        = "scheduled"
 	statusSent             = "sent"
+	stateSucceeded         = "succeeded"
 	statusUnpaid           = "unpaid"
+	statusProcessing       = "processing"
 	statusWithdrawn        = "withdrawn"
+	decisionDecline        = "decline" // Offer.decision of a declined offer
 )
 
 // Evaluation decisions, their reasons and the outcomes of runs.
@@ -265,6 +285,7 @@ const (
 	casePriorityOver100 = "priority 101"
 	caseSizeMismatch    = "size mismatch"
 	caseUnitMismatch    = "unit mismatch"
+	caseEmptyName       = "empty name"
 	caseUnknownField    = "unknown field"
 	caseUnknownMetric   = "unknown metric"
 	caseUnknownModel    = "unknown model"
@@ -310,11 +331,15 @@ const (
 
 // API error codes and the failure codes of device operations.
 const (
-	codeConflict    = "CONFLICT"
-	codeOffline     = "OFFLINE"
-	codeTimeout     = "TIMEOUT"
-	codeUnavailable = "UNAVAILABLE"
+	codeConflict       = "CONFLICT"
+	codeDeviceRejected = "DEVICE_REJECTED"
+	codeOffline        = "OFFLINE"
+	codeTimeout        = "TIMEOUT"
+	codeUnavailable    = "UNAVAILABLE"
 )
+
+// States of a diagnostic test run.
+const stateEndFailed = "end_failed"
 
 // Units and their readings: connection, power, metrics, measurement quality and alert severity.
 const (
@@ -352,4 +377,16 @@ const (
 	projectionHistory = "history"
 	projectionOffer   = "offer"
 	projectionSummary = "summary"
+)
+
+// oneSlotSQL is the SQL of an offer's candidate_slots holding one time, from two timestamp expressions (IR636).
+func oneSlotSQL(start, end string) string {
+	return "jsonb_build_array(jsonb_build_object('startAt'," + start + "::timestamptz,'endAt'," + end + "::timestamptz))"
+}
+
+// The seeded memberships the actors and the notice checks name.
+const (
+	membershipTechExternalA = "tech-external-a"
+	membershipContractorA   = "contractor-a"
+	membershipContractorB   = "contractor-b"
 )

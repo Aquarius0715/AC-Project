@@ -83,6 +83,43 @@ func (f *fakeRealm) logout(writer http.ResponseWriter, req *http.Request) {
 	writer.WriteHeader(status)
 }
 
+// testClient is an HTTP client with a transport of its own. With http.DefaultTransport the parallel tests would share
+// one pool, and every httptest.Server.Close closes that pool's idle connections, which breaks a request another test
+// is just sending on one ("connection broken: http: CloseIdleConnections called").
+func testClient(t *testing.T) *http.Client {
+	t.Helper()
+
+	transport := new(http.Transport)
+	t.Cleanup(transport.CloseIdleConnections)
+
+	return &http.Client{
+		Timeout:       5 * time.Second,
+		Transport:     transport,
+		CheckRedirect: nil,
+		Jar:           nil,
+	}
+}
+
+// TestKeycloakDefaultClient: without a client of its own, Keycloak uses a client with the timeout on the default
+// transport, and a client it is given is used as it is.
+func TestKeycloakDefaultClient(t *testing.T) {
+	t.Parallel()
+
+	keycloak := newTestKeycloak("http://127.0.0.1", testSecret, nil, nil)
+
+	got := keycloak.client()
+	if got.Timeout != clientTimeout || got.Transport != nil {
+		t.Errorf("default client: timeout %v, transport %v", got.Timeout, got.Transport)
+	}
+
+	own := testClient(t)
+	keycloak.Client = own
+
+	if keycloak.client() != own {
+		t.Error("the given client is not used")
+	}
+}
+
 // newTestKeycloak is a client of the fake realm at base with the given secret, clock and HTTP client.
 func newTestKeycloak(base, secret string, now func() time.Time, client *http.Client) *Keycloak {
 	return &Keycloak{
@@ -90,11 +127,11 @@ func newTestKeycloak(base, secret string, now func() time.Time, client *http.Cli
 		AdminURL:     base + "/admin/realms/ac",
 		ClientID:     testClientID,
 		ClientSecret: secret,
+		PublicURL:    "",
 		Now:          now,
 		Client:       client,
 		mu:           sync.Mutex{},
-		token:        "",
-		until:        time.Time{},
+		tokens:       nil,
 	}
 }
 
@@ -133,7 +170,7 @@ func TestKeycloakEndSessions(t *testing.T) {
 	defer srv.Close()
 
 	now := time.Date(2026, 10, 12, 0, 0, 0, 0, time.UTC)
-	keycloak := newTestKeycloak(srv.URL, testSecret, func() time.Time { return now }, nil)
+	keycloak := newTestKeycloak(srv.URL, testSecret, func() time.Time { return now }, testClient(t))
 	ctx := t.Context()
 
 	endOK(ctx, t, keycloak, "09f7f651-9f19-5407-b222-8730fe8fd5c3", "a user")
@@ -172,7 +209,7 @@ func TestKeycloakEndSessions(t *testing.T) {
 		t.Error("no subject passes")
 	}
 
-	if newTestKeycloak(srv.URL, "wrong", nil, nil).EndSessions(ctx, "u-1") == nil {
+	if newTestKeycloak(srv.URL, "wrong", nil, testClient(t)).EndSessions(ctx, "u-1") == nil {
 		t.Error("a wrong client secret passes")
 	}
 	// the service's own HTTP client and the wall clock
@@ -203,7 +240,7 @@ func TestKeycloakTokenAnswers(t *testing.T) {
 			}),
 		)
 
-		keycloak := newTestKeycloak(srv.URL, testSecret, nil, nil)
+		keycloak := newTestKeycloak(srv.URL, testSecret, nil, testClient(t))
 		keycloak.TokenURL = srv.URL + "/token"
 
 		if keycloak.EndSessions(t.Context(), "u-1") == nil {
@@ -211,5 +248,232 @@ func TestKeycloakTokenAnswers(t *testing.T) {
 		}
 
 		srv.Close()
+	}
+}
+
+// TestKeycloakNamesItsPublicAddress: with a PublicURL, the token request and the admin request carry the forwarded host
+// and scheme the identity provider builds its links from (IR651); without one they carry nothing of the kind.
+func TestKeycloakNamesItsPublicAddress(t *testing.T) {
+	t.Parallel()
+
+	for public, want := range map[string]string{"http://192.0.2.10:8281": "192.0.2.10:8281 http", "": " "} {
+		var (
+			lock sync.Mutex
+			seen []string
+		)
+
+		srv := httptest.NewServer(
+			http.HandlerFunc(func(writer http.ResponseWriter, req *http.Request) {
+				lock.Lock()
+
+				seen = append(
+					seen,
+					req.Header.Get("X-Forwarded-Host")+" "+req.Header.Get("X-Forwarded-Proto"),
+				)
+
+				lock.Unlock()
+
+				if strings.HasSuffix(req.URL.Path, "/token") {
+					_, _ = writer.Write([]byte(`{"access_token":"admin-token","expires_in":300}`))
+
+					return
+				}
+
+				writer.WriteHeader(http.StatusNoContent)
+			}),
+		)
+
+		keycloak := newTestKeycloak(srv.URL, testSecret, nil, testClient(t))
+		keycloak.PublicURL = public
+		keycloak.ClientID = ""
+		keycloak.ClientSecret = ""
+
+		err := keycloak.EndSessions(t.Context(), "09f7f651-9f19-5407-b222-8730fe8fd5c3")
+
+		srv.Close()
+
+		if err != nil {
+			t.Fatalf("%q: %v", public, err)
+		}
+
+		lock.Lock()
+		got := strings.Join(seen, "|")
+		lock.Unlock()
+
+		if got != want+"|"+want {
+			t.Errorf(
+				"%q: the token and the admin request carried %q, want %q twice",
+				public,
+				got,
+				want,
+			)
+		}
+	}
+}
+
+// addressRealm records what each call of a realm named: the path with its forwarded host, and the redirect address of
+// the set-up e-mail. Each token it issues names the host it was asked for, as Keycloak does.
+type addressRealm struct {
+	lock     sync.Mutex
+	calls    []string
+	redirect string
+	tokens   atomic.Int64
+}
+
+func (realm *addressRealm) serve(writer http.ResponseWriter, req *http.Request) {
+	realm.lock.Lock()
+	defer realm.lock.Unlock()
+
+	host := req.Header.Get("X-Forwarded-Host")
+
+	switch {
+	case strings.HasSuffix(req.URL.Path, "/token"):
+		realm.tokens.Add(1)
+		realm.calls = append(realm.calls, "token "+host)
+		//nolint:gosec // G705: a fake realm answering this test's own client, not a browser
+		_, _ = writer.Write([]byte(`{"access_token":"token-of-` + host + `","expires_in":300}`))
+	case strings.HasSuffix(req.URL.Path, "/execute-actions-email"):
+		if req.Header.Get("Authorization") != "Bearer token-of-"+host {
+			writer.WriteHeader(http.StatusUnauthorized)
+
+			return
+		}
+
+		realm.calls = append(realm.calls, "mail "+host)
+		realm.redirect = req.URL.Query().Get("redirect_uri")
+
+		writer.WriteHeader(http.StatusNoContent)
+	default:
+		realm.calls = append(realm.calls, "admin "+host)
+
+		writer.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func (realm *addressRealm) seen() (string, string) {
+	realm.lock.Lock()
+	defer realm.lock.Unlock()
+
+	return strings.Join(realm.calls, "|"), realm.redirect
+}
+
+// setupAt sends one set-up e-mail on a fresh realm and answers what the realm saw.
+func setupAt(t *testing.T, public, host, redirect string) (string, string) {
+	t.Helper()
+
+	realm := &addressRealm{lock: sync.Mutex{}, calls: nil, redirect: "", tokens: atomic.Int64{}}
+	srv := httptest.NewServer(http.HandlerFunc(realm.serve))
+
+	defer srv.Close()
+
+	keycloak := newTestKeycloak(srv.URL, testSecret, nil, testClient(t))
+	keycloak.PublicURL = public
+
+	err := keycloak.SendSetup(t.Context(), "subject-1", Account{
+		Email:       "a@example.com",
+		DisplayName: "A",
+		TenantID:    "t",
+		Membership:  "m",
+		Role:        "client_user",
+		RedirectURI: redirect,
+		ClientID:    "ac-customer",
+		PublicHost:  host,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return realm.seen()
+}
+
+// TestSendSetupUsesTheAddressOfTheInvitation: the e-mail's link has the address the invitation came from, in the host
+// and in the return address, on the ports of the deployment; with one address (no PublicURL) nothing changes.
+func TestSendSetupUsesTheAddressOfTheInvitation(t *testing.T) {
+	t.Parallel()
+
+	const (
+		canonical = "http://192.0.2.10:8281"
+		tailnet   = "100.64.0.10"
+		app       = "http://192.0.2.10:3200/login"
+	)
+
+	for name, testCase := range map[string]struct {
+		public, host, redirect, calls, wantRedirect string
+	}{
+		"another address": {
+			canonical, tailnet, app,
+			"token 100.64.0.10:8281|mail 100.64.0.10:8281", "http://100.64.0.10:3200/login",
+		},
+		"no address named": {canonical, "", app, "token 192.0.2.10:8281|mail 192.0.2.10:8281", app},
+		"the canonical address": {
+			canonical, "192.0.2.10", app, "token 192.0.2.10:8281|mail 192.0.2.10:8281", app,
+		},
+		"one-address deployment": {"", tailnet, app, "token |mail ", app},
+		// an app on a host of its own is not one of the provider's addresses (production: a provider of its own)
+		"an app elsewhere": {
+			canonical, tailnet, "https://app.example.com/login",
+			"token 100.64.0.10:8281|mail 100.64.0.10:8281", "https://app.example.com/login",
+		},
+	} {
+		calls, redirect := setupAt(t, testCase.public, testCase.host, testCase.redirect)
+		if calls != testCase.calls {
+			t.Errorf("%s: the realm saw %q, want %q", name, calls, testCase.calls)
+		}
+
+		if redirect != testCase.wantRedirect {
+			t.Errorf("%s: redirect %q, want %q", name, redirect, testCase.wantRedirect)
+		}
+	}
+}
+
+// TestAdminTokensAreKeptPerAddress: Keycloak checks a token's issuer against the address of the request, so a token of
+// one address is not used on another; each address's token is kept, and a refusal drops only its own.
+func TestAdminTokensAreKeptPerAddress(t *testing.T) {
+	t.Parallel()
+
+	realm := &addressRealm{lock: sync.Mutex{}, calls: nil, redirect: "", tokens: atomic.Int64{}}
+	srv := httptest.NewServer(http.HandlerFunc(realm.serve))
+
+	defer srv.Close()
+
+	keycloak := newTestKeycloak(srv.URL, testSecret, nil, testClient(t))
+	keycloak.PublicURL = "http://192.0.2.10:8281"
+
+	send := func(host string) {
+		t.Helper()
+
+		err := keycloak.SendSetup(t.Context(), "subject-1", Account{
+			Email:       "a@example.com",
+			DisplayName: "A",
+			TenantID:    "t",
+			Membership:  "m",
+			Role:        "client_user",
+			RedirectURI: "http://192.0.2.10:3200/login",
+			ClientID:    "ac-customer",
+			PublicHost:  host,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	send("100.64.0.10")
+	send("")
+	send("100.64.0.10")
+	send("")
+
+	if got := realm.tokens.Load(); got != 2 {
+		t.Errorf("%d tokens were issued, want one for each of the 2 addresses", got)
+	}
+
+	// other calls stay on the canonical address, with its token
+	err := keycloak.SetEnabled(t.Context(), "subject-1", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	calls, _ := realm.seen()
+	if !strings.HasSuffix(calls, "admin 192.0.2.10:8281") {
+		t.Errorf("the other call went out as %q", calls)
 	}
 }

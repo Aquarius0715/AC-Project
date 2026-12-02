@@ -245,7 +245,18 @@ func (m *Module) unitsImportPreview(
 	}
 	// the preview is not business data: stored outside the operation's read-only transaction
 	runErr := m.Store.Run(ctx, false, call.Principal, func(tx pgx.Tx) error {
+		// the previews of this tenant that expired go first: nothing else removes them (database-design.md "purged
+		// after expiry", IR665), and the expiry index makes this a short scan
 		_, err := tx.Exec(
+			ctx,
+			`DELETE FROM assets.unit_import_previews WHERE expires_at <= $1`,
+			call.Now,
+		)
+		if err != nil {
+			return apperr.Wrap(err, "delete assets.unit_import_previews")
+		}
+
+		_, err = tx.Exec(
 			ctx,
 			`INSERT INTO assets.unit_import_previews (id, tenant_id, customer_id, membership_id, file_name, rows, expires_at)
 			VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, $5, $6)`,
@@ -659,9 +670,8 @@ func (in *ImportCommitInput) Validate() map[string]string {
 //	@Summary		units.importCommit (write)
 //	@ID				units.importCommit
 //	@Description	Authorization: admin:asset.write
-//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
-//	@Description	IR111 preview must be unexpired and unchanged; imports ready and warning rows only, as one change \
-//	@Description	set
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR111 preview must be unexpired and \
+//	@Description	unchanged; imports ready and warning rows only, as one change set
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-A18
 //	@Tags			units
@@ -791,8 +801,10 @@ func takePreview(
 		return taken, apperr.Wrap(err, "delete assets.unit_import_previews")
 	}
 
+	// FOR SHARE, as customerActive reads it for properties.save and units.save (IR667, IR751): a customer delete or
+	// deactivation and the commit never both pass
 	scanErr := call.Tx.QueryRow(ctx, `SELECT organization_id FROM assets.customers WHERE id = $1 AND status =
-		'active'`, taken.customer).
+		'active' FOR SHARE`, taken.customer).
 		Scan(&taken.org)
 	if scanErr != nil {
 		return taken, conflict(apperr.KeyCustomerInactive)
@@ -861,6 +873,13 @@ func (commit *importCommit) unit(ctx context.Context, row storedRow) error {
 	)
 	if execErr != nil {
 		return apperr.Wrap(execErr, "insert assets.units")
+	}
+
+	// the name is checked after the write, as units.save does: a unit saved since the preview with the same name stops the
+	// commit (IR666)
+	nameErr := siblingName(ctx, commit.call, kindUnit, unitID)
+	if nameErr != nil {
+		return nameErr
 	}
 
 	commit.units = append(commit.units, unitID)
@@ -1115,7 +1134,7 @@ func (m *Module) unitsImportUndo(
 		return UnitImport{}, conflict("error.undoWindowClosed")
 	}
 
-	err = m.unitsInUse(ctx, call, unitImport.CreatedUnitIDs)
+	err = m.importInUse(ctx, call, unitImport)
 	if err != nil {
 		return UnitImport{}, err
 	}
@@ -1135,8 +1154,8 @@ func (m *Module) unitsImportUndo(
 		ids   []uuid.UUID
 	}{
 		{"assets.units", unitImport.CreatedUnitIDs},
-		{"assets.spaces", unitImport.CreatedSpaceIDs},
-		{"assets.properties", unitImport.CreatedPropertyIDs},
+		{tableSpaces, unitImport.CreatedSpaceIDs},
+		{tableProperties, unitImport.CreatedPropertyIDs},
 	} {
 		_, err := call.Tx.Exec(
 			ctx,
@@ -1184,6 +1203,55 @@ func (m *Module) unitsImportUndo(
 	)
 
 	return unitImport, nil
+}
+
+// importInUse refuses an undo while what the import created is in use: its units (telemetry or jobs) or its places
+// (units or locations of others in them).
+func (m *Module) importInUse(ctx context.Context, call *ops.Call, unitImport UnitImport) error {
+	err := m.unitsInUse(ctx, call, unitImport.CreatedUnitIDs)
+	if err != nil {
+		return err
+	}
+
+	return placesInUse(ctx, call, unitImport)
+}
+
+// placesInUse refuses an undo while a property or space the import created holds a unit or a location the import did
+// not create: archiving it would leave that unit or location in an archived place, which spaces.archive and
+// properties.archive refuse (CONFLICT error.importPlaceInUse, IR666). The places are locked first, as the archive does,
+// so a unit saved at the same moment waits and is seen.
+func placesInUse(ctx context.Context, call *ops.Call, unitImport UnitImport) error {
+	for _, table := range []struct {
+		name string
+		ids  []uuid.UUID
+	}{{tableProperties, unitImport.CreatedPropertyIDs}, {tableSpaces, unitImport.CreatedSpaceIDs}} {
+		_, err := call.Tx.Exec(
+			ctx,
+			"SELECT 1 FROM "+table.name+" WHERE id = ANY($1) FOR UPDATE",
+			table.ids,
+		)
+		if err != nil {
+			return apperr.Wrap(err, "select (placesInUse)")
+		}
+	}
+
+	var other bool
+
+	err := call.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM assets.units u WHERE NOT u.archived AND
+			(u.property_id = ANY($1) OR u.space_id = ANY($2)) AND NOT (u.id = ANY($3)))
+		OR EXISTS (SELECT 1 FROM assets.spaces s WHERE NOT s.archived AND
+			(s.property_id = ANY($1) OR s.parent_space_id = ANY($2)) AND NOT (s.id = ANY($2)))`,
+		unitImport.CreatedPropertyIDs, unitImport.CreatedSpaceIDs, unitImport.CreatedUnitIDs).
+		Scan(&other)
+	if err != nil {
+		return apperr.Wrap(err, "select assets.units")
+	}
+
+	if other {
+		return conflict("error.importPlaceInUse")
+	}
+
+	return nil
 }
 
 // unitsInUse refuses an undo while a unit the import created has telemetry or jobs.

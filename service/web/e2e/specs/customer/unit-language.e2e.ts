@@ -7,6 +7,7 @@
 import { test, expect } from "../../fixtures/test";
 import { displayZone, ENGLISH, MALAY, setDisplay } from "../../fixtures/display";
 import { expectAccessible } from "../../fixtures/a11y";
+import { must } from "../../fixtures/must";
 
 let zoneBefore: string | null = null;
 
@@ -16,6 +17,8 @@ test.afterEach(async ({ page }) => {
 });
 
 test("the customer screens in Malay keep IDs and units and use the display time zone", async ({ page }) => {
+  // it walks through every customer screen: a minute in the lab, more than the 90 s limit on a GitHub-hosted runner (IR934)
+  test.slow();
   const zone = await displayZone(page);
   await page.goto("/customer"); // the overview lists every AC with a link to its screen
   const unitLink = page.locator('main a[href^="/customer/units/"]').first();
@@ -31,7 +34,7 @@ test("the customer screens in Malay keep IDs and units and use the display time 
   await page.goto("/customer/properties");
   await expect(main.getByRole("heading", { name: "Premis saya" })).toBeVisible();
   await main.locator("button[aria-pressed]").first().click(); // the first property of the tree: its summary
-  await expect(main.getByText("Pilih bilik untuk melihat penyaman udaranya")).toBeVisible();
+  await expect(main.getByText(/^Penyaman udara di premis ini \(\d+\)$/)).toBeVisible(); // its ACs, listed at once (UI/UX loop R35)
   await page.goto("/customer/automations");
   await expect(main.getByRole("heading", { name: "Automasi anda" })).toBeVisible();
   await page.goto("/customer/automations?automationId=new");
@@ -84,14 +87,15 @@ test("the customer screens in Malay keep IDs and units and use the display time 
   await expect(dialog.getByRole("heading", { name: /^Tambah pengguna/ })).toBeVisible();
   await dialog.getByRole("button", { name: "Batal" }).click();
   await expect(dialog).toBeHidden();
-  await page.goto(href!);
-  for (const name of ["KAWALAN JAUH", "Sejarah arahan", "Telemetri langsung"]) await expect(main.getByRole("heading", { name })).toBeVisible();
+  await page.goto(must(href));
+  // the telemetry card is "Live" with fresh readings and "Last" with stale ones: either is right, in Malay
+  for (const name of ["KAWALAN JAUH", "Sejarah arahan", /^Telemetri (langsung|terakhir)$/]) await expect(main.getByRole("heading", { name })).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(href); // the ID is the stored one
   await expect(main).toContainText("°C");
   await expect(main).toContainText("GMT+9"); // Asia/Tokyo, not the Malaysian MYT
   await expect(main).not.toContainText("MYT");
   await setDisplay(page, ENGLISH, zone);
   zoneBefore = null;
-  await page.goto(href!);
+  await page.goto(must(href));
   await expect(page.getByRole("main").getByRole("heading", { name: "REMOTE CONTROL" })).toBeVisible();
 });

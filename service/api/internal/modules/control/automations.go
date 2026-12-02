@@ -26,6 +26,8 @@ type Automations struct {
 	Units    Units
 	Cmd      Commands
 	Notifier Notifier
+	// Sites are the customer's pinned properties of the away/home geofence (presence.report, DEC-109)
+	Sites Sites
 }
 
 // Notifier evaluates alert-policy notifications per unit (Monitoring, SR21/SR25).
@@ -162,7 +164,7 @@ func scanAutomation(row pgx.Row) (Automation, error) {
 	return automation, nil
 }
 
-func (m Automations) load(
+func (Automations) load(
 	ctx context.Context,
 	call *ops.Call,
 	automationID uuid.UUID,
@@ -267,7 +269,7 @@ func (filter automationFilter) where(call *ops.Call) (string, []any) {
 //	@Failure		504		{object}	apperr.DomainError	"TIMEOUT"
 //	@Security		BearerAuth
 //	@Router			/v1/automations [get]
-func (m Automations) list(
+func (Automations) list(
 	ctx context.Context,
 	call *ops.Call,
 	query *paging.Query,
@@ -430,7 +432,7 @@ func parseExtras(raw json.RawMessage, kind, conditionType string) ([]extraCondit
 // value in range. Each carries its own fields only.
 func extraError(extra extraCondition, kind string) string {
 	switch extra.Type {
-	case "weekday":
+	case condWeekday:
 		if kind == kindSchedule {
 			return "errors.weekday_on_schedule"
 		}
@@ -498,7 +500,7 @@ func validWeather(metric, operator string, value float64) bool {
 		value <= maxWeatherCelsius
 }
 
-var hhmm = regexp.MustCompile(`^([01][0-9]|2[0-3]):[0-5][0-9]$`)
+var hhmm = regexp.MustCompile(`^([01]\d|2[0-3]):[0-5]\d$`)
 
 // condition is the customer automation Condition subset (DD-C05): occupancy, location, pattern, weather.
 type condition struct {
@@ -823,9 +825,11 @@ func (m Automations) save(
 		return Automation{}, err
 	}
 
-	err = checkLocationConsent(ctx, call, input)
-	if err != nil {
-		return Automation{}, err
+	if input.ID == nil { // a new rule is the caller's; an update checks its owner's consent (updateAutomation)
+		err = checkLocationConsent(ctx, call, input, call.Principal.MembershipID)
+		if err != nil {
+			return Automation{}, err
+		}
 	}
 
 	raw, err := ruleDefinition(call, input)
@@ -854,17 +858,9 @@ func (m Automations) save(
 		automationID, prev, version = cur.ID, call.ExpectedVersion, cur.Version+1
 	}
 
-	for _, unitID := range input.UnitIDs {
-		_, err := call.Tx.Exec(
-			ctx,
-			`INSERT INTO control.automation_units (tenant_id, automation_id, unit_id) VALUES
-				(current_setting('app.tenant_id')::uuid, $1, $2)`,
-			automationID,
-			unitID,
-		)
-		if err != nil {
-			return Automation{}, apperr.Wrap(err, "insert control.automation_units")
-		}
+	err = linkAutomationUnits(ctx, call, automationID, input.UnitIDs)
+	if err != nil {
+		return Automation{}, err
 	}
 
 	call.Audit(
@@ -878,6 +874,28 @@ func (m Automations) save(
 	)
 
 	return m.load(ctx, call, automationID, false)
+}
+
+func linkAutomationUnits(
+	ctx context.Context,
+	call *ops.Call,
+	automationID uuid.UUID,
+	unitIDs []uuid.UUID,
+) error {
+	for _, unitID := range unitIDs {
+		_, err := call.Tx.Exec(
+			ctx,
+			`INSERT INTO control.automation_units (tenant_id, automation_id, unit_id) VALUES
+				(current_setting('app.tenant_id')::uuid, $1, $2)`,
+			automationID,
+			unitID,
+		)
+		if err != nil {
+			return apperr.Wrap(err, "insert control.automation_units")
+		}
+	}
+
+	return nil
 }
 
 // checkAutomationUnits checks a rule's units: the caller's own, not archived, and able to take every action of the
@@ -921,15 +939,20 @@ func (m Automations) checkAutomationUnits(
 	return nil
 }
 
-// checkLocationConsent checks that the owner consented to location automation when an event rule has a location
-// condition (SR02; identity's record, IR194).
-func checkLocationConsent(ctx context.Context, call *ops.Call, input *AutomationInput) error {
+// checkLocationConsent checks that the rule's owner consented to location automation when an event rule has a location
+// condition (SR02; identity's record, IR194): the owner the rule acts for, not a member who edits it (IR742).
+func checkLocationConsent(
+	ctx context.Context,
+	call *ops.Call,
+	input *AutomationInput,
+	owner uuid.UUID,
+) error {
 	if input.Kind == kindEvent &&
 		input.condition.Type == condLocation { // location conditions need the owner's consent (SR02)
 		granted, err := identity.ConsentGranted(
 			ctx,
 			call,
-			call.Principal.MembershipID,
+			owner,
 			"location_automation",
 		) // identity's record (IR194)
 		if err != nil {
@@ -976,7 +999,7 @@ func ruleDefinition(call *ops.Call, input *AutomationInput) ([]byte, error) {
 
 		if _, bad := occurrences(def, loc, call.Now.In(loc), checkDays); bad {
 			return nil, apperr.Fields(
-				map[string]string{"startLocal": "errors.local_time_invalid"},
+				map[string]string{fieldStartLocal: "errors.local_time_invalid"},
 			)
 		}
 	}
@@ -993,13 +1016,30 @@ func insertAutomation(
 	input *AutomationInput,
 	raw []byte,
 ) (uuid.UUID, error) {
+	return insertAutomationOwned(
+		ctx,
+		call,
+		input,
+		raw,
+		call.Principal.MembershipID,
+		call.Principal.UserID,
+	)
+}
+
+func insertAutomationOwned(
+	ctx context.Context,
+	call *ops.Call,
+	input *AutomationInput,
+	raw []byte,
+	owner, creator uuid.UUID,
+) (uuid.UUID, error) {
 	var automationID uuid.UUID
 
 	err := call.Tx.QueryRow(ctx, `INSERT INTO control.automations (tenant_id, customer_org_id, kind, name,
 		owner_membership_id, created_by_user_id, timezone, enabled, priority,
 		definition, created_at, updated_at) VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4, $5, $6, $7, $8,
 		$9, $10, $10) RETURNING id`,
-		call.Principal.OrgID, input.Kind, input.Name, call.Principal.MembershipID, call.Principal.UserID, input.Timezone,
+		call.Principal.OrgID, input.Kind, input.Name, owner, creator, input.Timezone,
 		input.Enabled,
 		input.Priority, raw, call.Now).
 		Scan(&automationID)
@@ -1026,6 +1066,11 @@ func (m Automations) updateAutomation(
 
 	if cur.Kind != input.Kind {
 		return cur, apperr.Fields(map[string]string{"kind": apperr.KeyImmutable})
+	}
+
+	err = checkLocationConsent(ctx, call, input, cur.OwnerMembershipID)
+	if err != nil {
+		return cur, err
 	}
 
 	_, execErr := call.Tx.Exec(
@@ -1305,11 +1350,14 @@ func (m Automations) delete(
 	return Deleted{ID: cur.ID, Deleted: true}, nil
 }
 
-// RegisterAutomations binds automations.save / list / nextRuns / delete.
-func RegisterAutomations(r *ops.Registry, m Automations) {
-	ops.Register(r, "automations.save", m.save)
-	ops.Register(r, "automations.list", m.list)
-	ops.Register(r, "automations.nextRuns", m.nextRuns)
-	ops.Register(r, "automations.delete", m.delete)
-	RegisterEvaluation(r, m)
+// RegisterAutomations binds automations.save / list / nextRuns / delete and the away/home presence report.
+func RegisterAutomations(reg *ops.Registry, automations Automations) {
+	ops.Register(reg, "automations.save", automations.save)
+	ops.Register(reg, "automations.startProposals", automations.startProposals)
+	ops.Register(reg, "automations.approveStartProposal", automations.approveStartProposal)
+	ops.Register(reg, "automations.list", automations.list)
+	ops.Register(reg, "automations.nextRuns", automations.nextRuns)
+	ops.Register(reg, "automations.delete", automations.delete)
+	ops.Register(reg, "presence.report", automations.reportPresence)
+	RegisterEvaluation(reg, automations)
 }

@@ -26,7 +26,6 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/modules/notify"
 	"github.com/pradita/ac-project/service/api/internal/modules/restrictions"
 	"github.com/pradita/ac-project/service/api/internal/modules/summaries"
-	"github.com/pradita/ac-project/service/api/internal/modules/voice"
 	"github.com/pradita/ac-project/service/api/internal/modules/writes"
 	"github.com/pradita/ac-project/service/api/internal/ops"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
@@ -35,6 +34,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/platform/db"
 	"github.com/pradita/ac-project/service/api/internal/platform/democlock"
 	"github.com/pradita/ac-project/service/api/internal/platform/events"
+	"github.com/pradita/ac-project/service/api/internal/platform/geo"
 	"github.com/pradita/ac-project/service/api/internal/platform/ratelimit"
 )
 
@@ -47,14 +47,19 @@ type Config struct {
 	DatabaseReaderURL string
 	Addr              string
 	Clock             func() time.Time
-	DemoOps           bool              // demo environment only: demo.advanceClock / demo.trigger (IR154)
-	DemoStart         time.Time         // demo scenario clock at start (fixture.clock, IR36); zero keeps the base clock
-	Logger            *slog.Logger      // Echo's application logger (Echo v5 uses log/slog); nil keeps Echo's default
-	Domains           []string          // business domains this service serves (IR180); empty = all (tests)
-	IdentityURL       string            // identity-api base URL for principals (IR181); empty = read identity tables
-	InternalToken     string            // shared token of internal service-to-service endpoints
-	ServiceURLs       map[string]string // base URL per domain for internal queries of unserved domains (IR190)
-	PrincipalTTL      time.Duration     // principal cache of RemoteSource: 0 = 30 s, negative = no cache (IR181)
+	DemoOps           bool // demo environment only: demo.advanceClock / demo.trigger (IR154)
+	// the scenario clock is the one shared through platform.demo_clock (the services and workers of a stack, IR168);
+	// false keeps one local to the process (tests)
+	DemoShared bool
+	// where the shared scenario clock starts (fixture.clock, IR36; DEMO_CLOCK_START); zero starts it on the base clock
+	// (DEMO_CLOCK_START=now, DEC-96)
+	DemoStart     time.Time
+	Logger        *slog.Logger      // Echo's application logger (Echo v5 uses log/slog); nil keeps Echo's default
+	Domains       []string          // business domains this service serves (IR180); empty = all (tests)
+	IdentityURL   string            // identity-api base URL for principals (IR181); empty = read identity tables
+	InternalToken string            // shared token of internal service-to-service endpoints
+	ServiceURLs   map[string]string // base URL per domain for internal queries of unserved domains (IR190)
+	PrincipalTTL  time.Duration     // principal cache of RemoteSource: 0 = 30 s, negative = no cache (IR181)
 	// shared scenario clock of several services in one binary (tests); overrides DemoStart
 	DemoClock  ScenarioClock
 	WriteLimit ops.WriteLimiter // writes per membership and minute (IR375); nil = no limit
@@ -67,6 +72,12 @@ type Config struct {
 	AccountsPerDay int
 	// tests only: wraps each operation's transaction to inject database failures; nil = none
 	WrapTx func(pgx.Tx) pgx.Tx
+	// Stripe Checkout for payments.startCheckout (DEC-68); nil = Stripe not configured
+	Checkout billing.Checkout
+	// the signing secret of the Stripe webhook (POST /stripe on the billing service); empty = no webhook route
+	StripeWebhookSecret string
+	// the customer app's origin, where Stripe sends the payer back after Checkout
+	CustomerAppURL string
 }
 
 // Server is the assembled Core API.
@@ -98,7 +109,14 @@ func New(ctx context.Context, cfg Config, verifier auth.Verifier) (*Server, erro
 		return nil, err
 	}
 
-	registerModules(reg, txm, demo, identity.Accounts{PerOrgPerDay: cfg.AccountsPerDay})
+	bill := registerModules(
+		reg,
+		txm,
+		demo,
+		identity.Accounts{PerOrgPerDay: cfg.AccountsPerDay},
+		cfg.Checkout,
+		cfg.CustomerAppURL,
+	)
 
 	servesIdentity := len(cfg.Domains) == 0 || slices.Contains(cfg.Domains, ops.DomainIdentity)
 
@@ -115,6 +133,13 @@ func New(ctx context.Context, cfg Config, verifier auth.Verifier) (*Server, erro
 		txm.Close()
 
 		return nil, err
+	}
+
+	// the Stripe webhook is mounted on the billing service: it applies the payments it confirms (DEC-68)
+	servesBilling := len(cfg.Domains) == 0 || slices.Contains(cfg.Domains, ops.DomainBilling)
+	if servesBilling && cfg.StripeWebhookSecret != "" {
+		//nolint:contextcheck // the handler runs on each request's own context, not on the one the server starts with
+		app.POST("/stripe", stripeWebhook(reg, txm, bill, cfg.StripeWebhookSecret))
 	}
 
 	srv := &Server{
@@ -140,8 +165,8 @@ func New(ctx context.Context, cfg Config, verifier auth.Verifier) (*Server, erro
 	return srv, nil
 }
 
-// newDemoOps is demo.* with its scenario clock: the configured one, the clock shared in the database when the scenario
-// has a start, or one local to the process. In the demo the registry runs on that clock.
+// newDemoOps is demo.* with its scenario clock: the configured one, the clock shared in the database, or one local to
+// the process. In the demo the registry runs on that clock.
 func newDemoOps(
 	ctx context.Context,
 	cfg Config,
@@ -162,8 +187,8 @@ func newDemoOps(
 
 	if cfg.DemoClock != nil {
 		demo.clock = cfg.DemoClock
-	} else if !cfg.DemoStart.IsZero() {
-		// starts at fixture.clock, runs in real time, shared with the workers (IR36, IR168)
+	} else if cfg.DemoShared {
+		// starts at fixture.clock or on the real clock, runs in real time, shared with the workers (IR36, IR168, DEC-96)
 		shared, err := democlock.Open(ctx, txm.Writer, reg.Clock, cfg.DemoStart)
 		if err != nil {
 			return nil, apperr.Wrap(err, "democlock.Open")
@@ -188,6 +213,9 @@ type wiring struct {
 	jobs      maintenance.Jobs
 	delivery  maintenance.Delivery
 	accounts  identity.Accounts // the daily cap on the accounts a contractor or customer owner adds (IR464)
+	checkout  billing.Checkout  // Stripe Checkout (DEC-68); nil = not configured
+	customer  string            // the customer app's origin (Checkout return pages)
+	bill      *billing.Billing  // the billing module the Stripe webhook applies deliveries with (set by registerBilling)
 }
 
 // registerModules registers every module's operations, queries and scheduler jobs. The steps keep their order: the
@@ -197,7 +225,9 @@ func registerModules(
 	txm *db.TxManager,
 	demo *demoOps,
 	accounts identity.Accounts,
-) {
+	checkout billing.Checkout,
+	customerURL string,
+) billing.Billing {
 	registerDemo(reg, demo)
 	identity.Register(reg)
 	identity.RegisterMembers(reg)
@@ -214,12 +244,17 @@ func registerModules(
 		jobs:      jobs,
 		delivery:  delivery,
 		accounts:  accounts,
+		checkout:  checkout,
+		customer:  customerURL,
+		bill:      nil,
 	}
 	wired.registerControl()
 	wired.registerReads()
 	wired.registerBilling()
 	wired.registerCare()
 	wired.registerDevices()
+
+	return *wired.bill
 }
 
 // registerEquipment registers the units and their devices and alerts, and returns the assets module with the view
@@ -250,6 +285,7 @@ func registerEquipment(reg *ops.Registry, txm *db.TxManager) (*assets.Module, eq
 		},
 		OrgActive: []assets.OrgActivity{billing.Usage{}, maintenance.Usage{}},
 		Details:   nil,
+		Requests:  maintenance.Usage{},
 	}
 	assetsModule.Details = unitDetails{}
 	assets.Register(reg, assetsModule)
@@ -262,6 +298,8 @@ func registerEquipment(reg *ops.Registry, txm *db.TxManager) (*assets.Module, eq
 		models: devices.Models{},
 	} // other domains' view (IR193)
 	devices.Register(reg, devices.Capabilities{Units: assetsModule})
+	devices.RegisterIoTModels(reg, devices.IoTModels{Units: assetsModule})
+	assets.RegisterQueries(reg)
 	devices.RegisterQueries(
 		reg,
 	) // internal: a device's open connection fault for the IoT gateway (IR532 system query)
@@ -292,6 +330,10 @@ func registerMaintenance(
 		Blobs:    blobs,
 	}
 	maintenance.RegisterJobs(reg, jobs)
+	maintenance.RegisterInstallationRequests(
+		reg,
+		maintenance.InstallationRequests{Units: equipment},
+	)
 	maintenance.RegisterOnSite(
 		reg,
 		maintenance.OnSite{Jobs: jobs, Access: maintenance.Access{}},
@@ -337,6 +379,7 @@ func (w *wiring) registerControl() {
 		Units:    controlTargets{w.assets},
 		Cmd:      cmds,
 		Notifier: monitoring.Notifier{Notify: notify.Store{}},
+		Sites:    controlTargets{w.assets},
 	}
 	control.RegisterAutomations(w.reg, automations)
 	w.demo.notify = automations.Notify // demo.trigger automation: a gateway's facts against the alert policies (IR529)
@@ -350,7 +393,7 @@ func (w *wiring) registerControl() {
 	)
 }
 
-// registerReads registers the account settings, writes, QR access, energy, voice, the internal queries of the read
+// registerReads registers the account settings, writes, QR access, energy, the internal queries of the read
 // models (IR190), the summaries and the notifications.
 func (w *wiring) registerReads() {
 	identity.RegisterPreferences(w.reg)
@@ -363,7 +406,6 @@ func (w *wiring) registerReads() {
 		maintenance.QrAccess{},
 	) // an Assets operation; maintenance answers the assignment (IR194)
 	energy.Register(w.reg)
-	voice.Register(w.reg, voice.Voice{Units: w.assets})
 	energy.RegisterMRV(w.reg)
 	energy.RegisterOffsets(w.reg)
 	sums := summaries.Summaries{Units: w.assets, Registry: w.reg}
@@ -392,7 +434,10 @@ func (w *wiring) registerBilling() {
 		Restrictions: restrictions.Busy{},
 		Recipients:   identity.Directory{},
 		Releases:     restrictionsModule, Notify: notify.Store{},
+		Checkout:     w.checkout,
+		CustomerBase: w.customer,
 	}
+	w.bill = &bill
 	billing.Register(w.reg, bill)
 	billing.RegisterPayments(w.reg, bill)
 	billing.RegisterInquiries(w.reg, bill)
@@ -461,6 +506,18 @@ func (w *wiring) registerDevices() {
 	}
 	devices.RegisterDevices(w.reg, module)
 	devices.RegisterCampaigns(w.reg, module)
+	w.reg.AddJob(
+		ops.DomainEquipment,
+		monitoring.Escalation{Notify: notify.Store{}}.Run,
+	) // IR784: an alert nobody acknowledged in the policy's escalation time goes to HQ (DD-A05)
+	w.reg.AddJob(
+		ops.DomainEquipment,
+		monitoring.BypassPower{}.Run,
+	) // IR846: a power_off restriction whose unit keeps drawing power opens a restriction_bypass Alert (DEC-110)
+	w.reg.AddJob(
+		ops.DomainEquipment,
+		monitoring.BypassNotices{Notify: notify.Store{}}.Run,
+	) // IR846: HQ's restriction managers hear of a suspected restriction bypass (DEC-110)
 	w.reg.AddJob(
 		ops.DomainEquipment,
 		devices.Lifecycle{Guard: control.Busy{}}.Advance,
@@ -729,4 +786,38 @@ func (t controlTargets) Target(
 		Version:    version,
 		Caps:       caps,
 	}, true, apperr.Wrap(err, "devices.Models.Caps")
+}
+
+// PinnedSites implements control.Sites: the customer's pinned properties with their radius (default 150 m) and
+// installed units (DEC-109).
+func (t controlTargets) PinnedSites(
+	ctx context.Context,
+	call *ops.Call,
+	org uuid.UUID,
+) ([]control.Site, error) {
+	pinned, err := t.am.PinnedProperties(ctx, call, org)
+	if err != nil {
+		return nil, apperr.Wrap(err, "assets.Module.PinnedProperties")
+	}
+
+	sites := make([]control.Site, 0, len(pinned))
+
+	for _, property := range pinned {
+		radius := control.DefaultGeofenceRadius
+		if property.RadiusMeters != nil {
+			radius = *property.RadiusMeters
+		}
+
+		sites = append(sites, control.Site{
+			PropertyID: property.ID,
+			Pin: geo.Point{
+				Latitude:  property.Pin.Latitude,
+				Longitude: property.Pin.Longitude,
+			},
+			RadiusMeters: radius,
+			UnitIDs:      property.UnitIDs,
+		})
+	}
+
+	return sites, nil
 }

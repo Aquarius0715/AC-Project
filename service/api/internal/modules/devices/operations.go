@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"slices"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -41,12 +42,14 @@ const (
 
 type devState struct {
 	unit       *uuid.UUID
-	target     uuid.UUID
+	target     *uuid.UUID
 	creator    uuid.UUID
 	version    int
 	connection string
 	tamper     string
 	firmware   string
+	iotModel   *uuid.UUID // devices.iot_models.id the device was registered with (DEC-105)
+	iotVersion *int
 }
 
 // lockDevice loads the device for update (NOT_FOUND). The handler checks the caller's scope on the device's unit first
@@ -56,9 +59,10 @@ func lockDevice(ctx context.Context, c *ops.Call, id uuid.UUID) (devState, error
 	var state devState
 
 	err := c.Tx.QueryRow(ctx, `SELECT unit_id, target_unit_id, created_by_membership_id, version, connection, tamper,
-		firmware_version
+		firmware_version, iot_model_id, iot_model_version
 		FROM devices.devices WHERE id = $1 FOR UPDATE`, id).
-		Scan(&state.unit, &state.target, &state.creator, &state.version, &state.connection, &state.tamper, &state.firmware)
+		Scan(&state.unit, &state.target, &state.creator, &state.version, &state.connection, &state.tamper, &state.firmware,
+			&state.iotModel, &state.iotVersion)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return state, apperr.E(apperr.NotFound, apperr.KeyNotFound)
 	}
@@ -129,6 +133,9 @@ type BindInput struct {
 	UnitID   uuid.UUID  `json:"unitId"`
 	JobID    *uuid.UUID `json:"jobId,omitempty"`
 	Reason   string     `json:"reason"`
+	// ReplaceDeviceID is the device now on the unit that this bind takes over from: it is unbound in the same
+	// transaction, so a replacement never leaves the unit with two devices or none.
+	ReplaceDeviceID *uuid.UUID `json:"replaceDeviceId,omitempty"`
 }
 
 // Validate implements ops.Validator.
@@ -136,6 +143,11 @@ func (in *BindInput) Validate() map[string]string {
 	fieldErrs := map[string]string{}
 	if in.DeviceID == uuid.Nil {
 		fieldErrs["deviceId"] = apperr.KeyRequired
+	}
+
+	if in.ReplaceDeviceID != nil &&
+		(*in.ReplaceDeviceID == uuid.Nil || *in.ReplaceDeviceID == in.DeviceID) {
+		fieldErrs["replaceDeviceId"] = apperr.KeyInvalid
 	}
 
 	if in.UnitID == uuid.Nil {
@@ -209,6 +221,11 @@ func (m *Module) bindDetail(
 		return DeviceDetail{}, err
 	}
 
+	err = m.releaseReplaced(ctx, call, input)
+	if err != nil {
+		return DeviceDetail{}, err
+	}
+
 	err = m.unitsFree(ctx, call, input.UnitID, state.unit)
 	if err != nil {
 		return DeviceDetail{}, err
@@ -246,9 +263,344 @@ func (m *Module) bindDetail(
 	return m.detail(ctx, call, "d.id = $1", []any{input.DeviceID})
 }
 
+// releaseReplaced unbinds the device a replacement takes over from (input.ReplaceDeviceID) in the bind's transaction:
+// it must be the device now active on the target unit (CONFLICT error.notOnUnit otherwise), and a caller who may not
+// read it gets NOT_FOUND.
+func (m *Module) releaseReplaced(ctx context.Context, call *ops.Call, input *BindInput) error {
+	if input.ReplaceDeviceID == nil {
+		return nil
+	}
+
+	old, err := lockDevice(ctx, call, *input.ReplaceDeviceID)
+	if err != nil {
+		return err
+	}
+
+	if old.unit == nil || *old.unit != input.UnitID {
+		return apperr.E(apperr.Conflict, "error.notOnUnit")
+	}
+
+	if call.Principal.Role == roleTechnician {
+		err = m.UnitAccess.TechnicianUnit(ctx, call, input.UnitID, false, false)
+		if err != nil {
+			return apperr.Wrap(err, "devices.TechUnitAccess.TechnicianUnit")
+		}
+	}
+
+	err = m.exclusive(ctx, call, input.UnitID)
+	if err != nil {
+		return err
+	}
+
+	err = releaseBinding(ctx, call, *input.ReplaceDeviceID, input.Reason)
+	if err != nil {
+		return err
+	}
+
+	var version int
+
+	err = call.Tx.QueryRow(ctx, `UPDATE devices.devices SET unit_id = NULL, binding_id = NULL, version = version + 1,
+		updated_at = platform.app_now() WHERE id = $1 RETURNING version`, *input.ReplaceDeviceID).
+		Scan(&version)
+	if err != nil {
+		return apperr.Wrap(err, "update devices.devices")
+	}
+
+	call.Emit(
+		ops.Event{
+			AggregateType: entityDevice,
+			AggregateID:   *input.ReplaceDeviceID,
+			Type:          "DeviceUnbound",
+			Payload:       map[string]any{fieldPreviousUnitID: input.UnitID},
+		},
+	)
+	call.Audit(
+		ops.AuditEntry{
+			Action:          "devices.unbind",
+			TargetKind:      entityDevice,
+			TargetID:        input.ReplaceDeviceID.String(),
+			PreviousVersion: &old.version,
+			NextVersion:     &version,
+			Reason:          input.Reason, Result: "", Before: nil, After: nil,
+		},
+	)
+
+	return nil
+}
+
+// ---- unbind / delete (DEC-103) ----
+
+// UnbindInput is devices.unbind input.
+type UnbindInput struct {
+	DeviceID uuid.UUID `json:"deviceId"`
+	Reason   string    `json:"reason"`
+}
+
+// DeleteDeviceInput is devices.delete input.
+type DeleteDeviceInput struct {
+	DeviceID uuid.UUID `json:"deviceId"`
+	Reason   string    `json:"reason"`
+}
+
+// DeletedResource is DeletedResource of service-contracts.ts.
+type DeletedResource struct {
+	ID      uuid.UUID `json:"id"`
+	Deleted bool      `json:"deleted"`
+}
+
+// reasonErrors checks the reason of a write: 1–1000 characters after trimming.
+func reasonErrors(reason *string, fieldErrs map[string]string) {
+	*reason = strings.TrimSpace(*reason)
+	if n := utf8.RuneCountInString(*reason); n < 1 || n > 1000 {
+		fieldErrs["reason"] = apperr.KeyLength
+	}
+}
+
+// Validate implements ops.Validator.
+func (in *UnbindInput) Validate() map[string]string {
+	fieldErrs := map[string]string{}
+	if in.DeviceID == uuid.Nil {
+		fieldErrs["deviceId"] = apperr.KeyRequired
+	}
+
+	reasonErrors(&in.Reason, fieldErrs)
+
+	return fieldErrs
+}
+
+// Validate implements ops.Validator.
+func (in *DeleteDeviceInput) Validate() map[string]string {
+	fieldErrs := map[string]string{}
+	if in.DeviceID == uuid.Nil {
+		fieldErrs["deviceId"] = apperr.KeyRequired
+	}
+
+	reasonErrors(&in.Reason, fieldErrs)
+
+	return fieldErrs
+}
+
+// unbind takes a bound device off its unit (DEC-103): HQ only, a unit with work under way is busy as for a bind, the
+// binding row keeps its history and the sensors get new IDs, as when a device moves. The device stays registered, free
+// to bind again or to delete.
+//
+//	@Summary		devices.unbind (write)
+//	@ID				devices.unbind
+//	@Description	Authorization: admin:device.write
+//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
+//	@Description	IR652 ends the device's binding (its history stays); CONFLICT error.notBound when it is not bound; a \
+//	@Description	unit with work under way is busy
+//	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
+//	@Description	Design: DD-A04
+//	@Tags			devices
+//	@Accept			json
+//	@Produce		json
+//	@Param			Idempotency-Key		header		string		true	"D04: the same key replays the stored response; another body for the same key is CONFLICT"
+//	@Param			X-Expected-Version	header		integer		true	"all: required (target device, read devices.get)"
+//	@Param			deviceId			path		string		true	"input field deviceId"
+//	@Param			request				body		UnbindInput	true	"input; the path parameters come from the route"
+//	@Success		200					{object}	ops.Envelope{data=Device}
+//	@Failure		401					{object}	apperr.DomainError	"UNAUTHENTICATED"
+//	@Failure		403					{object}	apperr.DomainError	"FORBIDDEN"
+//	@Failure		404					{object}	apperr.DomainError	"NOT_FOUND"
+//	@Failure		409					{object}	apperr.DomainError	"CONFLICT / OFFLINE"
+//	@Failure		422					{object}	apperr.DomainError	"VALIDATION (fieldErrors)"
+//	@Failure		429					{object}	apperr.DomainError	"RATE_LIMITED (retryAfterSeconds)"
+//	@Failure		503					{object}	apperr.DomainError	"UNAVAILABLE"
+//	@Failure		504					{object}	apperr.DomainError	"TIMEOUT"
+//	@Security		BearerAuth
+//	@Router			/v1/devices/{deviceId}/unbind [post]
+func (m *Module) unbind(ctx context.Context, call *ops.Call, input *UnbindInput) (Device, error) {
+	state, err := lockDevice(ctx, call, input.DeviceID)
+	if err != nil {
+		return Device{}, err
+	}
+
+	currentErr := state.current(call)
+	if currentErr != nil {
+		return Device{}, currentErr
+	}
+
+	if state.unit == nil {
+		return Device{}, apperr.E(apperr.Conflict, "error.notBound")
+	}
+
+	exclusiveErr := m.exclusive(ctx, call, *state.unit)
+	if exclusiveErr != nil {
+		return Device{}, exclusiveErr
+	}
+
+	releaseErr := releaseBinding(ctx, call, input.DeviceID, input.Reason)
+	if releaseErr != nil {
+		return Device{}, releaseErr
+	}
+
+	var version int
+
+	scanErr := call.Tx.QueryRow(ctx, `UPDATE devices.devices SET unit_id = NULL, binding_id = NULL, version = version + 1,
+		updated_at = platform.app_now() WHERE id = $1 RETURNING version`, input.DeviceID).
+		Scan(&version)
+	if scanErr != nil {
+		return Device{}, apperr.Wrap(scanErr, "update devices.devices")
+	}
+
+	call.Emit(
+		ops.Event{
+			AggregateType: entityDevice,
+			AggregateID:   input.DeviceID,
+			Type:          "DeviceUnbound",
+			Payload:       map[string]any{fieldPreviousUnitID: *state.unit},
+		},
+	)
+	call.Audit(
+		ops.AuditEntry{
+			Action:          "devices.unbind",
+			TargetKind:      entityDevice,
+			TargetID:        input.DeviceID.String(),
+			PreviousVersion: call.ExpectedVersion,
+			NextVersion:     &version,
+			Reason:          input.Reason, Result: "", Before: nil, After: nil,
+		},
+	)
+
+	detail, err := m.detail(ctx, call, "d.id = $1", []any{input.DeviceID})
+
+	return detail.Device, err
+}
+
+// deleteDevice deletes a registered device that is in no use (DEC-103): not bound to a unit, no operation under way and
+// in no unfinished firmware campaign; otherwise CONFLICT with the reason. The device's own records go with it: its
+// sensors, bindings, operations, events and notes, calibrations and its rows in firmware campaigns. What other
+// modules keep (commands, readings, alerts) holds the ID only.
+//
+//	@Summary		devices.delete (write)
+//	@ID				devices.delete
+//	@Description	Authorization: admin:device.write
+//	@Description	Validation: D01; input constraints in the corresponding DD; expectedVersion required for updates; \
+//	@Description	IR652 only a device that is not bound, has no operation under way and is in no unfinished firmware \
+//	@Description	campaign (CONFLICT error.deviceBound / error.deviceBusy / error.deviceInCampaign); deletes the \
+//	@Description	device with its own sensors, bindings, operations, events, calibrations and campaign rows
+//	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
+//	@Description	Design: DD-A04
+//	@Tags			devices
+//	@Accept			json
+//	@Produce		json
+//	@Param			Idempotency-Key		header		string	true	"D04: the same key replays the stored response; another body for the same key is CONFLICT"
+//	@Param			X-Expected-Version	header		integer	true	"all: required (target device, read devices.get)"
+//	@Param			deviceId			path		string	true	"input field deviceId"
+//	@Param			reason				query		string	false	"input field reason"
+//	@Success		200					{object}	ops.Envelope{data=DeletedResource}
+//	@Failure		401					{object}	apperr.DomainError	"UNAUTHENTICATED"
+//	@Failure		403					{object}	apperr.DomainError	"FORBIDDEN"
+//	@Failure		404					{object}	apperr.DomainError	"NOT_FOUND"
+//	@Failure		409					{object}	apperr.DomainError	"CONFLICT / OFFLINE"
+//	@Failure		422					{object}	apperr.DomainError	"VALIDATION (fieldErrors)"
+//	@Failure		429					{object}	apperr.DomainError	"RATE_LIMITED (retryAfterSeconds)"
+//	@Failure		503					{object}	apperr.DomainError	"UNAVAILABLE"
+//	@Failure		504					{object}	apperr.DomainError	"TIMEOUT"
+//	@Security		BearerAuth
+//	@Router			/v1/devices/{deviceId} [delete]
+func (*Module) deleteDevice(
+	ctx context.Context,
+	call *ops.Call,
+	input *DeleteDeviceInput,
+) (DeletedResource, error) {
+	state, err := lockDevice(ctx, call, input.DeviceID)
+	if err != nil {
+		return DeletedResource{}, err
+	}
+
+	currentErr := state.current(call)
+	if currentErr != nil {
+		return DeletedResource{}, currentErr
+	}
+
+	useErr := deviceUse(ctx, call, input.DeviceID, state)
+	if useErr != nil {
+		return DeletedResource{}, useErr
+	}
+
+	for _, stmt := range []string{
+		`DELETE FROM devices.firmware_campaign_devices WHERE device_id = $1`,
+		`DELETE FROM devices.calibration_records WHERE device_id = $1`,
+		`DELETE FROM devices.device_event_notes WHERE event_id IN
+			(SELECT id FROM devices.device_events WHERE device_id = $1)`,
+		`DELETE FROM devices.device_events WHERE device_id = $1`,
+		`DELETE FROM devices.device_operations WHERE device_id = $1`,
+		`DELETE FROM devices.sensors WHERE device_id = $1`,
+		`DELETE FROM devices.device_bindings WHERE device_id = $1`,
+		`DELETE FROM devices.devices WHERE id = $1`,
+	} {
+		_, execErr := call.Tx.Exec(ctx, stmt, input.DeviceID)
+		if execErr != nil {
+			return DeletedResource{}, apperr.Wrap(execErr, "delete devices.devices")
+		}
+	}
+
+	call.Emit(
+		ops.Event{
+			AggregateType: entityDevice,
+			AggregateID:   input.DeviceID,
+			Type:          "DeviceDeleted",
+			Payload:       nil,
+		},
+	)
+	call.Audit(
+		ops.AuditEntry{
+			Action:          "devices.delete",
+			TargetKind:      entityDevice,
+			TargetID:        input.DeviceID.String(),
+			PreviousVersion: call.ExpectedVersion,
+			Reason:          input.Reason, NextVersion: nil, Result: "", Before: nil, After: nil,
+		},
+	)
+
+	return DeletedResource{ID: input.DeviceID, Deleted: true}, nil
+}
+
+// deviceUse refuses a device that is bound, has a queued or running operation, or is in a firmware campaign that has
+// not ended, with the reason in that order.
+func deviceUse(ctx context.Context, call *ops.Call, device uuid.UUID, state devState) error {
+	if state.unit != nil {
+		return apperr.E(apperr.Conflict, "error.deviceBound")
+	}
+
+	var busy, inCampaign bool
+
+	err := call.Tx.QueryRow(
+		ctx,
+		`SELECT EXISTS (SELECT 1 FROM devices.device_operations WHERE device_id = $1 AND status IN ('queued','running') AND
+			expires_at > $2),
+		EXISTS (SELECT 1 FROM devices.firmware_campaign_devices cd JOIN devices.firmware_campaigns c ON c.id = cd.campaign_id
+			WHERE cd.device_id = $1 AND c.state IN ('scheduled','running','paused') AND cd.result IN ('pending','installing'))`,
+		device,
+		call.Now,
+	).Scan(&busy, &inCampaign)
+	if err != nil {
+		return apperr.Wrap(err, "select devices.device_operations")
+	}
+
+	switch {
+	case busy:
+		return apperr.E(apperr.Conflict, "error.deviceBusy")
+	case inCampaign:
+		return apperr.E(apperr.Conflict, "error.deviceInCampaign")
+	}
+
+	return nil
+}
+
+// hiddenUnbound reports whether an unbound device is one the caller does not read: everyone but HQ reads only the
+// unbound devices they registered (deviceScope, devices.get).
+func hiddenUnbound(call *ops.Call, state devState) bool {
+	return state.unit == nil && call.Principal.Role != roleAdmin &&
+		state.creator != call.Principal.MembershipID
+}
+
 // rebindable checks the locked device against a bind to unit: a technician moves a bound device only from a unit of
 // an assignment of theirs as well (the unit it leaves is in scope too, and DD-T11 rejects an unauthorized rebinding,
-// IR366); then the expected version, a device already on the unit and an unresolved tamper.
+// IR366), and binds an unbound one only to its planned unit unless they registered it (IR709); then the expected
+// version, a device already on the unit and an unresolved tamper.
 func (m *Module) rebindable(
 	ctx context.Context,
 	call *ops.Call,
@@ -260,6 +612,13 @@ func (m *Module) rebindable(
 		if err != nil {
 			return apperr.Wrap(err, "devices.TechUnitAccess.TechnicianUnit")
 		}
+	}
+	// a device not bound yet goes to the unit HQ planned for it, or anywhere by HQ or the member who registered it: a
+	// technician cannot take another member's planned device to a unit of their own (NOT_FOUND, as the device reads
+	// for them, whatever its version: IR366, IR709)
+	if state.unit == nil && (state.target == nil || unit != *state.target) &&
+		hiddenUnbound(call, state) {
+		return apperr.E(apperr.NotFound, apperr.KeyNotFound)
 	}
 
 	currentErr := state.current(call)
@@ -473,6 +832,13 @@ func (m *Module) lockBoundDevice(
 	}
 
 	if state.unit == nil {
+		if hiddenUnbound(
+			call,
+			state,
+		) { // it reads as not found for the caller: say nothing of it (IR366, IR709)
+			return state, apperr.E(apperr.NotFound, apperr.KeyNotFound)
+		}
+
 		return state, apperr.E(apperr.Conflict, apperr.KeyDeviceNotBound)
 	}
 
@@ -484,26 +850,23 @@ func (m *Module) lockBoundDevice(
 	return state, state.current(call)
 }
 
-// firmwareAllowed checks a firmware update of a locked device: the target is a candidate of its unit's model version
-// other than the installed one, and the device is online (IR94: no DeviceOperation when not online).
-func (m *Module) firmwareAllowed(
+// firmwareAllowed checks a firmware update of a locked device: the target is a candidate of its IoT model's current
+// version other than the installed one, and the device is online (IR94: no DeviceOperation when not online).
+func (*Module) firmwareAllowed(
 	ctx context.Context,
 	call *ops.Call,
 	state devState,
 	target string,
 ) error {
-	unitInfo, _, err := m.Units.UnitInfo(ctx, call, *state.unit)
-	if err != nil {
-		return apperr.Wrap(err, "devices.Units.UnitInfo")
-	}
+	var candidates []string // none for a device without an IoT model
 
-	var candidates []string
-
-	scanErr := call.Tx.QueryRow(ctx, `SELECT firmware_candidates FROM devices.capabilities WHERE id = $1 AND version =
-		$2`, unitInfo.ModelID, unitInfo.CapabilityVersion).
-		Scan(&candidates)
-	if scanErr != nil {
-		return apperr.Wrap(scanErr, "select devices.capabilities")
+	if state.iotModel != nil {
+		scanErr := call.Tx.QueryRow(ctx, `SELECT firmware_candidates FROM devices.iot_models WHERE id = $1 AND is_current`,
+			*state.iotModel).
+			Scan(&candidates)
+		if scanErr != nil {
+			return apperr.Wrap(scanErr, "select devices.iot_models")
+		}
 	}
 
 	if !slices.Contains(candidates, target) || target == state.firmware {
@@ -592,7 +955,7 @@ func operationRequested(call *ops.Call, device, operationID uuid.UUID, kind stri
 			AggregateType: entityDevice,
 			AggregateID:   device,
 			Type:          "DeviceOperationRequested",
-			Payload:       map[string]any{fieldOperationID: operationID, "kind": kind},
+			Payload:       map[string]any{fieldOperationID: operationID, fieldKind: kind},
 		},
 	)
 	call.Audit(ops.AuditEntry{
@@ -895,7 +1258,7 @@ func matchSensor(ctx context.Context, call *ops.Call, input *CalibrateInput) err
 	return nil
 }
 
-// insertCalibration stores the calibration record and the sensor's calibratedAt.
+// insertCalibration stores the calibration record and, when it is the later one, the sensor's calibratedAt.
 func insertCalibration(
 	ctx context.Context,
 	call *ops.Call,
@@ -922,9 +1285,10 @@ func insertCalibration(
 		return apperr.Wrap(err, "insert devices.calibration_records")
 	}
 
+	// the sensor keeps its latest calibration: one entered late, done earlier, only joins the history (IR748)
 	_, err = call.Tx.Exec(
 		ctx,
-		`UPDATE devices.sensors SET calibrated_at = $2 WHERE id = $1`,
+		`UPDATE devices.sensors SET calibrated_at = GREATEST(calibrated_at, $2) WHERE id = $1`,
 		input.SensorID,
 		input.CalibratedAt,
 	)
@@ -965,7 +1329,7 @@ func scanCal(row pgx.Row) (CalibrationRecord, error) {
 const calFrom = ` FROM devices.calibration_records r LEFT JOIN devices.device_bindings b ON b.device_id = r.device_id
 	AND b.bound_at <= r.created_at AND (b.unbound_at IS NULL OR b.unbound_at > r.created_at)`
 
-func (m *Module) calibration(
+func (*Module) calibration(
 	ctx context.Context,
 	c *ops.Call,
 	id uuid.UUID,

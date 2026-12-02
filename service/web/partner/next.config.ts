@@ -5,15 +5,17 @@ import type { NextConfig } from "next";
 // package (Next.js docs: transpilePackages for monorepo packages); tracing starts at the workspace root so the
 // standalone server includes it.
 const nextConfig: NextConfig = {
-  env: { AC_APP_ROLE: "contractor" }, // this app's role (session cookie name, sign-in checks)
+  env: {
+    AC_APP_ROLE: "contractor", // this app's role (session cookie name, sign-in checks)
+    AC_APP_VERSION: process.env.APP_VERSION ?? "dev", // the build (the image's APP_VERSION argument): the reload offer after a deployment (IR856)
+  },
   output: "standalone", // self-contained server bundle for the Docker image (container design §3)
   poweredByHeader: false, // no X-Powered-By: Next.js on responses (it names the framework to attackers)
   transpilePackages: ["@ac/web"],
   outputFileTracingRoot: path.join(__dirname, ".."),
   turbopack: { root: path.join(__dirname, "..") },
   // the security headers of network architecture §6 on every response (IR354); the page CSP comes from proxy.ts
-  async headers() {
-    return [{ source: "/:path*", headers: [
+  headers: () => Promise.resolve([{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "DENY" },
@@ -23,8 +25,7 @@ const nextConfig: NextConfig = {
     ] }, {
       // the BFF answers carry the session and Core API data: never stored by the browser, as the gateway's (IR407, IR434)
       source: "/bff/:path*", headers: [{ key: "Cache-Control", value: "no-store" }],
-    }];
-  },
+    }]),
   experimental: { serverActions: { bodySizeLimit: "11mb" } }, // a certificate file of up to 10 MB (DD-P09, IR277)
 };
 

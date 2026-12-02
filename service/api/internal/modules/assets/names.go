@@ -12,7 +12,11 @@ const (
 	keyDueAt             = "dueAt"
 	keyFiltersKind       = "filters.kind"
 	keyInstalledAt       = "installedAt"
+	keyInstallState      = "installState"
+	installPlanned       = "planned"
+	installInstalled     = "installed"
 	keyModelID           = "modelId"
+	keyIoTModelID        = "iotModelId"
 	keyName              = "name"
 	keyPropertyID        = "propertyId"
 	keySpaceID           = "spaceId"
@@ -37,4 +41,10 @@ const (
 const (
 	levelRoom      = "room"
 	statusInactive = "inactive"
+)
+
+// The tables of the places units stand in.
+const (
+	tableProperties = "assets.properties"
+	tableSpaces     = "assets.spaces"
 )

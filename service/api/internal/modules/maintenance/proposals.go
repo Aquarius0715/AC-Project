@@ -49,7 +49,7 @@ func replyByOK(now, replyBy, slotStart time.Time) bool {
 		!replyBy.After(slotStart)
 }
 
-func (m Proposals) pending(ctx context.Context, c *ops.Call, job uuid.UUID) (bool, error) {
+func (Proposals) pending(ctx context.Context, c *ops.Call, job uuid.UUID) (bool, error) {
 	var found bool
 
 	err := c.Tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM maintenance.slot_proposals WHERE job_id = $1 AND status =
@@ -243,6 +243,15 @@ func (m Proposals) proposeSlotJob(
 		}
 
 		allowed = count > 0
+
+		if !allowed && job.status == statusAccepted {
+			over, overErr := candidatesOver(ctx, call, input.JobID)
+			if overErr != nil {
+				return Job{}, overErr
+			}
+
+			allowed = over // the contractor can no longer assign any time it was offered (IR642)
+		}
 	case statusAssigned:
 		var ack string // no active assignment: not allowed
 
@@ -254,7 +263,9 @@ func (m Proposals) proposeSlotJob(
 			return Job{}, apperr.Wrap(err, "select maintenance.assignments")
 		}
 
-		allowed = ack == ackCantMake
+		// the technician cannot make it, or the booked time is over and nobody started (IR642)
+		allowed = ack == ackCantMake ||
+			(job.scheduled != nil && !job.scheduled.EndAt.After(call.Now))
 	}
 
 	if !allowed {
@@ -306,7 +317,7 @@ func (m Proposals) proposeSlotJob(
 	return m.finish(ctx, call, input.JobID, "proposal.sent", "jobs.proposeSlot", "SlotProposed", "")
 }
 
-func (m Proposals) insertProposal(
+func (Proposals) insertProposal(
 	ctx context.Context,
 	call *ops.Call,
 	job uuid.UUID,
@@ -781,17 +792,28 @@ func offerFromProposal(
 		return apperr.Wrap(scanErr, "select maintenance.offers")
 	}
 
+	candidate, marshalErr := json.Marshal(
+		[]Slot{slot},
+	) // the client accepted this one time (IR636 item 4)
+	if marshalErr != nil {
+		return apperr.Wrap(marshalErr, "json.Marshal")
+	}
+
+	releaseErr := releaseForOffer(ctx, call, job, contractor)
+	if releaseErr != nil {
+		return releaseErr
+	}
+
 	_, execErr := call.Tx.Exec(
 		ctx,
-		`INSERT INTO maintenance.offers (tenant_id, job_id, contractor_org_id, terms_version, visit_slot, offered_at,
+		`INSERT INTO maintenance.offers (tenant_id, job_id, contractor_org_id, terms_version, candidate_slots, offered_at,
 			offer_expires_at,
-		access_valid_from, access_valid_until) VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, tstzrange($4, $5),
-		$6, $7, $6, $8)`,
+		access_valid_from, access_valid_until) VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4,
+		$5, $6, $5, $7)`,
 		job,
 		contractor,
 		terms,
-		slot.StartAt,
-		slot.EndAt,
+		candidate,
 		call.Now,
 		expires,
 		slot.EndAt.Add(accessAfterVisit),
@@ -802,12 +824,66 @@ func offerFromProposal(
 
 	_, err := call.Tx.Exec(
 		ctx,
-		`UPDATE maintenance.jobs SET status = 'offered', contractor_org_id = $2 WHERE id = $1`,
+		`UPDATE maintenance.jobs SET status = 'offered', contractor_org_id = $2, assignment_id = NULL, scheduled_slot = NULL
+			WHERE id = $1`,
 		job,
 		contractor,
 	)
 
 	return apperr.Wrap(err, "update maintenance.jobs")
+}
+
+// releaseForOffer ends what the job held before the accepted proposal hands it to another contractor (IR750): the
+// active assignment — an internal technician's, or the previous contractor's technician's who could not make it —,
+// another contractor's open offer (declined as rescheduled, which the offer acceptance KPI leaves out, IR452) with its
+// time changes, and another contractor's accepted access, as a reassignment and a reschedule end them.
+func releaseForOffer(ctx context.Context, call *ops.Call, job, contractor uuid.UUID) error {
+	_, err := call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.partner_slot_proposals SET status = 'withdrawn' WHERE status IN ('pending','sent_to_client')
+		AND offer_id IN (SELECT id FROM maintenance.offers WHERE job_id = $1 AND contractor_org_id <> $2)`,
+		job,
+		contractor,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "update maintenance.partner_slot_proposals")
+	}
+
+	_, err = call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.offers SET decision = 'decline', decided_by = $3, decided_at = $4, decline_reason = 'rescheduled',
+			version = version + 1, updated_at = platform.app_now()
+		WHERE job_id = $1 AND contractor_org_id <> $2 AND decision IS NULL AND expired_at IS NULL`,
+		job,
+		contractor,
+		call.Principal.UserID,
+		call.Now,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "update maintenance.offers")
+	}
+
+	_, err = call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.assignments SET status = 'revoked', reason = 'reassigned', version = version + 1, updated_at =
+			platform.app_now() WHERE job_id = $1 AND status = 'active'`,
+		job,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "update maintenance.assignments")
+	}
+
+	_, err = call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.offers SET access_valid_until = GREATEST(access_valid_from, $2), version = version + 1, updated_at
+			= platform.app_now()
+		WHERE job_id = $1 AND decision = 'accept' AND contractor_org_id <> $3 AND access_valid_until > $2`,
+		job,
+		call.Now,
+		contractor,
+	)
+
+	return apperr.Wrap(err, "update maintenance.offers")
 }
 
 // moveOffer moves the contractor's open offer to the proposal's slot: its access window follows the visit (IR454), a
@@ -821,16 +897,22 @@ func moveOffer(
 	slot Slot,
 ) error {
 	// the access window follows the moved visit (IR454): it still has to cover it, as jobs.offer requires, and reaches
-	// slot end + 24 h like an offer the acceptance creates; it is never shortened
+	// slot end + 24 h like an offer the acceptance creates; it is never shortened. The client accepted this one time, so
+	// it becomes the offer's only candidate (IR636 item 4).
+	candidate, marshalErr := json.Marshal([]Slot{slot})
+	if marshalErr != nil {
+		return apperr.Wrap(marshalErr, "json.Marshal")
+	}
+
 	_, execErr := call.Tx.Exec(
 		ctx,
-		`UPDATE maintenance.offers SET visit_slot = tstzrange($2, $3), access_valid_from = LEAST(access_valid_from, $2),
-		access_valid_until = GREATEST(access_valid_until, $4), version = version + 1, updated_at = platform.app_now() WHERE id
+		`UPDATE maintenance.offers SET candidate_slots = $4, access_valid_from = LEAST(access_valid_from, $2),
+		access_valid_until = GREATEST(access_valid_until, $3), version = version + 1, updated_at = platform.app_now() WHERE id
 		= $1`,
 		offer,
 		slot.StartAt,
-		slot.EndAt,
 		slot.EndAt.Add(accessAfterVisit),
+		candidate,
 	)
 	if execErr != nil {
 		return apperr.Wrap(execErr, "update maintenance.offers")
@@ -878,6 +960,21 @@ func moveOffer(
 	}
 
 	return nil
+}
+
+// candidatesOver reports whether every candidate time of the job's accepted offer has ended (IR642): the contractor can
+// assign none of them, so HQ may propose another time like it does after a technician cannot make it.
+func candidatesOver(ctx context.Context, call *ops.Call, jobID uuid.UUID) (bool, error) {
+	var over bool
+
+	err := call.Tx.QueryRow(ctx, `SELECT COALESCE(bool_and((c->>'endAt')::timestamptz <= $2), false)
+		FROM jsonb_array_elements((SELECT candidate_slots FROM maintenance.offers WHERE job_id = $1 AND decision = 'accept'
+			ORDER BY decided_at DESC LIMIT 1)) c`, jobID, call.Now).Scan(&over)
+	if err != nil {
+		return false, apperr.Wrap(err, "select maintenance.offers")
+	}
+
+	return over, nil
 }
 
 // ---- jobs.requestReschedule ----
@@ -946,6 +1043,35 @@ func (m Proposals) requestReschedule(
 	return written(m.requestRescheduleJob(ctx, c, in))
 }
 
+// visitStart is when the job's visit begins, for the 48 hour rule of a reschedule: its scheduled slot or, until a
+// technician is assigned, the earliest candidate time of its offer (IR636 item 5); nil when it has neither.
+func (Proposals) visitStart(
+	ctx context.Context,
+	call *ops.Call,
+	jobID uuid.UUID,
+	job jobRow,
+) (*time.Time, error) {
+	if job.scheduled != nil {
+		return &job.scheduled.StartAt, nil
+	}
+
+	var start time.Time
+
+	err := call.Tx.QueryRow(ctx, `SELECT (SELECT min((c->>'startAt')::timestamptz) FROM
+		jsonb_array_elements(candidate_slots) c) FROM maintenance.offers WHERE job_id = $1 AND expired_at IS NULL
+		AND (decision IS NULL OR decision = 'accept') ORDER BY offered_at DESC LIMIT 1`, jobID).
+		Scan(&start)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil //nolint:nilnil // no offer yet: there is no visit start, which is not an error
+	}
+
+	if err != nil {
+		return nil, apperr.Wrap(err, "select maintenance.offers")
+	}
+
+	return &start, nil
+}
+
 // requestRescheduleJob is requestReschedule answering the job with its detail extras.
 func (m Proposals) requestRescheduleJob(
 	ctx context.Context,
@@ -982,20 +1108,9 @@ func (m Proposals) requestRescheduleJob(
 		return Job{}, apperr.E(apperr.Conflict, apperr.KeyInvalidState)
 	}
 
-	var start *time.Time
-	if job.scheduled != nil {
-		start = &job.scheduled.StartAt
-	} else {
-		var visitStart time.Time
-
-		err := call.Tx.QueryRow(ctx, `SELECT lower(visit_slot) FROM maintenance.offers WHERE job_id = $1 AND expired_at IS
-			NULL
-			AND (decision IS NULL OR decision = 'accept')
-			ORDER BY offered_at DESC LIMIT 1`, input.JobID).
-			Scan(&visitStart)
-		if err == nil {
-			start = &visitStart
-		}
+	start, startErr := m.visitStart(ctx, call, input.JobID, job)
+	if startErr != nil {
+		return Job{}, startErr
 	}
 
 	if start != nil && start.Sub(call.Now) < 48*time.Hour {
@@ -1020,6 +1135,11 @@ func (m Proposals) requestRescheduleJob(
 		if err != nil {
 			return Job{}, apperr.Wrap(err, "exec (requestRescheduleJob)")
 		}
+	}
+
+	withdrawErr := withdrawOpenProposals(ctx, call, input.JobID)
+	if withdrawErr != nil {
+		return Job{}, withdrawErr
 	}
 
 	raw, marshalErr := json.Marshal(input.PreferredSlots)
@@ -1048,6 +1168,31 @@ func (m Proposals) requestRescheduleJob(
 		"RescheduleRequested",
 		deref(input.Comment),
 	)
+}
+
+// withdrawOpenProposals ends the proposals a reschedule leaves open, as a cancellation does (IR444, IR445, IR749): the
+// client's pending proposal and the contractor's time change pending at HQ or sent to the client. The new preferred
+// times start a new round, which HQ answers with a new offer or proposal.
+func withdrawOpenProposals(ctx context.Context, call *ops.Call, job uuid.UUID) error {
+	_, err := call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.slot_proposals SET status = 'withdrawn', decided_at = $2 WHERE job_id = $1 AND status =
+			'pending'`,
+		job,
+		call.Now,
+	)
+	if err != nil {
+		return apperr.Wrap(err, "update maintenance.slot_proposals")
+	}
+
+	_, err = call.Tx.Exec(
+		ctx,
+		`UPDATE maintenance.partner_slot_proposals SET status = 'withdrawn' WHERE status IN ('pending','sent_to_client')
+		AND offer_id IN (SELECT id FROM maintenance.offers WHERE job_id = $1)`,
+		job,
+	)
+
+	return apperr.Wrap(err, "update maintenance.partner_slot_proposals")
 }
 
 // ---- partner proposals ----
@@ -1119,12 +1264,15 @@ func (m Proposals) proposePartnerJob(
 	call *ops.Call,
 	input *PartnerProposeInput,
 ) (Job, error) {
-	var expires time.Time
+	var (
+		expires    time.Time
+		candidates []Slot
+	)
 
-	err := call.Tx.QueryRow(ctx, `SELECT offer_expires_at FROM maintenance.offers WHERE id = $1 AND job_id = $2 AND
-		contractor_org_id = $3 AND decision IS NULL AND expired_at IS NULL FOR UPDATE`,
+	err := call.Tx.QueryRow(ctx, `SELECT offer_expires_at, candidate_slots FROM maintenance.offers WHERE id = $1 AND
+		job_id = $2 AND contractor_org_id = $3 AND decision IS NULL AND expired_at IS NULL FOR UPDATE`,
 		input.OfferID, input.JobID, call.Principal.OrgID).
-		Scan(&expires)
+		Scan(&expires, &candidates)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Job{}, apperr.E(apperr.NotFound, apperr.KeyNotFound)
 	}
@@ -1158,6 +1306,11 @@ func (m Proposals) proposePartnerJob(
 
 	if !PreferredSlotsOK(call.Now, []Slot{input.Slot}) {
 		return Job{}, apperr.Fields(map[string]string{fieldSlot: apperr.KeySlotRules})
+	}
+
+	// a candidate time needs no proposal: the contractor assigns a technician for it directly (IR636 item 6)
+	if slotIn(candidates, input.Slot) {
+		return Job{}, apperr.Fields(map[string]string{fieldSlot: "errors.slot_is_preferred"})
 	}
 
 	checkTechnicianErr := m.Delivery.checkTechnician(
@@ -1210,7 +1363,7 @@ func (m Proposals) proposePartnerJob(
 	)
 }
 
-func (m Proposals) partnerProposal(
+func (Proposals) partnerProposal(
 	ctx context.Context,
 	call *ops.Call,
 	input *ProposalRef,
@@ -1489,8 +1642,11 @@ func (m Proposals) sendToClient(
 	return err
 }
 
+// OperationProposalExpiry names the scheduler write that tells HQ a time proposal ran out unanswered (IR783).
+const OperationProposalExpiry = "proposals.expire"
+
 // ExpireProposals applies IR128 item 4 in the worker tick.
-func ExpireProposals(ctx context.Context, txn pgx.Tx, now time.Time) (int, error) {
+func ExpireProposals(ctx context.Context, txn pgx.Tx, now time.Time) ([]uuid.UUID, error) {
 	rows, err := txn.Query(
 		ctx,
 		`UPDATE maintenance.slot_proposals SET status = 'expired', decided_at = $1 WHERE status = 'pending' AND reply_by <= $1
@@ -1498,12 +1654,12 @@ func ExpireProposals(ctx context.Context, txn pgx.Tx, now time.Time) (int, error
 		now,
 	)
 	if err != nil {
-		return 0, apperr.Wrap(err, "update maintenance.slot_proposals")
+		return nil, apperr.Wrap(err, "update maintenance.slot_proposals")
 	}
 
 	jobs, err := pgx.CollectRows(rows, pgx.RowTo[uuid.UUID])
 	if err != nil || len(jobs) == 0 {
-		return 0, apperr.Wrap(err, "update maintenance.slot_proposals")
+		return nil, apperr.Wrap(err, "update maintenance.slot_proposals")
 	}
 	// a contractor's time change the client left unanswered ends as declined, as when the client declines (IR443)
 	_, execErr := txn.Exec(
@@ -1513,10 +1669,10 @@ func ExpireProposals(ctx context.Context, txn pgx.Tx, now time.Time) (int, error
 		jobs,
 	)
 	if execErr != nil {
-		return 0, apperr.Wrap(execErr, "update maintenance.partner_slot_proposals")
+		return nil, apperr.Wrap(execErr, "update maintenance.partner_slot_proposals")
 	}
 
-	return len(jobs), nil
+	return jobs, nil
 }
 
 // RegisterProposals binds the IR128 operations.

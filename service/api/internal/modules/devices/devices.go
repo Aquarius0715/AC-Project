@@ -5,12 +5,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/pradita/ac-project/service/api/internal/modules/maintenance"
 	"github.com/pradita/ac-project/service/api/internal/ops"
@@ -23,6 +26,8 @@ import (
 type UnitInfo struct {
 	OrgID, PropertyID, ModelID uuid.UUID
 	CapabilityVersion          int
+	// IoTModelID is the unit's planned IoT model (nil when none, DEC-105).
+	IoTModelID *uuid.UUID
 }
 
 // Units looks units up in the Assets module.
@@ -55,15 +60,19 @@ type Device struct {
 	UpdatedAt             time.Time  `json:"updatedAt"`
 	BindingID             *uuid.UUID `json:"bindingId"`
 	UnitID                *uuid.UUID `json:"unitId"`
-	TargetUnitID          uuid.UUID  `json:"targetUnitId"`
+	TargetUnitID          *uuid.UUID `json:"targetUnitId"`
 	CreatedByMembershipID uuid.UUID  `json:"createdByMembershipId"`
 	Serial                string     `json:"serial"`
+	MqttNode              *string    `json:"mqttNode"`
 	Connection            string     `json:"connection"`
 	LastSeenAt            *time.Time `json:"lastSeenAt"`
 	FirmwareVersion       string     `json:"firmwareVersion"`
 	PowerSignal           string     `json:"powerSignal"`
 	Tamper                string     `json:"tamper"`
-	Sensors               []Sensor   `json:"sensors"`
+	// IoTModelID and IoTModelVersion are the IoT model the device was registered with (nil when none, DEC-105).
+	IoTModelID      *uuid.UUID `json:"iotModelId"`
+	IoTModelVersion *int       `json:"iotModelVersion"`
+	Sensors         []Sensor   `json:"sensors"`
 }
 
 // DeviceDetail is DeviceDetail of service-contracts.ts.
@@ -76,12 +85,16 @@ type DeviceDetail struct {
 
 const devCols = `d.id, d.tenant_id, d.version, d.created_at, d.updated_at, d.binding_id, d.unit_id, d.target_unit_id,` +
 	` d.created_by_membership_id,
-	d.serial, d.connection, d.last_seen_at, d.firmware_version, d.power_signal, d.tamper`
+	d.serial, d.mqtt_node, d.connection, d.last_seen_at, d.firmware_version, d.power_signal, d.tamper,
+	d.iot_model_id, d.iot_model_version`
 
 // The aggregate and audit target kind of a device, its connection states, the tamper state that blocks binding (D05),
 // and the roles the device scope tells apart.
 const (
-	entityDevice = "device"
+	entityDevice     = "device"
+	noticeDeviceOp   = "device_operation" // the notification type and template of device operations (IR95)
+	fieldKind        = "kind"
+	entityCapability = "capability"
 
 	connOnline     = "online"
 	connOffline    = "offline"
@@ -155,7 +168,7 @@ func deviceScope(call *ops.Call, args *[]any, mode unitscope.Mode) string {
 	) + "))"
 }
 
-func (m *Module) load(
+func (*Module) load(
 	ctx context.Context,
 	call *ops.Call,
 	where string,
@@ -221,11 +234,14 @@ func scanDevices(rows pgx.Rows) ([]Device, error) {
 			&device.TargetUnitID,
 			&device.CreatedByMembershipID,
 			&device.Serial,
+			&device.MqttNode,
 			&device.Connection,
 			&device.LastSeenAt,
 			&device.FirmwareVersion,
 			&device.PowerSignal,
 			&device.Tamper,
+			&device.IoTModelID,
+			&device.IoTModelVersion,
 		)
 		if err != nil {
 			rows.Close()
@@ -295,16 +311,19 @@ func withSensors(ctx context.Context, call *ops.Call, devices []Device) error {
 //	@Description	admin:device.read | admin:audit.read
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-A04, DD-T02, DD-T11, DD-A16, DD-A20, DD-T12 · Query: filters unitId,status · sort \
-//	@Description	id,createdAt,updatedAt (default id asc)
+//	@Description	Design: DD-A04, DD-T02, DD-T11, DD-A16, DD-A20, DD-T12 · Query: filters \
+//	@Description	unitId,status,search,modelId,bound · sort id,createdAt,updatedAt,serial (default id asc)
 //	@Tags			devices
 //	@Accept			json
 //	@Produce		json
 //	@Param			cursor	query		string	false	"page cursor: nextCursor of the previous page (D12)"
 //	@Param			limit	query		integer	false	"page size 1–100, default 25"
-//	@Param			sort	query		string	false	"field:direction — fields id,createdAt,updatedAt; default id asc"
+//	@Param			sort	query		string	false	"field:direction — fields id,createdAt,updatedAt,serial; default id asc"
 //	@Param			unitId	query		string	false	"filter → unitId"
 //	@Param			status	query		string	false	"filter → connection"
+//	@Param			search	query		string	false	"filter → part of the serial or the MQTT node ID or the IoT model's name or the bound unit's name or customer or property or space or aircon model (IR723)"
+//	@Param			modelId	query		string	false	"filter → model of the bound unit (IR723)"
+//	@Param			bound	query		boolean	false	"filter → true: on a unit"
 //	@Success		200		{object}	ops.Envelope{data=DevicePage}
 //	@Failure		401		{object}	apperr.DomainError	"UNAUTHENTICATED"
 //	@Failure		403		{object}	apperr.DomainError	"FORBIDDEN"
@@ -334,6 +353,7 @@ func (m *Module) list(
 			"id":           "d.id",
 			fieldCreatedAt: "d.created_at",
 			fieldUpdatedAt: "d.updated_at",
+			"serial":       "d.serial", // HQ's registry pages in the order it shows (IR723)
 		},
 		"d.id ASC",
 	)
@@ -378,8 +398,11 @@ func (m *Module) list(
 
 // deviceFilter is the devices.list filters of the query catalog.
 type deviceFilter struct {
-	UnitID *uuid.UUID `json:"unitId,omitempty"`
-	Status *string    `json:"status,omitempty"`
+	UnitID  *uuid.UUID `json:"unitId,omitempty"`
+	Status  *string    `json:"status,omitempty"`
+	Search  *string    `json:"search,omitempty"`  // serial, node ID, IoT model, unit, customer, place or aircon model
+	Bound   *bool      `json:"bound,omitempty"`   // true: on a unit; false: on none (spare or not installed)
+	ModelID *uuid.UUID `json:"modelId,omitempty"` // the IoT model of the device (IR723, DEC-105)
 }
 
 // decodeFilters reads the query's filters into filter, a struct of the catalogued keys: another key is VALIDATION.
@@ -422,6 +445,43 @@ func deviceConditions(call *ops.Call, filter deviceFilter) (string, []any, error
 
 		args = append(args, *filter.Status)
 		conds = append(conds, fmt.Sprintf("d.connection = $%d", len(args)))
+	}
+	// HQ finds a device and a model's devices on the server, past any one page (IR723)
+	if filter.Search != nil && strings.TrimSpace(*filter.Search) != "" {
+		args = append(args, paging.Contains(*filter.Search))
+		conds = append(
+			conds,
+			fmt.Sprintf(`(d.serial ILIKE $%[1]d OR d.mqtt_node ILIKE $%[1]d
+			OR EXISTS (SELECT 1 FROM devices.iot_models im WHERE im.id = d.iot_model_id AND im.is_current
+				AND (im.manufacturer || ' ' || im.model) ILIKE $%[1]d)
+			OR EXISTS (SELECT 1 FROM assets.units su
+				LEFT JOIN assets.customers sc ON sc.organization_id = su.customer_org_id
+				LEFT JOIN assets.properties sp ON sp.id = su.property_id
+				LEFT JOIN assets.spaces ss ON ss.id = su.space_id
+				LEFT JOIN devices.capabilities cm ON cm.id = su.model_id AND cm.is_current
+				WHERE su.id = d.unit_id AND (su.display_name ILIKE $%[1]d OR sc.name ILIKE $%[1]d
+					OR sp.name ILIKE $%[1]d OR ss.name ILIKE $%[1]d
+					OR (cm.manufacturer || ' ' || cm.model) ILIKE $%[1]d)))`, len(args)),
+		)
+	}
+
+	if filter.Bound != nil {
+		if *filter.Bound {
+			conds = append(conds, "d.unit_id IS NOT NULL")
+		} else {
+			conds = append(conds, "d.unit_id IS NULL")
+		}
+	}
+
+	if filter.ModelID != nil {
+		args = append(args, *filter.ModelID)
+		conds = append(
+			conds,
+			fmt.Sprintf(
+				"d.iot_model_id = $%d",
+				len(args),
+			),
+		)
 	}
 
 	return strings.Join(conds, " AND "), args, nil
@@ -565,14 +625,63 @@ func activeOperation(
 	return json.RawMessage("null"), nil
 }
 
-var serialRe = regexp.MustCompile(`^[A-Z0-9-]{3,64}$`)
+var (
+	serialRe = regexp.MustCompile(`^[A-Z0-9-]{3,64}$`)
+	// mqttNodeRe is a node_id as the firmware sends it (device-firmware.md §2): letters of either case, digits, hyphen
+	// and underscore, matched to the topic exactly (IR635).
+	mqttNodeRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
+)
+
+// errMqttNodeFormat is the field error of a node_id that is not 1–64 letters, digits, hyphens or underscores.
+const errMqttNodeFormat = "error.mqttNodeFormat"
+
+// errDuplicateMqttNode refuses a node_id that another device of the tenant has.
+const errDuplicateMqttNode = "error.duplicateMqttNode"
+
+// dupDevice maps the refusal of the unique indexes devices_serial and devices_mqtt_node, which a device saved at the
+// same moment as the check before the write (serialFree, mqttNodeFree) causes, to the conflict that check answers.
+func dupDevice(err error) error {
+	pgErr, matched := errors.AsType[*pgconn.PgError](err)
+	if !matched || pgErr.Code != "23505" {
+		return err
+	}
+
+	switch pgErr.ConstraintName {
+	case "devices_serial":
+		return apperr.E(apperr.Conflict, apperr.KeyDuplicateSerial)
+	case "devices_mqtt_node":
+		return apperr.E(apperr.Conflict, errDuplicateMqttNode)
+	}
+
+	return err
+}
+
+// normalizeMqttNode trims a node_id and makes the empty one absent; ok is false for a malformed one.
+func normalizeMqttNode(raw *string) (*string, bool) {
+	if raw == nil {
+		return nil, true
+	}
+
+	node := strings.TrimSpace(*raw)
+	if node == "" {
+		return nil, true
+	}
+
+	return &node, mqttNodeRe.MatchString(node)
+}
 
 // RegisterInput is devices.register input.
 type RegisterInput struct {
 	Serial      string     `json:"serial"`
 	SensorTypes []string   `json:"sensorTypes"`
-	UnitID      uuid.UUID  `json:"unitId"`
+	UnitID      *uuid.UUID `json:"unitId,omitempty"` // the planned unit; omitted: an unplanned device
 	JobID       *uuid.UUID `json:"jobId,omitempty"`
+	// MqttNode is the node_id the device's ESP32 sends as the <node> of smarthome/ac/<node>/… (IR635); the IoT bridge
+	// takes its readings and sends its commands by it once the device is bound.
+	MqttNode *string `json:"mqttNode,omitempty"`
+	// IoTModelID is the IoT model of the device (DEC-105); omitted it is the unit's planned IoT model, and a device
+	// without one has no sensors.
+	IoTModelID *uuid.UUID `json:"iotModelId,omitempty"`
 }
 
 // Validate implements ops.Validator (DD-T11: serial 3–64 letters, digits or hyphens after trim + upper-case).
@@ -584,17 +693,20 @@ func (in *RegisterInput) Validate() map[string]string {
 		fieldErrs["serial"] = "error.serialFormat"
 	}
 
-	if in.SensorTypes == nil {
-		fieldErrs["sensorTypes"] = apperr.KeyRequired
-	}
-
 	if !uniqueIn(in.SensorTypes, nil) {
 		fieldErrs["sensorTypes"] = apperr.KeyDuplicate
 	}
 
-	if in.UnitID == uuid.Nil {
-		fieldErrs["unitId"] = apperr.KeyRequired
+	if in.UnitID != nil && *in.UnitID == uuid.Nil {
+		fieldErrs["unitId"] = apperr.KeyInvalid
 	}
+
+	node, ok := normalizeMqttNode(in.MqttNode)
+	if !ok {
+		fieldErrs["mqttNode"] = errMqttNodeFormat
+	}
+
+	in.MqttNode = node
 
 	return fieldErrs
 }
@@ -643,8 +755,10 @@ func (m *Module) existingUnit(
 //	@Summary		devices.register (write)
 //	@ID				devices.register
 //	@Description	Authorization: technician:device.maintain:assigned-valid-job | admin:device.write
-//	@Description	Validation: D01; input constraints in the corresponding DD; IR43 sensorTypes⊆Capability.sensors; \
-//	@Description	IR94 technician write table (assignment and work window, jobId required when typed)
+//	@Description	Validation: D01; input constraints in the corresponding DD; IR43 sensorTypes⊆IoTModel.sensors \
+//	@Description	(DEC-105: the iotModelId, else the planned unit's IoT model; none allows no sensors; sensorTypes \
+//	@Description	omitted = every sensor of the model); unitId omitted registers an unplanned device (HQ only); IR94 \
+//	@Description	technician write table (assignment and work window, jobId required when typed)
 //	@Description	Recovery: D04: call writes.getResult with the key, then retry the same intent
 //	@Description	Design: DD-T11, DD-A04
 //	@Tags			devices
@@ -675,19 +789,19 @@ func (m *Module) registerDetail(
 	call *ops.Call,
 	input *RegisterInput,
 ) (DeviceDetail, error) {
-	err := m.technicianGate(ctx, call, input.JobID, input.UnitID)
+	iotModel, err := m.plannedModel(ctx, call, input)
 	if err != nil {
 		return DeviceDetail{}, err
 	}
 
-	unitInfo, err := m.existingUnit(ctx, call, input.UnitID)
+	byMetric, iotVersion, err := iotModelSensors(ctx, call, iotModel, input.SensorTypes)
 	if err != nil {
 		return DeviceDetail{}, err
 	}
-
-	byMetric, err := capabilitySensors(ctx, call, unitInfo, input.SensorTypes)
-	if err != nil {
-		return DeviceDetail{}, err
+	// sensorTypes omitted: the device starts with every sensor its IoT model lists; a list picks fewer (an option the
+	// device does not carry), and an empty list none
+	if input.SensorTypes == nil {
+		input.SensorTypes = slices.Sorted(maps.Keys(byMetric))
 	}
 
 	err = serialFree(ctx, call, input.Serial)
@@ -695,9 +809,14 @@ func (m *Module) registerDetail(
 		return DeviceDetail{}, err
 	}
 
+	err = mqttNodeFree(ctx, call, input.MqttNode, uuid.Nil)
+	if err != nil {
+		return DeviceDetail{}, err
+	}
+
 	deviceID := uuid.Must(uuid.NewV7())
 
-	err = insertDevice(ctx, call, deviceID, input, byMetric)
+	err = insertDevice(ctx, call, deviceID, input, byMetric, iotModel, iotVersion)
 	if err != nil {
 		return DeviceDetail{}, err
 	}
@@ -734,41 +853,96 @@ func (m *Module) registerDetail(
 	) // own write result; read scope applies to later reads
 }
 
-// capabilitySensors is the sensor specs of the unit's model version by metric; each requested sensor type must be one
-// of them (IR43).
-func capabilitySensors(
+// plannedModel checks the unit a registration plans (none for an unplanned device, HQ's alone) and returns the IoT
+// model the device is registered with: the input's, else the planned unit's.
+func (m *Module) plannedModel(
 	ctx context.Context,
 	call *ops.Call,
-	unitInfo UnitInfo,
-	sensorTypes []string,
-) (map[string]SensorSpec, error) {
-	var sensorsRaw []byte
+	input *RegisterInput,
+) (*uuid.UUID, error) {
+	if input.UnitID == nil {
+		if call.Principal.Role == roleTechnician {
+			return nil, apperr.Fields(map[string]string{fieldUnitID: apperr.KeyRequired})
+		}
 
-	scanErr := call.Tx.QueryRow(ctx, `SELECT sensors FROM devices.capabilities WHERE id = $1 AND version =
-		$2`, unitInfo.ModelID, unitInfo.CapabilityVersion).
-		Scan(&sensorsRaw)
+		return input.IoTModelID, nil
+	}
+
+	err := m.technicianGate(ctx, call, input.JobID, *input.UnitID)
+	if err != nil {
+		return nil, err
+	}
+
+	unitInfo, err := m.existingUnit(ctx, call, *input.UnitID)
+	if err != nil {
+		return nil, err
+	}
+
+	if input.IoTModelID != nil {
+		return input.IoTModelID, nil
+	}
+
+	return unitInfo.IoTModelID, nil
+}
+
+// iotModelSensors is the sensor specs of the IoT model's current version by metric; each requested sensor type must
+// be one of them (IR43). A device without an IoT model has no sensor to register. It returns the version it read.
+func iotModelSensors(
+	ctx context.Context,
+	call *ops.Call,
+	model *uuid.UUID,
+	sensorTypes []string,
+) (map[string]SensorSpec, *int, error) {
+	byMetric := map[string]SensorSpec{}
+
+	if model == nil {
+		if len(sensorTypes) > 0 {
+			return nil, nil, apperr.Fields(
+				map[string]string{"sensorTypes": "error.notInCapability"},
+			)
+		}
+
+		return byMetric, nil, nil
+	}
+
+	var (
+		sensorsRaw []byte
+		version    int
+	)
+
+	scanErr := call.Tx.QueryRow(
+		ctx,
+		`SELECT sensors, version FROM devices.iot_models WHERE id = $1 AND is_current`,
+		*model,
+	).Scan(&sensorsRaw, &version)
+	if errors.Is(scanErr, pgx.ErrNoRows) {
+		return nil, nil, apperr.Fields(map[string]string{"iotModelId": "error.unknownModel"})
+	}
+
 	if scanErr != nil {
-		return nil, apperr.Wrap(scanErr, "select devices.capabilities")
+		return nil, nil, apperr.Wrap(scanErr, "select devices.iot_models")
 	}
 
 	var specs []SensorSpec
 
-	_ = json.Unmarshal(sensorsRaw, &specs)
+	err := json.Unmarshal(sensorsRaw, &specs)
+	if err != nil {
+		return nil, nil, apperr.Wrap(err, "json.Unmarshal")
+	}
 
-	byMetric := map[string]SensorSpec{}
 	for _, s := range specs {
 		byMetric[s.Metric] = s
 	}
 
 	for _, mt := range sensorTypes {
 		if _, ok := byMetric[mt]; !ok {
-			return nil, apperr.Fields(
+			return nil, nil, apperr.Fields(
 				map[string]string{"sensorTypes": "error.notInCapability"},
 			) // IR43
 		}
 	}
 
-	return byMetric, nil
+	return byMetric, &version, nil
 }
 
 // serialFree refuses a serial that another device has, tenant-wide after normalisation (D05).
@@ -792,6 +966,31 @@ func serialFree(ctx context.Context, call *ops.Call, serial string) error {
 	return nil
 }
 
+// mqttNodeFree refuses a node_id that a device other than `self` has (tenant-wide, exact match).
+func mqttNodeFree(ctx context.Context, call *ops.Call, node *string, self uuid.UUID) error {
+	if node == nil {
+		return nil
+	}
+
+	var taken bool
+
+	scanErr := call.Tx.QueryRow(
+		ctx,
+		`SELECT EXISTS (SELECT 1 FROM devices.devices WHERE mqtt_node = $1 AND id <> $2)`,
+		*node,
+		self,
+	).Scan(&taken)
+	if scanErr != nil {
+		return apperr.Wrap(scanErr, "select devices.devices")
+	}
+
+	if taken {
+		return apperr.E(apperr.Conflict, errDuplicateMqttNode)
+	}
+
+	return nil
+}
+
 // insertDevice registers the device with one sensor per requested type, as its model version specifies it. D05:
 // register reserves targetUnitId; unitId stays null until devices.bind.
 func insertDevice(
@@ -800,18 +999,24 @@ func insertDevice(
 	device uuid.UUID,
 	input *RegisterInput,
 	byMetric map[string]SensorSpec,
+	iotModel *uuid.UUID,
+	iotVersion *int,
 ) error {
 	_, execErr := call.Tx.Exec(
 		ctx,
-		`INSERT INTO devices.devices (id, tenant_id, serial, target_unit_id, created_by_membership_id, firmware_version)
-		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, 'v1')`,
+		`INSERT INTO devices.devices (id, tenant_id, serial, target_unit_id, created_by_membership_id, firmware_version,
+			mqtt_node, iot_model_id, iot_model_version)
+		VALUES ($1, current_setting('app.tenant_id')::uuid, $2, $3, $4, 'v1', $5, $6, $7)`,
 		device,
 		input.Serial,
 		input.UnitID,
 		call.Principal.MembershipID,
+		input.MqttNode,
+		iotModel,
+		iotVersion,
 	)
 	if execErr != nil {
-		return apperr.Wrap(execErr, "insert devices.devices")
+		return apperr.Wrap(dupDevice(execErr), "insert devices.devices")
 	}
 
 	for _, mt := range input.SensorTypes {
@@ -849,6 +1054,9 @@ func RegisterDevices(reg *ops.Registry, module *Module) {
 	ops.Register(reg, "devices.get", module.get)
 	ops.Register(reg, "devices.register", module.register)
 	ops.Register(reg, opBind, module.bind)
+	ops.Register(reg, "devices.unbind", module.unbind)
+	ops.Register(reg, "devices.delete", module.deleteDevice)
+	ops.Register(reg, opSetMqttNode, module.setMqttNode)
 	ops.Register(reg, "devices.check", module.check)
 	ops.Register(reg, "devices.updateFirmware", module.updateFirmware)
 	ops.Register(reg, "devices.calibrate", module.calibrate)

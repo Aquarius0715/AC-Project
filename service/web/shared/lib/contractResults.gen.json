@@ -164,6 +164,7 @@
    "reportId",
    "size",
    "status",
+   "tag",
    "tenantId",
    "updatedAt",
    "version"
@@ -197,6 +198,7 @@
    "reportId",
    "size",
    "status",
+   "tag",
    "tenantId",
    "unitId",
    "updatedAt",
@@ -235,6 +237,35 @@
   "fields": [
    "deliveryState",
    "messageKey"
+  ],
+  "items": null
+ },
+ "automations.approveStartProposal": {
+  "fields": [
+   "action",
+   "condition",
+   "createdAt",
+   "createdByUserId",
+   "disabledReason",
+   "enabled",
+   "endAction",
+   "endLocal",
+   "endsNextDay",
+   "id",
+   "kind",
+   "lastRun",
+   "name",
+   "onlyIf",
+   "ownerMembershipId",
+   "priority",
+   "startAction",
+   "startLocal",
+   "tenantId",
+   "timezone",
+   "unitIds",
+   "updatedAt",
+   "version",
+   "weekdays"
   ],
   "items": null
  },
@@ -333,6 +364,28 @@
   ],
   "items": null
  },
+ "automations.startProposals": {
+  "fields": [],
+  "items": [
+   "automationId",
+   "endLocal",
+   "from",
+   "id",
+   "occurrences",
+   "supportDates",
+   "to",
+   "unitId",
+   "version",
+   "weekday"
+  ]
+ },
+ "baselines.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "baselines.list": {
   "fields": [
    "items",
@@ -376,6 +429,13 @@
   ],
   "items": null
  },
+ "capabilities.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "capabilities.list": {
   "fields": [
    "items",
@@ -388,13 +448,11 @@
    "createdAt",
    "fanControl",
    "fanLevels",
-   "firmwareCandidates",
    "id",
    "manufacturer",
    "modeControl",
    "model",
    "modes",
-   "sensors",
    "temperature",
    "tenantId",
    "updatedAt",
@@ -409,13 +467,11 @@
    "createdAt",
    "fanControl",
    "fanLevels",
-   "firmwareCandidates",
    "id",
    "manufacturer",
    "modeControl",
    "model",
    "modes",
-   "sensors",
    "temperature",
    "tenantId",
    "updatedAt",
@@ -718,6 +774,13 @@
   ],
   "items": null
  },
+ "contractors.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "contractors.list": {
   "fields": [
    "items",
@@ -832,6 +895,13 @@
    "unitIds",
    "updatedAt",
    "version"
+  ],
+  "items": null
+ },
+ "customers.delete": {
+  "fields": [
+   "deleted",
+   "id"
   ],
   "items": null
  },
@@ -983,7 +1053,10 @@
    "createdByMembershipId",
    "firmwareVersion",
    "id",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
+   "mqttNode",
    "powerSignal",
    "sensors",
    "serial",
@@ -1066,6 +1139,13 @@
   ],
   "items": null
  },
+ "devices.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "devices.events": {
   "fields": [
    "items",
@@ -1103,7 +1183,10 @@
    "createdByMembershipId",
    "firmwareVersion",
    "id",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
+   "mqttNode",
    "powerSignal",
    "sensors",
    "serial",
@@ -1130,7 +1213,10 @@
    "createdByMembershipId",
    "firmwareVersion",
    "id",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
+   "mqttNode",
    "powerSignal",
    "sensors",
    "serial",
@@ -1176,7 +1262,58 @@
    "createdByMembershipId",
    "firmwareVersion",
    "id",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
+   "mqttNode",
+   "powerSignal",
+   "sensors",
+   "serial",
+   "tamper",
+   "targetUnitId",
+   "tenantId",
+   "unitId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "devices.setMqttNode": {
+  "fields": [
+   "bindingId",
+   "connection",
+   "createdAt",
+   "createdByMembershipId",
+   "firmwareVersion",
+   "id",
+   "iotModelId",
+   "iotModelVersion",
+   "lastSeenAt",
+   "mqttNode",
+   "powerSignal",
+   "sensors",
+   "serial",
+   "tamper",
+   "targetUnitId",
+   "tenantId",
+   "unitId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "devices.unbind": {
+  "fields": [
+   "bindingId",
+   "connection",
+   "createdAt",
+   "createdByMembershipId",
+   "firmwareVersion",
+   "id",
+   "iotModelId",
+   "iotModelVersion",
+   "lastSeenAt",
+   "mqttNode",
    "powerSignal",
    "sensors",
    "serial",
@@ -1312,6 +1449,13 @@
   ],
   "items": null
  },
+ "factors.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "factors.list": {
   "fields": [
    "items",
@@ -1429,6 +1573,13 @@
    "version",
    "waves",
    "window"
+  ],
+  "items": null
+ },
+ "firmwareCampaigns.delete": {
+  "fields": [
+   "deleted",
+   "id"
   ],
   "items": null
  },
@@ -1565,6 +1716,107 @@
    "version"
   ]
  },
+ "installationRequests.cancel": {
+  "fields": [
+   "contactWindow",
+   "createdAt",
+   "customerOrgId",
+   "decidedAt",
+   "declineReason",
+   "id",
+   "jobIds",
+   "modelId",
+   "note",
+   "preferredSlots",
+   "propertyId",
+   "quantity",
+   "spaceId",
+   "status",
+   "tenantId",
+   "unitIds",
+   "updatedAt",
+   "version",
+   "withIot"
+  ],
+  "items": null
+ },
+ "installationRequests.create": {
+  "fields": [
+   "contactWindow",
+   "createdAt",
+   "customerOrgId",
+   "decidedAt",
+   "declineReason",
+   "id",
+   "jobIds",
+   "modelId",
+   "note",
+   "preferredSlots",
+   "propertyId",
+   "quantity",
+   "spaceId",
+   "status",
+   "tenantId",
+   "unitIds",
+   "updatedAt",
+   "version",
+   "withIot"
+  ],
+  "items": null
+ },
+ "installationRequests.decline": {
+  "fields": [
+   "contactWindow",
+   "createdAt",
+   "customerOrgId",
+   "decidedAt",
+   "declineReason",
+   "id",
+   "jobIds",
+   "modelId",
+   "note",
+   "preferredSlots",
+   "propertyId",
+   "quantity",
+   "spaceId",
+   "status",
+   "tenantId",
+   "unitIds",
+   "updatedAt",
+   "version",
+   "withIot"
+  ],
+  "items": null
+ },
+ "installationRequests.list": {
+  "fields": [
+   "items",
+   "nextCursor",
+   "snapshotVersion",
+   "total"
+  ],
+  "items": [
+   "contactWindow",
+   "createdAt",
+   "customerOrgId",
+   "decidedAt",
+   "declineReason",
+   "id",
+   "jobIds",
+   "modelId",
+   "note",
+   "preferredSlots",
+   "propertyId",
+   "quantity",
+   "spaceId",
+   "status",
+   "tenantId",
+   "unitIds",
+   "updatedAt",
+   "version",
+   "withIot"
+  ]
+ },
  "invoices.create": {
   "fields": [
    "amountMinor",
@@ -1640,6 +1892,46 @@
    "invoiceId",
    "invoiceVersion",
    "notificationId"
+  ],
+  "items": null
+ },
+ "iotModels.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
+ "iotModels.list": {
+  "fields": [
+   "items",
+   "nextCursor",
+   "snapshotVersion",
+   "total"
+  ],
+  "items": [
+   "createdAt",
+   "firmwareCandidates",
+   "id",
+   "manufacturer",
+   "model",
+   "sensors",
+   "tenantId",
+   "updatedAt",
+   "version"
+  ]
+ },
+ "iotModels.save": {
+  "fields": [
+   "createdAt",
+   "firmwareCandidates",
+   "id",
+   "manufacturer",
+   "model",
+   "sensors",
+   "tenantId",
+   "updatedAt",
+   "version"
   ],
   "items": null
  },
@@ -1961,6 +2253,7 @@
    "asOf",
    "assignment",
    "assignmentId",
+   "candidateSlots",
    "completedAt",
    "contactWindow",
    "contractorOrgId",
@@ -2007,7 +2300,6 @@
    "unitId",
    "updatedAt",
    "version",
-   "visitSlot",
    "warrantyClaims"
   ],
   "items": null
@@ -2073,6 +2365,7 @@
    "asOf",
    "assignmentAcknowledgement",
    "assignmentId",
+   "candidateSlots",
    "completedAt",
    "contractorOrgId",
    "createdAt",
@@ -2100,12 +2393,12 @@
    "severity",
    "siteAddress",
    "status",
+   "symptom",
    "technicianMembershipId",
    "termsVersion",
    "type",
    "unitId",
-   "version",
-   "visitSlot"
+   "version"
   ]
  },
  "jobs.offer": {
@@ -2661,6 +2954,7 @@
    "authorId",
    "createdAt",
    "id",
+   "installation",
    "items",
    "jobId",
    "measurements",
@@ -2843,6 +3137,75 @@
   ],
   "items": null
  },
+ "locations.addProperty": {
+  "fields": [
+   "accessInstructions",
+   "address",
+   "archived",
+   "createdAt",
+   "customerOrgId",
+   "geofenceRadiusMeters",
+   "id",
+   "kind",
+   "location",
+   "name",
+   "tenantId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "locations.addSpace": {
+  "fields": [
+   "archived",
+   "createdAt",
+   "id",
+   "kind",
+   "name",
+   "parentSpaceId",
+   "propertyId",
+   "tenantId",
+   "updatedAt",
+   "version"
+  ],
+  "items": null
+ },
+ "locations.addUnit": {
+  "fields": [
+   "alertPolicyIds",
+   "archived",
+   "capabilityVersion",
+   "connection",
+   "createdAt",
+   "customerOrgId",
+   "displayName",
+   "id",
+   "installState",
+   "installedAt",
+   "iotModelId",
+   "iotModelVersion",
+   "lastSeenAt",
+   "modelId",
+   "observedRestriction",
+   "observedState",
+   "propertyId",
+   "serviceScope",
+   "spaceId",
+   "tenantId",
+   "type",
+   "updatedAt",
+   "version",
+   "warrantyEndsAt"
+  ],
+  "items": null
+ },
+ "locations.remove": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "locations.rename": {
   "fields": [
    "accessInstructions",
@@ -2854,10 +3217,15 @@
    "createdAt",
    "customerOrgId",
    "displayName",
+   "geofenceRadiusMeters",
    "id",
+   "installState",
    "installedAt",
+   "iotModelId",
+   "iotModelVersion",
    "kind",
    "lastSeenAt",
+   "location",
    "modelId",
    "name",
    "observedRestriction",
@@ -2896,6 +3264,13 @@
   "fields": [
    "id",
    "remaining"
+  ],
+  "items": null
+ },
+ "members.delete": {
+  "fields": [
+   "deleted",
+   "id"
   ],
   "items": null
  },
@@ -3025,6 +3400,13 @@
    "updatedAt",
    "version"
   ]
+ },
+ "mrv.deleteDraft": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
  },
  "mrv.get": {
   "fields": [
@@ -3302,6 +3684,13 @@
   ],
   "items": null
  },
+ "organizations.delete": {
+  "fields": [
+   "deleted",
+   "id"
+  ],
+  "items": null
+ },
  "organizations.list": {
   "fields": [
    "items",
@@ -3428,6 +3817,7 @@
  "payments.confirm": {
   "fields": [
    "amountMinor",
+   "channel",
    "confirmationReason",
    "confirmedAt",
    "createdAt",
@@ -3447,6 +3837,7 @@
  "payments.recordManual": {
   "fields": [
    "amountMinor",
+   "channel",
    "confirmationReason",
    "confirmedAt",
    "createdAt",
@@ -3492,6 +3883,13 @@
    "type",
    "updatedAt",
    "version"
+  ],
+  "items": null
+ },
+ "payments.startCheckout": {
+  "fields": [
+   "checkoutUrl",
+   "paymentId"
   ],
   "items": null
  },
@@ -3629,6 +4027,13 @@
    "tenantId",
    "updatedAt",
    "version"
+  ],
+  "items": null
+ },
+ "plans.delete": {
+  "fields": [
+   "deleted",
+   "id"
   ],
   "items": null
  },
@@ -3862,6 +4267,7 @@
    "currency",
    "locale",
    "monthlyReportEmail",
+   "pinnedUnitIds",
    "timezone",
    "twoFactorEnabled"
   ],
@@ -3872,8 +4278,15 @@
    "currency",
    "locale",
    "monthlyReportEmail",
+   "pinnedUnitIds",
    "timezone",
    "twoFactorEnabled"
+  ],
+  "items": null
+ },
+ "presence.report": {
+  "fields": [
+   "transitions"
   ],
   "items": null
  },
@@ -3898,8 +4311,10 @@
    "archived",
    "createdAt",
    "customerOrgId",
+   "geofenceRadiusMeters",
    "id",
    "kind",
+   "location",
    "name",
    "tenantId",
    "updatedAt",
@@ -3913,12 +4328,21 @@
    "archived",
    "createdAt",
    "customerOrgId",
+   "geofenceRadiusMeters",
    "id",
    "kind",
+   "location",
    "name",
    "tenantId",
    "updatedAt",
    "version"
+  ],
+  "items": null
+ },
+ "rateCards.delete": {
+  "fields": [
+   "deleted",
+   "id"
   ],
   "items": null
  },
@@ -3962,6 +4386,7 @@
    "authorId",
    "createdAt",
    "id",
+   "installation",
    "items",
    "jobId",
    "measurements",
@@ -3995,6 +4420,7 @@
    "authorId",
    "createdAt",
    "id",
+   "installation",
    "items",
    "jobId",
    "measurements",
@@ -4564,7 +4990,11 @@
    "effectiveControlPolicy",
    "effectivePowerState",
    "id",
+   "installState",
    "installedAt",
+   "iotModel",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
    "latestMeasurements",
    "location",
@@ -4651,7 +5081,10 @@
    "displayName",
    "effectivePowerState",
    "id",
+   "installState",
    "installedAt",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
    "latestMeasurements",
    "modelId",
@@ -4684,7 +5117,10 @@
    "customerOrgId",
    "displayName",
    "id",
+   "installState",
    "installedAt",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
    "modelId",
    "observedRestriction",
@@ -4710,7 +5146,10 @@
    "customerOrgId",
    "displayName",
    "id",
+   "installState",
    "installedAt",
+   "iotModelId",
+   "iotModelVersion",
    "lastSeenAt",
    "modelId",
    "observedRestriction",
@@ -4762,19 +5201,6 @@
    "unitId",
    "updatedAt",
    "version"
-  ],
-  "items": null
- },
- "voice.resolveIntent": {
-  "fields": [
-   "before",
-   "candidates",
-   "celsius",
-   "expectedVersion",
-   "kind",
-   "measurement",
-   "messageKey",
-   "unitId"
   ],
   "items": null
  },
