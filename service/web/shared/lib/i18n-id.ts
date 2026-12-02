@@ -3789,6 +3789,7 @@ export const id: Record<string, string> = {
   "Periodic": "Berkala",
   "window ended": "jendela berakhir",
   "1 preferred time · book one or propose": "1 waktu pilihan · pesan satu atau usulkan",
+  "preferred times have passed · propose a new time": "waktu pilihan sudah lewat · usulkan waktu baru",
   "{n} preferred times · book one or propose": "{n} waktu pilihan · pesan satu atau usulkan",
   "plan occurrence {slot} · book it": "kemunculan rencana {slot} · pesan",
   "due {time} · unassigned": "jatuh tempo {time} · belum ditugaskan",

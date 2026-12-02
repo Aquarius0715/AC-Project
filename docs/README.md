@@ -105,6 +105,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.733.0 (2026-12-02): IR923: HQ's job list says when a request's preferred times are all over and a new time must be proposed.
 0.732.0 (2026-12-02): IR922: the customer Overview's four figures sit two by two on a phone, so the ACs start about 400 px higher.
 0.731.0 (2026-12-02): IR921: the contractor's ended job shows "not shown after the delegation" as its unit, not the job type.
 0.730.0 (2026-12-02): IR920: the technician's device list says it holds the units in scope and that device work needs an assigned job, instead of "your jobs only".

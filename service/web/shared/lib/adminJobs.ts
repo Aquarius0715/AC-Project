@@ -127,7 +127,12 @@ export function hqRow(j: ApiHqRow, now: number, n: Names, unitOrg: Map<string, s
   const ended = isOverdue ? ` · ${t("window ended")}` : "";
   let line = "", lineTone: Tone | undefined;
   switch (j.displayStatus === TIME_PROPOSED ? TIME_PROPOSED : j.status) {
-    case "requested": { line = requestedLine(j, i); break;
+    case "requested": {
+      // every preferred time already over: none can be booked any more, only a new time proposed (IR923), as the
+      // client's list says the same (IR915)
+      const isPast = j.preferredSlots.length > 0 && j.preferredSlots.every((s) => Date.parse(s.endAt) <= now);
+      [line, lineTone] = isPast ? [t("preferred times have passed · propose a new time"), "warn"] : [requestedLine(j, i), undefined];
+      break;
     }
     case TIME_PROPOSED: { line = t("Time proposed · waiting for the client"); break;
     }

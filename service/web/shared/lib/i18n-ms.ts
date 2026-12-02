@@ -3880,6 +3880,7 @@ export const ms: Record<string, string> = {
   "Periodic": "Berkala",
   "window ended": "tetingkap tamat",
   "1 preferred time · book one or propose": "1 masa pilihan · tempah atau cadangkan",
+  "preferred times have passed · propose a new time": "masa pilihan telah berlalu · cadangkan masa baharu",
   "{n} preferred times · book one or propose": "{n} masa pilihan · tempah satu atau cadangkan",
   "plan occurrence {slot} · book it": "kejadian pelan {slot} · tempahnya",
   "due {time} · unassigned": "tarikh akhir {time} · belum ditugaskan",

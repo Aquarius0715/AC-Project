@@ -11623,3 +11623,11 @@ UI/UX loop UX-108 (criteria 13, 6, 1). customer-b (the live site) on a phone (39
 3. **Effect.** Energy used at y = 744 instead of 1144, and Units in all properties at 1599 instead of 1999. At 1280 px nothing moves.
 4. **Tests.** `uiPrimitives.test.tsx`: a compact KPI's badge is hidden on a phone, a plain one's is not.
 
+## IR923 HQ's job list says when the preferred times are over (UX-109) — 2026-12-02
+
+UI/UX loop UX-109 (criteria 1, 4, 12). hq-operator at 1920×1080 opens Maintenance jobs on 21 Sept. 41de64d5 already read "Overdue · window ended". The request 7ff84f18 read "1 preferred time · book one or propose", but its only preferred time (15 Sept) was over. Booking it is refused (`jobs.assign` with KeyPast, IR456), so the line pointed to an action that cannot succeed. The client's list now says the same request's times have passed (IR915).
+
+1. **Line.** A requested job whose preferred times are all over reads "preferred times have passed · propose a new time" in the warning tone. With one time still ahead the line is unchanged ("{n} preferred times · book one or propose"), as are plan occurrences and requests without preferred times.
+2. **Texts.** In ms, ja and id.
+3. **Tests.** `adminJobsRows.test.ts`: all times past (line and tone). The "book one" cases now use a time ahead, as only those can be booked.
+

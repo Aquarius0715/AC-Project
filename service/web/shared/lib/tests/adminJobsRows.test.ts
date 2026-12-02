@@ -24,8 +24,11 @@ const past = slot("2026-09-20T02:00:00Z", "2026-09-20T04:00:00Z");
 
 describe("a job row says what comes next", () => {
   it("for a requested job: book a preferred time, the plan occurrence, or wait for the due time", () => {
-    expect(line({ preferredSlots: [past] })).toBe("1 preferred time · book one or propose");
-    expect(line({ preferredSlots: [past, past] })).toBe("2 preferred times · book one or propose");
+    const ahead = slot("2026-09-23T02:00:00Z", "2026-09-23T04:00:00Z");
+    expect(line({ preferredSlots: [ahead] })).toBe("1 preferred time · book one or propose");
+    expect(line({ preferredSlots: [past, ahead] })).toBe("2 preferred times · book one or propose");
+    // every preferred time over: none can be booked, only a new time proposed (IR923)
+    expect(hqRow(row({ preferredSlots: [past, past] }), NOW, names, unitOrg)).toMatchObject({ line: "preferred times have passed · propose a new time", lineTone: "warn" });
     expect(line({ origin: "periodic_plan" })).toMatch(/^plan occurrence .+ · book it$/);
     expect(line({})).toMatch(/^due .+ · unassigned$/);
   });
@@ -57,7 +60,7 @@ describe("a job row says what comes next", () => {
     const followUp = hqRow(row({ followUpClass: "pending", followUpOfJobId: "job-c02-orig" }), NOW, names, unitOrg);
     expect(followUp.line).toMatch(/^Follow-up of job-c02- · classify by /);
     expect(followUp.lineTone).toBe("warn");
-    expect(line({ followUpClass: "pending", preferredSlots: [past] })).toBe("1 preferred time · book one or propose"); // no original job: an ordinary request
+    expect(line({ followUpClass: "pending", preferredSlots: [slot("2026-09-23T02:00:00Z", "2026-09-23T04:00:00Z")] })).toBe("1 preferred time · book one or propose"); // no original job: an ordinary request
   });
 
   it("names an unknown unit and customer by their kind, and shortens the ID", () => {
