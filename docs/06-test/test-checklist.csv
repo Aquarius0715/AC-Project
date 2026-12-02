@@ -2,12 +2,12 @@
 GOU,Go ユニット,service/api の全パッケージ,実施済み,365,0,0,0,365,,2026-12-02,CI #1528 main 3ff300dd,,,make test-unit (service/api),PR ごと (CI)・コミット前
 GOI,Go 結合,Core API (単一サーバー),一部実施,358,0,0,3,361,,2026-12-02,CI #1528 main 3ff300dd,,,make test-all (service/api),PR ごと (CI)・コミット前
 GOC,Go 結合 (分割サービス),Core API (分割サービス + ゲートウェイ),一部実施,358,0,0,3,361,,2026-12-02,CI #1528 main 3ff300dd,,,make test-all (service/api),PR ごと (CI)・コミット前
-WEB-01,Web ユニット,shared,実施済み,1080,0,0,0,1080,行 96.22%・分岐 88.48%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-02,Web ユニット,admin,実施済み,449,0,0,0,449,行 98.79%・分岐 94.12%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-03,Web ユニット,customer,実施済み,377,0,0,0,377,行 99.91%・分岐 96.6%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-04,Web ユニット,partner,実施済み,290,0,0,0,290,行 100%・分岐 98.38%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-05,Web ユニット,technician,実施済み,330,0,0,0,330,行 100%・分岐 98.45%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
-WEB-06,Web ユニット,portal,実施済み,6,0,0,0,6,行 100%・分岐 100%,2026-12-02,ローカル実行 (test/e2e-coverage e895c924 + 未コミットの変更),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-01,Web ユニット,shared,実施済み,1080,0,0,0,1080,行 96.22%・分岐 88.48%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-02,Web ユニット,admin,実施済み,449,0,0,0,449,行 98.79%・分岐 94.12%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-03,Web ユニット,customer,実施済み,399,0,0,0,399,行 99.87%・分岐 96.64%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-04,Web ユニット,partner,実施済み,290,0,0,0,290,行 100%・分岐 98.38%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-05,Web ユニット,technician,実施済み,330,0,0,0,330,行 100%・分岐 98.45%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
+WEB-06,Web ユニット,portal,実施済み,6,0,0,0,6,行 100%・分岐 100%,2026-12-02,ローカル実行 (test/e2e-coverage eb831366),,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
 E2E-01,E2E,管理者 (HQ),実施済み,46,0,0,0,46,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
 E2E-02,E2E,顧客,実施済み,21,0,1,0,22,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
 E2E-03,E2E,施工会社,実施済み,16,0,0,0,16,画面 100%,2026-12-02,E2E #395 e895c924,,,npm run e2e (service/web),毎晩 02:00 WIB (e2e.yml)・手動
