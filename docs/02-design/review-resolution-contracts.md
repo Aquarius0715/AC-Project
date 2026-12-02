@@ -11597,3 +11597,11 @@ UI/UX loop UX-105 (criteria 1, 4). Continued from UX-104. On Energy analysis wit
 2. **Texts.** Both in ms, ja and id.
 3. **Tests.** `energyView.test.tsx`: the sub-line with a baseline and without one, and no "Cannot calculate · demo factor".
 
+## IR920 The technician's device list says what it holds (UX-106) — 2026-12-02
+
+UI/UX loop UX-106 (criteria 4, 1, 10). tech-internal-a on a phone (390×844) opens Devices. The list was titled "Devices — assigned units · your jobs only" and held four devices, each of which read "no assigned job on this unit" and "the device is read-only". An internal technician sees the devices of the units in their scope, not only of their jobs, so the heading contradicted every card under it, and nothing said why the devices were read-only.
+
+1. **Heading.** "Devices — your units", with the sub-line "the units you can see · device work needs an assigned job on the unit". It matches the operations' authorization: device work (check, calibrate, firmware) needs a valid assigned job (`technician:device.maintain:assigned-valid-job`). The list and the cards are otherwise unchanged. The demo component keeps its own fixture texts.
+2. **Texts.** Both in ms, ja and id, replacing the old two.
+3. **Tests.** `devicesView.test.tsx`: the heading and sub-line, and no "your jobs only".
+

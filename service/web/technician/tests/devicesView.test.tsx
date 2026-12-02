@@ -74,6 +74,13 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe("TechDevicesView list", () => {
+  it("names the list for what it holds: the units in scope, with device work needing a job (IR920)", () => {
+    render(<TechDevicesView live={live()} />);
+    expect(screen.getByText("Devices — your units")).toBeDefined();
+    expect(screen.getByText("the units you can see · device work needs an assigned job on the unit")).toBeDefined();
+    expect(screen.queryByText("your jobs only")).toBeNull();
+  });
+
   it("counts each filter, and a filter that hides the open device opens its first one", () => {
     render(<TechDevicesView live={live()} />);
     expect(button(/^All 2/).getAttribute("aria-pressed")).toBe("true");
