@@ -11912,6 +11912,18 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR959 The database is restored from its dump in every end-to-end run — 2026-12-04
+
+`scripts/restore-drill.sh` dumps a database, restores the dump into a new one beside it and compares the schema and the rows of every table. It stops at the first error. The last step of `e2e.yml` runs it on the stack's database, which holds everything the suite wrote.
+
+## IR958 Every button of the pages is pressed once — 2026-12-04
+
+`press.e2e.ts` opens every page and tab of each app and presses each button, tab and disclosure once. The page must stay, and what opens must have no serious accessibility violation. Nothing is saved: the run answers no write, so a button that saves at once shows what the app says without a server.
+
+It found one error: a pin whose save got no answer stayed on screen and raised a page error. It is now put back with the message a refused save gives. The check for a unit's present device, in HQ's bind dialog, had the same gap.
+
+Two flows have new end-to-end tests: HQ moves a visit to another agreed time, and a contractor enables a disabled technician again.
+
 ## IR957 The test checklist is in English — 2026-12-04
 
 The test checklist's columns, results, test names and evidence, its README and the shared Sheet were in Japanese, unlike the rest of the documents. All of them are in English now. The results kept their values: Passed, Failed, Skipped, Not run and Partly run.

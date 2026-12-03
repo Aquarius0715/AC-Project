@@ -159,25 +159,26 @@ E2E-0157,E2E,Shared (all apps),"Indonesian is saved and read back, with the shel
 E2E-0158,E2E,Shared (all apps),a client's consent and monthly report e-mail are saved,Passed,2026-12-03,E2E #426 2477dfb6 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
 E2E-0159,E2E,Shared (all apps),"HQ's two-step verification is required, with nothing to turn on or off (DEC-85, IR510)",Passed,2026-12-03,E2E #426 2477dfb6 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
 E2E-0160,E2E,Shared (all apps),two-step verification turns on with the setup QR and off again,Passed,2026-12-03,E2E #426 2477dfb6 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0161,E2E,Shared (all apps),pages carry the CSP with a fresh nonce and the static security headers,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0162,E2E,Shared (all apps),the BFF takes requests from the app's own pages only,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0163,E2E,Shared (all apps),"the shell names the signed-in user, not the demo persona",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0164,E2E,Shared (all apps),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0165,E2E,Shared (all apps),"Sign out ends the session, at the identity provider too",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0166,E2E,Shared (all apps),a copy of the session cookie stops working at sign-out,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0167,E2E,Shared (all apps),signed out › a returned sign-in says why,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0168,E2E,Shared (all apps),signed out › a sign-in that finds another app's account asks for this app's password,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0169,E2E,Shared (all apps),signed out › a protected page keeps where it was going,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0170,E2E,Shared (all apps),every sidebar link opens its page,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/sidebar.e2e.ts
-E2E-0171,E2E,Shared (all apps),signed out › /login leads straight to the identity provider's one page for the address and the password,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0172,E2E,Shared (all apps),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,Passed,2026-12-03,E2E #426 2477dfb6 (skipped in some apps),,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0173,E2E,Shared (all apps),every linked page of the app renders,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0174,E2E,Shared (all apps),phone width › every linked page at phone width in Malay is accessible and fits the screen,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0175,E2E,Business scenarios,"the owner adds a property with a floor, a room and an aircon, then removes them",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
-E2E-0176,E2E,Business scenarios,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
-E2E-0177,E2E,Business scenarios,the owner asks for an installation and HQ declines it with a reason,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
-E2E-0178,E2E,Business scenarios,"HQ adds a contractor company and its first contractor, who signs in to the partner app",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
-E2E-0179,E2E,Business scenarios,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
-E2E-0180,E2E,Business scenarios,a customer request reaches the partner's technician,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
-E2E-0181,E2E,Business scenarios,"HQ signs a client user out everywhere, and the password signs them in again",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
-E2E-0182,E2E,Business scenarios,"a finished job is accepted, rated and followed up",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts
+E2E-0161,E2E,Shared (all apps),"every button, tab and disclosure answers a press",Not run,,,,,service/web/e2e/specs/shared/press.e2e.ts
+E2E-0162,E2E,Shared (all apps),pages carry the CSP with a fresh nonce and the static security headers,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0163,E2E,Shared (all apps),the BFF takes requests from the app's own pages only,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0164,E2E,Shared (all apps),"the shell names the signed-in user, not the demo persona",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0165,E2E,Shared (all apps),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0166,E2E,Shared (all apps),"Sign out ends the session, at the identity provider too",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0167,E2E,Shared (all apps),a copy of the session cookie stops working at sign-out,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0168,E2E,Shared (all apps),signed out › a returned sign-in says why,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0169,E2E,Shared (all apps),signed out › a sign-in that finds another app's account asks for this app's password,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0170,E2E,Shared (all apps),signed out › a protected page keeps where it was going,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0171,E2E,Shared (all apps),every sidebar link opens its page,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/sidebar.e2e.ts
+E2E-0172,E2E,Shared (all apps),signed out › /login leads straight to the identity provider's one page for the address and the password,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0173,E2E,Shared (all apps),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,Passed,2026-12-03,E2E #426 2477dfb6 (skipped in some apps),,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0174,E2E,Shared (all apps),every linked page of the app renders,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0175,E2E,Shared (all apps),phone width › every linked page at phone width in Malay is accessible and fits the screen,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0176,E2E,Business scenarios,"the owner adds a property with a floor, a room and an aircon, then removes them",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
+E2E-0177,E2E,Business scenarios,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
+E2E-0178,E2E,Business scenarios,the owner asks for an installation and HQ declines it with a reason,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
+E2E-0179,E2E,Business scenarios,"HQ adds a contractor company and its first contractor, who signs in to the partner app",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
+E2E-0180,E2E,Business scenarios,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
+E2E-0181,E2E,Business scenarios,a customer request reaches the partner's technician,Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
+E2E-0182,E2E,Business scenarios,"HQ signs a client user out everywhere, and the password signs them in again",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
+E2E-0183,E2E,Business scenarios,"a finished job is accepted, rated and followed up",Passed,2026-12-03,E2E #426 2477dfb6,,,service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts
