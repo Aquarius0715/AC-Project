@@ -420,7 +420,7 @@ def ios_cases() -> tuple[list[Case], list[Case]]:
         f = IOS / f"{app}UITests/{app}UITests.swift"
         text = read(f)
         for m in re.finditer(r"func (test\w+)\(", text):
-            body = text[m.end():].split("\n    func ", 1)[0]
+            body = text[m.end():].split("\n    }\n", 1)[0]  # not the helper after it
             ui.append(Case("iOS UI", f"{app} app", f"{words(m.group(1))} ({m.group(1)})", rel(f), m.group(1), "XCTSkip" in body))
     return unit, ui
 
