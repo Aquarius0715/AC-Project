@@ -117,6 +117,20 @@ test("a customer request reaches the partner's technician", async ({ browser }) 
       await expect(customer.getByRole("main").getByText("Scheduled", { exact: true }).first()).toBeVisible();
       await expect(customer.getByRole("main").getByText("Assigned", { exact: true })).toHaveCount(0);
     });
+
+    await test.step("the partner moves the visit to another agreed time, which the technician accepts anew (IR636)", async () => {
+      await partner.goto(`/partner/schedule?jobId=${jobId}`);
+      await partner.getByRole("button", { name: "Confirm reassignment" }).click();
+      await expect(partner.getByText("Choose another technician or another time")).toBeVisible(); // nothing changed yet
+      const times = partner.getByRole("radiogroup", { name: "Visit time" }).getByRole("radio");
+      await times.nth(2).click();
+      await partner.waitForURL(/slot=2/);
+      await partner.getByLabel(/Reason \(optional/).fill("E2E scenario: the third time suits the building.");
+      await partner.getByRole("button", { name: "Confirm reassignment" }).click();
+      await expect(partner.getByText(/^Changed to tech-external-a for /)).toBeVisible();
+      await partner.goto(`/partner/schedule?jobId=${jobId}`);
+      await expect(partner.getByRole("main")).toContainText("Waiting for the current technician to accept the assignment.");
+    });
   } finally {
     if (jobId) {
       await admin.goto(`/admin/jobs?jobId=${jobId}`);

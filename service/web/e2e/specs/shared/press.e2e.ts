@@ -66,8 +66,8 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
         await page.goto(start);
       });
     }
-    if (new URL(page.url()).pathname !== new URL(start).pathname) await page.goto(start);
-    else await page.keyboard.press("Escape"); // a menu or a list it opened
+    if (new URL(page.url()).pathname === new URL(start).pathname) await page.keyboard.press("Escape"); // a menu or a list it opened
+    else await page.goto(start);
   }
   return wrong;
 }

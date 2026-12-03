@@ -74,6 +74,25 @@ test("a technician the contractor adds sets a password from the e-mail and signs
     }
     await expect(refused).toBeVisible({ timeout: 5000 });
   }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
+
+  // the contractor enables them again: they sign in with the same password (the account opens moments later, as it closed)
+  await row.getByRole("button", { name: "Enable" }).click();
+  await dialog.getByLabel("Reason").fill("E2E: back at work");
+  await dialog.getByRole("button", { name: "Enable" }).click();
+  await expect(row).toContainText("Active");
+  await expect(async () => {
+    await me.goto(`${tech.url}/login`);
+    const form = me.locator("#password");
+    const signedIn = me.getByText("Technician — E2E Signer").first();
+    if (!(await signedIn.isVisible())) {
+      await startSignIn(me, email);
+      await expect(form).toBeVisible({ timeout: 10_000 });
+      await me.locator("#username").fill(email);
+      await form.fill(password);
+      await me.locator("#kc-login").click();
+    }
+    await expect(signedIn).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 90_000, intervals: [1000, 5000] });
   await own.close();
 
   // the contractor removes them
