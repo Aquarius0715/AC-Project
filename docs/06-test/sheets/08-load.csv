@@ -5,7 +5,7 @@ LOAD-0003,負荷テスト,Core API,"stress: to 1,500 users, records only",実施
 LOAD-0004,負荷テスト,Web アプリ,"web-smoke: 1 min, no error",実施済み,2026-12-03,負荷 #2 eade67cc (GitHub のサーバーで測定): ページ p95 268 ms・サインイン p95 1834 ms・エラー 0.00%,,,.github/workflows/load.yml
 LOAD-0005,負荷テスト,Web アプリ,"web: 15 min, 285 users",実施済み,2026-12-03,負荷 #13 00faf9f8 (GitHub のサーバーで測定): ページ p95 15490 ms・サインイン p95 10736 ms・エラー 0.00%,,,.github/workflows/load.yml
 LOAD-0006,負荷テスト,Web アプリ,"spike: 11 min, a sign-in rush",実施済み,2026-12-03,負荷 #14 00faf9f8 (GitHub のサーバーで測定): ページ p95 5924 ms・サインイン p95 30042 ms・エラー 0.00%,,,.github/workflows/load.yml
-LOAD-0007,負荷テスト,Web アプリ,soak: 2 hours,未実施,,,,,.github/workflows/load.yml
+LOAD-0007,負荷テスト,Web アプリ,soak: 2 hours,実施済み,2026-12-03,負荷 #16 00faf9f8 (GitHub のサーバーで測定): ページ p95 11569 ms・サインイン p95 6156 ms・エラー 0.00%,,,.github/workflows/load.yml
 LOAD-0008,負荷テスト,IoT 経路,"iot-smoke: 1.5 min, no error",実施済み,2026-12-03,負荷 #3 eade67cc (GitHub のサーバーで測定): 読み取り p95 14 ms・書き込み p95 29 ms・コマンド p95 2049 ms・エラー 0.00%・計測値の保存まで p95 29 ms,,,.github/workflows/load.yml
 LOAD-0009,負荷テスト,IoT 経路,"iot: 10 min, 3,000 devices a minute",実施済み,2026-12-03,負荷 #8 eade67cc (GitHub のサーバーで測定): 読み取り p95 11 ms・書き込み p95 18 ms・コマンド p95 2048 ms・エラー 0.00%・計測値の保存まで p95 27 ms,,,.github/workflows/load.yml
 LOAD-0010,負荷テスト,IoT 経路,"iot-design: 10 min, 333 batches a second",実施済み,2026-12-03,負荷 #17 9a0251f5 (ラボサーバーで測定): 読み取り p95 5 ms・書き込み p95 7 ms・コマンド p95 2025 ms・エラー 0.00%・計測値の保存まで p95 29 ms,,,.github/workflows/load.yml

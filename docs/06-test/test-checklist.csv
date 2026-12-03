@@ -21,7 +21,7 @@ IOU-04,iOS ユニット,TechnicianFeature,実施済み,199,0,0,0,199,行 100.00%
 IUI-01,iOS UI,Customer アプリ,実施済み,8,0,3,0,11,,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,sh service/ios/scripts/check.sh ui <アプリ>App,毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動
 IUI-02,iOS UI,Technician アプリ,実施済み,11,0,3,0,14,,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,sh service/ios/scripts/check.sh ui <アプリ>App,毎晩 03:00 WIB (ios-ui.yml、iOS に変更があった日)・手動
 LOAD-01,負荷テスト,Core API,実施済み,3,0,0,0,3,,2026-12-03,負荷 #1 eade67cc (GitHub のサーバーで測定)・負荷 #11 00faf9f8 (GitHub のサーバーで測定)・負荷 #12 00faf9f8 (GitHub のサーバーで測定),,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
-LOAD-02,負荷テスト,Web アプリ,一部実施,3,0,0,1,4,,2026-12-03,負荷 #13 00faf9f8 (GitHub のサーバーで測定)・負荷 #14 00faf9f8 (GitHub のサーバーで測定)・負荷 #2 eade67cc (GitHub のサーバーで測定),,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
+LOAD-02,負荷テスト,Web アプリ,実施済み,4,0,0,0,4,,2026-12-03,負荷 #13 00faf9f8 (GitHub のサーバーで測定)・負荷 #14 00faf9f8 (GitHub のサーバーで測定)・負荷 #16 00faf9f8 (GitHub のサーバーで測定)・負荷 #2 eade67cc (GitHub のサーバーで測定),,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 LOAD-03,負荷テスト,IoT 経路,実施済み,3,0,0,0,3,,2026-12-03,負荷 #17 9a0251f5 (ラボサーバーで測定)・負荷 #3 eade67cc (GitHub のサーバーで測定)・負荷 #8 eade67cc (GitHub のサーバーで測定),,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 STC,静的チェック,全体,実施済み,29,0,0,0,29,,2026-12-03,CI #1574 main 411b4884,,,sh scripts/check.sh,PR ごと (CI)・コミット前
 CQL,セキュリティ CodeQL,全体,実施済み,334,0,0,0,334,,2026-12-03,GitHub API,,,GitHub のコードスキャン (CodeQL 既定の設定),push と PR ごと (GitHub)

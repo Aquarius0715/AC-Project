@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "a25d493dbc5943812eeeb61b327d1c62f6120422d3cbe1a8f3b8fa1e66c5a9e3",
+  "spec_baseline_id": "4b1215383ed043a7e378b7b9f5b783284590d72d37c8e1929cf8193773de4eba",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -154,7 +154,7 @@
     },
     {
       "path": "02-design/load-test.md",
-      "sha256": "4d3538d5f910c39f9275ac5158a4fbc2b528584ebce21e495c12c93427988f27"
+      "sha256": "265cdcf287f7b1a26842c420e3c9c28f84e03e30ed4708016d9d940a2eb08d89"
     },
     {
       "path": "02-design/network-architecture.md",
@@ -342,7 +342,7 @@
     },
     {
       "path": "06-test/sheets/08-load.csv",
-      "sha256": "a4f544f0804663c9fedc9e833b12363861326731196f1ff48bcb037410466f02"
+      "sha256": "d7fe4e15da1b5552a29ece02595547e484895a1dbd35e2dbc1e988698f2d249b"
     },
     {
       "path": "06-test/sheets/09-static.csv",
@@ -402,7 +402,7 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "a5ac81acaa7f2573a811152ace6ab2bd2be72f34858d24da9008737b7062136f"
+      "sha256": "c0510acc27c82777e96e61daca87d295c51b73d556c2105cdfd33fcb4a2c62b1"
     },
     {
       "path": "README.md",

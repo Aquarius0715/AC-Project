@@ -71,6 +71,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 | `stress`, to 1,500 users (IR951) | GitHub's runner | 0 errors in 340,332 answers; read p50 7.6 ms, p95 3.4 s, with the machine's CPU nearly used up |
 | `web`, 285 users (IR951) | GitHub's runner | Passes its only limit, 0 errors in 23,390 answers, but pages are slow: p50 5.9 s, p95 15.5 s, sign-in p95 10.7 s. The machine's CPU was nearly used up, so this does not say how fast the apps are on a larger one |
 | `spike` (IR951) | GitHub's runner | Passes: 0 errors; pages p50 2.2 s, p95 5.9 s, sign-in p95 30 s, on a busy CPU |
+| `soak`, 285 users for 2 hours (IR951) | GitHub's runner | Passes: 0 errors in 218,940 pages and 285 sign-ins. Pages are slow, as in `web` (p50 4.8 s, p95 11.6 s, CPU nearly used up), but no slower at the end than at the start: p95 13.3 s in the first quarter of an hour, 10.6 s in the last. Database connections stayed at 46–47, and no container's memory kept growing noticeably |
 | `iot`, 3,000 devices a minute (IR951) | GitHub's runner | Passes: 0 errors, command round trip p95 2.0 s, probe readings p95 27 ms |
 | `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored; commands had 0 errors, round trip p95 4.2 s |
 | `iot-design` (IR951) | the lab server | Passes: all 65,299 readings and 619 probes stored, probes p95 29 ms; commands 0 errors, round trip p95 2.0 s |
