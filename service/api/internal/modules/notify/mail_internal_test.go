@@ -408,3 +408,13 @@ func TestMaskedParams(t *testing.T) {
 }
 
 const keyTargetName = "targetName"
+
+// IR945: a configured value keeps its text, UTF-8 included, without the control characters that would start a line.
+func TestConfigured(t *testing.T) {
+	t.Parallel()
+
+	got := Configured("AC プロジェクト <no-reply@ac.example>\r\nBcc: x@evil.example\x7f\t")
+	if want := "AC プロジェクト <no-reply@ac.example>Bcc: x@evil.example"; got != want {
+		t.Errorf("Configured = %q, want %q", got, want)
+	}
+}

@@ -13,7 +13,10 @@ type Env = Readonly<Record<string, string | undefined>>;
 
 const httpsUrl = z.url({ protocol: /^https$/ });
 const geocoder = z.enum(["none", "nominatim", "aws"]);
-const awsRegion = z.string().regex(/^[a-z]{2}(-[a-z]+)+-\d$/);
+const AWS_REGION = /^[a-z]{2}(-[a-z]+)+-\d$/;
+const awsRegion = z.string().regex(AWS_REGION);
+/** Whether `region` is an AWS region name, such as ap-southeast-1. */
+export const isValidAwsRegion = (region: string): boolean => AWS_REGION.test(region);
 const apiKey = z.string().min(1).max(512);
 
 /** What the property form needs to draw the map: the style, or null for no map, and whether the address search is on. */
@@ -38,7 +41,8 @@ export function geocoderOf(env: Env = process.env): Geocoder {
   if (kind !== "aws") return { kind };
   const region = awsRegion.safeParse(env.AWS_LOCATION_REGION?.trim());
   const key = apiKey.safeParse(env.AWS_LOCATION_API_KEY?.trim());
-  return region.success && key.success ? { kind, region: region.data, key: key.data } : { kind: "none" };
+  // the region names the search host: only a region name (IR945)
+  return region.success && isValidAwsRegion(region.data) && key.success ? { kind, region: region.data, key: key.data } : { kind: "none" };
 }
 
 export const mapConfig = (env: Env = process.env): MapConfig => ({ styleUrl: mapStyleUrl(env), search: geocoderOf(env).kind !== "none" });

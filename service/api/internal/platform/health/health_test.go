@@ -84,6 +84,9 @@ func TestCheck(t *testing.T) {
 		{"no answer", ":" + gone, 1},
 		{"no port", "8080", 1},
 		{"empty port", "localhost:", 1},
+		{"named port", ":http", 1},
+		{"port out of range", ":70000", 1},
+		{"port zero", ":0", 1},
 	}
 
 	for _, tc := range cases {

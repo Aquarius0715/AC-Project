@@ -7,14 +7,30 @@ run: it is named, and the exit status is 1 (IR940).
 """
 
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
+
+
+REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+
+
+def local_path(path: str) -> str:
+    """`path` made absolute; it must be inside the working directory, the repository, the temporary directory or the
+    user's home, so this script reads and writes no file elsewhere (IR945)."""
+    full = os.path.realpath(path)
+    roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
+    if not full.startswith(roots):
+        sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
+    return full
+
 
 RISKS = ["High", "Medium", "Low", "Informational"]
 
 
 def main() -> int:
-    folder = Path(sys.argv[1])
+    folder = Path(local_path(sys.argv[1]))
     missing = sorted(p.stem for p in folder.glob("*.yaml") if not (folder / f"{p.stem}.json").exists())
     for name in missing:
         print(f"DAST {name}: no report (the scan did not run)")

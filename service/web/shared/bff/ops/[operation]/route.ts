@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { readSession } from "@ac/web/lib/session";
 import { coreRequest } from "@ac/web/lib/rest";
 import { sameOriginRequest } from "@ac/web/lib/securityHeaders";
+import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 
 const OP = /^[a-zA-Z]+(\.[a-zA-Z]+)+$/;
 
@@ -70,8 +71,8 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ operation:
     const v = req.headers.get(h);
     if (v) headers.set(h, v);
   }
-  const base = process.env.CORE_API_URL ?? "http://localhost:8080";
   try {
+    const base = coreApiUrl();
     const upstream = await fetch(`${base}${call.path}`, { method: call.method, body: call.body, cache: "no-store", headers });
     return new NextResponse(await upstream.text(), { status: upstream.status, headers: { "Content-Type": "application/json" } });
   } catch {

@@ -15,10 +15,26 @@ service/api:
 """
 import csv
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+
+REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
+
+
+def local_path(path: str) -> str:
+    """`path` made absolute; it must be inside the working directory, the repository, the temporary directory or the
+    user's home, so this script reads and writes no file elsewhere (IR945)."""
+    full = os.path.realpath(path)
+    roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
+    if not full.startswith(roots):
+        sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
+    return full
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT.parent.parent / "docs" / "02-design"
@@ -302,7 +318,7 @@ def main():
     if "--routes" not in sys.argv:
         sys.exit("--routes <file|-> is required (go run ./cmd/gen/restdoc)")
     source = sys.argv[sys.argv.index("--routes") + 1]
-    routes = json.load(sys.stdin if source == "-" else open(source, encoding="utf-8"))
+    routes = json.load(sys.stdin if source == "-" else open(local_path(source), encoding="utf-8"))
     edits = {}  # path → {line index of func: (op, block lines)}
     stubs = {}  # package dir → (pkg, [(stub name, block lines, types, handler source)])
     missing, primitives = [], []

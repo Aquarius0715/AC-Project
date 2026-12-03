@@ -67,5 +67,27 @@ class RealmTest(unittest.TestCase):
         self.assertNotIn("ac-web", clients)
 
 
+class FileTest(unittest.TestCase):
+    """IR945: the written realm holds the secrets, so others cannot read it; a path outside the allowed places is refused."""
+
+    def test_written_realm_is_not_world_readable(self) -> None:
+        with tempfile.TemporaryDirectory() as work:
+            settings, target = os.path.join(work, "env"), os.path.join(work, "realm.json")
+            with open(settings, "w", encoding="utf-8") as f:
+                f.write(SETTINGS)
+            old = os.umask(0)
+            try:
+                subprocess.run([sys.executable, os.path.join(HERE, "realm.py"), REALM, target, settings], check=True)
+            finally:
+                os.umask(old)
+            self.assertEqual(0o640, os.stat(target).st_mode & 0o777)
+
+    def test_refuses_a_target_outside_the_allowed_places(self) -> None:
+        done = subprocess.run([sys.executable, os.path.join(HERE, "realm.py"), REALM, "/etc/realm.json", "/dev/stdin"],
+                              input=SETTINGS, capture_output=True, text=True, cwd=HERE)
+        self.assertNotEqual(0, done.returncode)
+        self.assertIn("outside the working directory", done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

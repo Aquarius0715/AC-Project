@@ -61,7 +61,7 @@ func Main(service string, domains ...string) int {
 
 	err := run(service, domains)
 	if err != nil {
-		slog.Error("startup", "err", err)
+		slog.Error("startup", "err", logging.Line(err.Error()))
 
 		return 1
 	}

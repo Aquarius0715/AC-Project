@@ -42,6 +42,9 @@ SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment test's 
 STATE=$ROOT/state
 REPO=${AC_TEST_REPO:-$(cat "$STATE/repo" 2>/dev/null || echo "$ROOT/repo")}
 PROJECT=ac-test
+# Keycloak reads the written realm (0640, it holds the secrets) through this user's group (IR945); the shell's value
+# wins over an environment file written before it
+export KEYCLOAK_REALM_GID=${KEYCLOAK_REALM_GID:-$(id -g)}
 KEEP=3
 # the build cache BuildKit may keep after a deployment (IR725): unbounded, it filled the lab server's disk with the
 # nightly E2E builds; 20 GB keeps the layers of the next builds warm

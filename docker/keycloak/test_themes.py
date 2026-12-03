@@ -17,8 +17,11 @@ PLACEHOLDER = re.compile(r"\{\d+\}")
 
 def properties(path: str) -> dict:
     """The key=value lines of a .properties file (the themes use no line continuations)."""
+    full = os.path.realpath(path)  # a locale read from the realm file names the file: only one under themes/ (IR945)
+    if not full.startswith(os.path.join(os.path.realpath(THEMES), "")):
+        raise AssertionError(f"{path} is not under {THEMES}")
     out = {}
-    with open(path, encoding="utf-8") as f:
+    with open(full, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line or line.startswith("#"):

@@ -73,3 +73,12 @@ func TestMasking(t *testing.T) {
 		}
 	}
 }
+
+// IR945: a value from a file, a flag or a peer stays on its log line.
+func TestLine(t *testing.T) {
+	t.Parallel()
+
+	if got, want := logging.Line("a\nb\r\nc"), `a\nb\r\nc`; got != want {
+		t.Errorf("Line = %q, want %q", got, want)
+	}
+}
