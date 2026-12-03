@@ -1155,7 +1155,8 @@ def summary_rows(details: dict[str, list[dict[str, str]]], coverage: list[dict[s
             n = {s: sum(r["結果"] == s for r in rs) for s in (PASS, FAIL, SKIP, NOT_RUN)}
             status = FAIL if n[FAIL] else NOT_RUN if n[NOT_RUN] == len(rs) else PARTIAL if n[NOT_RUN] else PASS
             dates = sorted({r["実施日"] for r in rs if r["実施日"]})
-            sources = sorted({r["根拠"].split(" (一部")[0] for r in rs if r["根拠"]})
+            # the run alone (its findings stand on the kind's own sheet): "DAST #6 e3223bf6: High 0・…" → "DAST #6 e3223bf6"
+            sources = sorted({re.split(r" \(一部|: |・抑止", r["根拠"])[0] for r in rs if r["根拠"]})
             rows.append({"ID": f"{prefix}-{i:02d}" if len(targets) > 1 else prefix, "区分": kind, "対象": target, "結果": status,
                          "実施済み": str(n[PASS]), "不合格": str(n[FAIL]), "スキップ": str(n[SKIP]), "未実施": str(n[NOT_RUN]),
                          "全件": str(len(rs)), "カバレッジ": cover.get("Go" if kind.startswith("Go") else f"{kind} {target}", ""),

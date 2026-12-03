@@ -11918,6 +11918,8 @@ The security sheets show DAST run #6 (47045113160, all six targets scanned) and 
 
 1. **Accepted alerts.** Only the two that come from how Keycloak works stay accepted: the missing token field and the framing headers of the third-party-cookie pages. The fixed ones left the list.
 2. **Fixed after the run.** The administration console's policy (IR946) was added after run #6, so its alerts stay 不合格 with 再検査待ち until the next run (`DAST_FIXED`).
+3. **Go coverage.** `coverage.csv` had no Go rows, because no local Go run was at hand when it was first built. `make cover` on main (5d90ee46) in throwaway containers gives 89.6 % of the statements; the sheet lists the module and each package.
+4. **Sources on the summary sheet.** 根拠 names only the runs; the findings stand on each kind's own sheet.
 
 ## IR946 The sign-in pages, Swagger UI and DAST's stack without the accepted Medium alerts — 2026-12-03
 

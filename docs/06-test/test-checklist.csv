@@ -1,7 +1,7 @@
 ﻿ID,区分,対象,結果,実施済み,不合格,スキップ,未実施,全件,カバレッジ,最終実施日,根拠,担当者,備考,実行コマンド,実行タイミング
-GOU,Go ユニット,service/api の全パッケージ,実施済み,367,0,0,0,367,,2026-12-03,CI #1566 main 968a57eb,,,make test-unit (service/api),PR ごと (CI)・コミット前
-GOI,Go 結合,Core API (単一サーバー),実施済み,362,0,0,0,362,,2026-12-03,CI #1566 main 968a57eb,,,make test-all (service/api),PR ごと (CI)・コミット前
-GOC,Go 結合 (分割サービス),Core API (分割サービス + ゲートウェイ),実施済み,362,0,0,0,362,,2026-12-03,CI #1566 main 968a57eb,,,make test-all (service/api),PR ごと (CI)・コミット前
+GOU,Go ユニット,service/api の全パッケージ,実施済み,367,0,0,0,367,文 89.6% (service/api 全体),2026-12-03,CI #1566 main 968a57eb,,,make test-unit (service/api),PR ごと (CI)・コミット前
+GOI,Go 結合,Core API (単一サーバー),実施済み,362,0,0,0,362,文 89.6% (service/api 全体),2026-12-03,CI #1566 main 968a57eb,,,make test-all (service/api),PR ごと (CI)・コミット前
+GOC,Go 結合 (分割サービス),Core API (分割サービス + ゲートウェイ),実施済み,362,0,0,0,362,文 89.6% (service/api 全体),2026-12-03,CI #1566 main 968a57eb,,,make test-all (service/api),PR ごと (CI)・コミット前
 WEB-01,Web ユニット,shared,実施済み,1020,0,0,0,1020,行 96.22%・分岐 88.48%,2026-12-03,CI #1566 main 968a57eb,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
 WEB-02,Web ユニット,admin,実施済み,456,0,0,0,456,行 98.79%・分岐 94.12%,2026-12-03,CI #1566 main 968a57eb,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
 WEB-03,Web ユニット,customer,実施済み,401,0,0,0,401,行 99.87%・分岐 96.64%,2026-12-03,CI #1566 main 968a57eb,,,npm test --workspace=<対象> (service/web),PR ごと (CI)・コミット前
@@ -24,13 +24,13 @@ LOAD-01,負荷テスト,Core API,未実施,0,0,0,3,3,,,,,,Actions の load.yml �
 LOAD-02,負荷テスト,Web アプリ,未実施,0,0,0,4,4,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 LOAD-03,負荷テスト,IoT 経路,未実施,0,0,0,3,3,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 STC,静的チェック,全体,実施済み,29,0,0,0,29,,2026-12-03,CI #1566 main 968a57eb,,,sh scripts/check.sh,PR ごと (CI)・コミット前
-CQL,セキュリティ CodeQL,全体,不合格,333,1,0,0,334,,2026-12-03,GitHub API: 未解決 0 件・GitHub API: 未解決 0 件・修正済み 1・GitHub API: 未解決 0 件・修正済み 17・GitHub API: 未解決 0 件・修正済み 2・GitHub API: 未解決 0 件・修正済み 23・GitHub API: 未解決 0 件・修正済み 5・GitHub API: 未解決 0 件・修正済み 8・GitHub API: 未解決 0 件・却下 1・GitHub API: 未解決 2 件,,,GitHub のコードスキャン (CodeQL 既定の設定),push と PR ごと (GitHub)
-GOSEC,セキュリティ gosec,全体,実施済み,61,0,0,0,61,,2026-12-03,CI #1566 main 968a57eb・CI #1566 main 968a57eb・抑止 1 箇所 (理由付き)・CI #1566 main 968a57eb・抑止 11 箇所 (理由付き)・CI #1566 main 968a57eb・抑止 2 箇所 (理由付き),,,make lint (service/api、golangci-lint の一部),PR ごと (CI)・コミット前
+CQL,セキュリティ CodeQL,全体,不合格,333,1,0,0,334,,2026-12-03,GitHub API,,,GitHub のコードスキャン (CodeQL 既定の設定),push と PR ごと (GitHub)
+GOSEC,セキュリティ gosec,全体,実施済み,61,0,0,0,61,,2026-12-03,CI #1566 main 968a57eb,,,make lint (service/api、golangci-lint の一部),PR ごと (CI)・コミット前
 ESEC,セキュリティ ESLint security,全体,実施済み,18,0,0,0,18,,2026-12-03,CI #1566 main 968a57eb,,,npm run lint (service/web、eslint.base.mjs),PR ごと (CI)・コミット前
-ZIZ,セキュリティ zizmor,全体,実施済み,37,0,4,0,41,,2026-12-03,CI #1566 main 968a57eb・CI #1566 main 968a57eb・抑止 1 箇所 (理由付き)・CI は --offline で実行 (この監査はネットワークが要る),,,zizmor --offline .github/workflows,PR ごと (CI)・コミット前
+ZIZ,セキュリティ zizmor,全体,実施済み,37,0,4,0,41,,2026-12-03,CI #1566 main 968a57eb・CI は --offline で実行 (この監査はネットワークが要る),,,zizmor --offline .github/workflows,PR ごと (CI)・コミット前
 HADO,セキュリティ hadolint,全体,実施済み,70,0,0,0,70,,2026-12-03,CI #1566 main 968a57eb,,,hadolint (全 Dockerfile),PR ごと (CI)・コミット前
-DEPB,セキュリティ Dependabot,全体,実施済み,91,0,0,0,91,,2026-12-03,GitHub API: 未解決 0 件,,,python3 scripts/test_checklist.py fetch,アラートは随時 (GitHub)
-GOVC,セキュリティ govulncheck,全体,実施済み,42,0,0,0,42,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更): 該当なし,,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
-NPMA,セキュリティ npm audit,全体,実施済み,46,0,0,0,46,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更): 該当なし,,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
-SECR,セキュリティ secret scanning,全体,実施済み,2,0,0,0,2,,2026-12-03,GitHub API: 有効・GitHub API: 未解決 0 件,,,python3 scripts/test_checklist.py fetch,push ごと (GitHub)
-DAST,セキュリティ DAST (OWASP ZAP),全体,不合格,119,2,0,0,121,,2026-12-03,DAST #6 e3223bf6: High 0・Medium 0・Low 1・Informational 3・DAST #6 e3223bf6: High 0・Medium 0・Low 2・Informational 3・DAST #6 e3223bf6: High 0・Medium 0・Low 2・Informational 4・DAST #6 e3223bf6: High 0・Medium 0・Low 3・Informational 3・DAST #6 e3223bf6: High 0・Medium 6・Low 3・Informational 6 (High/Medium のうち受容 2) (残りは修正済み・再検査待ち)・DAST #6 e3223bf6: サインイン画面 (Keycloak) Informational・DAST #6 e3223bf6: サインイン画面 (Keycloak) Informational・ポータル (API の説明) Informational・技術者アプリ Informational・施工会社アプリ Informational・管理者 (HQ) アプリ Informational・顧客アプリ Informational・DAST #6 e3223bf6: サインイン画面 (Keycloak) Informational・施工会社アプリ Informational・管理者 (HQ) アプリ Informational・顧客アプリ Informational・DAST #6 e3223bf6: サインイン画面 (Keycloak) Informational・顧客アプリ Informational・DAST #6 e3223bf6: サインイン画面 (Keycloak) Low・DAST #6 e3223bf6: サインイン画面 (Keycloak) Low・ポータル (API の説明) Low・技術者アプリ Low・施工会社アプリ Low・管理者 (HQ) アプリ Low・顧客アプリ Low・DAST #6 e3223bf6: サインイン画面 (Keycloak) Medium 修正済み・再検査待ち・DAST #6 e3223bf6: サインイン画面 (Keycloak) Medium 受容・DAST #6 e3223bf6: ポータル (API の説明) Informational・技術者アプリ Informational・施工会社アプリ Informational・DAST #6 e3223bf6: 技術者アプリ Low・施工会社アプリ Low・管理者 (HQ) アプリ Low・顧客アプリ Low・DAST #6 e3223bf6: 検出なし・DAST #6 e3223bf6: 管理者 (HQ) アプリ Low,,,Actions の dast.yml を手動起動,毎週月曜 03:00 WIB (dast.yml)・手動
+DEPB,セキュリティ Dependabot,全体,実施済み,91,0,0,0,91,,2026-12-03,GitHub API,,,python3 scripts/test_checklist.py fetch,アラートは随時 (GitHub)
+GOVC,セキュリティ govulncheck,全体,実施済み,42,0,0,0,42,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更),,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
+NPMA,セキュリティ npm audit,全体,実施済み,46,0,0,0,46,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更),,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
+SECR,セキュリティ secret scanning,全体,実施済み,2,0,0,0,2,,2026-12-03,GitHub API,,,python3 scripts/test_checklist.py fetch,push ごと (GitHub)
+DAST,セキュリティ DAST (OWASP ZAP),全体,不合格,119,2,0,0,121,,2026-12-03,DAST #6 e3223bf6,,,Actions の dast.yml を手動起動,毎週月曜 03:00 WIB (dast.yml)・手動
