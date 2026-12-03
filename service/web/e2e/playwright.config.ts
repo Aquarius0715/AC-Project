@@ -2,13 +2,13 @@
 // and the apps on ports 3000–3003 (or E2E_<APP>_URL). One project per app runs the shared specs and its own; each signs
 // in once through the UI in its setup project. The specs restore what they change; they share the demo users, so they
 // run one at a time. Run from service/web: `npm run e2e` (`-- --project=admin` for one app).
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { APPS, type App } from "./fixtures/apps";
 import { must } from "./fixtures/must";
 
 // The browser of the run (IR954): Chromium, Microsoft Edge, or WebKit, Safari's engine. The pull requests run Chromium,
 // e2e-browsers.yml the other two every night.
-const BROWSERS = new Map([
+const BROWSERS = new Map<string, PlaywrightTestConfig["use"]>([
   ["chromium", devices["Desktop Chrome"]],
   ["msedge", { ...devices["Desktop Edge"], channel: "msedge" }],
   ["webkit", devices["Desktop Safari"]],
