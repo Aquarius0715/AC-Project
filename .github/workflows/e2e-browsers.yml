@@ -19,6 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         browser: [msedge, webkit]
-    uses: $/.github/workflows/e2e.yml
+    uses: ./.github/workflows/e2e.yml # zizmor: ignore[self-repository] actionlint 1.7.12 refuses the $/ form
     with:
       browser: ${{ matrix.browser }}
