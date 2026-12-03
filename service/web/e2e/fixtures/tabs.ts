@@ -17,6 +17,8 @@ const tabNames = async (page: Page): Promise<string[]> => {
 /** Opens the screen and presses each of its tabs; returns how many were pressed. */
 export async function pressEveryTab(page: Page, screen: string): Promise<number> {
   await page.goto(screen);
+  // the tabs can be drawn after the navigation ends: counted once the first is on screen, as the filters below (IR948)
+  await page.getByRole("main").getByRole("tab").first().waitFor({ state: "visible" });
   const path = new URL(page.url()).pathname;
   const pressed = new Set<string>();
   for (let round = 0; round < LIMIT; round++) {

@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR948 The E2E tab specs wait for the first tab — 2026-12-03
+
+E2E run #422 counted 0 tabs on /customer/maintenance and /partner/history right after the navigation; the failure snapshots show the tabs. `pressEveryTab` now waits for the first tab, as `chooseEveryFilter` waits for the first filter (IR942).
+
 ## IR947 The checklist with DAST run #6 — 2026-12-03
 
 The security sheets show DAST run #6 (47045113160, all six targets scanned) and main's CodeQL state after IR945.
