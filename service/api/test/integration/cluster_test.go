@@ -44,11 +44,13 @@ func serviceURL(domain string) string {
 	return testDB("ac_" + domain + "_login")
 }
 
-// buildCluster starts the five services from base (clock, demo flags). keep=false closes them when t ends.
+// buildCluster starts the five services from base (clock, demo flags), each on its own role's connection with the given
+// connection parameters ("&pool_max_conns=2") added. keep=false closes them when t ends.
 func buildCluster(
 	t *testing.T,
 	base apiserver.Config,
 	verifier auth.Verifier,
+	connParams string,
 	keep bool,
 ) splitCluster {
 	t.Helper()
@@ -61,7 +63,7 @@ func buildCluster(
 			domain,
 		}, internalToken, serviceURL(
 			domain,
-		)
+		)+connParams
 
 		cfg.PrincipalTTL = -1 // the suite edits memberships directly and expects the next request to see them
 		if domain != ops.DomainIdentity {
@@ -127,6 +129,13 @@ func (r *statusRecorder) Unwrap() http.ResponseWriter { return r.ResponseWriter 
 // newCluster is a fresh cluster for one test (the explicit split-service tests).
 func newCluster(t *testing.T) splitCluster {
 	t.Helper()
+
+	return newClusterWith(t, "")
+}
+
+// newClusterWith is newCluster with connection parameters of the test's own.
+func newClusterWith(t *testing.T, connParams string) splitCluster {
+	t.Helper()
 	all := server(t) // seeds the fixture
 	_ = all
 
@@ -163,6 +172,7 @@ func newCluster(t *testing.T) splitCluster {
 			StripeWebhookSecret: "",
 		},
 		testVerifier(t),
+		connParams,
 		false,
 	)
 }
@@ -221,7 +231,7 @@ func clusterFacade(t *testing.T, base apiserver.Config, verifier auth.Verifier) 
 		t.Fatal(err)
 	}
 
-	cluster := buildCluster(t, base, verifier, true)
+	cluster := buildCluster(t, base, verifier, "", true)
 
 	targets := gateway.Targets{}
 	for d, raw := range cluster.urls {

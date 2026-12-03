@@ -148,7 +148,7 @@ func TestQueryCatalogFilters(t *testing.T) {
 		opDevicesList:               {fieldStatus: `"online"`},
 		opInquiriesList:             {fieldStatus: `"received"`},
 		"installationRequests.list": {fieldStatus: `"submitted"`},
-		"invoices.list":             {fieldStatus: `"unpaid"`},
+		opInvoicesList:              {fieldStatus: `"unpaid"`},
 		opJobsList:                  {fieldStatus: `"requested"`, fieldType: `"reactive"`},
 		"mrv.list":                  {fieldStatus: `"draft"`},
 		"offsets.list":              {fieldStatus: `"demo_requested"`},

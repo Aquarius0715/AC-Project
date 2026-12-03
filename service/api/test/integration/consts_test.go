@@ -53,6 +53,7 @@ const (
 	opPartnerUsersResendInvite    = "partnerUsers.resendInvite"
 	opPartnerUsersSave            = "partnerUsers.save"
 	opPartsList                   = "parts.list"
+	opInvoicesList                = "invoices.list"
 	opPaymentsRecordManual        = "payments.recordManual"
 	opPaymentsSimulate            = "payments.simulate"
 	opPoliciesGet                 = "policies.get"
