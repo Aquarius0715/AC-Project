@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "b02f010c274693d253101b0a20d94e36ba9c17da7f2501dd7197f085293798cc",
+  "spec_baseline_id": "ec0bb07d2997109d8159e221df9ee765df9133324f8d2fe0d47b3e37bbe19766",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "08ef784deea8954f489452eb1d101e7edd804b2f58896957f94ac21f6064656e"
+      "sha256": "5df3122496081e8a41e20671ea8ed581f5723c401540032f08f8eeed56746b08"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -406,7 +406,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "15e001ecfa681e61083f311f70142ba03e1d0da5392039945fdf1cbc4a889f4c"
+      "sha256": "1eea342c246fca26e2a86cfdf59612a00ebd419539fb961dba4e400b4689a055"
     },
     {
       "path": "tools/check_review_regressions.py",
