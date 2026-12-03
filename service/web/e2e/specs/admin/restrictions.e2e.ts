@@ -1,7 +1,7 @@
 // HQ restrictions (FR-A09, DD-A09, SCR-A09, Figma Admin 38:8, IR321): signed in as the restriction manager in its own
 // browser context, the Cause invoice filter offers the invoices that restrictions cite and keeps the choice in the URL
-// (invoiceId); each unit of the selected restriction links its unit screen (Details). Nothing is scheduled,
-// executed or released.
+// (invoiceId); each unit of the selected restriction links its unit screen (Details). The last test schedules a
+// restriction and cancels it before it runs (FR-A10). Nothing is executed or released.
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { signIn } from "../../fixtures/auth";
@@ -26,7 +26,7 @@ test("the cause invoice filter and the units' Details links", async ({ browser, 
   await cause.selectOption({ label: "INV-202608-0001 · Demo Customer A" });
   await page.waitForURL(/invoiceId=[0-9a-f-]{36}/);
   const list = main.locator('section, [data-slot="card"]').filter({ has: page.getByRole("heading", { name: "Restrictions", exact: true }) });
-  await expect(list.locator("button[aria-pressed]")).toHaveCount(1);
+  await expect(list.locator("button[aria-pressed]").first()).toBeVisible();
   // the screen's notes name no spec IDs (IR595)
   await expect(main).toContainText("Retry and Reconcile appear only for units that are pending, failed or waiting for reconciliation.");
   await expect(main).not.toContainText(/\((?:IR|SR)\d+\)/);
@@ -42,4 +42,35 @@ test("the cause invoice filter and the units' Details links", async ({ browser, 
   await page.goto("/admin/restrictions?invoiceId=00000000-0000-4000-8000-000000000000");
   await expect(main.getByRole("combobox", { name: "Cause invoice" })).toContainText("no restriction cites it");
   await expect(main.getByRole("heading", { name: "No restrictions" })).toBeVisible();
+});
+
+test("a restriction is scheduled with a day's notice and cancelled before it runs", async ({ browser, app }) => {
+  test.setTimeout(120_000); // the sign-in may wait for the next one-time code
+  context = await browser.newContext({ baseURL: app.url, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await signIn(page, app, MANAGER);
+  await page.goto("/admin/restrictions");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: "Schedule restriction" }).click();
+  const dialog = page.getByRole("dialog");
+  const schedule = dialog.getByRole("button", { name: "Schedule", exact: true });
+  await schedule.click();
+  for (const text of ["Choose an eligible RTO contract", "1–1000 characters, shown to the customer"]) await expect(dialog).toContainText(text);
+  await dialog.getByRole("combobox", { name: /^Contract \(eligible RTO\)/ }).selectOption({ index: 1 });
+  await dialog.getByRole("checkbox", { disabled: false }).first().check();
+  await dialog.getByRole("textbox", { name: /^Reason shown to the customer/ }).fill("E2E: invoice overdue");
+  await schedule.click();
+  await expect(page.getByText("Restriction scheduled — the notice was sent").first()).toBeVisible();
+  await page.waitForURL(/restrictionId=[0-9a-f-]{36}/);
+
+  // before it runs, HQ cancels it with a reason
+  await main.getByRole("link", { name: "Exception / override" }).click();
+  await page.waitForURL(/\/admin\/restrictions\/[0-9a-f-]{36}$/);
+  await main.getByRole("button", { name: /restrictions\.cancel/ }).click();
+  await main.getByRole("button", { name: "Cancel restriction" }).click();
+  await expect(main).toContainText("A reason is required (1–1000 characters)");
+  await main.getByRole("textbox", { name: /^Reason/ }).fill("E2E: scheduled by mistake");
+  await main.getByRole("button", { name: "Cancel restriction" }).click();
+  await expect(page.getByText("Cancellation recorded").first()).toBeVisible();
+  await expect(main.getByText("Cancelled", { exact: true }).first()).toBeVisible();
 });

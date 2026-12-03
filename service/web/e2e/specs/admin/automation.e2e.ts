@@ -39,6 +39,13 @@ test("the policy editor's footer, Show disabled and a simulation with an added f
   await main.getByRole("button", { name: "Discard" }).click();
   await expect(main).toContainText("No unsaved changes · form loaded from policy v1");
 
+  // Save policy: the changed name is kept as version 2
+  await main.getByLabel("Name").fill(`E2E tariff policy ${String(Date.now())}`);
+  await main.getByRole("button", { name: "Save policy" }).click();
+  await expect(page.getByText("Policy saved as v2").first()).toBeVisible();
+  created.version = 2;
+  await expect(main).toContainText("No unsaved changes · form loaded from policy v2");
+
   // Show disabled: the new policy is disabled, yet it stays listed while it is open
   const list = main.locator('section, [data-slot="card"]').filter({ has: page.getByRole("heading", { name: "HQ automation policies", exact: true }) });
   await main.getByRole("checkbox", { name: "Show disabled" }).uncheck();

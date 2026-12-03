@@ -63,6 +63,10 @@ test("the owner adds a user, changes the role and removes them", async ({ page }
   await expect(row).toContainText("Member");
   // the row's button that opened the dialog has the focus again, now worded for the new role (IR620)
   await expect(row.getByRole("button", { name: "Make owner" })).toBeFocused();
+  await row.getByRole("button", { name: "Make owner" }).click();
+  await dialog.getByLabel("Reason").fill("An owner again");
+  await dialog.getByRole("button", { name: "Change role" }).click();
+  await expect(row).toContainText("Owner");
   await row.getByRole("button", { name: "Remove" }).click();
   await dialog.getByLabel("Reason").fill("Not joining after all");
   await dialog.getByRole("button", { name: "Remove" }).click();
