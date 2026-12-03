@@ -1,4 +1,4 @@
-// A client asks HQ about an invoice (FR-C11): an empty message is refused, and the sent one is listed on the invoice. A
+// A client asks HQ about an invoice (FR-C12, AT-C12-R01): an empty message is refused, and the sent one is listed on the invoice. A
 // run leaves one inquiry.
 import { test, expect } from "../../fixtures/test";
 
