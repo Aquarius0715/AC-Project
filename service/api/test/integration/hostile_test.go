@@ -33,8 +33,8 @@ const (
 )
 
 // TestHostileInputs sends every operation inputs generated from its own input type, as every caller who may call it
-// (IR961): mostly plausible values, so a call gets past the first rules, mixed with the ones that break a service: a
-// NUL character, text past every limit, numbers and dates at the end of their range, null in a list, another record's ID.
+// (IR961): mostly plausible values, so a call gets past the first rules, mixed with ones that break a service: a NUL
+// character, text past every limit, numbers and dates at the end of their range, null in a list, another ID.
 // Whatever the input, the answer is a result or a refusal, never a failure of the service (5xx).
 //
 // The calls change the database, so the test needs one of its own: it runs only with AC_HOSTILE_ROUNDS, the inputs per

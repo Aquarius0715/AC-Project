@@ -11912,6 +11912,37 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR965 The long security tests run every night — 2026-12-04
+
+`security.yml` runs the tests of IR961–IR964 every night at 05:00 WIB, and in a pull request that changes what they cover.
+
+The release builds of both iOS apps were scanned once with MobSF 4.6.9. Its two high findings are the HTTP exceptions for the Mac, the lab network and Tailscale (IR887), the only servers that exist. They have to go before a build for the public. Its other findings apply to any Swift app built without signing. mobsfscan's two warnings on the source are false: the random bytes come from the system's secure generator, and the "secret" is the name of a setting.
+
+## IR964 Fuzz tests of what reads outside data — 2026-12-04
+
+Five Go fuzz tests (`make fuzz`) cover the messages of the live nodes and of the simulated modules, a command's action, an uploaded image's header and a list's cursor. They found nothing.
+
+## IR963 The stack's MQTT broker encrypts, and limits each client to its topics — 2026-12-04
+
+The broker of the compose stack takes TLS connections only, on port 8883 instead of 1883. `mosquitto-tls` makes its certificate once. `docker/mosquitto/acl` gives the bridge and the simulated modules the topics of their own work, and a device that logs in by its ID the topics of that device only, as the policy of AWS IoT Core will. Before, any client with a login could read and publish every topic. `docker/mosquitto/broker.test.sh` checks 20 cases on a broker of its own. The lab's real broker and the firmware are unchanged.
+
+## IR962 Known vulnerabilities in the container images — 2026-12-04
+
+`scripts/image-scan.sh` scans the images the repository builds with Grype, and fails on a high or critical vulnerability that has a fix. The web images had ten in Node.js 26.12.1 and in Debian packages that the build cache kept. They are now built on Node.js 26.14.0, pinned by digest, which Dependabot updates. Keycloak and Mailpit have their newest images. LocalStack 4 and Jaeger 1, used in development, have known vulnerabilities without a newer free version of the same line; neither is reachable from outside the stack.
+
+## IR961 Hostile inputs to every operation — 2026-12-04
+
+`TestHostileInputs` (`make test-hostile`) sends every operation inputs generated from its Go input type, and the requests the suite had accepted with one or two values spoiled. Any answer is fine except a failure of the service. It found two kinds of failure, both 503 instead of a refusal:
+
+- text with a NUL character, for example in the code of a unit's QR label;
+- a version above 2,147,483,647, for example a report's, a baseline's or an emission factor's.
+
+Both are validation errors now.
+
+## IR960 Permission is checked before the input — 2026-12-04
+
+A caller without permission for an operation got the list of their input's errors (422) when the input was wrong, and the refusal (403) only when it was right. The permission comes first now, and a refused write is in the audit log whatever its input was. `TestRoleMatrix` calls every operation as every role that may not call it.
+
 ## IR959 The database is restored from its dump in every end-to-end run — 2026-12-04
 
 `scripts/restore-drill.sh` dumps a database, restores the dump into a new one beside it and compares the schema and the rows of every table. It stops at the first error. The last step of `e2e.yml` runs it on the stack's database, which holds everything the suite wrote.

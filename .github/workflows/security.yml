@@ -52,8 +52,7 @@ jobs:
             echo "::endgroup::"
           done < images.txt
       - name: scan them
-        # shellcheck disable=SC2046 # the image names split into words
-        run: sh scripts/image-scan.sh $(cut -d" " -f2 images.txt)
+        run: cut -d" " -f2 images.txt | xargs sh scripts/image-scan.sh
 
   api:
     name: Hostile inputs (Core API)
