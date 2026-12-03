@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "9ee396a637c50009c196e816e37fecd1456054b83e40f8be5394315c3f4d85fb",
+  "spec_baseline_id": "d87ff4784b2f54894d897943fdc062bee2da2d99d5982abe3c39ac8a19fd40aa",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -306,7 +306,7 @@
     },
     {
       "path": "06-test/README.md",
-      "sha256": "1b77ca9ff72b90dfdad2b13b0413d7c655186d8287bc00cb6339c58196856667"
+      "sha256": "c9a96357e3f407fce913c84504845768e474636733093de8ee13b725af271ec5"
     },
     {
       "path": "06-test/coverage.csv",
