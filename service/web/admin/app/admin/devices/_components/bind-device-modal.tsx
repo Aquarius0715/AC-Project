@@ -5,6 +5,7 @@ import { AsyncSearchSelect, Banner, Btn, Field, Modal, SummaryList, Textarea } f
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import type { PickerOption } from "@ac/web/lib/pickerOption";
+import { reached } from "@ac/web/lib/unreachable";
 import { allUnits } from "../../_components/device-fields";
 import { bindDevice, deviceOnUnit } from "../actions";
 
@@ -22,7 +23,7 @@ export function BindDeviceModal({ onClose, device, first }: Readonly<{ onClose: 
     setUnit(o);
     setTaken(null);
     if (!o) return;
-    void deviceOnUnit(o.id).then((r) => { if (r.ok && r.value && r.value.id !== device.id) setTaken(r.value); });
+    void reached(() => deviceOnUnit(o.id)).then((r) => { if (r.ok && r.value && r.value.id !== device.id) setTaken(r.value); }); // without an answer the dialog goes on: the bind itself replaces the device (IR958)
   };
   const done = () => {
     if (taken) return t("Device connected — the previous device on the unit was unbound");
