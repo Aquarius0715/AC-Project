@@ -107,6 +107,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
 0.757.0 (2026-12-03): IR945: every CodeQL alert fixed in the code (log lines, e-mail, request addresses, file paths, the realm file 0600 with Keycloak running as its writer); the nine dismissed ones reopened.
+0.756.0 (2026-12-03): IR944: the sign-out form carries a per-session anti-CSRF token, which the logout route checks (DAST "Absence of Anti-CSRF Tokens" fixed, not accepted).
 0.755.0 (2026-12-03): IR943: the DAST sheet filled from run #4 (6/6 targets, 121 ZAP rules: 63 passive, 58 active, none with an unaccepted High or Medium); a rule raising several alerts names each target once.
 0.754.0 (2026-12-03): IR943: each security sheet lists its tool's check items (CodeQL queries, gosec/ESLint/zizmor/hadolint rules, dependencies, ZAP rules) with a result each; gosec suppressions name their rule.
 0.753.0 (2026-12-03): IR942: third DAST run (6/6, no High, Medium alerts accepted), security sheets 12–22 filled, hosted E2E fixes (Malay policy row, filters counted once drawn).

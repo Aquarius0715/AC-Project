@@ -11920,7 +11920,7 @@ The user asked for every CodeQL alert to be fixed, the ones dismissed as false p
 2. **E-mail (go/email-injection).** `notify.Configured` drops the control characters of the configured sender and app URLs before they reach a message.
 3. **Requests (go/request-forgery, js/request-forgery, py/full-ssrf).**
    - The healthcheck asks `127.0.0.1` at a numeric port.
-   - The BFF's Core API, identity provider and portal relay addresses pass `isValidServiceUrl` (`shared/lib/serviceUrl.ts`): an http(s) base URL without credentials, query or fragment, or the request is not sent.
+   - The BFF's Core API, identity provider and portal relay addresses pass `serviceBase` (`shared/lib/serviceUrl.ts`): an anchored pattern of an http(s) base URL without credentials, query or fragment, or the request is not sent.
    - The Amazon Location region must be a region name.
    - The CI gate and the pull request keeper call `https://api.github.com` only.
 4. **Paths (go/path-injection, py/path-injection, 24).**
@@ -11932,4 +11932,12 @@ The user asked for every CodeQL alert to be fixed, the ones dismissed as false p
    - Before the stack starts, `deploy.sh` hands over the test environment's Keycloak data volume to that user (`chown -R` in a one-off container), when the user is not the image's own 1000.
    - The Python scripts check each path and return it only where the check passed: CodeQL does not take `sys.exit` as the end of a branch.
 6. **Smaller ones.** The style-hash test reads Sonner's CSS literal with `JSON.parse` instead of running it (js/code-injection). The checklist's count of open secret-scanning alerts is no longer named `secret_alerts`, which CodeQL took for a secret written in clear text.
+
+## IR944 The sign-out form carries an anti-CSRF token — 2026-12-03
+
+DAST reported "Absence of Anti-CSRF Tokens" (Medium) on the four apps; IR942 accepted it, because the only form is sign-out and IR358 already refuses a POST from another site. The user asked for the accepted alerts to be fixed instead.
+
+1. **The token.** `csrfToken(cookie)` in `shared/lib/session.ts` is an HMAC-SHA256, under a key derived from `SESSION_SECRET` with HKDF (info "ac bff csrf"), of the sealed session ID in store mode, or of the tenant and membership in cookie mode. It is one value per sign-in, so a token refresh does not change it. Another site can neither read nor compute it.
+2. **The form.** The shell (`loadShell`) passes it as `live.csrf`, and the sign-out form sends it as the hidden field `csrf_token`.
+3. **The check.** `POST /bff/auth/logout` still checks `Sec-Fetch-Site` and `Origin` (IR358). When the request names a live session, the form must also carry that session's token (compared in constant time), or the answer is 403 and the session stays. Without a session there is nothing to end, and the cookie is dropped as before.
 

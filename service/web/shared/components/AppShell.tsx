@@ -18,6 +18,7 @@ import { UpdateNotice } from "./UpdateNotice";
 import { useBffSession } from "@ac/web/lib/useOp";
 import { Sheet, SheetContent } from "@ac/web/components/ui/sheet";
 import { Button } from "@ac/web/components/ui/button";
+import { Input } from "@ac/web/components/ui/input";
 import { lookup } from "@ac/web/lib/lookup";
 
 export function useStoredRole(): Role {
@@ -138,7 +139,7 @@ export function AppShell({ appRole: forced, live, children }: Readonly<{ appRole
           <div className="mt-auto pt-4">
             {live ? (
               // API mode (FR-X01, IR250): sign-out ends the BFF session; the full navigation also clears the screen and its cache
-              <form action="/bff/auth/logout" method="post"><Button type="submit" variant="ghost" className={signOut}><Icon name="signOut" className="text-[15px]" />{t("Sign out")}</Button></form>
+              <form action="/bff/auth/logout" method="post"><Input type="hidden" name="csrf_token" value={live.csrf ?? ""} /><Button type="submit" variant="ghost" className={signOut}><Icon name="signOut" className="text-[15px]" />{t("Sign out")}</Button></form>
             ) : <Link href="/login" className={signOut}><Icon name="signOut" className="text-[15px]" />{t("Sign out")}</Link>}
           </div>
     </>
