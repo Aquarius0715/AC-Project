@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR971 The E2E control coverage counts lists, dates and files — 2026-12-04
+
+The coverage of the controls (IR933) counted only events that the browser made itself. Playwright sets a list's choice, a date and a file directly, so 126 of the 129 lists were "Not operated" although the suite chooses in them. A change of a field now counts however it was made; a click still has to be the browser's own.
+
 ## IR970 The test of an undo presses it at once — 2026-12-04
 
 In the Customer app, the line of a sent command and its undo go after 10 seconds. The UI test took a screenshot and looked for the button's place first, and on a slow runner the undo was gone. It now presses the undo as soon as the line is there.
