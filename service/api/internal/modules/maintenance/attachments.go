@@ -298,7 +298,7 @@ type SignOffInput struct {
 // Validate implements ops.Validator (IR111 / IR129 item 3).
 func (in *SignOffInput) Validate() map[string]string {
 	fieldErrs := map[string]string{}
-	if in.JobID == uuid.Nil || in.ReportID == uuid.Nil || in.ReportVersion < 1 {
+	if in.JobID == uuid.Nil || in.ReportID == uuid.Nil || !apperr.IsVersion(in.ReportVersion) {
 		fieldErrs["reportId"] = apperr.KeyRequired
 	}
 
@@ -475,7 +475,7 @@ type ContentInput struct {
 // Validate implements ops.Validator.
 func (in *ContentInput) Validate() map[string]string {
 	if in.JobID == uuid.Nil || in.ReportID == uuid.Nil || in.AttachmentID == uuid.Nil ||
-		in.ReportVersion < 1 {
+		!apperr.IsVersion(in.ReportVersion) {
 		return map[string]string{fieldAttachmentID: apperr.KeyRequired}
 	}
 

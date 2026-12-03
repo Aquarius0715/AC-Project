@@ -265,7 +265,7 @@ func TestRequiredInputs(t *testing.T) {
 		}
 
 		b := jsonBytes(t, body)
-		code, m := write(srv, hq(), testCase.op, string(b), 0)
+		code, m := write(srv, allowedCaller(t, spec), testCase.op, string(b), 0)
 
 		fe, _ := m["fieldErrors"].(map[string]any)
 		for field, key := range testCase.want {

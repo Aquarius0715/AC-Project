@@ -37,6 +37,17 @@ test-integration:
 # beside make test (make test-all).
 test-cluster: test-cluster-run
 
+# hostile inputs to every operation, after the whole suite, which gives the test accepted requests to spoil (IR961): ROUNDS
+# inputs per operation and caller. security.yml runs it and fuzz every night.
+ROUNDS ?= 15
+test-hostile: testdb
+	AC_HOSTILE_ROUNDS=$(ROUNDS) $(GO) test -count=1 -timeout 120m ./test/integration
+
+# the fuzz tests of what reads outside data (IR964), each for FUZZ_TIME
+FUZZ_TIME ?= 1m
+fuzz:
+	FUZZ_TIME=$(FUZZ_TIME) sh scripts/fuzz.sh
+
 # everything on a fresh ac_test (AC_TEST_DATABASE_URL / AC_TEST_OWNER_DATABASE_URL override it for the package tests)
 test: testdb test-run
 
@@ -109,4 +120,4 @@ TOOLCHAIN := $(shell sed -n 's/^toolchain //p' go.mod)
 vuln:
 	GOTOOLCHAIN=$(TOOLCHAIN) go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
 
-.PHONY: swagger gen seed lint test test-run test-unit test-integration test-cluster test-cluster-run test-all cover migrations resetdb testdb testdb-cluster testdb-exists test-fresh vuln
+.PHONY: test-hostile fuzz swagger gen seed lint test test-run test-unit test-integration test-cluster test-cluster-run test-all cover migrations resetdb testdb testdb-cluster testdb-exists test-fresh vuln

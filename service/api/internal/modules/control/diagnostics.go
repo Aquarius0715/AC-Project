@@ -120,7 +120,7 @@ func (in *RunInput) Validate() map[string]string {
 		fieldErrs[keyReason] = apperr.KeyLength
 	}
 
-	if in.ExpectedUnitVersion < 1 || in.ExpectedJobVersion < 1 {
+	if !apperr.IsVersion(in.ExpectedUnitVersion) || !apperr.IsVersion(in.ExpectedJobVersion) {
 		fieldErrs["expectedUnitVersion"] = apperr.KeyRequired
 	}
 

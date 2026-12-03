@@ -38,8 +38,8 @@ The Go services' images come from one Dockerfile, so they share the build and th
 | Rule | Web (Node) | Backend (Go) |
 |---|---|---|
 | Build | Multi-stage: `npm ci` → `npm run typecheck && npm run build` | Multi-stage: `go mod download` → `CGO_ENABLED=0 go build -trimpath -ldflags="-s -w"`; cross-compiled with `$BUILDPLATFORM` / `$TARGETARCH` |
-| Base | `node:26.12.1-bookworm-slim` (as built, IR441; the official image since IR409, as the distroless Node 22 line stopped at 22.22.0 without the fixes of 22.23.x). npm, npx and corepack are removed from the runtime, and the Debian packages are upgraded to their security fixes | `gcr.io/distroless/static-debian12:nonroot` |
-| Toolchain | Node 26 (26.12.1 or later; CI `setup-node` 26, `engines` >=26, IR441) | Go 1.26.11 (`go.mod` toolchain line; IR408: docker scout found standard-library CVEs fixed only from 1.26.9; IR503: govulncheck found GO-2026-6809 in `crypto/x509`, fixed in 1.26.10) |
+| Base | `node:26.14.0-bookworm-slim` (as built, IR441; the official image since IR409, as the distroless Node 22 line stopped at 22.22.0 without the fixes of 22.23.x). npm, npx and corepack are removed from the runtime, and the Debian packages are upgraded to their security fixes | `gcr.io/distroless/static-debian12:nonroot` |
+| Toolchain | Node 26 (26.13.1 or later (IR962); CI `setup-node` 26, `engines` >=26, IR441) | Go 1.26.11 (`go.mod` toolchain line; IR408: docker scout found standard-library CVEs fixed only from 1.26.9; IR503: govulncheck found GO-2026-6809 in `crypto/x509`, fixed in 1.26.10) |
 | User | `node` (UID 1000, as built, IR409) | `nonroot:nonroot` |
 | Filesystem | Read-only root; tmpfs `/tmp`, `/app/<app>/.next/cache` | Read-only root; tmpfs `/tmp` |
 | Privileges | No Linux capability (`cap_drop: [ALL]`) and `no-new-privileges` (as built, IR373) | same |
@@ -126,7 +126,7 @@ Configuration is twelve-factor: every service reads environment variables only. 
 | `OIDC_JWKS_URL` | backend | `http://keycloak:8080/realms/ac/protocol/openid-connect/certs` (container network) | not set (derived from the issuer discovery document) |
 | `OIDC_INTERNAL_ISSUER` | web | `http://keycloak:8080/realms/ac` (container network) | not set (same as `OIDC_ISSUER`) |
 | `OIDC_APP_CLIENT_ID` / `OIDC_ADMIN_CLIENT_ID` | backend, web | backend: `ac-customer-web,ac-partner-web,ac-technician-web` (a comma separated list, IR790) / `ac-admin-web`; each web app: its own client (`ac-customer-web`, …, `ac-admin-web`) | Cognito app clients for the apps' host names / `admin.<domain>` (HQ network rule, IR117) |
-| `MQTT_URL` | iot-bridge, device-sim (the iot worker has no jobs yet) | `tcp://mosquitto:1883` | not set; the iot worker publishes through the AWS IoT data plane endpoint (`IOT_DATA_ENDPOINT`) |
+| `MQTT_URL` | iot-bridge, device-sim (the iot worker has no jobs yet) | `ssl://mosquitto:8883` (`SSL_CERT_DIR` adds the broker's certificate, IR963) | not set; the iot worker publishes through the AWS IoT data plane endpoint (`IOT_DATA_ENDPOINT`) |
 | `MQTT_USER` / `MQTT_PASSWORD` | iot-bridge, device-sim (development only) | each tool's own broker user, `iot-bridge` / `device-sim`, and its key from `.env.local` (`MQTT_IOT_BRIDGE_KEY` / `MQTT_DEVICE_SIM_KEY`; `docker/mosquitto/passwd.sh` writes the broker's password file) | not set: devices connect to AWS IoT Core with their certificates |
 | `REAL_MQTT_URL` / `REAL_MQTT_USER` / `REAL_MQTT_PASSWORD` / `REAL_MQTT_TOPIC` | iot-bridge (development only, DEC-86) | the real nodes' broker and its login from `.env.local`, never committed; the topic defaults to `smarthome/ac/#`; empty URL: no live site | not set |
 | `REAL_MQTT_COMMANDS` | iot-bridge (development only, DEC-89) | `1` from `.env.local` lets the bridge send a live unit's commands (power, setpoint, mode, fan; DEC-104) to its device's node (IR635), else they fail | not set |

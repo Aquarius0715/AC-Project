@@ -184,7 +184,7 @@ func (in *CreateInput) Validate() map[string]string {
 	}
 
 	in.action = a
-	if in.ExpectedUnitVersion < 1 {
+	if !apperr.IsVersion(in.ExpectedUnitVersion) {
 		fieldErrs["expectedUnitVersion"] = apperr.KeyRequired
 	}
 

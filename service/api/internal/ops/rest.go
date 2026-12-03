@@ -804,10 +804,7 @@ func (r *Registry) restHandler(operation *Operation, binding *Binding) echo.Hand
 		}
 
 		in, err := binding.Input(ectx, body)
-		if err != nil {
-			return fail(ectx, err, corr)
-		}
 
-		return r.run(ectx, operation, in, corr)
+		return r.run(ectx, operation, in, err, corr)
 	}
 }

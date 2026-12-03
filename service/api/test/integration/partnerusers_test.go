@@ -345,7 +345,16 @@ func TestPartnerUsers(t *testing.T) {
 //nolint:paralleltest // the integration tests share one server and the seeded test database
 func TestPartnerUserAccess(t *testing.T) {
 	srv := server(t)
-	// the seed technician holds an active assignment: closing that account is refused (IR421)
+	// a technician who holds an active assignment: closing that account is refused (IR421)
+	assign(
+		t,
+		newUnit(t, srv, "Booked AC"),
+		"tech-external-a",
+		clock().Add(24*time.Hour),
+		clock().Add(26*time.Hour),
+		statusActive,
+	)
+
 	var (
 		booked        string
 		bookedVersion int

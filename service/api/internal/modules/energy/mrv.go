@@ -58,11 +58,11 @@ func (in *Conditions) check(fieldErrs map[string]string, prefix string) {
 		fieldErrs[prefix+keyUnitIDs] = apperr.KeyInvalid
 	}
 
-	if in.BaselineID == uuid.Nil || in.BaselineVersion < 1 {
+	if in.BaselineID == uuid.Nil || !apperr.IsVersion(in.BaselineVersion) {
 		fieldErrs[prefix+"baselineId"] = apperr.KeyRequired
 	}
 
-	if in.FactorID == uuid.Nil || in.FactorVersion < 1 {
+	if in.FactorID == uuid.Nil || !apperr.IsVersion(in.FactorVersion) {
 		fieldErrs[prefix+"factorId"] = apperr.KeyRequired
 	}
 
@@ -399,7 +399,7 @@ type GetInput struct {
 
 // Validate implements ops.Validator.
 func (in *GetInput) Validate() map[string]string {
-	if in.ID == uuid.Nil || (in.ReportVersion != nil && *in.ReportVersion < 1) {
+	if in.ID == uuid.Nil || (in.ReportVersion != nil && !apperr.IsVersion(*in.ReportVersion)) {
 		return map[string]string{"id": apperr.KeyInvalid}
 	}
 
@@ -845,7 +845,7 @@ func (in *ReviewInput) Validate() map[string]string {
 		fieldErrs["reportId"] = apperr.KeyRequired
 	}
 
-	if in.ReportVersion < 1 {
+	if !apperr.IsVersion(in.ReportVersion) {
 		fieldErrs["reportVersion"] = apperr.KeyRequired
 	}
 

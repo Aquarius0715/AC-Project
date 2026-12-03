@@ -106,6 +106,14 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.777.0 (2026-12-04): IR965: the long security tests run every night; the iOS apps were scanned with MobSF.
+0.776.0 (2026-12-04): IR964: Go fuzz tests of what reads outside data.
+0.775.0 (2026-12-04): IR963: the stack's MQTT broker takes TLS only and limits each client to its topics.
+0.774.0 (2026-12-04): IR962: the container images are scanned for known vulnerabilities; the web images run on Node.js 26.14.0.
+0.773.0 (2026-12-04): IR961: hostile inputs to every operation; a NUL character or a too large version is a validation error.
+0.772.0 (2026-12-04): IR960: the API checks the permission before the input.
+0.771.0 (2026-12-04): IR959: every end-to-end run restores the database from its dump.
+0.770.0 (2026-12-04): IR958: an end-to-end test presses every button of the pages; a pin that cannot be saved is put back.
 0.769.0 (2026-12-04): IR957: the test checklist is in English.
 0.768.0 (2026-12-04): IR956: text and icon actions that appear only in some states are 44 px on a touch screen.
 0.767.0 (2026-12-03): IR955: end-to-end tests press the saves with the largest effect (contracts, restrictions, access, models and others).

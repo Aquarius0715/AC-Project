@@ -41,4 +41,13 @@ describe("usePins", () => {
     expect(result.current[0]).toStrictEqual(["unit-1"]);
     expect(toast).toHaveBeenCalledWith("The pin was not saved — try again.", "warn");
   });
+
+  it("puts the pins back and warns when the save gets no answer", async () => {
+    toast.mockClear();
+    pins.togglePinned.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const { result } = renderHook(() => usePins(["unit-1"]));
+    await act(async () => { result.current[1]("unit-1"); await Promise.resolve(); });
+    await vi.waitFor(() => { expect(result.current[0]).toStrictEqual(["unit-1"]); });
+    expect(toast).toHaveBeenCalledWith("The pin was not saved — try again.", "warn");
+  });
 });

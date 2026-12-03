@@ -105,7 +105,16 @@ func TestPartnerAccessUntil(t *testing.T) {
 	if end := validUntil(); !end.Equal(later) {
 		t.Errorf("membership after enabling: %v, want %v", end, later)
 	}
-	// the seed technician holds an assigned job: its access end is not shortened (IR421)
+	// a technician who holds an assigned job: its access end is not shortened (IR421)
+	assign(
+		t,
+		newUnit(t, srv, "Booked AC"),
+		"tech-external-a",
+		clock().Add(24*time.Hour),
+		clock().Add(26*time.Hour),
+		statusActive,
+	)
+
 	var (
 		booked        string
 		bookedVersion int

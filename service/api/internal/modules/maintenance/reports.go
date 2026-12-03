@@ -1247,7 +1247,7 @@ func (in *SubmitInput) Validate() map[string]string {
 		fieldErrs[fieldJobID] = apperr.KeyRequired
 	}
 
-	if in.ReportVersion < 1 {
+	if !apperr.IsVersion(in.ReportVersion) {
 		fieldErrs[fieldReportVersion] = apperr.KeyRequired
 	}
 
@@ -1722,7 +1722,7 @@ func (in *ReviewInput) Validate() map[string]string {
 		fieldErrs[fieldJobID] = apperr.KeyRequired
 	}
 
-	if in.ReportVersion < 1 {
+	if !apperr.IsVersion(in.ReportVersion) {
 		fieldErrs[fieldReportVersion] = apperr.KeyRequired
 	}
 
@@ -2116,7 +2116,7 @@ func (in *GetReportInput) Validate() map[string]string {
 		fieldErrs["reportId"] = apperr.KeyRequired
 	}
 
-	if in.ReportVersion < 1 {
+	if !apperr.IsVersion(in.ReportVersion) {
 		fieldErrs[fieldReportVersion] = apperr.KeyRequired
 	}
 

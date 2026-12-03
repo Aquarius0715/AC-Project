@@ -224,8 +224,8 @@ func drainEventsContext(ctx context.Context, t *testing.T) {
 	}
 }
 
-func post(srv *apiserver.Server, who *actor, op, body string) (int, map[string]any) {
-	method, target, reqBody := ops.ClientRequest(op, body)
+func post(srv *apiserver.Server, who *actor, operation, body string) (int, map[string]any) {
+	method, target, reqBody := ops.ClientRequest(operation, body)
 	req := httptest.NewRequestWithContext(context.Background(), method, target, reqBody)
 	req.Header.Set("Content-Type", "application/json")
 
@@ -241,6 +241,7 @@ func post(srv *apiserver.Server, who *actor, op, body string) (int, map[string]a
 	var m map[string]any
 
 	_ = json.Unmarshal(rec.Body.Bytes(), &m)
+	remember(who, operation, body, 0, rec.Code)
 
 	return rec.Code, m
 }

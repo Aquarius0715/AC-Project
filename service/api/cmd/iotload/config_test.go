@@ -8,7 +8,7 @@ import (
 
 func validConfig() config {
 	cfg := new(config)
-	cfg.broker = "tcp://localhost:1883"
+	cfg.broker = "ssl://localhost:8883"
 	cfg.tenant = "tenant"
 	cfg.links = "links.json"
 	cfg.db = "postgres://localhost/ac_load"

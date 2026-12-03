@@ -150,7 +150,9 @@ func TestRateCardsDelete(t *testing.T) {
 
 	future := card(clock().Add(30 * 24 * time.Hour))
 
-	for name, who := range map[string]*actor{roleClient: customerA(), "contractor": contrA(), roleTechnician: techInt()} {
+	for name, who := range map[string]*actor{
+		roleClient: customerA(), roleContractor: contrA(), roleTechnician: techInt(),
+	} {
 		if code, _ := drop(who, future); code == 200 {
 			t.Errorf("%s deletes a rate card", name)
 		}

@@ -90,7 +90,7 @@ func (in *ScheduleInput) Validate() map[string]string {
 		fieldErrs["contractId"] = apperr.KeyRequired
 	}
 
-	if in.ExpectedContractVersion < 1 {
+	if !apperr.IsVersion(in.ExpectedContractVersion) {
 		fieldErrs["expectedContractVersion"] = apperr.KeyRequired
 	}
 

@@ -51,7 +51,7 @@ func main() {
 	flag.StringVar(
 		&cfg.broker,
 		"broker",
-		envOr("MQTT_URL", "tcp://localhost:1883"),
+		envOr("MQTT_URL", "ssl://localhost:8883"),
 		"MQTT broker URL",
 	)
 	flag.StringVar(
