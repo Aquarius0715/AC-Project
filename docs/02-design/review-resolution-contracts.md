@@ -11912,6 +11912,21 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR955 End-to-end tests of the saves with the largest effect — 2026-12-03
+
+The suite opened these forms but did not press their last button. It now does, and puts back, cancels or deletes what it changed, except where the list says what stays:
+
+- HQ: a membership's change, an automation policy's next version, a contract's new price, a restriction scheduled and cancelled before it runs, an aircon model and an IoT model (created, changed, deleted), a unit's warranty end, and a contractor's offers suspended and resumed. The SLA targets are saved with their present values, which leaves a new version.
+- Customers: a member made an owner again, an installation request cancelled (the cancelled request stays), and an inquiry about an invoice (it stays).
+
+## IR954 The end-to-end suite runs in Edge and WebKit too — 2026-12-03
+
+`E2E_BROWSER` chooses the browser of the Playwright suite: `chromium` (default), `msedge` or `webkit`. `e2e-browsers.yml` runs the last two every night on `main`. WebKit on Linux is Safari's engine, not Safari itself: a check on a Mac or an iPhone still has to be made by hand. The test checklist takes its E2E results from the nightly Chromium run only.
+
+## IR953 The Go tests run with the race detector — 2026-12-03
+
+The CI jobs `go-test` and `go-test-cluster` run the Go suites with `-race`, which fails a test when two goroutines use the same memory without synchronization. The first run found no race.
+
 ## IR952 The HQ language test has time for a slow runner — 2026-12-03
 
 E2E run #428 failed one test, the HQ screens in Malay, which had checked its 15 pages and reached its 90 s limit on the last step, the overview in English again. The whole run was about 1.4 times slower than run #427 with the same code, in which the test took 60 s. It now has three times the limit (`test.slow()`), as the customer's language test does (IR934).

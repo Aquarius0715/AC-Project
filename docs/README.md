@@ -106,6 +106,9 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.767.0 (2026-12-03): IR955: end-to-end tests press the saves with the largest effect (contracts, restrictions, access, models and others).
+0.766.0 (2026-12-03): IR954: the end-to-end suite runs in Edge and WebKit every night.
+0.765.0 (2026-12-03): IR953: the Go tests run with the race detector in CI.
 0.764.0 (2026-12-03): IR952: the HQ language E2E test has time for a slow runner.
 0.763.0 (2026-12-03): IR951: the load test runs on GitHub's machines by default; it found that services waited for each other's database connections, which is fixed.
 0.762.0 (2026-12-03): IR950: the account console opens for the demo accounts; E2E tests for group control and for the customer's confirmation, rating and problem report.
