@@ -451,6 +451,7 @@
       "enabled": true,
       "firstName": "Customer",
       "lastName": "a",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -478,6 +479,7 @@
       "enabled": true,
       "firstName": "Customer",
       "lastName": "b",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -505,6 +507,7 @@
       "enabled": true,
       "firstName": "Contractor",
       "lastName": "a",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -532,6 +535,7 @@
       "enabled": true,
       "firstName": "Contractor",
       "lastName": "b",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -559,6 +563,7 @@
       "enabled": true,
       "firstName": "Tech",
       "lastName": "internal-a",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -586,6 +591,7 @@
       "enabled": true,
       "firstName": "Tech",
       "lastName": "external-a",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -613,6 +619,7 @@
       "enabled": true,
       "firstName": "Tech",
       "lastName": "external-b",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -640,6 +647,7 @@
       "enabled": true,
       "firstName": "HQ",
       "lastName": "operator",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -674,6 +682,7 @@
       "enabled": true,
       "firstName": "HQ",
       "lastName": "restriction-manager",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
@@ -708,6 +717,7 @@
       "enabled": true,
       "firstName": "HQ",
       "lastName": "override-only",
+      "clientRoles": { "account": ["manage-account", "view-profile"] },
       "credentials": [
         {
           "type": "password",
