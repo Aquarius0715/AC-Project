@@ -67,10 +67,10 @@ test("a restriction is scheduled with a day's notice and cancelled before it run
   await main.getByRole("link", { name: "Exception / override" }).click();
   await page.waitForURL(/\/admin\/restrictions\/[0-9a-f-]{36}$/);
   await main.getByRole("button", { name: /restrictions\.cancel/ }).click();
-  await main.getByRole("button", { name: "Cancel restriction" }).click();
+  await main.getByRole("button", { name: "Cancel restriction", exact: true }).click();
   await expect(main).toContainText("A reason is required (1–1000 characters)");
   await main.getByRole("textbox", { name: /^Reason/ }).fill("E2E: scheduled by mistake");
-  await main.getByRole("button", { name: "Cancel restriction" }).click();
+  await main.getByRole("button", { name: "Cancel restriction", exact: true }).click();
   await expect(page.getByText("Cancellation recorded").first()).toBeVisible();
   await expect(main.getByText("Cancelled", { exact: true }).first()).toBeVisible();
 });

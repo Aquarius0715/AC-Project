@@ -7,6 +7,7 @@ test("an inquiry about an invoice is sent to HQ and listed", async ({ page }) =>
   const main = page.getByRole("main");
   await main.locator("a[href^='/customer/payments/']").first().click();
   await page.waitForURL(/\/customer\/payments\/[0-9a-f-]{36}/);
+  await page.goto(`${new URL(page.url()).pathname}?tab=inquiry`);
   const send = main.getByRole("button", { name: "Send inquiry" }).first();
   await send.click();
   await expect(main).toContainText("1–2000 characters");
