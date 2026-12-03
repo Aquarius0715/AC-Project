@@ -24,7 +24,7 @@ LOAD-01,負荷テスト,Core API,未実施,0,0,0,3,3,,,,,,Actions の load.yml �
 LOAD-02,負荷テスト,Web アプリ,未実施,0,0,0,4,4,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 LOAD-03,負荷テスト,IoT 経路,未実施,0,0,0,3,3,,,,,,Actions の load.yml を scenario を選んで手動起動,手動 (依頼があったとき)
 STC,静的チェック,全体,実施済み,29,0,0,0,29,,2026-12-03,CI #1566 main 968a57eb,,,sh scripts/check.sh,PR ごと (CI)・コミット前
-CQL,セキュリティ CodeQL,全体,不合格,333,1,0,0,334,,2026-12-03,GitHub API,,,GitHub のコードスキャン (CodeQL 既定の設定),push と PR ごと (GitHub)
+CQL,セキュリティ CodeQL,全体,実施済み,334,0,0,0,334,,2026-12-03,GitHub API,,,GitHub のコードスキャン (CodeQL 既定の設定),push と PR ごと (GitHub)
 GOSEC,セキュリティ gosec,全体,実施済み,61,0,0,0,61,,2026-12-03,CI #1566 main 968a57eb,,,make lint (service/api、golangci-lint の一部),PR ごと (CI)・コミット前
 ESEC,セキュリティ ESLint security,全体,実施済み,18,0,0,0,18,,2026-12-03,CI #1566 main 968a57eb,,,npm run lint (service/web、eslint.base.mjs),PR ごと (CI)・コミット前
 ZIZ,セキュリティ zizmor,全体,実施済み,37,0,4,0,41,,2026-12-03,CI #1566 main 968a57eb・CI は --offline で実行 (この監査はネットワークが要る),,,zizmor --offline .github/workflows,PR ごと (CI)・コミット前
@@ -33,4 +33,4 @@ DEPB,セキュリティ Dependabot,全体,実施済み,91,0,0,0,91,,2026-12-03,G
 GOVC,セキュリティ govulncheck,全体,実施済み,42,0,0,0,42,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更),,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
 NPMA,セキュリティ npm audit,全体,実施済み,46,0,0,0,46,,2026-12-03,ローカル実行 (docs/security-results-sheet ad264a8a + 未コミットの変更),,,python3 scripts/test_checklist.py run --only security,チェックシート更新時
 SECR,セキュリティ secret scanning,全体,実施済み,2,0,0,0,2,,2026-12-03,GitHub API,,,python3 scripts/test_checklist.py fetch,push ごと (GitHub)
-DAST,セキュリティ DAST (OWASP ZAP),全体,不合格,119,2,0,0,121,,2026-12-03,DAST #6 e3223bf6,,,Actions の dast.yml を手動起動,毎週月曜 03:00 WIB (dast.yml)・手動
+DAST,セキュリティ DAST (OWASP ZAP),全体,実施済み,121,0,0,0,121,,2026-12-03,DAST #7 4c3aa56f,,,Actions の dast.yml を手動起動,毎週月曜 03:00 WIB (dast.yml)・手動
