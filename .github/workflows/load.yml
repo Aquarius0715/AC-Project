@@ -1,15 +1,17 @@
 # Load test of the Core API (docs/02-design/backend-go-design.md, load tests): k6 against a throwaway copy of the backend,
 # the compose project ac-load (deploy/load/compose.load.yaml), filled with the launch size of backend-architecture §13
-# (600 customers, 3,000 units, 300 synthetic accounts). It runs by hand only (Actions > Load test > Run workflow): never
-# on a schedule or on a push, because a run loads the lab server.
+# (600 customers, 3,000 units, 300 synthetic accounts). It runs by hand only (Actions > Load test > Run workflow).
 #
-# It runs on the lab server's self-hosted runner (label ac-test), beside the server's own services and the shared test
-# environment, in the same one-at-a-time queue as the end-to-end tests (concurrency group e2e-lab-server): a load run and
-# an E2E run never overlap. The ac-load stack publishes no port and has its own database, identity provider and broker, so
-# it does not touch ac-test (3200-3203) or the real MQTT broker; it is removed at the end. The server's other services
-# still share its CPU and memory with a run, so run it when the shared test environment is idle. The numbers are
-# measurements on the lab server, not a guarantee of production performance (the thresholds are the PROPOSED values of
-# backend-architecture §13).
+# The input `runner` says where (IR951):
+# - github (default): a GitHub-hosted runner, a machine of its own for each run, so nobody else notices the load and
+#   several scenarios can run side by side. k6 shares its few cores with the whole stack: a threshold that holds there is a
+#   sound result, and one that does not may be the machine's limit.
+# - lab: the lab server's self-hosted runner (label ac-test), beside the server's own services and the shared test
+#   environment, in the one-at-a-time queue e2e-lab-server. Run it when the shared test environment is idle.
+#
+# The ac-load stack publishes no port and has its own database, identity provider and broker, so it does not touch ac-test
+# (3200-3203) or the real MQTT broker; it is removed at the end. The numbers are measurements on that machine, not a
+# guarantee of production performance (the thresholds are the PROPOSED values of backend-architecture §13).
 name: Load test
 
 on:
@@ -20,12 +22,18 @@ on:
         type: choice
         options: [smoke, load, stress, web-smoke, web, spike, soak, iot-smoke, iot, iot-design]
         default: smoke
+      runner:
+        description: "Where it runs: github (a machine of its own) or lab (the shared lab server; ask first)"
+        type: choice
+        options: [github, lab]
+        default: github
 
 permissions:
   contents: read
 
 concurrency:
-  group: e2e-lab-server   # one stack at a time on the server, shared with e2e.yml
+  # one stack at a time on the lab server; on GitHub's machines one run of each scenario
+  group: ${{ inputs.runner == 'lab' && 'e2e-lab-server' || format('load-{0}', inputs.scenario) }}
   cancel-in-progress: false
 
 jobs:
@@ -33,11 +41,17 @@ jobs:
     name: k6 (compose project ac-load)
     # the lab server runs only this repository's own runs, never a fork's or a pull request's (IR732)
     if: github.repository == 'Aquarius0715/AC-Project' && github.event_name != 'pull_request'
-    runs-on: [self-hosted, ac-test]
+    runs-on: ${{ fromJSON(inputs.runner == 'lab' && '["self-hosted", "ac-test"]' || '["ubuntu-latest"]') }}
     timeout-minutes: 210   # the 2-hour soak, and the images and the stack before it
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - name: room for the images (GitHub's runner only)
+        if: runner.environment == 'github-hosted'
+        # the preinstalled SDKs the job never uses, as in e2e.yml
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          nproc; free -h; df -h /
       - name: build, start, fill, run k6, remove
         env:
           SCENARIO: ${{ inputs.scenario }}
