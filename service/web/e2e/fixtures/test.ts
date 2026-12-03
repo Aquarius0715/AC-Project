@@ -26,6 +26,9 @@ export const test = base.extend<object, { app: App }>({
 });
 
 
+/** What WebKit reports as a page error when the next page is opened while the last one still loads something. The same tests on Chromium still see a request that really fails. */
+export const CANCELLED_LOAD = /due to access control checks|^Load failed$/;
+
 /** Text that means a page failed instead of rendering (error boundary, not-found, framework error). */
 export const FAILED_PAGE = /This page isn’t available|Application error|Something went wrong|Unhandled Runtime Error/;
 

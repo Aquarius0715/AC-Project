@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { z } from "@ac/web/lib/zod";
 import { callRelay, OpError } from "@ac/web/lib/ops";
 import type { OpCall } from "@ac/web/lib/opTypes";
-import { recover } from "@ac/web/lib/promises";
+import { orNull, recover } from "@ac/web/lib/promises";
 
 export interface BffSession { dataSource: "mock" | "api"; signedIn: boolean; role: string | null; membershipId: string | null; clientRole: string | null; serverNow: string | null }
 
@@ -35,13 +35,22 @@ function useRevision(): number {
   return r;
 }
 
-async function readBffSession(): Promise<BffSession> {
-  try {
-    const r = await fetch("/bff/session", { cache: "no-store" });
-    return bffSessionSchema.parse(await r.json());
-  } catch {
-    return MOCK_SESSION; // an unreadable or unexpected answer is the mock session
-  }
+/** The wait before the session is read again after the server was not reached; it doubles up to the longest. */
+export const SESSION_RETRY_MS = 1000;
+const LONGEST_RETRY_MS = 30_000;
+
+async function readBffSession(wait = SESSION_RETRY_MS): Promise<BffSession> {
+  const r = await orNull(fetch("/bff/session", { cache: "no-store" }));
+  if (!r?.ok) return readBffSessionAfter(wait);
+  const session = bffSessionSchema.safeParse(await orNull<unknown>(r.json()));
+  return session.success ? session.data : MOCK_SESSION; // an unexpected answer is the mock session
+}
+
+/** The server was not reached (offline, a deployment): which data source it has is not known yet, so it is asked again.
+Taken for the mock session, the page would show the demo's values until it was reloaded (IR969). */
+async function readBffSessionAfter(wait: number): Promise<BffSession> {
+  await new Promise<void>((done) => { setTimeout(done, wait); });
+  return readBffSession(Math.min(wait * 2, LONGEST_RETRY_MS));
 }
 
 export function bffSession(): Promise<BffSession> {
@@ -53,7 +62,7 @@ export function useBffSession(): BffSession | null {
   const [s, setS] = useState<BffSession | null>(null);
   useEffect(() => {
     let isLive = true;
-    void bffSession().then((v) => { if (isLive) setS(v); }); // bffSession never rejects: a failed read is the mock session
+    void bffSession().then((v) => { if (isLive) setS(v); }); // bffSession never rejects: a failed read is made again
     return () => {
       isLive = false;
     };

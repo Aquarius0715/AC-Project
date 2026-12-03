@@ -7,7 +7,7 @@
 // the display language as its language (IR489) and is titled with its name (IR490). The phone pass emulates a touch
 // screen, where every shared control is at least 44 px tall (the UIUX touch target, IR615).
 import type { Page } from "@playwright/test";
-import { test, expect, FAILED_PAGE } from "../../fixtures/test";
+import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
 import { axeViolations } from "../../fixtures/a11y";
 import type { App } from "../../fixtures/apps";
 import { displayZone, ENGLISH, MALAY, setDisplay } from "../../fixtures/display";
@@ -78,7 +78,7 @@ test("every linked page of the app renders", async ({ page, app }) => {
   test.setTimeout(480_000);
   const errors: string[] = [];
   // WebKit reports a prefetch (_rsc) that the next navigation cancels as an error of the page
-  page.on("pageerror", (e) => { if (!/_rsc=.* due to access control checks/.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
+  page.on("pageerror", (e) => { if (!CANCELLED_LOAD.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
   const refused: string[] = []; // Chromium logs each CSP violation as a console error
   page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) refused.push(`${page.url()}: ${m.text().slice(0, 200)}`); });
   const r = await crawl(page, app);
