@@ -6,11 +6,13 @@
 // every render (refresh() after a write reads them again); connection() keeps those layouts from being prerendered at
 // build time, when there is no API (IR248).
 import "server-only";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { apiMode, coreDisplay, coreIdentity, coreOp, corePermissions } from "@ac/web/lib/dal";
 import { lockedNav, type Role, type ShellLive } from "@ac/web/lib/nav";
 import type { OpCall } from "@ac/web/lib/opTypes";
 import { orNull } from "@ac/web/lib/promises";
+import { csrfToken, SESSION_COOKIE } from "@ac/web/lib/session";
 
 const total = async (...call: OpCall) => { const p = await coreOp<{ total: number }>(...call); return p.total; };
 /** badge is a sidebar count for `href`, or null when the count cannot be read. */
@@ -42,6 +44,7 @@ export async function loadShell(role: Role): Promise<ShellLive | undefined> {
   }
   // HQ roles differ: the menu marks the screens this one cannot open (no permissions read → no marks)
   const locked = role === "admin" ? orNull(corePermissions()).then((p) => (p ? lockedNav(p) : [])) : Promise.resolve([]);
-  const [who, display, lockedHrefs, ...badges] = await Promise.all([identityOrBlank(), coreDisplay(), locked, ...counts]);
-  return { user: who.displayName, organization: who.organizationName, badges: Object.fromEntries(badges.filter((b): b is [string, number] => b[1] !== null)), locked: lockedHrefs, display };
+  const [who, display, lockedHrefs, jar, ...badges] = await Promise.all([identityOrBlank(), coreDisplay(), locked, cookies(), ...counts]);
+  const csrf = csrfToken(jar.get(SESSION_COOKIE)?.value) ?? ""; // the sign-out form's token (IR944)
+  return { user: who.displayName, organization: who.organizationName, badges: Object.fromEntries(badges.filter((b): b is [string, number] => b[1] !== null)), locked: lockedHrefs, display, csrf };
 }

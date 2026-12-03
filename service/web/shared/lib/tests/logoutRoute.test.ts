@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { createSessionCookie, loadSession, SESSION_COOKIE, seal, type Session } from "@ac/web/lib/session";
+import { createSessionCookie, csrfToken, loadSession, SESSION_COOKIE, seal, type Session } from "@ac/web/lib/session";
 import { POST } from "@ac/web/bff/auth/logout/route";
 import { sentForm } from "./http";
 
@@ -24,12 +24,16 @@ vi.mock("@redis/client", () => {
 });
 
 afterEach(() => {
+  kv.clear();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
 const session: Session = { accessToken: "a.b.c", refreshToken: "r-1", tenantId: "t-1", membershipId: "m-1", role: "client", expiresAt: 9_999_999_999 };
-const signOut = (cookie?: string, extra: Record<string, string> = {}) => POST(new NextRequest("http://localhost:3000/bff/auth/logout", { method: "POST", headers: { ...(cookie && { cookie: `${SESSION_COOKIE}=${cookie}` }), ...extra } }));
+// the shell's form posts the session's anti-CSRF token (IR944); `token` replaces it, null leaves it out
+const signOut = (cookie?: string, extra: Record<string, string> = {}, token: string | null = csrfToken(cookie)) => POST(new NextRequest("http://localhost:3000/bff/auth/logout", {
+  method: "POST", headers: { ...(cookie && { cookie: `${SESSION_COOKIE}=${cookie}` }), ...extra }, ...(token !== null && { body: new URLSearchParams({ csrf_token: token }) }),
+}));
 const dropped = (res: Response) => (res.headers.get("set-cookie") ?? "").startsWith(`${SESSION_COOKIE}=;`);
 
 // IR357: sign-out ends the identity provider's session of the sign-in, then drops the BFF session
@@ -58,8 +62,10 @@ describe("POST /bff/auth/logout", () => {
     vi.resetModules();
     const { POST: post } = await import("@ac/web/bff/auth/logout/route");
     const s = await import("@ac/web/lib/session");
+    const sealed = s.seal(session);
     const res = await post(new NextRequest("https://ac.example.com/bff/auth/logout", {
-      method: "POST", headers: { cookie: `${s.SESSION_COOKIE}=${s.seal(session)}`, origin: "https://ac.example.com", host: "ac.example.com", "sec-fetch-site": "same-origin" },
+      method: "POST", headers: { cookie: `${s.SESSION_COOKIE}=${sealed}`, origin: "https://ac.example.com", host: "ac.example.com", "sec-fetch-site": "same-origin" },
+      body: new URLSearchParams({ csrf_token: s.csrfToken(sealed) ?? "" }),
     }));
     const set = res.headers.get("set-cookie") ?? "";
     expect([res.status, set.startsWith("__Host-ac_session_client=;"), /;\s*Secure/i.test(set), /;\s*Path=\/(;|$)/.test(set), set.includes('Max-Age=0')]).toStrictEqual([303, true, true, true, true]);
@@ -71,6 +77,27 @@ describe("POST /bff/auth/logout", () => {
     const res = await signOut(seal(session), { origin: "https://evil.example", "sec-fetch-site": "cross-site" });
     expect([res.status, dropped(res)]).toStrictEqual([403, false]);
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("refuses a sign-out without the session's anti-CSRF token, or with another session's (IR944)", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const other = csrfToken(seal({ ...session, membershipId: "m-2" }));
+    for (const token of [null, "", "forged", other]) {
+      const res = await signOut(seal(session), {}, token);
+      expect([res.status, dropped(res)]).toStrictEqual([403, false]);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("csrfToken", () => {
+  it("is the same for a session through its token refreshes and differs between sign-ins in store mode (IR944)", async () => {
+    expect(csrfToken(seal(session))).toBe(csrfToken(seal({ ...session, accessToken: "x.y.z", refreshToken: "r-2" })));
+    expect([csrfToken(undefined), csrfToken("forged")]).toStrictEqual([null, null]);
+    vi.stubEnv("SESSION_STORE_URL", "redis://store.test:6379");
+    const [a, b] = [await createSessionCookie(session), await createSessionCookie(session)];
+    expect(csrfToken(a)).not.toBe(csrfToken(b));
+    expect(csrfToken(a)).toMatch(/^[\w-]{43}$/);
   });
 });
 
