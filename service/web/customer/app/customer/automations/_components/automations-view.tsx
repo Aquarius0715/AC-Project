@@ -288,7 +288,7 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
   };
   return (
     <Page>
-      <div className="text-[13px] text-muted-foreground"><Plain type="button" className="font-semibold text-primary" onClick={onCancel}><Icon name="arrowLeft" /> {t("Automations")}</Plain> › <b className="text-ink">{t(rule ? "Edit automation" : CREATE_AUTOMATION)}</b></div>
+      <div className="text-[13px] text-muted-foreground"><Plain touch type="button" className="font-semibold text-primary" onClick={onCancel}><Icon name="arrowLeft" /> {t("Automations")}</Plain> › <b className="text-ink">{t(rule ? "Edit automation" : CREATE_AUTOMATION)}</b></div>
       <div className="split">
         <Card>
           <div className="flex flex-col gap-4">

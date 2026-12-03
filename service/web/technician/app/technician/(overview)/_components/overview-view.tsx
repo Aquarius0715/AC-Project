@@ -39,7 +39,7 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
       </div>
       <Card title={live.title}>
         {live.rows.length === 0 ? (
-          <EmptyState title={t(live.tab === "today" ? "No assigned jobs today" : "No assigned jobs")} action={live.tab === "today" && all ? <Plain type="button" className="text-sm font-semibold text-primary" onClick={() => { patch({ tab: "all" }); }}>{t("All assigned ({n})", { n: all })} <Icon name="arrowRight" /></Plain> : undefined}>
+          <EmptyState title={t(live.tab === "today" ? "No assigned jobs today" : "No assigned jobs")} action={live.tab === "today" && all ? <Plain touch type="button" className="text-sm font-semibold text-primary" onClick={() => { patch({ tab: "all" }); }}>{t("All assigned ({n})", { n: all })} <Icon name="arrowRight" /></Plain> : undefined}>
             {t("Jobs assigned to you appear here. Past assignments stay in their job history.")}
           </EmptyState>
         ) : (

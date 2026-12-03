@@ -98,7 +98,7 @@ export function TechUnitView({ live }: Readonly<{ live: UnitLive }>) {
                 <Card key={m.metric} title={m.label} action={<b className={cx("text-[13px]", m.tone === "warn" && "text-warn")}>{m.value}</b>}>
                   {m.points.every((v) => v === null) ? <p className="text-xs text-muted-foreground">{t(NO_VALID)}</p> : <LineChart points={m.points} name={m.label} unit={m.unit} format={(v) => airNumber(m.metric, v)} times={live.chart.times} height={56} />}
                   {m.cut && <p className="mt-1 text-[11px] font-semibold text-warn">{t("Earlier readings are not loaded")}</p>}
-                  <div className="mt-1 flex justify-between gap-2 text-[11px] text-muted-foreground"><span>{m.sub}</span><Plain type="button" className="font-semibold text-primary" onClick={() => { patch({ metric: (live.choices.find((c) => c.metric === m.metric)?.next ?? [m.metric]).join(",") }); }}>{t("Chart")} <Icon name="arrowRight" /></Plain></div>
+                  <div className="mt-1 flex justify-between gap-2 text-[11px] text-muted-foreground"><span>{m.sub}</span><Plain touch type="button" className="font-semibold text-primary" onClick={() => { patch({ metric: (live.choices.find((c) => c.metric === m.metric)?.next ?? [m.metric]).join(",") }); }}>{t("Chart")} <Icon name="arrowRight" /></Plain></div>
                 </Card>
               ))}
             </div>

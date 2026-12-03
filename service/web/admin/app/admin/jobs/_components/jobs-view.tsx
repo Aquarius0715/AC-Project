@@ -195,7 +195,7 @@ function ReportCard({ ctx }: Readonly<{ ctx: DetailCtx }>) {
     <>
       {d.report ? (
         <Card title={d.report.title} sub={d.report.sub} tone={okOrWarn(d.report.tone)}
-          action={<Plain type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => { setModal({ kind: "report" }); }}>{t("Open report")} <Icon name="arrowRight" /></Plain>}>
+          action={<Plain touch type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => { setModal({ kind: "report" }); }}>{t("Open report")} <Icon name="arrowRight" /></Plain>}>
           <ReportRows rows={d.report.rows} />
           {d.report.readings.length > 0 && <div className="mt-2"><SummaryList items={d.report.readings} /></div>}
           {d.report.photos.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{d.report.photos.map((p) => (
@@ -231,7 +231,7 @@ function CostsCard({ ctx }: Readonly<{ ctx: DetailCtx }>) {
           <ScrollX><table className="w-full min-w-[560px] text-[13px]">
             <thead><tr className="text-left text-[11px] uppercase text-muted-foreground"><th className="py-1.5">{t("Kind")}</th><th>{t("Description")}</th><th>{t("Visibility")}</th><th className="text-right">{t("Amount")}</th><th className="w-8"><span className="sr-only">{t("Remove")}</span></th></tr></thead>
             <tbody>{d.costs.map((l, i) => <tr key={i} className="border-t border-line"><td className="py-1.5">{t(l.kind === "estimate" ? "Estimate" : "Actual")}</td><td>{l.description}</td><td className="text-xs text-muted-foreground">{t(l.visibility === "customer" ? "Customer" : "Internal")}</td><td className="text-right font-semibold">{money(l.amountMinor, l.currency)}</td>
-              <td className="text-right"><Plain type="button" aria-label={t("Remove {name}", { name: l.description })} disabled={pending || j.status === "cancelled"} className="rounded px-1.5 text-muted-foreground hover:bg-surface2 hover:text-crit disabled:opacity-40" onClick={() => { run(() => saveCosts(j.id, j.version, d.costs.filter((_, k) => k !== i)), t("Cost line removed"), () => { close(t("Removed “{name}”.", { name: l.description })); }, failed); }}><Icon name="close" /></Plain></td></tr>)}</tbody>
+              <td className="text-right"><Plain touch type="button" aria-label={t("Remove {name}", { name: l.description })} disabled={pending || j.status === "cancelled"} className="rounded px-1.5 text-muted-foreground hover:bg-surface2 hover:text-crit disabled:opacity-40" onClick={() => { run(() => saveCosts(j.id, j.version, d.costs.filter((_, k) => k !== i)), t("Cost line removed"), () => { close(t("Removed “{name}”.", { name: l.description })); }, failed); }}><Icon name="close" /></Plain></td></tr>)}</tbody>
           </table></ScrollX>
         )}
         <div className="mt-3 grid-fluid" style={{ ["--min" as string]: "180px" }}>

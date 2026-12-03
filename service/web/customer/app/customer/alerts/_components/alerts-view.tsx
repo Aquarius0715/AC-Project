@@ -56,7 +56,7 @@ export function AlertsView({ rows = seed }: Readonly<{ rows?: Alert[] }>) {
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "alerts", label: "Alerts", count: list.length }, { id: "policies", label: "Alert policies", count: seedPolicies.length + 1 }]} />
       {tab === "alerts" ? (
         <>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><Check label="Unread only" checked={unread} onChange={setUnread} /><span>Updated 09:13 · {list.filter((a) => !a.read).length} unread</span><Plain className="underline" onClick={() => { setFailed((x) => !x); }}>{failed ? "show list" : "show load error"}</Plain></div>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><Check label="Unread only" checked={unread} onChange={setUnread} /><span>Updated 09:13 · {list.filter((a) => !a.read).length} unread</span><Plain touch className="underline" onClick={() => { setFailed((x) => !x); }}>{failed ? "show list" : "show load error"}</Plain></div>
           {failed ? <ErrorState title="Couldn’t load alerts" onRetry={() => { setFailed(false); }}>This is not “0 alerts”. Previous values are not shown as current. Retry or open units directly.</ErrorState> : (
             <>
               <Card title="Needs attention" sub="Unresolved warnings & faults — stays here until resolved, even after you read it" action={<Badge tone="warn">{attn.length}</Badge>}>{attn.length > 0 ? attn.map((a) => renderItem(a)) : <p className="text-xs text-muted-foreground">Nothing here.</p>}</Card>

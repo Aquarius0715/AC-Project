@@ -97,7 +97,7 @@ export function PayoutsView({ live }: Readonly<{ live: PayoutsLive }>) {
               { key: "action", label: "", render: (r) => {
                 const { lineId } = r;
                 if (r.question) return <span className="text-[11px] text-muted-foreground">{textOf(QUESTION_STATE, r.question.state, t) ?? t("Answered")}</span>;
-                return lineId && r.askable ? <Plain type="button" disabled={pending} className="text-xs font-semibold text-primary disabled:opacity-50" onClick={() => { setAsk({ lineId }); setTopic(r.status === "deduction" ? "deduction" : "amount"); setError(null); }}>{t("Ask HQ")}</Plain>
+                return lineId && r.askable ? <Plain touch type="button" disabled={pending} className="text-xs font-semibold text-primary disabled:opacity-50" onClick={() => { setAsk({ lineId }); setTopic(r.status === "deduction" ? "deduction" : "amount"); setError(null); }}>{t("Ask HQ")}</Plain>
                   : <span className="text-[11px] text-muted-foreground">{r.status === "not_included" ? t("next statement") : ""}</span>;
               } },
             ]} />

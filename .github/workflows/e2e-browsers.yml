@@ -19,6 +19,6 @@ jobs:
       fail-fast: false
       matrix:
         browser: [msedge, webkit]
-    uses: ./.github/workflows/e2e.yml
+    uses: $/.github/workflows/e2e.yml
     with:
       browser: ${{ matrix.browser }}

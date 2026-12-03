@@ -214,7 +214,7 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
                       {live.canMaintain && <Btn size="sm" disabled={pending || !canWrite} onClick={() => { setNote({ eventId: dv.events?.[0]?.id ?? "", text: "" }); setErrors({}); setModal("note"); }}>{t("Add response note…")}</Btn>}
                       {live.canAcknowledge && openAlerts(dv.events).map((a) => {
                         return (
-                          <Plain key={a.id} type="button" disabled={pending} className="text-[13px] font-semibold text-primary disabled:opacity-50"
+                          <Plain touch key={a.id} type="button" disabled={pending} className="text-[13px] font-semibold text-primary disabled:opacity-50"
                             onClick={() => { run(() => acknowledgeAlert(a.id, a.version), t("Alert acknowledged — the tamper state stays until the device reports it clear"), closeRefused, failed); }}>{t("Acknowledge {type} alert {id}", { type: a.type, id: a.id.slice(0, 8) })} <Icon name="arrowRight" /></Plain>
                         );
                       })}

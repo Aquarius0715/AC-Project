@@ -38,7 +38,7 @@ export function EvidencePicker({ ids, onChange, period, units }: Readonly<{ ids:
           const name = byId.get(id)?.name ?? id.slice(0, 8);
           return (
             <span key={id} className="inline-flex items-center gap-1.5 rounded-full bg-surface2 px-2.5 py-1 text-xs">
-              {name}<Plain type="button" aria-label={t("Remove {name}", { name })} className="text-muted-foreground hover:text-ink" onClick={() => { onChange(ids.filter((x) => x !== id)); }}><Icon name="close" /></Plain>
+              {name}<Plain touch type="button" aria-label={t("Remove {name}", { name })} className="text-muted-foreground hover:text-ink" onClick={() => { onChange(ids.filter((x) => x !== id)); }}><Icon name="close" /></Plain>
             </span>
           );
         })}

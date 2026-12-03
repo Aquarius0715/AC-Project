@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR956 Text and icon actions are touch-sized in every state — 2026-12-04
+
+The first Edge run found HQ's "Open in Inquiries" 18 px tall on a phone. The link is shown only for an invoice with an inquiry, and the suite had never sent one before IR955. Twenty-six text and icon actions that appear only in some states (a page of a list, a removed reading, a cleared filter) had the same gap. Each is now at least 44 px on a touch screen (IR618), as are the places the map's search finds.
+
 ## IR955 End-to-end tests of the saves with the largest effect — 2026-12-03
 
 The suite opened these forms but did not press their last button. It now does, and puts back, cancels or deletes what it changed, except where the list says what stays:

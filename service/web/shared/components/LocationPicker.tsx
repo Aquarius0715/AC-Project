@@ -152,7 +152,7 @@ export function LocationPicker({ value, onChange, styleUrl, onSearch, address }:
             <ul className="flex flex-col rounded-md border" aria-label={t("Places found")}>
               {places.map((p) => (
                 <li key={`${String(p.location.latitude)},${String(p.location.longitude)}`}>
-                  <Plain className="w-full px-3 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted" onClick={() => { place(p.location); setPlaces(null); }}>{p.label}</Plain>
+                  <Plain className="w-full px-3 py-1.5 text-left text-sm pointer-coarse:py-3 hover:bg-muted focus-visible:bg-muted" onClick={() => { place(p.location); setPlaces(null); }}>{p.label}</Plain>
                 </li>
               ))}
             </ul>

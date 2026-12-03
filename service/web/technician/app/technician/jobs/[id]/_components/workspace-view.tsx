@@ -137,7 +137,7 @@ draft.readings.length === 0 ? <p className="text-[13px] text-muted-foreground">{
               <td className="pr-2 text-muted-foreground">{metricUnit[m.metric]}</td>
               <td className="pr-2">{isEditable ? <Select aria-label={t("Linked item")} value={m.componentKey} onChange={(e) => { edit((d) => ({ ...d, readings: d.readings.map((x, k) => (k === i ? { ...x, componentKey: oneOf(componentKeys, e.target.value, x.componentKey) } : x)) })); }}>{components.map((c) => <option key={c.key} value={c.key}>{t(groupLabel[c.group])} › {label(c.key)}</option>)}</Select> : label(m.componentKey)}</td>
               <td className="pr-2 text-xs text-muted-foreground">{f.clock(m.observedAt)}</td>
-              <td>{isEditable && <Plain type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, readings: d.readings.filter((_, k) => k !== i) })); }}>{t("Remove")}</Plain>}</td>
+              <td>{isEditable && <Plain touch type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, readings: d.readings.filter((_, k) => k !== i) })); }}>{t("Remove")}</Plain>}</td>
             </tr>
           ))}</tbody>
         </table></ScrollX>
@@ -156,12 +156,12 @@ function PartsView({ draft, edit, isEditable }: Readonly<{ draft: Draft; edit: E
               { key: "p", label: t("Part"), render: (p) => <div><b>{p.name}</b><div className="text-[11px] text-muted-foreground">{p.catalogCode ?? t("custom")}{p.replacesComponentKey ? ` · ${t("replaces {part}", { part: label(p.replacesComponentKey) })}` : ""}</div></div> },
               { key: "s", label: t("Source"), render: (p) => t(sources.find((x) => x.id === p.source)?.label ?? p.source) }, { key: "q", label: t("Qty"), render: (p) => p.quantity },
               { key: "l", label: t("Lot / serial"), render: (p) => p.lotSerial ?? "—" },
-              { key: "x", label: "", render: (p) => isEditable ? <Plain type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, parts: d.parts.filter((x) => x !== p) })); }}>{t("Remove")}</Plain> : null },
+              { key: "x", label: "", render: (p) => isEditable ? <Plain touch type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, parts: d.parts.filter((x) => x !== p) })); }}>{t("Remove")}</Plain> : null },
             ]} />
           )}
           {draft.refrigerant.map((r, i) => (
             <div key={i}>
-              <div className="mb-1 flex items-center justify-between"><b className="text-[13px]">{t("Refrigerant ({kind}) — cylinder {id}", { kind: r.refrigerant, id: r.cylinderId })}</b>{isEditable && <Plain type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, refrigerant: d.refrigerant.filter((_, k) => k !== i) })); }}>{t("Remove")}</Plain>}</div>
+              <div className="mb-1 flex items-center justify-between"><b className="text-[13px]">{t("Refrigerant ({kind}) — cylinder {id}", { kind: r.refrigerant, id: r.cylinderId })}</b>{isEditable && <Plain touch type="button" className="text-xs font-semibold text-primary" onClick={() => { edit((d) => ({ ...d, refrigerant: d.refrigerant.filter((_, k) => k !== i) })); }}>{t("Remove")}</Plain>}</div>
               <div className="grid-fluid" style={{ ["--min" as string]: "120px" }}>{[[t("Recovered"), `${r.recoveredKg.toFixed(2)} kg`], [t("Charged"), `${r.chargedKg.toFixed(2)} kg`], [t("Net added"), `${r.chargedKg >= r.recoveredKg ? "+" : "−"}${Math.abs(r.chargedKg - r.recoveredKg).toFixed(2)} kg`], [t("Leak check"), `${t(LEAK[r.leakCheck] ?? r.leakCheck)}${r.leakCheckMethod ? ` · ${r.leakCheckMethod}` : ""}`]].map(([k, v]) => <div key={k} className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">{k}</div><div className="font-bold">{v}</div></div>)}</div>
             </div>
           ))}
@@ -191,7 +191,7 @@ function WorkReportCard({ versionText, issues, isEditable, notice, isInWork, has
           {(isInWork || hasReport) && (
             <div className="mt-2 flex flex-col gap-3">
               <Field label={t("Work performed & next action (10–4000 characters)")}>{isEditable ? <Textarea value={draft.workText} maxLength={4000} className="min-h-[110px]" onChange={(e) => { edit((d) => ({ ...d, workText: e.target.value })); }} /> : <p className="font-normal">{draft.workText || "—"}</p>}</Field>
-              <p className="text-[13px] font-semibold">{t(draft.parts.length === 1 ? "Replacement parts: 1 line" : "Replacement parts: {n} lines", { n: draft.parts.length })}{draft.refrigerant.length > 0 ? ` · ${draft.refrigerant[0]?.refrigerant ?? ""} ${netSign}${Math.abs(netKg).toFixed(2)} kg` : ""} <Plain type="button" className="text-xs text-primary" onClick={onViewParts}>{t("(see Parts & refrigerant)")}</Plain></p>
+              <p className="text-[13px] font-semibold">{t(draft.parts.length === 1 ? "Replacement parts: 1 line" : "Replacement parts: {n} lines", { n: draft.parts.length })}{draft.refrigerant.length > 0 ? ` · ${draft.refrigerant[0]?.refrigerant ?? ""} ${netSign}${Math.abs(netKg).toFixed(2)} kg` : ""} <Plain touch type="button" className="text-xs text-primary" onClick={onViewParts}>{t("(see Parts & refrigerant)")}</Plain></p>
               <div>
                 <p className="mb-1 text-xs font-semibold">{t("Photos (JPEG/PNG, ≤5 MiB, ≤{max})", { max: MAX_PHOTOS })}</p>
                 <div className="flex flex-wrap gap-2">
@@ -399,7 +399,7 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
           <div className="flex flex-wrap gap-1.5">{ph.linked.map((x) => (
             <span key={x.id} className="inline-flex items-center gap-1 rounded-full bg-surface2 px-2 py-0.5 text-xs">
               <Icon name="camera" /> {x.status === "missing" ? x.name : <a href={photoUrl(x)} target="_blank" rel="noreferrer" className="font-semibold text-primary">{x.name}</a>}
-              {isEditable && <Plain type="button" aria-label={t("Unlink {photo} from {item}", { photo: x.name, item: name })} className="text-muted-foreground hover:text-ink" onClick={() => { edit((d) => linkPhoto(d, it.componentKey, x.id, false)); }}><Icon name="close" /></Plain>}
+              {isEditable && <Plain touch type="button" aria-label={t("Unlink {photo} from {item}", { photo: x.name, item: name })} className="text-muted-foreground hover:text-ink" onClick={() => { edit((d) => linkPhoto(d, it.componentKey, x.id, false)); }}><Icon name="close" /></Plain>}
             </span>
           ))}</div>
         )}

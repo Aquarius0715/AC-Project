@@ -64,7 +64,7 @@ export function FilterCareTab({ f, owner, focus = null, onRequest, onRequestAll,
           <td className="px-3 py-2.5 max-sm:hidden"><Progress pct={g.pct} tone={g.badge.tone === "crit" || g.badge.tone === "warn" ? g.badge.tone : "primary"} text={g.progress} /></td>
           <td className="px-3 py-2.5"><Badge tone={g.badge.tone}>{g.badge.label}</Badge></td>
           <td className="px-3 py-2.5 text-right">
-            <Plain type="button" aria-expanded={isShown} className="text-[13px] font-semibold text-primary hover:underline" onClick={() => { setOpen((s) => (isShown ? s.filter((k) => k !== g.key) : [...s, g.key])); }}>{isShown ? t("Hide") : t("View {n}", { n: g.rows.length })}</Plain>
+            <Plain touch type="button" aria-expanded={isShown} className="text-[13px] font-semibold text-primary hover:underline" onClick={() => { setOpen((s) => (isShown ? s.filter((k) => k !== g.key) : [...s, g.key])); }}>{isShown ? t("Hide") : t("View {n}", { n: g.rows.length })}</Plain>
           </td>
         </tr>
         {isShown && g.rows.map((r) => unitRow(r, true))}
