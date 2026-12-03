@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Brings an existing realm "ac" to the sign-in settings of realm-ac.json (IR646). Keycloak imports the realm file only
 # while the realm does not exist, so a stack that already has its realm (the dev database, the shared test
 # environment) gets the AC Project themes, the three languages and the password reset here. Safe to run again.
@@ -122,4 +122,47 @@ if [ -n "${DEMO_USER_PASSWORD:-}" ]; then
   done
   echo "realm ac: the demo users have this environment's password"
 fi
+# The realm's pages run under a Content-Security-Policy without 'unsafe-inline' (IR946). The sign-in pages need nothing
+# inline (themes/ac/login); the account console has inline blocks, one of them an import map with this database's own
+# resource version, so their hashes are read from the page here, on every start.
+page() { # page PATH: the body of a page of $SERVER (the image has no curl)
+  hostport=${SERVER#http://}
+  exec 3<>"/dev/tcp/${hostport%%:*}/${hostport##*:}"
+  printf 'GET %s HTTP/1.0\r\nHost: %s\r\n\r\n' "$1" "$hostport" >&3
+  cat <&3
+  exec 3>&-
+}
+sha256() { # sha256 TEXT: the base64 SHA-256 a CSP hash source names
+  hex=$(printf '%s' "$1" | sha256sum | cut -d' ' -f1)
+  printf '%b' "$(printf '%s' "$hex" | sed 's/../\\x&/g')" | base64 -w0
+}
+hashes() { # hashes TAG HTML: the hash sources of the inline TAG blocks the browser applies
+  rest=$2
+  while [[ $rest == *"<$1"* ]]; do
+    rest=${rest#*"<$1"}
+    attributes=${rest%%>*}
+    rest=${rest#*>}
+    case $attributes in *src=* | *application/json*) continue ;; esac
+    printf " 'sha256-%s'" "$(sha256 "${rest%%"</$1>"*}")"
+  done
+}
+account=$(page /realms/ac/account/)
+scripts=$(hashes script "$account")
+# the console's sign-in library opens these pages of the realm in frames
+for helper in 3p-cookies/step1.html 3p-cookies/step2.html login-status-iframe.html; do
+  scripts="$scripts$(hashes script "$(page "/realms/ac/protocol/openid-connect/$helper")")"
+done
+[ -n "$scripts" ] || { echo "realm ac: the account console's page could not be read for its Content-Security-Policy" >&2; exit 1; }
+# a sign-in form may lead to this environment's apps only (a browser checks the redirects after it too)
+apps="ac-customer: ac-technician:"
+for url in "$CUSTOMER_WEB_URL" "$PARTNER_WEB_URL" "$TECHNICIAN_WEB_URL" "$ADMIN_WEB_URL"; do
+  origin=$(printf '%s' "$url" | cut -d/ -f1-3)
+  apps="$apps $origin"
+  port=${origin#*://}
+  case $port in *:*) port=":${port##*:}" ;; *) port="" ;; esac
+  for host in $(printf '%s' "${PUBLIC_HOSTS:-}" | tr ',' ' '); do
+    apps="$apps ${origin%%://*}://$host$port"
+  done
+done
+"$KC" update realms/ac -s "browserSecurityHeaders.contentSecurityPolicy=default-src 'self'; script-src 'self'$scripts; style-src 'self'$(hashes style "$account"); img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; form-action 'self' $apps; base-uri 'self'; object-src 'none'"
 echo "realm ac: AC Project sign-in themes and languages are set"

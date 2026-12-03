@@ -71,3 +71,15 @@ document.addEventListener("submit", (event) => {
   const button = form.elements.namedItem("login");
   if (button instanceof HTMLButtonElement || button instanceof HTMLInputElement) button.disabled = true;
 });
+
+// after a posted form, the address is the page's own, without the one-time session_code, so a reload does not send the
+// form again: Keycloak adds an inline script for this to the answer of a POST, which the policy refuses
+function ownAddress() {
+  if (!new URL(window.location.href).searchParams.has("session_code")) return;
+  const form = document.querySelector("form[action*='/login-actions/']");
+  const next = new URL(form?.getAttribute("action") ?? window.location.href, window.location.href);
+  next.searchParams.delete("session_code");
+  if (next.origin === window.location.origin) window.history.replaceState({}, "", next);
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ownAddress);
+else ownAddress();

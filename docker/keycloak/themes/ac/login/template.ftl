@@ -73,7 +73,7 @@
         </#list>
     </#if>
     <script type="module" src="${url.resourcesPath}/js/passwordVisibility.js"></script>
-    <script type="module" src="${url.resourcesPath}/js/ac-page.js"></script>
+    <script type="module" async blocking="render" src="${url.resourcesPath}/js/ac-page.js"></script>
 </head>
 
 <body id="keycloak-bg" class="${properties.kcBodyClass!}" data-page-id="login-${pageId}">

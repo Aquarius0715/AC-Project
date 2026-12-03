@@ -7,9 +7,10 @@ services:
     user: "1000:1000"        # not root: the ports are above 1024
     read_only: true
     cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]   # the binary carries this file capability: it does not start without it
     security_opt: [no-new-privileges:true]
     environment: { XDG_DATA_HOME: /data, XDG_CONFIG_HOME: /config }   # the local CA and its certificates, thrown away with the run
-    tmpfs: [/data, /config]
+    tmpfs: ["/data:uid=1000,gid=1000", "/config:uid=1000,gid=1000"]
     volumes: ["./deploy/dast/Caddyfile:/etc/caddy/Caddyfile:ro"]
     ports:
       - "127.0.0.1:4300-4304:4300-4304"
