@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Counts the alerts of each ZAP JSON report by risk: one line per target in the job log, which the test checklist reads
 from the run's dast-reports artifact (IR937). A plan (NAME.yaml) without its report (NAME.json) is a scan that did not
-run: it is named, and the exit status is 1 (IR940).
+run: it is named, and the exit status is 1 (IR940). So is a report that covers no site: ZAP could not reach the target,
+and "no alerts" would say nothing about it (IR946).
 
   python3 deploy/dast/summary.py REPORT_DIR
 """
@@ -35,8 +36,13 @@ def main() -> int:
     for name in missing:
         print(f"DAST {name}: no report (the scan did not run)")
     for report in sorted(folder.glob("*.json")):
+        sites = json.loads(report.read_text()).get("site", [])
+        if not sites:
+            print(f"DAST {report.stem}: no site in the report (ZAP could not reach the target)")
+            missing.append(report.stem)
+            continue
         counts = dict.fromkeys(RISKS, 0)
-        for site in json.loads(report.read_text()).get("site", []):
+        for site in sites:
             for alert in site.get("alerts", []):
                 risk = alert.get("riskdesc", "").split(" ")[0]
                 if risk in counts:

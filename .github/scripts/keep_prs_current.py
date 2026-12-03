@@ -18,6 +18,7 @@ usage: GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/name python3 .github/scripts/kee
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -26,6 +27,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 API = "https://api.github.com"  # the requests, and the token with them, go to GitHub only (IR945)
+API_PATH = re.compile(r"/repos/[\w.-]+/[\w.-]+/[\w./?=&-]+")  # a path of this repository's API, nothing else (IR946)
 RUNNING = {"queued", "in_progress", "waiting", "requested", "pending"}
 # states in which a pull request whose CI passed merges by itself (unknown: GitHub has not worked the state out yet)
 MERGING = {"clean", "unstable", "has_hooks", "unknown"}
@@ -62,6 +64,8 @@ def decide(pulls: list[Pull], now: datetime) -> Step:
 
 
 def call(method: str, path: str, body: dict | None = None) -> dict:
+    if not API_PATH.fullmatch(path):
+        raise ValueError(f"not a repository API path: {path!r}")
     request = urllib.request.Request(
         API + path,
         method=method,

@@ -31,12 +31,13 @@ def local_path(path: str) -> str:
 
 # (name, start URL, app whose session it uses or None, active scan)
 TARGETS = [
-    ("customer", "http://localhost:3300/customer", "customer", True),
-    ("partner", "http://localhost:3301/partner", "partner", True),
-    ("technician", "http://localhost:3302/technician", "technician", True),
-    ("admin", "http://localhost:3303/admin", "admin", True),
-    ("portal", "http://localhost:3304/", None, True),
-    ("identity", "http://localhost:8081/realms/ac/account", None, False),
+    # through the TLS edge (deploy/dast/Caddyfile, IR946), as production serves them
+    ("customer", "https://localhost:4300/customer", "customer", True),
+    ("partner", "https://localhost:4301/partner", "partner", True),
+    ("technician", "https://localhost:4302/technician", "technician", True),
+    ("admin", "https://localhost:4303/admin", "admin", True),
+    ("portal", "https://localhost:4304/", None, True),
+    ("identity", "https://localhost:8443/realms/ac/account", None, False),
 ]
 # requests that would end the scan's own session: sign-out, and the operations that end sessions (IR384, IR876)
 EXCLUDED = [r".*/bff/auth/logout.*", r".*/bff/ops/demoSession\.signOut.*", r".*/bff/ops/members\.revokeSessions.*",

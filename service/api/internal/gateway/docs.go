@@ -49,10 +49,11 @@ const swaggerInit = `window.onload = () => {
 };
 `
 
-// docsCSP lets the page run only the pinned Swagger UI file and its own start script, call only this origin, and be
-// framed by no one. Swagger UI sets inline styles, so styles allow 'unsafe-inline' as well as the pinned sheet.
-const docsCSP = "default-src 'none'; script-src 'self' " + swaggerUIBundle + "; style-src " + swaggerUICSS +
-	" 'unsafe-inline'; " +
+// docsCSP lets the page run only the pinned Swagger UI file and its own start script, take styles only from the pinned
+// sheet, call only this origin, and be framed by no one. Swagger UI's own inline styles are set from script (the
+// element's style object), which a CSP does not govern, so no 'unsafe-inline' is needed (IR946: the page shows and
+// opens its operations, models and authorize dialog with no violation).
+const docsCSP = "default-src 'none'; script-src 'self' " + swaggerUIBundle + "; style-src " + swaggerUICSS + "; " +
 	"img-src 'self' data:; connect-src 'self'; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 // mountDocs serves the API description: GET /swagger.json (the document) and GET /docs (Swagger UI). The gateway is

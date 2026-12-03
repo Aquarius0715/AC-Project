@@ -1,0 +1,37 @@
+# The DAST stack's TLS edge (IR946): the four apps, the portal and the identity provider answer on HTTPS, as in
+# production behind the load balancer, so ZAP scans what the browser gets there (the Secure and __Host- cookies, HSTS,
+# upgrade-insecure-requests) instead of reporting a site without HTTPS. Caddy's own local certificate authority signs
+# localhost; ZAP and the sign-in browser are told to accept it. The plain-http ports stay on the loopback for the stack's
+# own checks.
+{
+	local_certs
+	skip_install_trust
+	auto_https disable_redirects
+	admin off
+	# ZAP's Java client names no server for a host without a dot, so Caddy would have no certificate to show it
+	default_sni localhost
+}
+
+https://localhost:4300 {
+	reverse_proxy customer-web-api:3000
+}
+
+https://localhost:4301 {
+	reverse_proxy partner-web-api:3000
+}
+
+https://localhost:4302 {
+	reverse_proxy technician-web-api:3000
+}
+
+https://localhost:4303 {
+	reverse_proxy admin-web-api:3000
+}
+
+https://localhost:4304 {
+	reverse_proxy portal-web:3000
+}
+
+https://localhost:8443 {
+	reverse_proxy keycloak:8080
+}

@@ -11,16 +11,20 @@ usage: GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/name python3 deploy/test/ci_gate
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.request
 
 API = "https://api.github.com"  # the requests, and the token with them, go to GitHub only (IR945)
+API_PATH = re.compile(r"/repos/[\w.-]+/[\w.-]+/[\w./?=&-]+")  # a path of this repository's API, nothing else (IR946)
 WORKFLOW = "CI"
 POLL_SECONDS = int(os.environ.get("CI_GATE_POLL_SECONDS", "20"))  # shorter in tests
 
 
 def get(path: str) -> dict:
+    if not API_PATH.fullmatch(path):
+        raise ValueError(f"not a repository API path: {path!r}")
     request = urllib.request.Request(
         API + path,
         headers={

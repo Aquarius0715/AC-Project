@@ -11912,6 +11912,23 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR946 The sign-in pages, Swagger UI and DAST's stack without the accepted Medium alerts — 2026-12-03
+
+The user asked for the Medium alerts that IR942 accepted to be fixed. Each fix is in the product or its configuration; DAST's own proxy only adds TLS.
+
+1. **Keycloak's pages (CSP, clickjacking).**
+   - The `ac` theme overrides five keycloak.v2 templates. Their inline scripts and event handlers are now in `resources/js/ac-page.js` and `ac-password-policy.js`. Compare the templates with the parent on a Keycloak upgrade.
+   - `configure.sh` sets the realm's Content-Security-Policy on every start, in every environment. Scripts and styles come from the realm's own origin, and a form may lead only to this environment's apps and the iOS apps' schemes.
+   - The account console and the pages its sign-in library opens have inline blocks, one with a resource version of that database. `configure.sh` reads those pages and allows the blocks by hash.
+   - After a posted form Keycloak adds an inline script that removes the one-time code from the address. The policy refuses it and `ac-page.js` does the same.
+   - Templates of features the realm does not use (passkeys, registration, recovery codes) keep their inline scripts and would not work under the policy.
+   - The realm master gets the same policy for the administration console, and the `ac` theme for its sign-in page.
+2. **Swagger UI.** `/docs` takes styles from the pinned sheet only, without `'unsafe-inline'`.
+3. **HTTP Only Site.** The DAST stack runs behind a Caddy edge with TLS (`deploy/dast/compose.tls.yaml`), and the targets are its https addresses. A report that covers no site now fails the run: the first run over TLS reached no target and still ended green.
+4. **CodeQL after IR945.** Two alerts were new on main (py/partial-ssrf): the CI gate and the pull request keeper now check that each GitHub API path is a repository path. One is a false positive, dismissed with the user's agreement (go/email-injection): the apps' own addresses, which the operator sets in the environment, are in the e-mails' links. No user input is on the path, `notify.Configured` drops control characters, and the query accepts only a comparison with constants.
+5. **DAST run 47045113160 (6 of 6 targets).** The four apps and the portal have no High and no Medium alert. The identity provider had six Medium: four were the administration console's policy, fixed after the run.
+6. **Not changed.** Keycloak leaves `frame-ancestors` and `X-Frame-Options` off the two third-party-cookie check pages, which are made to be framed and hold no data or controls. ZAP looks for a token field in Keycloak's sign-in form. Keycloak protects that form with the `session_code` in its address and the authentication session's cookie, which ZAP does not see. A field added only for the scanner would protect nothing.
+
 ## IR945 The CodeQL alerts are fixed in the code, none dismissed — 2026-12-03
 
 The user asked for every CodeQL alert to be fixed, the ones dismissed as false positives too; those nine were reopened. The sources CodeQL follows are the environment, the command line and files (the repository's threat model includes local sources), so each fix checks such a value where it is used, in a form the query recognises.
