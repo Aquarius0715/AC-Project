@@ -80,7 +80,7 @@ class FileTest(unittest.TestCase):
                 subprocess.run([sys.executable, os.path.join(HERE, "realm.py"), REALM, target, settings], check=True)
             finally:
                 os.umask(old)
-            self.assertEqual(0o640, os.stat(target).st_mode & 0o777)
+            self.assertEqual(0o600, os.stat(target).st_mode & 0o777)
 
     def test_refuses_a_target_outside_the_allowed_places(self) -> None:
         done = subprocess.run([sys.executable, os.path.join(HERE, "realm.py"), REALM, "/etc/realm.json", "/dev/stdin"],

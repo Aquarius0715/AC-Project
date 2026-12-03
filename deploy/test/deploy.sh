@@ -42,9 +42,8 @@ SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment test's 
 STATE=$ROOT/state
 REPO=${AC_TEST_REPO:-$(cat "$STATE/repo" 2>/dev/null || echo "$ROOT/repo")}
 PROJECT=ac-test
-# Keycloak reads the written realm (0640, it holds the secrets) through this user's group (IR945); the shell's value
-# wins over an environment file written before it
-export KEYCLOAK_REALM_GID=${KEYCLOAK_REALM_GID:-$(id -g)}
+# Keycloak runs as this user, who alone reads the realm it writes (0600: it holds the secrets, IR945)
+KEYCLOAK_UID=$(id -u)
 KEEP=3
 # the build cache BuildKit may keep after a deployment (IR725): unbounded, it filled the lab server's disk with the
 # nightly E2E builds; 20 GB keeps the layers of the next builds warm
@@ -114,7 +113,8 @@ stripe_settings() {
 # nginx that checks it, and the APIs accept the tokens of a sign-in on any of those addresses.
 compose() {
   local tag=$1 files=(-f "$REPO/compose.yaml" -f "$REPO/deploy/test/compose.test.yaml")
-  local env=(IMAGE_TAG="$tag" DEMO_CLOCK_START=now WEB_EDGE_DIR="$EDGE" MOSQUITTO_PASSWD_DIR="$BROKER_LOGINS")
+  local env=(IMAGE_TAG="$tag" DEMO_CLOCK_START=now WEB_EDGE_DIR="$EDGE" MOSQUITTO_PASSWD_DIR="$BROKER_LOGINS"
+    KEYCLOAK_UID="$KEYCLOAK_UID")
   local profiles=(--profile full --profile iot)
   shift
   if stripe_on; then
@@ -287,11 +287,20 @@ deploy() {
   STEP=
 }
 
+# Keycloak's data volume belongs to the user Keycloak runs as (KEYCLOAK_UID, IR945): a volume the image's own user
+# (1000) filled before is handed over once, in group 0 as the image's files are
+keycloak_data() {
+  local tag=$1
+  [ "$KEYCLOAK_UID" != 1000 ] || return 0
+  compose "$tag" run --rm --no-deps --user 0 --entrypoint chown keycloak -R "$KEYCLOAK_UID:0" /opt/keycloak/data
+}
+
 # starts the tag $1 from its checkout: the whole stack at once, or, when $2 is 1, the services that are not replaced
 # and then each of ROLLING one container at a time (IR855)
 start() {
   local tag=$1 rolling=$2 others
   edge_files "$tag" || return 1
+  keycloak_data "$tag" || return 1
   if [ "$rolling" != 1 ]; then
     step "starting the stack"
     compose "$tag" up -d --remove-orphans || return 1

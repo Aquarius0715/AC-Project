@@ -24,9 +24,9 @@ def local_path(path: str) -> str:
     user's home, so this script reads and writes no file elsewhere (IR945)."""
     full = os.path.realpath(path)
     roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
-    if not full.startswith(roots):
-        sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
-    return full
+    if full.startswith(roots):  # the path is used only where the check passed: CodeQL's form (IR945)
+        return full
+    sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
 
 
 # (name, start URL, app whose session it uses or None, active scan)

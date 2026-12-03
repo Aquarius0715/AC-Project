@@ -30,9 +30,9 @@ def local_path(path: str) -> str:
         return path
     full = os.path.realpath(path)
     roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
-    if not full.startswith(roots):
-        sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
-    return full
+    if full.startswith(roots):  # the path is used only where the check passed: CodeQL's form (IR945)
+        return full
+    sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
 
 
 LOAD_CLIENT = "ac-load"
@@ -122,7 +122,7 @@ def main() -> None:
             sys.exit(f"realm.py: the manifest's password for {account['username']} is not LOAD_PASSWORD")
         realm["users"].append(user_of(account, password))
 
-    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o640)  # it holds secrets: Keycloak reads it through the group (KEYCLOAK_REALM_GID, IR945)
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # it holds secrets: Keycloak runs as this user (KEYCLOAK_UID, IR945)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(realm, f, ensure_ascii=False, indent=2)
         f.write("\n")

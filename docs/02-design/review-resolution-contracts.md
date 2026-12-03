@@ -11927,6 +11927,9 @@ The user asked for every CodeQL alert to be fixed, the ones dismissed as false p
    - The fixture and IoT links files must be `.json` paths of plain characters.
    - The Python scripts normalise each path given on the command line and refuse one outside the working directory, the repository, the temporary directory and the home directory.
    - The theme test reads only under `themes/`, and the automation data only under `automation/`.
-5. **The realm file (py/overly-permissive-file).** The realm copies hold the environment's client secrets and are written 0640, not 0644. Keycloak reads them through the writer's group: compose's `group_add` with `KEYCLOAK_REALM_GID`, which `setup.sh`, `deploy.sh`, `run.sh` and the E2E and DAST workflows set to `id -g`.
+5. **The realm file (py/overly-permissive-file).** The realm copies hold the environment's client secrets and are written 0600, not 0644.
+   - Keycloak runs as the user who wrote the copy, in group 0, as the image's files expect: compose's `user: "${KEYCLOAK_UID:-1000}:0"`. `setup.sh`, `deploy.sh`, `run.sh` and the E2E and DAST workflows set `KEYCLOAK_UID` to `id -u`.
+   - Before the stack starts, `deploy.sh` hands over the test environment's Keycloak data volume to that user (`chown -R` in a one-off container), when the user is not the image's own 1000.
+   - The Python scripts check each path and return it only where the check passed: CodeQL does not take `sys.exit` as the end of a branch.
 6. **Smaller ones.** The style-hash test reads Sonner's CSS literal with `JSON.parse` instead of running it (js/code-injection). The checklist's count of open secret-scanning alerts is no longer named `secret_alerts`, which CodeQL took for a secret written in clear text.
 
