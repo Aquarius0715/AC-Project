@@ -4,7 +4,7 @@
 // itself, sealed with AES-256-GCM: an opaque value that only this server can open and that any altered byte invalidates
 // (IR333).
 import "server-only";
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { createClient } from "@redis/client";
 import { z } from "zod";
@@ -48,11 +48,15 @@ a missing, empty or short secret is refused rather than replaced by the local on
 (IR430: it is long enough, but it is in the repository), so a deployment without its own secret cannot seal or open
 a session and fails closed (IR367). Plain-http local runs keep the local default. */
 export function cookieKey(): Buffer {
+  return derivedKey("ac bff session cookie");
+}
+
+function derivedKey(info: string): Buffer {
   const secret = filled(process.env.SESSION_SECRET);
   if (oidcConfig().appUrl.startsWith("https") && (secret === undefined || secret.length < MIN_SECRET_LENGTH || secret.includes("change-me"))) {
     throw new Error(`SESSION_SECRET of at least ${String(MIN_SECRET_LENGTH)} characters, not the local value, is required on https`);
   }
-  return Buffer.from(hkdfSync("sha256", secret ?? LOCAL_SECRET, "", "ac bff session cookie", 32));
+  return Buffer.from(hkdfSync("sha256", secret ?? LOCAL_SECRET, "", info, 32));
 }
 
 const IV_BYTES = 12, TAG_BYTES = 16;
@@ -304,6 +308,24 @@ export async function renewSessionCookie(cookie: string | undefined, s: Session)
     console.warn(`session store: ${Error.isError(error) ? error.message : String(error)}`);
     return null;
   }
+}
+
+/** The anti-CSRF token of the session a cookie names (IR944), sent with the sign-out form: an HMAC, under a key derived
+from SESSION_SECRET, of the sealed session ID in store mode (one per sign-in; a token refresh keeps it) or of the tenant
+and membership in cookie mode (its cookie changes at each refresh). Another site can neither read nor make it. Null
+without a session cookie that opens. */
+export function csrfToken(cookie: string | undefined): string | null {
+  const s = store() ? null : unsealAs(cookie, sessionSchema);
+  const subject = store() ? idOf(cookie) : s && `${s.tenantId}:${s.membershipId}`;
+  return subject === null ? null : createHmac("sha256", derivedKey("ac bff csrf")).update(subject).digest("base64url");
+}
+
+/** Whether `sent` is the anti-CSRF token of the session the cookie names, compared in constant time. */
+export function csrfMatches(cookie: string | undefined, sent: string | null): boolean {
+  const want = csrfToken(cookie);
+  if (want === null || sent === null) return false;
+  const a = Buffer.from(want), b = Buffer.from(sent);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /** Deletes the stored session a cookie names (sign-out, a failed refresh, a new sign-in); cookie mode has nothing to

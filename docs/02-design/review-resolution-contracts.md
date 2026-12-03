@@ -11912,3 +11912,11 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR944 The sign-out form carries an anti-CSRF token — 2026-12-03
+
+DAST reported "Absence of Anti-CSRF Tokens" (Medium) on the four apps; IR942 accepted it, because the only form is sign-out and IR358 already refuses a POST from another site. The user asked for the accepted alerts to be fixed instead.
+
+1. **The token.** `csrfToken(cookie)` in `shared/lib/session.ts` is an HMAC-SHA256, under a key derived from `SESSION_SECRET` with HKDF (info "ac bff csrf"), of the sealed session ID in store mode, or of the tenant and membership in cookie mode. It is one value per sign-in, so a token refresh does not change it. Another site can neither read nor compute it.
+2. **The form.** The shell (`loadShell`) passes it as `live.csrf`, and the sign-out form sends it as the hidden field `csrf_token`.
+3. **The check.** `POST /bff/auth/logout` still checks `Sec-Fetch-Site` and `Origin` (IR358). When the request names a live session, the form must also carry that session's token (compared in constant time), or the answer is 403 and the session stays. Without a session there is nothing to end, and the cookie is dropped as before.
+

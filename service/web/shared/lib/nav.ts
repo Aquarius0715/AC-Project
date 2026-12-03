@@ -13,7 +13,7 @@ interface NavItem { href: string; label: string; icon: IconName; badge?: string;
 counts by href and the user's display language and time zone (IR258, IR259). The demo keeps the fixed scope, chip
 and badges below. */
 /** locked: the menu items whose whole screen needs an access the role lacks (UI/UX loop R55) */
-export interface ShellLive { user: string; organization: string; badges: Record<string, number>; display: Display; locked?: string[] }
+export interface ShellLive { user: string; organization: string; badges: Record<string, number>; display: Display; locked?: string[]; csrf?: string }
 
 const ASSET_READ = "asset.read";
 /** The HQ screens that show only “your role needs …” without these permissions: all of `all`, or one of `any`. They
