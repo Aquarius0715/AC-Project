@@ -11912,6 +11912,12 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR969 A page that cannot reach the server once does not show the demo's values — 2026-12-04
+
+The browser asks once per page load which data source the server has. When that request failed (offline for a moment, a deployment), the page took itself for the demo: lists read in the browser showed the demo's values, and the owner's menu had no Users, until the page was reloaded. It now asks again, after 1 second and then at growing intervals of up to 30 seconds.
+
+The press test (IR958) also runs on WebKit, which reports a load cancelled by the next page as a page error.
+
 ## IR968 The image scan tells a finding from a scanner that failed — 2026-12-04
 
 `image-scan.sh` called every failure of Grype a vulnerability, also when Grype could not start and had scanned nothing. It now names the images that were not scanned; the run fails either way, and the checklist does not count such an image as passed.
