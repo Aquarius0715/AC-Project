@@ -87,7 +87,8 @@ jobs:
       PG_ADMIN_URL: postgres://postgres:local@localhost:5432/postgres?sslmode=disable
       # the runner's user owns the workspace and the container works as root, so git takes it for no repository: go
       # list of the main packages then fails at their VCS stamp ("error obtaining VCS status"), which tests never need
-      GOFLAGS: -buildvcs=false
+      # -race: the race detector reports unsynchronised access to memory, and the test that met it fails (IR953)
+      GOFLAGS: -buildvcs=false -race
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
@@ -97,8 +98,10 @@ jobs:
             /go/pkg/mod
             /root/.cache/go-build
             /root/.cache/golangci-lint
-          key: go-${{ runner.os }}-${{ hashFiles('service/api/go.sum') }}
-          restore-keys: go-${{ runner.os }}-
+          key: go-race-${{ runner.os }}-${{ hashFiles('service/api/go.sum') }}
+          restore-keys: |
+            go-race-${{ runner.os }}-
+            go-${{ runner.os }}-
       - name: the database at localhost:5432, where the tests look (socat to the service)
         run: |
           apt-get update -qq && apt-get install -y -qq postgresql-client socat >/dev/null
@@ -144,7 +147,8 @@ jobs:
       PG_ADMIN_URL: postgres://postgres:local@localhost:5432/postgres?sslmode=disable
       # the runner's user owns the workspace and the container works as root, so git takes it for no repository: go
       # list of the main packages then fails at their VCS stamp ("error obtaining VCS status"), which tests never need
-      GOFLAGS: -buildvcs=false
+      # -race: the race detector reports unsynchronised access to memory, and the test that met it fails (IR953)
+      GOFLAGS: -buildvcs=false -race
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
@@ -154,8 +158,10 @@ jobs:
             /go/pkg/mod
             /root/.cache/go-build
             /root/.cache/golangci-lint
-          key: go-${{ runner.os }}-${{ hashFiles('service/api/go.sum') }}
-          restore-keys: go-${{ runner.os }}-
+          key: go-race-${{ runner.os }}-${{ hashFiles('service/api/go.sum') }}
+          restore-keys: |
+            go-race-${{ runner.os }}-
+            go-${{ runner.os }}-
       - name: the database at localhost:5432, where the tests look (socat to the service)
         run: |
           apt-get update -qq && apt-get install -y -qq postgresql-client socat >/dev/null
