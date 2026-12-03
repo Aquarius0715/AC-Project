@@ -11918,7 +11918,7 @@ The user asked for the security results to come with what was tested, not only w
 
 ## IR967 The iOS UI tests wait longer for a screen — 2026-12-04
 
-The night's run failed on a runner so slow that finding one element took ten seconds. The checks that an element appears waited five seconds; they wait up to 20 now, and go on as soon as it is there.
+The night's run failed on a runner so slow that finding one element took ten seconds. The checks that an element appears waited five seconds; they wait up to 20 now, and go on as soon as it is there. A tap on a switch right after the screen changed its appearance could still be lost (IR927); the test now sees that the switch did not move and taps it again.
 
 ## IR966 The new security tests are in the test checklist — 2026-12-04
 

@@ -140,7 +140,7 @@ final class CustomerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["consent.withdraw"].exists, "nothing to withdraw before the consent")
         try app.audit()
         // one switch: it records the consent and starts the reports
-        toggle.switches.firstMatch.tap()
+        flip(toggle, on: true)
         XCTAssertTrue(wait(for: app.staticTexts["presence.line"], label: "Arrived at Home A — 1 automation ran."))
         keepScreenshot("presence", of: app)
     }
