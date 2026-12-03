@@ -12,7 +12,7 @@ failed=""
 for image in "$@"; do
   echo "== $image"
   docker save "$image" -o "$work/image.tar"
-  docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp -e GRYPE_DB_CACHE_DIR=/db -e HOME=/tmp \
+  docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:mode=1777 -e GRYPE_DB_CACHE_DIR=/db -e HOME=/tmp \
     -v "$work/db:/db" -v "$work/image.tar:/image.tar:ro" \
     "$grype" docker-archive:/image.tar --only-fixed --fail-on high -q || failed="$failed $image"
 done
