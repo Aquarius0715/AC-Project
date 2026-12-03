@@ -13,7 +13,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 ## Running it
 
 - By hand on a machine with Docker: `sh deploy/load/run.sh smoke` (also `load`, `stress`, and the web scenarios `web-smoke`, `web`, `spike`, `soak`, and the IoT scenarios `iot-smoke`, `iot`, `iot-design`). It builds the Go images tagged `load`, starts the compose project `ac-load`, fills it, runs k6 inside its network and removes everything. The results are in `load-out/`: `summary.json`, `k6.log`, `postgres.csv` (connections and CPU every 10 seconds), `compose-logs.txt` after a failure. `KEEP_STACK=1` leaves the stack up and `REUSE_STACK=1` runs only k6 against it, to try a scenario again.
-- On the lab server: Actions > Load test > Run workflow (`.github/workflows/load.yml`, manual only, never on a schedule). It shares the concurrency group `e2e-lab-server` with the end-to-end tests, so the two never overlap. The shared test environment (`ac-test`) and the server's own services still share its CPU and memory: run it when they are idle.
+- On GitHub: Actions > Load test > Run workflow (`.github/workflows/load.yml`, manual only, never on a schedule). The runner `github` (default, IR951) is a machine of its own for each run, so nobody else notices and several scenarios can run side by side; its four cores are shared by k6 and the whole stack. The runner `lab` is the shared lab server: it has the concurrency group `e2e-lab-server`, so one stack runs there at a time, and the shared test environment (`ac-test`) and the server's own services share its CPU and memory. Run it when they are idle.
 - k6 exits with status 99 when a threshold is breached, and the script exits with it.
 - `TIME_SCALE` and `VU_SCALE` (for example `TIME_SCALE=0.05 VU_SCALE=0.2`) shorten or shrink a scenario to try the script. The report then says "SHORTENED RUN ... not a measurement"; a real run leaves both at 1. Every scenario honours them except `smoke` and `web-smoke`, whose fixed minute with 3–4 users is already the smallest check (their report never says SHORTENED); the IoT scenarios scale their virtual users and the generator's time (IR837).
 
@@ -45,7 +45,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 - The report prints, per kind (read, write, sign-in), the requests, the error percentage and the p50, p95, p99 and max of the successful answers, then the status classes seen and the median speed of the error answers. A run with errors is read from that table, not from the percentiles.
 - A page that sends the person back to the sign-in page (a lost session) counts as an error, as does a sign-in whose home page does not come back.
 - The run also fails if any service logged `write limit not checked`: with Valkey unreachable the Core API lets the write through without checking the limit (it fails open) after about 1.8 seconds, which would make a run look as if there were no limit.
-- Postgres connections (`pg_stat_activity` of `ac_load`) and the CPU of each container are in `postgres.csv`. `max_connections` is 100 and `newPool` sets no `MaxConns`, so with six services the connection count is the first limit to watch.
+- Postgres connections (`pg_stat_activity` of `ac_load`) and the CPU of each container are in `postgres.csv`. `max_connections` is 200 in the compose stack, and each service's pool has its operations' connections (`pool_max_conns`, else the larger of 4 and the number of CPUs) and 11 more for internal queries and principals (IR951).
 
 ## Assumptions to confirm
 
@@ -67,6 +67,12 @@ The load test measures the Core API, and the web apps in front of it, against th
 | `iot-smoke` (IR693, 2026-11-09) | a developer's Mac | 0 errors in 562 commands; command p95 2.0 s; probe readings stored p95 27 ms, 0 of 109 lost; 10,887 of 10,887 readings stored. A check, not a measurement |
 | `iot`, shortened (`TIME_SCALE` 0.2: 2 min 20 s), 3,000 devices a minute | a developer's Mac | 0 errors in 789 commands, round trip p50 1.0 s / p95 2.0 s; probe readings p95 23 ms, 0 of 140 lost; 13,860 of 13,860 readings stored; the broker dropped nothing |
 | `iot-design`, 10 minutes, about 330 batches a second (IR694) | a developer's Mac | Every check passes: 3,851 commands with no error, round trip p95 2.0 s; reads p95 5.5 ms, writes p95 7.1 ms; 202,518 batches of 202,534 asked; 65,300 of 65,300 readings stored; probes p95 28 ms, none of 620 lost; the broker dropped nothing. Postgres CPU peaked at 242% (mean 92%). This has the design's rate of messages, **not its rate of rows** (see below). Before IR694 the same scenario failed: 93.5% of the commands and 6.1% of the readings were lost |
-| `load`, `stress`, `web`, `spike`, `soak`, `iot`, `iot-design` | the lab server | not run yet |
+| `load` (IR951, 2026-12-03) | GitHub's runner (4 cores) | Passes: 0 errors in 127,692 answers; read p95 31 ms, write p95 26 ms. Before the fix of IR951: 17% errors, read p95 29.5 s |
+| `stress`, to 1,500 users (IR951) | GitHub's runner | 0 errors in 340,332 answers; read p50 7.6 ms, p95 3.4 s, with the machine's CPU nearly used up |
+| `web`, 285 users (IR951) | GitHub's runner | Passes its only limit, 0 errors in 23,390 answers, but pages are slow: p50 5.9 s, p95 15.5 s, sign-in p95 10.7 s. The machine's CPU was nearly used up, so this does not say how fast the apps are on a larger one |
+| `spike` (IR951) | GitHub's runner | Passes: 0 errors; pages p50 2.2 s, p95 5.9 s, sign-in p95 30 s, on a busy CPU |
+| `iot`, 3,000 devices a minute (IR951) | GitHub's runner | Passes: 0 errors, command round trip p95 2.0 s, probe readings p95 27 ms |
+| `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored (see IR951); commands had 0 errors, round trip p95 4.2 s |
+| every scenario | the lab server | not run yet |
 
 §13 stays PROPOSED until `load` has been run on the lab server and its numbers have been read.

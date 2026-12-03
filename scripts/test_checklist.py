@@ -707,6 +707,8 @@ def apply_load(cases: list[Case]) -> None:
         if (folder / "iotload.json").exists():
             probes = json.loads(read(folder / "iotload.json"))["probes"]
             shown.append(f"計測値の保存まで p95 {probes['p95Ms']:.0f} ms")
+            if probes["lost"]:
+                shown.append(f"保存されなかった計測値 {probes['lost']} / {probes['sent']}")
         broken = [f"{name} {limit}" for name, m in metrics.items() for limit, t in m.get("thresholds", {}).items() if not t["ok"]]
         if broken:
             shown.append("基準を超過: " + ", ".join(broken))
