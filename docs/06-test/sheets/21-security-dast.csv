@@ -1,7 +1,122 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-DAST-0001,セキュリティ DAST (OWASP ZAP),顧客アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 1・Low 1・Informational 3 (High/Medium のうち受容 1),,,deploy/dast/plan.py customer
-DAST-0002,セキュリティ DAST (OWASP ZAP),施工会社アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 1・Informational 3 (High/Medium のうち受容 2),,,deploy/dast/plan.py partner
-DAST-0003,セキュリティ DAST (OWASP ZAP),技術者アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 1・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py technician
-DAST-0004,セキュリティ DAST (OWASP ZAP),管理者 (HQ) アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 1・Low 1・Informational 2 (High/Medium のうち受容 1),,,deploy/dast/plan.py admin
-DAST-0005,セキュリティ DAST (OWASP ZAP),ポータル (API の説明),リスク High・Medium のアラート 0 件 (巡回・能動検査),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 2・Low 0・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py portal
-DAST-0006,セキュリティ DAST (OWASP ZAP),サインイン画面 (Keycloak),リスク High・Medium のアラート 0 件 (巡回・受動検査のみ),実施済み,2026-12-03,DAST #3 5b519861: High 0・Medium 6・Low 2・Informational 5 (High/Medium のうち受容 6),,,deploy/dast/plan.py identity
+DAST-0001,セキュリティ DAST (OWASP ZAP),顧客アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 1・Low 1・Informational 3 (High/Medium のうち受容 1),,,deploy/dast/plan.py customer
+DAST-0002,セキュリティ DAST (OWASP ZAP),施工会社アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 2・Low 1・Informational 3 (High/Medium のうち受容 2),,,deploy/dast/plan.py partner
+DAST-0003,セキュリティ DAST (OWASP ZAP),技術者アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 2・Low 1・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py technician
+DAST-0004,セキュリティ DAST (OWASP ZAP),管理者 (HQ) アプリ,リスク High・Medium のアラート 0 件 (サインインして巡回・能動検査),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 1・Low 1・Informational 2 (High/Medium のうち受容 1),,,deploy/dast/plan.py admin
+DAST-0005,セキュリティ DAST (OWASP ZAP),ポータル (API の説明),リスク High・Medium のアラート 0 件 (巡回・能動検査),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 2・Low 0・Informational 2 (High/Medium のうち受容 2),,,deploy/dast/plan.py portal
+DAST-0006,セキュリティ DAST (OWASP ZAP),サインイン画面 (Keycloak),リスク High・Medium のアラート 0 件 (巡回・受動検査のみ),実施済み,2026-12-03,DAST #4 6e67ab59: High 0・Medium 6・Low 2・Informational 7 (High/Medium のうち受容 6),,,deploy/dast/plan.py identity
+DAST-0007,セキュリティ DAST (OWASP ZAP),受動検査のルール,2: Private IP Disclosure,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0008,セキュリティ DAST (OWASP ZAP),受動検査のルール,3: Session ID in URL Rewrite,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0009,セキュリティ DAST (OWASP ZAP),受動検査のルール,10003: Vulnerable JS Library (Powered by Retire.js),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0010,セキュリティ DAST (OWASP ZAP),受動検査のルール,10009: In Page Banner Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0011,セキュリティ DAST (OWASP ZAP),受動検査のルール,10010: Cookie No HttpOnly Flag,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Low,,,ZAP 受動
+DAST-0012,セキュリティ DAST (OWASP ZAP),受動検査のルール,10011: Cookie Without Secure Flag,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0013,セキュリティ DAST (OWASP ZAP),受動検査のルール,10015: Re-examine Cache-control Directives,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0014,セキュリティ DAST (OWASP ZAP),受動検査のルール,10017: Cross-Domain JavaScript Source File Inclusion,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0015,セキュリティ DAST (OWASP ZAP),受動検査のルール,10019: Content-Type Header Missing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0016,セキュリティ DAST (OWASP ZAP),受動検査のルール,10020: Anti-clickjacking Header,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Medium 受容,,,ZAP 受動
+DAST-0017,セキュリティ DAST (OWASP ZAP),受動検査のルール,10021: X-Content-Type-Options Header Missing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0018,セキュリティ DAST (OWASP ZAP),受動検査のルール,10023: Information Disclosure - Debug Error Messages,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0019,セキュリティ DAST (OWASP ZAP),受動検査のルール,10024: Information Disclosure - Sensitive Information in URL,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational,,,ZAP 受動
+DAST-0020,セキュリティ DAST (OWASP ZAP),受動検査のルール,10025: Information Disclosure - Sensitive Information in HTTP Referrer Header,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0021,セキュリティ DAST (OWASP ZAP),受動検査のルール,10027: Information Disclosure - Suspicious Comments,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational,,,ZAP 受動
+DAST-0022,セキュリティ DAST (OWASP ZAP),受動検査のルール,10028: Off-site Redirect,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0023,セキュリティ DAST (OWASP ZAP),受動検査のルール,10029: Cookie Poisoning,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational,,,ZAP 受動
+DAST-0024,セキュリティ DAST (OWASP ZAP),受動検査のルール,10030: User Controllable Charset,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0025,セキュリティ DAST (OWASP ZAP),受動検査のルール,10031: User Controllable HTML Element Attribute (Potential XSS),実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational・施工会社アプリ Informational・管理者 (HQ) アプリ Informational・顧客アプリ Informational,,,ZAP 受動
+DAST-0026,セキュリティ DAST (OWASP ZAP),受動検査のルール,10032: Viewstate,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0027,セキュリティ DAST (OWASP ZAP),受動検査のルール,10033: Directory Browsing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0028,セキュリティ DAST (OWASP ZAP),受動検査のルール,10034: Heartbleed OpenSSL Vulnerability (Indicative),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0029,セキュリティ DAST (OWASP ZAP),受動検査のルール,10035: Strict-Transport-Security Header,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0030,セキュリティ DAST (OWASP ZAP),受動検査のルール,10036: HTTP Server Response Header,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0031,セキュリティ DAST (OWASP ZAP),受動検査のルール,"10037: Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0032,セキュリティ DAST (OWASP ZAP),受動検査のルール,10038: Content Security Policy (CSP) Header Not Set,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0033,セキュリティ DAST (OWASP ZAP),受動検査のルール,10039: X-Backend-Server Header Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0034,セキュリティ DAST (OWASP ZAP),受動検査のルール,10040: Secure Pages Include Mixed Content,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0035,セキュリティ DAST (OWASP ZAP),受動検査のルール,10041: HTTP to HTTPS Insecure Transition in Form Post,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0036,セキュリティ DAST (OWASP ZAP),受動検査のルール,10042: HTTPS to HTTP Insecure Transition in Form Post,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0037,セキュリティ DAST (OWASP ZAP),受動検査のルール,10043: User Controllable JavaScript Event (XSS),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0038,セキュリティ DAST (OWASP ZAP),受動検査のルール,10044: Big Redirect Detected (Potential Sensitive Information Leak),実施済み,2026-12-03,DAST #4 6e67ab59: 技術者アプリ Low・施工会社アプリ Low・管理者 (HQ) アプリ Low・顧客アプリ Low,,,ZAP 受動
+DAST-0039,セキュリティ DAST (OWASP ZAP),受動検査のルール,10050: Retrieved from Cache,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0040,セキュリティ DAST (OWASP ZAP),受動検査のルール,10052: X-ChromeLogger-Data (XCOLD) Header Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0041,セキュリティ DAST (OWASP ZAP),受動検査のルール,10054: Cookie without SameSite Attribute,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Low,,,ZAP 受動
+DAST-0042,セキュリティ DAST (OWASP ZAP),受動検査のルール,10055: CSP,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Medium 受容・ポータル (API の説明) Medium 受容,,,ZAP 受動
+DAST-0043,セキュリティ DAST (OWASP ZAP),受動検査のルール,10056: X-Debug-Token Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0044,セキュリティ DAST (OWASP ZAP),受動検査のルール,10057: Username Hash Found,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0045,セキュリティ DAST (OWASP ZAP),受動検査のルール,10061: X-AspNet-Version Response Header,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0046,セキュリティ DAST (OWASP ZAP),受動検査のルール,10062: PII Disclosure,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0047,セキュリティ DAST (OWASP ZAP),受動検査のルール,10096: Timestamp Disclosure,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0048,セキュリティ DAST (OWASP ZAP),受動検査のルール,10097: Hash Disclosure,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0049,セキュリティ DAST (OWASP ZAP),受動検査のルール,10098: Cross-Domain Misconfiguration,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0050,セキュリティ DAST (OWASP ZAP),受動検査のルール,10105: Weak Authentication Method,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0051,セキュリティ DAST (OWASP ZAP),受動検査のルール,10108: Reverse Tabnabbing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0052,セキュリティ DAST (OWASP ZAP),受動検査のルール,10109: Modern Web Application,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational・ポータル (API の説明) Informational・技術者アプリ Informational・施工会社アプリ Informational・管理者 (HQ) アプリ Informational・顧客アプリ Informational,,,ZAP 受動
+DAST-0053,セキュリティ DAST (OWASP ZAP),受動検査のルール,10111: Authentication Request Identified,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational,,,ZAP 受動
+DAST-0054,セキュリティ DAST (OWASP ZAP),受動検査のルール,10112: Session Management Response Identified,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Informational・顧客アプリ Informational,,,ZAP 受動
+DAST-0055,セキュリティ DAST (OWASP ZAP),受動検査のルール,10113: Verification Request Identified,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0056,セキュリティ DAST (OWASP ZAP),受動検査のルール,10115: Script Served From Malicious Domain (polyfill),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0057,セキュリティ DAST (OWASP ZAP),受動検査のルール,10116: ZAP is Out of Date,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0058,セキュリティ DAST (OWASP ZAP),受動検査のルール,10202: Absence of Anti-CSRF Tokens,実施済み,2026-12-03,DAST #4 6e67ab59: サインイン画面 (Keycloak) Medium 受容・技術者アプリ Medium 受容・施工会社アプリ Medium 受容・管理者 (HQ) アプリ Medium 受容・顧客アプリ Medium 受容,,,ZAP 受動
+DAST-0059,セキュリティ DAST (OWASP ZAP),受動検査のルール,20020: Server Side Technology Version with Known Vulnerabilities,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0060,セキュリティ DAST (OWASP ZAP),受動検査のルール,50001: Script Passive Scan Rules,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0061,セキュリティ DAST (OWASP ZAP),受動検査のルール,50003: Stats Passive Scan Rule,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0062,セキュリティ DAST (OWASP ZAP),受動検査のルール,90001: Insecure JSF ViewState,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0063,セキュリティ DAST (OWASP ZAP),受動検査のルール,90002: Java Serialization Object,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0064,セキュリティ DAST (OWASP ZAP),受動検査のルール,90003: Sub Resource Integrity Attribute Missing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0065,セキュリティ DAST (OWASP ZAP),受動検査のルール,90011: Charset Mismatch,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0066,セキュリティ DAST (OWASP ZAP),受動検査のルール,90022: Application Error Disclosure,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0067,セキュリティ DAST (OWASP ZAP),受動検査のルール,90030: WSDL File Detection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0068,セキュリティ DAST (OWASP ZAP),受動検査のルール,90033: Loosely Scoped Cookie,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 受動
+DAST-0069,セキュリティ DAST (OWASP ZAP),能動検査のルール,0: Directory Browsing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0070,セキュリティ DAST (OWASP ZAP),能動検査のルール,6: Path Traversal,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0071,セキュリティ DAST (OWASP ZAP),能動検査のルール,7: Remote File Inclusion,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0072,セキュリティ DAST (OWASP ZAP),能動検査のルール,10045: Source Code Disclosure - /WEB-INF Folder,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0073,セキュリティ DAST (OWASP ZAP),能動検査のルール,10047: HTTPS Content Available via HTTP,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0074,セキュリティ DAST (OWASP ZAP),能動検査のルール,10048: Remote Code Execution - Shell Shock,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0075,セキュリティ DAST (OWASP ZAP),能動検査のルール,10058: GET for POST,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0076,セキュリティ DAST (OWASP ZAP),能動検査のルール,10104: User Agent Fuzzer,実施済み,2026-12-03,DAST #4 6e67ab59: ポータル (API の説明) Informational・技術者アプリ Informational・施工会社アプリ Informational,,,ZAP 能動
+DAST-0077,セキュリティ DAST (OWASP ZAP),能動検査のルール,10106: HTTP Only Site,実施済み,2026-12-03,DAST #4 6e67ab59: ポータル (API の説明) Medium 受容・技術者アプリ Medium 受容・施工会社アプリ Medium 受容,,,ZAP 能動
+DAST-0078,セキュリティ DAST (OWASP ZAP),能動検査のルール,20015: Heartbleed OpenSSL Vulnerability,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0079,セキュリティ DAST (OWASP ZAP),能動検査のルール,20017: Source Code Disclosure - CVE-2012-1823,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0080,セキュリティ DAST (OWASP ZAP),能動検査のルール,20018: Remote Code Execution - CVE-2012-1823,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0081,セキュリティ DAST (OWASP ZAP),能動検査のルール,20019: External Redirect,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0082,セキュリティ DAST (OWASP ZAP),能動検査のルール,30001: Buffer Overflow,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0083,セキュリティ DAST (OWASP ZAP),能動検査のルール,30002: Format String Error,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0084,セキュリティ DAST (OWASP ZAP),能動検査のルール,40003: CRLF Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0085,セキュリティ DAST (OWASP ZAP),能動検査のルール,40008: Parameter Tampering,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0086,セキュリティ DAST (OWASP ZAP),能動検査のルール,40009: Server Side Include,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0087,セキュリティ DAST (OWASP ZAP),能動検査のルール,40012: Cross Site Scripting (Reflected),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0088,セキュリティ DAST (OWASP ZAP),能動検査のルール,40014: Cross Site Scripting (Persistent),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0089,セキュリティ DAST (OWASP ZAP),能動検査のルール,40016: Cross Site Scripting (Persistent) - Prime,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0090,セキュリティ DAST (OWASP ZAP),能動検査のルール,40017: Cross Site Scripting (Persistent) - Spider,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0091,セキュリティ DAST (OWASP ZAP),能動検査のルール,40018: SQL Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0092,セキュリティ DAST (OWASP ZAP),能動検査のルール,40019: SQL Injection - MySQL (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0093,セキュリティ DAST (OWASP ZAP),能動検査のルール,40020: SQL Injection - Hypersonic SQL (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0094,セキュリティ DAST (OWASP ZAP),能動検査のルール,40021: SQL Injection - Oracle (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0095,セキュリティ DAST (OWASP ZAP),能動検査のルール,40022: SQL Injection - PostgreSQL (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0096,セキュリティ DAST (OWASP ZAP),能動検査のルール,40026: Cross Site Scripting (DOM Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0097,セキュリティ DAST (OWASP ZAP),能動検査のルール,40027: SQL Injection - MsSQL (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0098,セキュリティ DAST (OWASP ZAP),能動検査のルール,40028: ELMAH Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0099,セキュリティ DAST (OWASP ZAP),能動検査のルール,40029: Trace.axd Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0100,セキュリティ DAST (OWASP ZAP),能動検査のルール,40032: .htaccess Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0101,セキュリティ DAST (OWASP ZAP),能動検査のルール,40034: .env Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0102,セキュリティ DAST (OWASP ZAP),能動検査のルール,40035: Hidden File Finder,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0103,セキュリティ DAST (OWASP ZAP),能動検査のルール,40042: Spring Actuator Information Leak,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0104,セキュリティ DAST (OWASP ZAP),能動検査のルール,40043: Log4Shell,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0105,セキュリティ DAST (OWASP ZAP),能動検査のルール,40044: Exponential Entity Expansion (Billion Laughs Attack),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0106,セキュリティ DAST (OWASP ZAP),能動検査のルール,40045: Spring4Shell,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0107,セキュリティ DAST (OWASP ZAP),能動検査のルール,40048: Remote Code Execution (React2Shell),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0108,セキュリティ DAST (OWASP ZAP),能動検査のルール,50000: Script Active Scan Rules,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0109,セキュリティ DAST (OWASP ZAP),能動検査のルール,90017: XSLT Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0110,セキュリティ DAST (OWASP ZAP),能動検査のルール,90019: Server Side Code Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0111,セキュリティ DAST (OWASP ZAP),能動検査のルール,90020: Remote OS Command Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0112,セキュリティ DAST (OWASP ZAP),能動検査のルール,90021: XPath Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0113,セキュリティ DAST (OWASP ZAP),能動検査のルール,90023: XML External Entity Attack,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0114,セキュリティ DAST (OWASP ZAP),能動検査のルール,90024: Generic Padding Oracle,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0115,セキュリティ DAST (OWASP ZAP),能動検査のルール,90026: SOAP Action Spoofing,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0116,セキュリティ DAST (OWASP ZAP),能動検査のルール,90029: SOAP XML Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0117,セキュリティ DAST (OWASP ZAP),能動検査のルール,90034: Cloud Metadata Potentially Exposed,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0118,セキュリティ DAST (OWASP ZAP),能動検査のルール,90035: Server Side Template Injection,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0119,セキュリティ DAST (OWASP ZAP),能動検査のルール,90036: Server Side Template Injection (Blind),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0120,セキュリティ DAST (OWASP ZAP),能動検査のルール,90037: Remote OS Command Injection (Time Based),実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動
+DAST-0121,セキュリティ DAST (OWASP ZAP),能動検査のルール,100043: Swagger UI Secret & Vulnerability Detector,実施済み,2026-12-03,DAST #4 6e67ab59: 検出なし,,,ZAP 能動

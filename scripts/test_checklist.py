@@ -844,7 +844,9 @@ def item_result(kind: str, what: str, ev: Evidence, items: dict, remote: dict,
         return None
     hits = [a for a in alerts if a.get("pluginid") == what]
     open_hits = [a for a in hits if a["リスク"] in ("High", "Medium") and not dast_accepted(a["name"], a["アラート"])]
-    shown = "・".join(f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else "") for a in hits)
+    # one rule raises several alerts (the CSP checks): each target and risk once
+    shown = "・".join(dict.fromkeys(f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else "")
+                                    for a in hits))
     return Result(FAIL if open_hits else PASS, day(run["createdAt"]),
                   f"DAST #{run['number']} {run['headSha'][:8]}: " + (shown or "検出なし"))
 
