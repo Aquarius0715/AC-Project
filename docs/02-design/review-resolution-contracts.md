@@ -11923,6 +11923,12 @@ The suite opened these forms but did not press their last button. It now does, a
 
 `E2E_BROWSER` chooses the browser of the Playwright suite: `chromium` (default), `msedge` or `webkit`. `e2e-browsers.yml` runs the last two every night on `main`. WebKit on Linux is Safari's engine, not Safari itself: a check on a Mac or an iPhone still has to be made by hand. The test checklist takes its E2E results from the nightly Chromium run only.
 
+The first WebKit run passed 245 tests and failed 12, none of them an error in the apps:
+
+- It drew at two device pixels per pixel, and a frame took up to a second without a graphics card, so checks that allow a frame or two came too early. It now draws at one, and the accessibility check waits for two frames.
+- It reports a prefetch that the next navigation cancels as a page error, which the smoke test now leaves out.
+- The customer's sign-in had passed its 30 idle minutes when the scenarios began. Each app now signs in again before them, which a slow Chromium run needed too.
+
 ## IR953 The Go tests run with the race detector — 2026-12-03
 
 The CI jobs `go-test` and `go-test-cluster` run the Go suites with `-race`, which fails a test when two goroutines use the same memory without synchronization. The first run found no race.
