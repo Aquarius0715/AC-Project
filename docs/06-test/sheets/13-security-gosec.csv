@@ -1,62 +1,62 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-GOSEC-0001,セキュリティ gosec,Go (service/api),G101: Look for hardcoded credentials,実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 11 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0002,セキュリティ gosec,Go (service/api),G102: Bind to all interfaces,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0003,セキュリティ gosec,Go (service/api),G103: Audit the use of unsafe block,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0004,セキュリティ gosec,Go (service/api),G104: Audit errors not checked,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0005,セキュリティ gosec,Go (service/api),G106: Audit the use of ssh.InsecureIgnoreHostKey function,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0006,セキュリティ gosec,Go (service/api),G107: Url provided to HTTP request as taint input,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0007,セキュリティ gosec,Go (service/api),G108: Profiling endpoint is automatically exposed,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0008,セキュリティ gosec,Go (service/api),G109: Converting strconv.Atoi result to int32/int16,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0009,セキュリティ gosec,Go (service/api),G110: Detect io.Copy instead of io.CopyN when decompression,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0010,セキュリティ gosec,Go (service/api),G111: Detect http.Dir('/') as a potential risk,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0011,セキュリティ gosec,Go (service/api),G112: Detect ReadHeaderTimeout not configured as a potential risk,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0012,セキュリティ gosec,Go (service/api),G113: HTTP request smuggling via conflicting headers or bare LF in body parsing,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0013,セキュリティ gosec,Go (service/api),G114: Use of net/http serve function that has no support for setting timeouts,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0014,セキュリティ gosec,Go (service/api),G115: Type conversion which leads to integer overflow,実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 2 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0015,セキュリティ gosec,Go (service/api),G116: Detect Trojan Source attacks using bidirectional Unicode characters,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0016,セキュリティ gosec,Go (service/api),G117: Potential exposure of secrets via JSON/YAML/XML/TOML marshaling,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0017,セキュリティ gosec,Go (service/api),G118: Context propagation failure leading to goroutine/resource leaks,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0018,セキュリティ gosec,Go (service/api),G119: Unsafe redirect policy may propagate sensitive headers,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0019,セキュリティ gosec,Go (service/api),G120: Unbounded form parsing in HTTP handlers can cause memory exhaustion,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0020,セキュリティ gosec,Go (service/api),G121: Unsafe CrossOriginProtection bypass patterns,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0021,セキュリティ gosec,Go (service/api),G122: Filesystem TOCTOU race risk in filepath.Walk/WalkDir callbacks,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0022,セキュリティ gosec,Go (service/api),G123: TLS resumption may bypass VerifyPeerCertificate when VerifyConnection is unset,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0023,セキュリティ gosec,Go (service/api),"G124: Insecure HTTP cookie configuration missing Secure, HttpOnly, or SameSite attributes",実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0024,セキュリティ gosec,Go (service/api),G201: SQL query construction using format string,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0025,セキュリティ gosec,Go (service/api),G202: SQL query construction using string concatenation,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0026,セキュリティ gosec,Go (service/api),G203: Use of unescaped data in HTML templates,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0027,セキュリティ gosec,Go (service/api),G204: Audit use of command execution,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0028,セキュリティ gosec,Go (service/api),G301: Poor file permissions used when creating a directory,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0029,セキュリティ gosec,Go (service/api),G302: Poor file permissions used when creation file or using chmod,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0030,セキュリティ gosec,Go (service/api),G303: Creating tempfile using a predictable path,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0031,セキュリティ gosec,Go (service/api),G304: File path provided as taint input,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0032,セキュリティ gosec,Go (service/api),G305: File path traversal when extracting zip archive,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0033,セキュリティ gosec,Go (service/api),G306: Poor file permissions used when writing to a file,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0034,セキュリティ gosec,Go (service/api),G307: Poor file permissions used when creating a file with os.Create,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0035,セキュリティ gosec,Go (service/api),G401: Detect the usage of MD5 or SHA1,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0036,セキュリティ gosec,Go (service/api),G402: Look for bad TLS connection settings,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0037,セキュリティ gosec,Go (service/api),G403: Ensure minimum RSA key length of 2048 bits,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0038,セキュリティ gosec,Go (service/api),G404: Insecure random number source (rand),実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0039,セキュリティ gosec,Go (service/api),G405: Detect the usage of DES or RC4,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0040,セキュリティ gosec,Go (service/api),G406: Detect the usage of deprecated MD4 or RIPEMD160,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0041,セキュリティ gosec,Go (service/api),G407: Use of hardcoded IV/nonce for encryption,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0042,セキュリティ gosec,Go (service/api),G408: Stateful misuse of ssh.PublicKeyCallback leading to auth bypass,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0043,セキュリティ gosec,Go (service/api),G501: Import blocklist: crypto/md5,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0044,セキュリティ gosec,Go (service/api),G502: Import blocklist: crypto/des,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0045,セキュリティ gosec,Go (service/api),G503: Import blocklist: crypto/rc4,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0046,セキュリティ gosec,Go (service/api),G504: Import blocklist: net/http/cgi,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0047,セキュリティ gosec,Go (service/api),G505: Import blocklist: crypto/sha1,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0048,セキュリティ gosec,Go (service/api),G506: Import blocklist: golang.org/x/crypto/md4,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0049,セキュリティ gosec,Go (service/api),G507: Import blocklist: golang.org/x/crypto/ripemd160,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0050,セキュリティ gosec,Go (service/api),G601: Implicit memory aliasing in RangeStmt,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0051,セキュリティ gosec,Go (service/api),G602: Possible slice bounds out of range,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0052,セキュリティ gosec,Go (service/api),G701: SQL injection via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0053,セキュリティ gosec,Go (service/api),G702: Command injection via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0054,セキュリティ gosec,Go (service/api),G703: Path traversal via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0055,セキュリティ gosec,Go (service/api),G704: SSRF via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0056,セキュリティ gosec,Go (service/api),G705: XSS via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0057,セキュリティ gosec,Go (service/api),G706: Log injection via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
-GOSEC-0058,セキュリティ gosec,Go (service/api),G707: SMTP command/header injection via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0059,セキュリティ gosec,Go (service/api),G708: Server-side template injection via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0060,セキュリティ gosec,Go (service/api),G709: Unsafe deserialization of untrusted data via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
-GOSEC-0061,セキュリティ gosec,Go (service/api),G710: Open redirect via taint analysis,実施済み,2026-12-03,CI #1566 main 968a57eb,,,service/api/.golangci.yml
+GOSEC-0001,セキュリティ gosec,Go (service/api),G101: Look for hardcoded credentials,実施済み,2026-12-03,CI #1574 main 411b4884・抑止 11 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0002,セキュリティ gosec,Go (service/api),G102: Bind to all interfaces,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0003,セキュリティ gosec,Go (service/api),G103: Audit the use of unsafe block,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0004,セキュリティ gosec,Go (service/api),G104: Audit errors not checked,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0005,セキュリティ gosec,Go (service/api),G106: Audit the use of ssh.InsecureIgnoreHostKey function,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0006,セキュリティ gosec,Go (service/api),G107: Url provided to HTTP request as taint input,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0007,セキュリティ gosec,Go (service/api),G108: Profiling endpoint is automatically exposed,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0008,セキュリティ gosec,Go (service/api),G109: Converting strconv.Atoi result to int32/int16,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0009,セキュリティ gosec,Go (service/api),G110: Detect io.Copy instead of io.CopyN when decompression,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0010,セキュリティ gosec,Go (service/api),G111: Detect http.Dir('/') as a potential risk,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0011,セキュリティ gosec,Go (service/api),G112: Detect ReadHeaderTimeout not configured as a potential risk,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0012,セキュリティ gosec,Go (service/api),G113: HTTP request smuggling via conflicting headers or bare LF in body parsing,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0013,セキュリティ gosec,Go (service/api),G114: Use of net/http serve function that has no support for setting timeouts,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0014,セキュリティ gosec,Go (service/api),G115: Type conversion which leads to integer overflow,実施済み,2026-12-03,CI #1574 main 411b4884・抑止 2 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0015,セキュリティ gosec,Go (service/api),G116: Detect Trojan Source attacks using bidirectional Unicode characters,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0016,セキュリティ gosec,Go (service/api),G117: Potential exposure of secrets via JSON/YAML/XML/TOML marshaling,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0017,セキュリティ gosec,Go (service/api),G118: Context propagation failure leading to goroutine/resource leaks,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0018,セキュリティ gosec,Go (service/api),G119: Unsafe redirect policy may propagate sensitive headers,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0019,セキュリティ gosec,Go (service/api),G120: Unbounded form parsing in HTTP handlers can cause memory exhaustion,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0020,セキュリティ gosec,Go (service/api),G121: Unsafe CrossOriginProtection bypass patterns,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0021,セキュリティ gosec,Go (service/api),G122: Filesystem TOCTOU race risk in filepath.Walk/WalkDir callbacks,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0022,セキュリティ gosec,Go (service/api),G123: TLS resumption may bypass VerifyPeerCertificate when VerifyConnection is unset,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0023,セキュリティ gosec,Go (service/api),"G124: Insecure HTTP cookie configuration missing Secure, HttpOnly, or SameSite attributes",実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0024,セキュリティ gosec,Go (service/api),G201: SQL query construction using format string,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0025,セキュリティ gosec,Go (service/api),G202: SQL query construction using string concatenation,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0026,セキュリティ gosec,Go (service/api),G203: Use of unescaped data in HTML templates,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0027,セキュリティ gosec,Go (service/api),G204: Audit use of command execution,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0028,セキュリティ gosec,Go (service/api),G301: Poor file permissions used when creating a directory,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0029,セキュリティ gosec,Go (service/api),G302: Poor file permissions used when creation file or using chmod,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0030,セキュリティ gosec,Go (service/api),G303: Creating tempfile using a predictable path,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0031,セキュリティ gosec,Go (service/api),G304: File path provided as taint input,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0032,セキュリティ gosec,Go (service/api),G305: File path traversal when extracting zip archive,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0033,セキュリティ gosec,Go (service/api),G306: Poor file permissions used when writing to a file,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0034,セキュリティ gosec,Go (service/api),G307: Poor file permissions used when creating a file with os.Create,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0035,セキュリティ gosec,Go (service/api),G401: Detect the usage of MD5 or SHA1,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0036,セキュリティ gosec,Go (service/api),G402: Look for bad TLS connection settings,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0037,セキュリティ gosec,Go (service/api),G403: Ensure minimum RSA key length of 2048 bits,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0038,セキュリティ gosec,Go (service/api),G404: Insecure random number source (rand),実施済み,2026-12-03,CI #1574 main 411b4884・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0039,セキュリティ gosec,Go (service/api),G405: Detect the usage of DES or RC4,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0040,セキュリティ gosec,Go (service/api),G406: Detect the usage of deprecated MD4 or RIPEMD160,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0041,セキュリティ gosec,Go (service/api),G407: Use of hardcoded IV/nonce for encryption,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0042,セキュリティ gosec,Go (service/api),G408: Stateful misuse of ssh.PublicKeyCallback leading to auth bypass,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0043,セキュリティ gosec,Go (service/api),G501: Import blocklist: crypto/md5,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0044,セキュリティ gosec,Go (service/api),G502: Import blocklist: crypto/des,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0045,セキュリティ gosec,Go (service/api),G503: Import blocklist: crypto/rc4,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0046,セキュリティ gosec,Go (service/api),G504: Import blocklist: net/http/cgi,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0047,セキュリティ gosec,Go (service/api),G505: Import blocklist: crypto/sha1,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0048,セキュリティ gosec,Go (service/api),G506: Import blocklist: golang.org/x/crypto/md4,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0049,セキュリティ gosec,Go (service/api),G507: Import blocklist: golang.org/x/crypto/ripemd160,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0050,セキュリティ gosec,Go (service/api),G601: Implicit memory aliasing in RangeStmt,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0051,セキュリティ gosec,Go (service/api),G602: Possible slice bounds out of range,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0052,セキュリティ gosec,Go (service/api),G701: SQL injection via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0053,セキュリティ gosec,Go (service/api),G702: Command injection via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0054,セキュリティ gosec,Go (service/api),G703: Path traversal via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0055,セキュリティ gosec,Go (service/api),G704: SSRF via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0056,セキュリティ gosec,Go (service/api),G705: XSS via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0057,セキュリティ gosec,Go (service/api),G706: Log injection via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884・抑止 1 箇所 (理由付き),,,service/api/.golangci.yml
+GOSEC-0058,セキュリティ gosec,Go (service/api),G707: SMTP command/header injection via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0059,セキュリティ gosec,Go (service/api),G708: Server-side template injection via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0060,セキュリティ gosec,Go (service/api),G709: Unsafe deserialization of untrusted data via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml
+GOSEC-0061,セキュリティ gosec,Go (service/api),G710: Open redirect via taint analysis,実施済み,2026-12-03,CI #1574 main 411b4884,,,service/api/.golangci.yml

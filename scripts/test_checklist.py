@@ -240,6 +240,25 @@ def fetch_dast(run_id: int | None) -> None:
         (CI / "dast.json").write_text(json.dumps(run, indent=2))
 
 
+def fetch_load() -> None:
+    """The newest run of each load scenario that k6 finished (load.yml, any branch), and the machine it ran on (IR951)."""
+    shutil.rmtree(CI / "load", ignore_errors=True)
+    for run in gh_json("run", "list", "--workflow", "load.yml", "--status", "completed", "-L", "40", "--json", RUN_FIELDS):
+        if run["conclusion"] not in ("success", "failure"):
+            continue
+        for artifact in gh_json("api", f"{REPO}/actions/runs/{run['databaseId']}/artifacts")["artifacts"]:
+            dest = CI / "load" / artifact["name"].removeprefix("load-")
+            if artifact["expired"] or dest.exists():
+                continue
+            sh(["gh", "run", "download", str(run["databaseId"]), "-n", artifact["name"], "-D", str(dest)])
+            if not (dest / "summary.json").exists():  # the stack did not start: no measurement
+                shutil.rmtree(dest, ignore_errors=True)
+                continue
+            job = gh_json("api", f"{REPO}/actions/runs/{run['databaseId']}/jobs")["jobs"][0]
+            run["lab"] = "self-hosted" in job["labels"]
+            (dest / "run.json").write_text(json.dumps(run, indent=2))
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     CI.mkdir(parents=True, exist_ok=True)
     ci = gh_json("run", "list", "--workflow", "ci.yml", "--branch", "main", "--status", "completed", "-L", "1", "--json", RUN_FIELDS)[0]
@@ -263,6 +282,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     fetch_security()
     security_items.gather_remote(CI, gh_json, REPO)
     fetch_dast(args.dast_run)
+    fetch_load()
 
     for old in CI.glob("ios-ui*.json"):
         old.unlink()
@@ -668,6 +688,32 @@ def apply_e2e(cases: list[Case]) -> None:
             status = FAIL if "✘" in seen else PASS if "✓" in seen else SKIP
             note = " (一部のアプリではスキップ)" if status == PASS and "-" in seen else ""
             c.result = Result(status, day(run["createdAt"]), f"E2E #{run['number']} {run['headSha'][:8]}{note}")
+
+
+LOAD_KINDS = {"read": "読み取り", "write": "書き込み", "page": "ページ", "signin": "サインイン", "command": "コマンド"}
+
+
+def apply_load(cases: list[Case]) -> None:
+    """Each scenario's newest finished run: its 95th percentiles, its error rate and the limits it broke (IR951)."""
+    for c in cases:
+        folder = CI / "load" / c.match
+        if not (folder / "run.json").exists():
+            continue
+        run, metrics = json.loads(read(folder / "run.json")), json.loads(read(folder / "summary.json"))["metrics"]
+        shown = [f"{label} p95 {metrics[f'ac_{kind}_duration']['values']['p(95)']:.0f} ms" for kind, label in LOAD_KINDS.items()
+                 if metrics.get(f"ac_{kind}_duration", {}).get("values", {}).get("max")]
+        if "ac_errors" in metrics:
+            shown.append(f"エラー {metrics['ac_errors']['values']['rate']:.2%}")
+        if (folder / "iotload.json").exists():
+            probes = json.loads(read(folder / "iotload.json"))["probes"]
+            shown.append(f"計測値の保存まで p95 {probes['p95Ms']:.0f} ms")
+            if probes["lost"]:
+                shown.append(f"保存されなかった計測値 {probes['lost']} / {probes['sent']}")
+        broken = [f"{name} {limit}" for name, m in metrics.items() for limit, t in m.get("thresholds", {}).items() if not t["ok"]]
+        if broken:
+            shown.append("基準を超過: " + ", ".join(broken))
+        c.result = Result(PASS if run["conclusion"] == "success" else FAIL, day(run["createdAt"]),
+                          f"負荷 #{run['number']} {run['headSha'][:8]} ({'ラボサーバー' if run['lab'] else 'GitHub のサーバー'}で測定): " + "・".join(shown))
 
 
 def xcresult_cases(path: Path) -> dict[str, str]:
@@ -1101,6 +1147,7 @@ def collect() -> dict[str, list[Case]]:
     apply_ios_unit(ios_unit, ev)
     apply_ios_ui(ios_ui)
     apply_static(static, ev)
+    apply_load(load)
     for sheet in security.values():
         apply_security(sheet, ev)
     return {"Go ユニット": go_unit, "Go 結合": go_int, "Go 結合 (分割サービス)": go_cluster, "Web ユニット": web, "E2E": e2e,

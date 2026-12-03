@@ -11912,6 +11912,18 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR952 The HQ language test has time for a slow runner — 2026-12-03
+
+E2E run #428 failed one test, the HQ screens in Malay, which had checked its 15 pages and reached its 90 s limit on the last step, the overview in English again. The whole run was about 1.4 times slower than run #427 with the same code, in which the test took 60 s. It now has three times the limit (`test.slow()`), as the customer's language test does (IR934).
+
+## IR951 The load test runs on GitHub's machines, and services no longer wait for each other's connections — 2026-12-03
+
+1. **Where the load test runs.** `load.yml` asks for a runner: `github` (default), a machine of its own for each run, or `lab`, the shared lab server, as before. k6 shares the GitHub machine's four cores with the whole stack, so a limit that holds there is a sound result and one that does not may be the machine's.
+2. **What it found.** With 300 users, 19% of the reads failed, most of them after 30 s, while the database was idle. An operation keeps its transaction's connection while it asks another service over HTTP, and the answer needs a connection there. The operations of two services could hold every connection of both pools (four each on a four-core machine) and wait for each other until their callers gave up. The web apps' pages failed for the same reason.
+3. **The fix.** A pool's connections are shared out in lanes (`internal/platform/db/lanes.go`): the operations have `pool_max_conns` (else pgx's default), and beside them the internal queries of each depth and the reading of principals have their own. An operation waits for a query, a query for a deeper one, and all of them for principals, which wait for nothing, so there is no circle. The depth travels in `X-Query-Depth`. A chain longer than `MaxQueryDepth` (2) is refused; the integration suites need no more. The compose PostgreSQL takes 200 connections.
+4. **Afterwards**, the same run had no error in 127,692 answers, with a read p95 of 31 ms. The results are in [the load test](load-test.md#results) and the checklist, which `test_checklist.py fetch` now fills from the newest run of each scenario.
+5. **`iot-design`** (327 batches a second) lost 8 of 619 probe readings on GitHub's machine and none on the lab server, where each was stored within 30 ms and the command round trip had a p95 of 2.0 s. So the loss came with the smaller machine. How a delay there loses a reading is not proved; the bridge that stands in for AWS IoT stamps a batch with the minute it receives it, so a delayed batch can fall into the next one's minute, which keeps one reading.
+
 ## IR950 The account console of the demo accounts, and E2E tests for FR-C14 and FR-C17 — 2026-12-03
 
 1. **Account console.** The portal's Account link led the demo accounts to a page that answered 401. Keycloak gives the roles of its client `account` to the accounts it creates, so invited people have them, but not to the users of an imported realm file. `realm-ac.json` now names `manage-account` and `view-profile` for each demo user, and `configure.sh` gives them to the demo users of a realm imported earlier. A user still cannot change their own role, tenant or name there (IR463).

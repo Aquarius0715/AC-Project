@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -274,6 +275,7 @@ func newQueryRequest(
 	}
 
 	req.Header.Set(InternalTokenHeader, token)
+	req.Header.Set(QueryDepthHeader, strconv.Itoa(QueryDepth(ctx)+1))
 	req.Header.Set(echo.HeaderXRequestID, call.CorrelationID)
 	req.Header.Set(BusinessNowHeader, call.Now.UTC().Format(time.RFC3339Nano))
 
@@ -361,7 +363,10 @@ func (r *Registry) serveQuery(
 		return apperr.E(apperr.NotFound, apperr.KeyUnknownOperation)
 	}
 
-	ctx := ectx.Request().Context()
+	ctx, err := withQueryDepth(ectx)
+	if err != nil {
+		return err
+	}
 
 	raw, err := io.ReadAll(io.LimitReader(ectx.Request().Body, maxQueryInput))
 	if err != nil {

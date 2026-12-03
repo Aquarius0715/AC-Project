@@ -25,27 +25,35 @@ import (
 type TxManager struct {
 	Writer *pgxpool.Pool
 	Reader *pgxpool.Pool
+
+	writerLanes *lanes
+	readerLanes *lanes // the writer's when they share the pool
 }
 
 // Open connects both pools (the reader URL may equal the writer URL locally).
 func Open(ctx context.Context, writerURL, readerURL string) (*TxManager, error) {
-	pool, err := newPool(ctx, writerURL)
+	pool, shares, err := newPool(ctx, writerURL)
 	if err != nil {
 		return nil, err
 	}
 
 	if readerURL == "" || readerURL == writerURL {
-		return &TxManager{Writer: pool, Reader: pool}, nil
+		return &TxManager{Writer: pool, Reader: pool, writerLanes: shares, readerLanes: shares}, nil
 	}
 
-	reader, err := newPool(ctx, readerURL)
+	reader, readerShares, err := newPool(ctx, readerURL)
 	if err != nil {
 		pool.Close()
 
 		return nil, err
 	}
 
-	return &TxManager{Writer: pool, Reader: reader}, nil
+	return &TxManager{
+		Writer:      pool,
+		Reader:      reader,
+		writerLanes: shares,
+		readerLanes: readerShares,
+	}, nil
 }
 
 // Close closes the pools.
@@ -65,6 +73,31 @@ func (m *TxManager) Run(
 	principal *ops.Principal,
 	callback func(pgx.Tx) error,
 ) error {
+	return m.run(ctx, m.lanesOf(readOnly).of(ctx), readOnly, principal, callback)
+}
+
+func (m *TxManager) lanesOf(readOnly bool) *lanes {
+	if readOnly {
+		return m.readerLanes
+	}
+
+	return m.writerLanes
+}
+
+// run is Run on a connection of the lane.
+func (m *TxManager) run(
+	ctx context.Context,
+	lane chan struct{},
+	readOnly bool,
+	principal *ops.Principal,
+	callback func(pgx.Tx) error,
+) error {
+	err := enter(ctx, lane)
+	if err != nil {
+		return err
+	}
+	defer leave(lane)
+
 	pool, opts := m.Writer, pgx.TxOptions{
 		IsoLevel:       pgx.ReadCommitted,
 		AccessMode:     "",
@@ -82,7 +115,6 @@ func (m *TxManager) Run(
 		}
 	}
 
-	var err error
 	for range 3 {
 		err = pgx.BeginTxFunc(ctx, pool, opts, func(txn pgx.Tx) error {
 			if principal != nil {
@@ -452,12 +484,16 @@ func insertOutbox(ctx context.Context, txn pgx.Tx, call *ops.Call, event ops.Eve
 }
 
 // newPool opens a pool whose timestamptz values scan in UTC, so every Instant leaves the API with a Z offset
-// regardless of the server's local time zone.
-func newPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
+// regardless of the server's local time zone, and its lanes: the configured connections are the operations', and the
+// other lanes have theirs beside them.
+func newPool(ctx context.Context, url string) (*pgxpool.Pool, *lanes, error) {
 	cfg, err := pgxpool.ParseConfig(url)
 	if err != nil {
-		return nil, apperr.Wrap(err, "pgxpool.ParseConfig")
+		return nil, nil, apperr.Wrap(err, "pgxpool.ParseConfig")
 	}
+
+	shares := newLanes(cfg.MaxConns)
+	cfg.MaxConns += extraConns
 
 	cfg.AfterConnect = func(_ context.Context, conn *pgx.Conn) error {
 		conn.TypeMap().
@@ -473,5 +509,5 @@ func newPool(ctx context.Context, url string) (*pgxpool.Pool, error) {
 
 	out, err := pgxpool.NewWithConfig(ctx, cfg)
 
-	return out, apperr.Wrap(err, "pgxpool.NewWithConfig")
+	return out, shares, apperr.Wrap(err, "pgxpool.NewWithConfig")
 }

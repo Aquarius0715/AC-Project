@@ -865,7 +865,7 @@ func TestForeignTargets(t *testing.T) {
 		},
 		{
 			customerB(),
-			"invoices.list",
+			opInvoicesList,
 			`{"limit":100,"filters":{"customerId":"` + custA + `"}}`,
 			[]string{custA, invA},
 		},

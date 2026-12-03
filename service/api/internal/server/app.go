@@ -537,7 +537,12 @@ func newAuthenticator(
 	now func() time.Time,
 	servesIdentity bool,
 ) *auth.Authenticator {
-	authn := &auth.Authenticator{Verifier: verifier, DB: txm, Now: now, Source: nil}
+	authn := &auth.Authenticator{
+		Verifier: verifier,
+		DB:       db.Principals{M: txm},
+		Now:      now,
+		Source:   nil,
+	}
 	if cfg.IdentityURL == "" || servesIdentity {
 		return authn
 	}
