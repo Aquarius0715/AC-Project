@@ -8,6 +8,8 @@
 	skip_install_trust
 	auto_https disable_redirects
 	admin off
+	# ZAP's Java client names no server for a host without a dot, so Caddy would have no certificate to show it
+	default_sni localhost
 }
 
 https://localhost:4300 {

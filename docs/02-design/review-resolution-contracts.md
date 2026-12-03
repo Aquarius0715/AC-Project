@@ -11923,7 +11923,7 @@ The user asked for the Medium alerts that IR942 accepted to be fixed. Each fix i
    - After a posted form Keycloak adds an inline script that removes the one-time code from the address. The policy refuses it and `ac-page.js` does the same.
    - Templates of features the realm does not use (passkeys, registration, recovery codes) keep their inline scripts and would not work under the policy.
 2. **Swagger UI.** `/docs` takes styles from the pinned sheet only, without `'unsafe-inline'`.
-3. **HTTP Only Site.** The DAST stack runs behind a Caddy edge with TLS (`deploy/dast/compose.tls.yaml`), and the targets are its https addresses.
+3. **HTTP Only Site.** The DAST stack runs behind a Caddy edge with TLS (`deploy/dast/compose.tls.yaml`), and the targets are its https addresses. A report that covers no site now fails the run: the first run over TLS reached no target and still ended green.
 4. **Not changed.** ZAP looks for a token field in Keycloak's sign-in form. Keycloak protects that form with the `session_code` in its address and the authentication session's cookie, which ZAP does not see. A field added only for the scanner would protect nothing.
 
 ## IR945 The CodeQL alerts are fixed in the code, none dismissed — 2026-12-03
