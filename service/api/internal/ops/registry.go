@@ -667,9 +667,16 @@ func TenantCursor() string { return tenantCursorSQL }
 // metaCorrelationID is the ServiceResult meta field of the correlation ID.
 const metaCorrelationID = "correlationId"
 
-// run is the pipeline every route of an operation shares: decode and validate the JSON input, authorize, claim the
-// Idempotency-Key, check the expected version, run the handler in one transaction and write the ServiceResult.
-func (r *Registry) run(ectx *echo.Context, operation *Operation, body []byte, corr string) error {
+// run is the pipeline every route of an operation shares: authorize, refuse a JSON input that breaks its rules, claim
+// the Idempotency-Key, check the expected version, run the handler in one transaction and write the ServiceResult.
+// bindErr is why the request did not become an input.
+func (r *Registry) run(
+	ectx *echo.Context,
+	operation *Operation,
+	body []byte,
+	bindErr error,
+	corr string,
+) error {
 	ctx := ectx.Request().Context()
 	name := operation.Spec.Name
 
@@ -681,16 +688,22 @@ func (r *Registry) run(ectx *echo.Context, operation *Operation, body []byte, co
 		body = []byte("{}")
 	}
 
-	input, err := decodeInput(operation, body)
-	if err != nil {
-		return fail(ectx, err, corr)
+	input, inputErr := decodeInput(operation, body)
+	if bindErr != nil {
+		inputErr = bindErr
 	}
 
 	principal := PrincipalFrom(ctx)
 
+	// permission before input (IR958): a caller without one learns nothing of the input rules, and the refused write is
+	// in the audit log whatever it sent
 	cands, err := r.authorize(ctx, operation, principal, input, corr)
 	if err != nil {
 		return fail(ectx, err, corr)
+	}
+
+	if inputErr != nil {
+		return fail(ectx, inputErr, corr)
 	}
 
 	key := ectx.Request().Header.Get("Idempotency-Key")
@@ -727,7 +740,8 @@ func (r *Registry) run(ectx *echo.Context, operation *Operation, body []byte, co
 }
 
 // decodeInput decodes the JSON input strictly (an unknown field is malformed input) and applies the input's own
-// field rules.
+// field rules. A refused input comes back too, as far as it was read: the audit entry of a refused write names its
+// target.
 func decodeInput(operation *Operation, body []byte) (any, error) {
 	input := operation.NewInput()
 	dec := json.NewDecoder(bytes.NewReader(body))
@@ -735,12 +749,12 @@ func decodeInput(operation *Operation, body []byte) (any, error) {
 
 	err := dec.Decode(input)
 	if err != nil {
-		return nil, apperr.Fields(map[string]string{"_": apperr.KeyMalformedInput})
+		return input, apperr.Fields(map[string]string{"_": apperr.KeyMalformedInput})
 	}
 
 	if validator, ok := input.(Validator); ok {
 		if fieldErrs := validator.Validate(); len(fieldErrs) > 0 {
-			return nil, apperr.Fields(fieldErrs)
+			return input, apperr.Fields(fieldErrs)
 		}
 	}
 
