@@ -9,11 +9,20 @@ work=$(mktemp -d)
 echo "working in $work"
 mkdir "$work/db"
 failed=""
+broken=""
 for image in "$@"; do
   echo "== $image"
   docker save "$image" -o "$work/image.tar"
+  status=0
   docker run --rm --user "$(id -u):$(id -g)" --tmpfs /tmp:mode=1777 -e GRYPE_DB_CACHE_DIR=/db -e HOME=/tmp \
     -v "$work/db:/db" -v "$work/image.tar:/image.tar:ro" \
-    "$grype" docker-archive:/image.tar --only-fixed --fail-on high -q || failed="$failed $image"
+    "$grype" docker-archive:/image.tar --only-fixed --fail-on high -q || status=$?
+  case $status in
+    0) ;;
+    2) failed="$failed $image" ;; # Grype's answer to --fail-on
+    *) broken="$broken $image" ;;
+  esac
 done
+[ -z "$broken" ] || echo "not scanned, Grype failed:$broken" >&2
 [ -z "$failed" ] || { echo "high or critical vulnerabilities with a fix:$failed" >&2; exit 1; }
+[ -z "$broken" ]

@@ -1,0 +1,15 @@
+﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
+MOB-0001,Security iOS apps (MobSF),Customer app,High: HTTP is allowed on the local network,Passed,2026-12-04,MobSF 4.6.9: accepted: the Mac and the lab network are HTTP servers; to remove before a build for the public,,,service/ios/CustomerApp
+MOB-0002,Security iOS apps (MobSF),Customer app,High: HTTP is allowed to the Tailscale address,Passed,2026-12-04,MobSF 4.6.9: accepted: the test environment is an HTTP server; to remove before a build for the public,,,service/ios/CustomerApp
+MOB-0003,Security iOS apps (MobSF),Customer app,Warning: no certificate transparency for the Tailscale address,Passed,2026-12-04,"MobSF 4.6.9: accepted: there is no certificate, the server is HTTP",,,service/ios/CustomerApp
+MOB-0004,Security iOS apps (MobSF),Customer app,"Warning: fopen, memcpy, sscanf and malloc in the binary",Passed,2026-12-04,"MobSF 4.6.9: false positive: the Swift runtime's, the apps call none of them",,,service/ios/CustomerApp
+MOB-0005,Security iOS apps (MobSF),Customer app,Warning: a runtime search path (rpath) in the binary,Passed,2026-12-04,"MobSF 4.6.9: false positive: Xcode's default, inside the signed app",,,service/ios/CustomerApp
+MOB-0006,Security iOS apps (MobSF),Customer app,Warning: symbols are not stripped,Passed,2026-12-04,"MobSF 4.6.9: false positive: an archive strips them, the scanned build is not one",,,service/ios/CustomerApp
+MOB-0007,Security iOS apps (MobSF),Customer app,No trackers,Passed,2026-12-04,MobSF 4.6.9: none found,,,service/ios/CustomerApp
+MOB-0008,Security iOS apps (MobSF),Technician app,High: HTTP is allowed on the local network,Passed,2026-12-04,MobSF 4.6.9: accepted: the Mac and the lab network are HTTP servers; to remove before a build for the public,,,service/ios/TechnicianApp
+MOB-0009,Security iOS apps (MobSF),Technician app,High: HTTP is allowed to the Tailscale address,Passed,2026-12-04,MobSF 4.6.9: accepted: the test environment is an HTTP server; to remove before a build for the public,,,service/ios/TechnicianApp
+MOB-0010,Security iOS apps (MobSF),Technician app,Warning: no certificate transparency for the Tailscale address,Passed,2026-12-04,"MobSF 4.6.9: accepted: there is no certificate, the server is HTTP",,,service/ios/TechnicianApp
+MOB-0011,Security iOS apps (MobSF),Technician app,"Warning: fopen, memcpy, sscanf and malloc in the binary",Passed,2026-12-04,"MobSF 4.6.9: false positive: the Swift runtime's, the apps call none of them",,,service/ios/TechnicianApp
+MOB-0012,Security iOS apps (MobSF),Technician app,Warning: a runtime search path (rpath) in the binary,Passed,2026-12-04,"MobSF 4.6.9: false positive: Xcode's default, inside the signed app",,,service/ios/TechnicianApp
+MOB-0013,Security iOS apps (MobSF),Technician app,Warning: symbols are not stripped,Passed,2026-12-04,"MobSF 4.6.9: false positive: an archive strips them, the scanned build is not one",,,service/ios/TechnicianApp
+MOB-0014,Security iOS apps (MobSF),Technician app,No trackers,Passed,2026-12-04,MobSF 4.6.9: none found,,,service/ios/TechnicianApp

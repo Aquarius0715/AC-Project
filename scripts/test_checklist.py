@@ -240,6 +240,16 @@ def fetch_dast(run_id: int | None) -> None:
         (CI / "dast.json").write_text(json.dumps(run, indent=2))
 
 
+def fetch_nightly() -> None:
+    """The newest finished run of the security tests (security.yml, any branch), its jobs and its log (IR966)."""
+    run = next((r for r in gh_json("run", "list", "--workflow", "security.yml", "--status", "completed", "-L", "10", "--json", RUN_FIELDS)
+                if r["conclusion"] in ("success", "failure")), None)
+    if run:
+        run["jobs"] = gh_json("run", "view", str(run["databaseId"]), "--json", "jobs")["jobs"]
+        (CI / "nightly.json").write_text(json.dumps(run, indent=2))
+        (CI / "nightly.log").write_text(capture(["gh", "run", "view", str(run["databaseId"]), "--log"]))
+
+
 def fetch_load() -> None:
     """The newest run of each load scenario that k6 finished (load.yml, any branch), and the machine it ran on (IR951)."""
     shutil.rmtree(CI / "load", ignore_errors=True)
@@ -282,6 +292,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     fetch_security()
     security_items.gather_remote(CI, gh_json, REPO)
     fetch_dast(args.dast_run)
+    fetch_nightly()
     fetch_load()
 
     for old in CI.glob("ios-ui*.json"):
@@ -409,7 +420,7 @@ def ios_cases() -> tuple[list[Case], list[Case]]:
         f = IOS / f"{app}UITests/{app}UITests.swift"
         text = read(f)
         for m in re.finditer(r"func (test\w+)\(", text):
-            body = text[m.end():].split("\n    func ", 1)[0]
+            body = text[m.end():].split("\n    }\n", 1)[0]  # not the helper after it
             ui.append(Case("iOS UI", f"{app} app", f"{words(m.group(1))} ({m.group(1)})", rel(f), m.group(1), "XCTSkip" in body))
     return unit, ui
 
@@ -469,6 +480,7 @@ DAST_TARGETS = [  # (the report's name in deploy/dast/plan.py, Target, how it is
     ("technician", "Technician app", "signed in, crawled and actively scanned"), ("admin", "Admin (HQ) app", "signed in, crawled and actively scanned"),
     ("portal", "Portal (API reference)", "crawled and actively scanned"), ("identity", "Sign-in pages (Keycloak)", "crawled, passive scan only"),
 ]
+NIGHTLY = "every night 05:00 WIB (security.yml), by hand"
 SECURITY_SHEETS = [
     ("Security CodeQL", "12-security-codeql.csv", "CQL", "GitHub code scanning (CodeQL default setup)", "each push and PR (GitHub)"),
     ("Security gosec", "13-security-gosec.csv", "GOSEC", "make lint (service/api, part of golangci-lint)", "each PR (CI), before a commit"),
@@ -482,6 +494,11 @@ SECURITY_SHEETS = [
      "when the checklist is updated"),
     ("Security secret scanning", "20-security-secrets.csv", "SECR", "python3 scripts/test_checklist.py fetch", "each push (GitHub)"),
     ("Security DAST (OWASP ZAP)", "21-security-dast.csv", "DAST", "start dast.yml by hand in Actions", "every Monday 03:00 WIB (dast.yml), by hand"),
+    ("Security container images", "23-security-images.csv", "IMG", "sh scripts/image-scan.sh <image>", NIGHTLY),
+    ("Security hostile inputs", "24-security-hostile-inputs.csv", "HOST", "make test-hostile (service/api)", NIGHTLY),
+    ("Security fuzz tests", "25-security-fuzz.csv", "FUZZ", "make fuzz (service/api)", NIGHTLY),
+    ("Security MQTT broker", "26-security-mqtt.csv", "MQTT", "sh docker/mosquitto/broker.test.sh", NIGHTLY),
+    ("Security iOS apps (MobSF)", "27-security-ios.csv", "MOB", "MobSF on the release build of each app", "by hand"),
 ]
 SECURITY_CHECKS = [  # (sheet, Target, Test, File: where it runs, match: what the result is read from)
     *[("Security CodeQL", label, "0 open alerts on main", f"CodeQL {lang}", f"codeql:{lang}")
@@ -504,6 +521,59 @@ SECURITY_CHECKS = [  # (sheet, Target, Test, File: where it runs, match: what th
     *[("Security DAST (OWASP ZAP)", label, f"0 alerts of High or Medium risk ({how})", f"deploy/dast/plan.py {name}", f"dast:{name}")
       for name, label, how in DAST_TARGETS],
 ]
+
+
+# what MobSF 4.6.9 reported of each app's release build on 2026-12-04, and why it stays (IR965)
+MOBSF = [
+    ("High: HTTP is allowed on the local network", "accepted: the Mac and the lab network are HTTP servers; to remove before a build for the public"),
+    ("High: HTTP is allowed to the Tailscale address", "accepted: the test environment is an HTTP server; to remove before a build for the public"),
+    ("Warning: no certificate transparency for the Tailscale address", "accepted: there is no certificate, the server is HTTP"),
+    ("Warning: fopen, memcpy, sscanf and malloc in the binary", "false positive: the Swift runtime's, the apps call none of them"),
+    ("Warning: a runtime search path (rpath) in the binary", "false positive: Xcode's default, inside the signed app"),
+    ("Warning: symbols are not stripped", "false positive: an archive strips them, the scanned build is not one"),
+    ("No trackers", "none found"),
+]
+
+
+def nightly_rows() -> list[tuple[str, str, str, str, str]]:
+    """One row per thing the jobs of security.yml check: (sheet, Target, Test, File, "nightly:<job>|<its mark on a line of a failure>")."""
+    rows = []
+    for image in sorted(set(re.findall(r"image: (ac-[a-z-]+):\$", read(ROOT / "compose.yaml")))):
+        rows.append(("Security container images", image, f"{image}: no high or critical vulnerability that has a fix", "scripts/image-scan.sh",
+                     f"nightly:Container images (Grype)|{image}:scan"))
+    with (ROOT / "docs/02-design/operation-catalog.csv").open(encoding="utf-8-sig") as catalog:
+        for op in sorted(r["operation"] for r in csv.DictReader(catalog)):
+            if not op.startswith(("demo.", "demoSession.")) and op != "payments.startCheckout":  # hostile_test.go leaves them out
+                rows.append(("Security hostile inputs", op.split(".")[0], f"{op}: a result or a refusal, whatever the input",
+                             "service/api/test/integration/hostile_test.go", f"nightly:Hostile inputs (Core API)|{op} as "))
+    for path in sorted((API / "internal").rglob("fuzz_test.go")):
+        for name, text in re.findall(r"^ (Fuzz\w+): (.*?)\.?\nfunc Fuzz", read(path).replace("\n// ", " "), re.M):
+            rows.append(("Security fuzz tests", rel(path.parent).removeprefix("service/api/internal/"), f"{name}: {text}", rel(path),
+                         f"nightly:Go fuzz tests|{name}"))
+    for text in re.findall(r'^check "([^"]+)"', read(ROOT / "docker/mosquitto/broker.test.sh"), re.M):
+        rows.append(("Security MQTT broker", "Broker", text, "docker/mosquitto/broker.test.sh",
+                     f"nightly:MQTT broker (logins, topics, TLS)|FAIL {text}:"))
+    for app in ("Customer", "Technician"):
+        rows += [("Security iOS apps (MobSF)", f"{app} app", text, f"service/ios/{app}App", f"mobsf:{why}") for text, why in MOBSF]
+    return rows
+
+
+def nightly_result(what: str, run: dict | None) -> Result | None:
+    """A job of security.yml that passed checked all its rows; of one that failed, the rows its log names failed, and the rest passed."""
+    job, _, mark = what.partition("|")
+    conclusion = next((j["conclusion"] for j in run["jobs"] if j["name"] == job), None) if run else None
+    if conclusion not in ("success", "failure"):
+        return None
+    src = (day(run["createdAt"]), f"Security tests #{run['number']} {run['headSha'][:8]}")
+    if conclusion == "success":
+        return Result(PASS, *src)
+    failures = [line for line in read(CI / "nightly.log").splitlines() if line.startswith(job + "\t")
+                and re.search(r"hostile_test\.go:\d+: |--- FAIL|FAIL |vulnerabilities with a fix:|Grype failed:", line)]
+    if any(mark in line for line in failures):
+        return Result(FAIL, *src)
+    marks = [m for *_, m in nightly_rows() if m.startswith(f"nightly:{job}|")]
+    named = any(m.partition("|")[2] in line for m in marks for line in failures)
+    return Result(PASS, *src) if named else None  # it failed before it checked anything
 
 
 def items_of(folder: Path) -> dict[str, object]:
@@ -553,7 +623,7 @@ def security_item_rows() -> list[tuple[str, str, str, str, str]]:
 
 def security_cases() -> dict[str, list[Case]]:
     sheets: dict[str, list[Case]] = {sheet: [] for sheet, *_ in SECURITY_SHEETS}
-    items = security_item_rows()
+    items = [*security_item_rows(), *nightly_rows()]
     with_items = {sheet for sheet, *_ in items}
     for sheet, target, name, where, match in SECURITY_CHECKS:
         # a tool's items replace its one-line check; secret scanning has none, and DAST keeps its per-target checks
@@ -905,6 +975,7 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
     open_alerts = {name: sum(a["name"] == name and a["Risk"] in ("High", "Medium") and not dast_accepted(a) for a in alerts)
                    for name in dast}
     items, remote_items = items_of(LOCAL), items_of(CI)
+    nightly = json.loads(read(CI / "nightly.json")) if (CI / "nightly.json").exists() else None
     for c in cases:
         kind, _, what = c.match.partition(":")
         if kind in ("rule", "online-only", "codeql-rule", "depb", "depb-other", "govuln", "npm", "npm-other", "zap"):
@@ -920,6 +991,10 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
                 c.result = Result(PASS if left == 0 else FAIL, day(dast_run["createdAt"]),
                                   f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + ", ".join(f"{k} {v}" for k, v in n.items())
                                   + (f" (accepted of High/Medium: {accepted})" if accepted else ""))
+        elif kind == "nightly":
+            c.result = nightly_result(what, nightly)
+        elif kind == "mobsf":
+            c.result = Result(PASS, "2026-12-04", f"MobSF 4.6.9: {what}")
         elif kind == "local" and src and what in local:
             c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
         elif remote:
