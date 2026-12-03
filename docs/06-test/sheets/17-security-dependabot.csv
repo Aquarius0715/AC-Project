@@ -1,4 +1,92 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-DEPB-0001,セキュリティ Dependabot,npm (service/web),未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
-DEPB-0002,セキュリティ Dependabot,Go モジュール (service/api),未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
-DEPB-0003,セキュリティ Dependabot,GitHub Actions,未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows
+DEPB-0001,セキュリティ Dependabot,npm (service/web),@base-ui/react@1.9.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0002,セキュリティ Dependabot,npm (service/web),@eslint-community/eslint-plugin-eslint-comments@4.8.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0003,セキュリティ Dependabot,npm (service/web),@eslint/js@10.0.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0004,セキュリティ Dependabot,npm (service/web),@playwright/test@1.65.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0005,セキュリティ Dependabot,npm (service/web),@redis/client@6.4.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0006,セキュリティ Dependabot,npm (service/web),@tailwindcss/postcss@4.3.5: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0007,セキュリティ Dependabot,npm (service/web),@tanstack/react-table@9.3.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0008,セキュリティ Dependabot,npm (service/web),@testing-library/dom@10.4.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0009,セキュリティ Dependabot,npm (service/web),@testing-library/react@16.3.3: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0010,セキュリティ Dependabot,npm (service/web),@types/k6@2.4.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0011,セキュリティ Dependabot,npm (service/web),@types/node@26.6.11: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0012,セキュリティ Dependabot,npm (service/web),@types/react@19.3.3: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0013,セキュリティ Dependabot,npm (service/web),@types/react-dom@19.3.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0014,セキュリティ Dependabot,npm (service/web),@vitejs/plugin-react@6.3.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0015,セキュリティ Dependabot,npm (service/web),@vitest/coverage-v8@5.1.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0016,セキュリティ Dependabot,npm (service/web),@vitest/eslint-plugin@1.6.28: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0017,セキュリティ Dependabot,npm (service/web),axe-core@4.14.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0018,セキュリティ Dependabot,npm (service/web),class-variance-authority@0.7.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0019,セキュリティ Dependabot,npm (service/web),cn@0.5.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0020,セキュリティ Dependabot,npm (service/web),eslint@10.16.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0021,セキュリティ Dependabot,npm (service/web),eslint-config-next@16.4.6: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0022,セキュリティ Dependabot,npm (service/web),eslint-plugin-playwright@2.12.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0023,セキュリティ Dependabot,npm (service/web),eslint-plugin-security@4.2.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0024,セキュリティ Dependabot,npm (service/web),eslint-plugin-sonarjs@4.2.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0025,セキュリティ Dependabot,npm (service/web),eslint-plugin-unicorn@80.0.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0026,セキュリティ Dependabot,npm (service/web),globals@17.14.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0027,セキュリティ Dependabot,npm (service/web),jsdom@31.0.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0028,セキュリティ Dependabot,npm (service/web),jsqr@1.4.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0029,セキュリティ Dependabot,npm (service/web),knip@6.49.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0030,セキュリティ Dependabot,npm (service/web),lucide-react@1.82.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0031,セキュリティ Dependabot,npm (service/web),maplibre-gl@6.20.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0032,セキュリティ Dependabot,npm (service/web),next@16.4.6: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0033,セキュリティ Dependabot,npm (service/web),react@19.3.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0034,セキュリティ Dependabot,npm (service/web),react-dom@19.3.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0035,セキュリティ Dependabot,npm (service/web),recharts@3.11.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0036,セキュリティ Dependabot,npm (service/web),server-only@0.0.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0037,セキュリティ Dependabot,npm (service/web),shadcn@4.23.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0038,セキュリティ Dependabot,npm (service/web),sonner@2.0.8: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0039,セキュリティ Dependabot,npm (service/web),tailwindcss@4.3.5: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0040,セキュリティ Dependabot,npm (service/web),tw-animate-css@1.4.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0041,セキュリティ Dependabot,npm (service/web),typescript@6.0.3: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0042,セキュリティ Dependabot,npm (service/web),typescript-eslint@8.74.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0043,セキュリティ Dependabot,npm (service/web),uqr@0.1.3: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0044,セキュリティ Dependabot,npm (service/web),vitest@5.1.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0045,セキュリティ Dependabot,npm (service/web),zod@4.6.7: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0046,セキュリティ Dependabot,npm (service/web),上記以外 (間接依存): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/web/package-lock.json
+DEPB-0047,セキュリティ Dependabot,Go モジュール (service/api),github.com/MicahParks/keyfunc/v3@v3.9.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0048,セキュリティ Dependabot,Go モジュール (service/api),github.com/alicebob/miniredis/v2@v2.41.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0049,セキュリティ Dependabot,Go モジュール (service/api),github.com/eclipse/paho.mqtt.golang@v1.5.2: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0050,セキュリティ Dependabot,Go モジュール (service/api),github.com/golang-jwt/jwt/v5@v5.3.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0051,セキュリティ Dependabot,Go モジュール (service/api),github.com/google/uuid@v1.6.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0052,セキュリティ Dependabot,Go モジュール (service/api),github.com/jackc/pgx/v5@v5.13.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0053,セキュリティ Dependabot,Go モジュール (service/api),github.com/labstack/echo/v5@v5.4.7: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0054,セキュリティ Dependabot,Go モジュール (service/api),github.com/redis/go-redis/v9@v9.24.1: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0055,セキュリティ Dependabot,Go モジュール (service/api),github.com/stripe/stripe-go/v85@v85.2.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0056,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/time@v0.16.0: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0057,セキュリティ Dependabot,Go モジュール (service/api),github.com/KyleBanks/depth@v1.2.1 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0058,セキュリティ Dependabot,Go モジュール (service/api),github.com/MicahParks/jwkset@v0.11.4 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0059,セキュリティ Dependabot,Go モジュール (service/api),github.com/PuerkitoBio/purell@v1.1.1 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0060,セキュリティ Dependabot,Go モジュール (service/api),github.com/PuerkitoBio/urlesc@v0.0.0-20170810143723-de5bf2ad4578 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0061,セキュリティ Dependabot,Go モジュール (service/api),github.com/cespare/xxhash/v2@v2.3.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0062,セキュリティ Dependabot,Go モジュール (service/api),github.com/cpuguy83/go-md2man/v2@v2.0.0-20190314233015-f79a8a8ca69d (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0063,セキュリティ Dependabot,Go モジュール (service/api),github.com/go-openapi/jsonpointer@v0.19.5 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0064,セキュリティ Dependabot,Go モジュール (service/api),github.com/go-openapi/jsonreference@v0.19.6 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0065,セキュリティ Dependabot,Go モジュール (service/api),github.com/go-openapi/spec@v0.20.4 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0066,セキュリティ Dependabot,Go モジュール (service/api),github.com/go-openapi/swag@v0.19.15 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0067,セキュリティ Dependabot,Go モジュール (service/api),github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0068,セキュリティ Dependabot,Go モジュール (service/api),github.com/jackc/pgpassfile@v1.0.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0069,セキュリティ Dependabot,Go モジュール (service/api),github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0070,セキュリティ Dependabot,Go モジュール (service/api),github.com/jackc/puddle/v2@v2.2.3 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0071,セキュリティ Dependabot,Go モジュール (service/api),github.com/josharian/intern@v1.0.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0072,セキュリティ Dependabot,Go モジュール (service/api),github.com/mailru/easyjson@v0.7.6 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0073,セキュリティ Dependabot,Go モジュール (service/api),github.com/rogpeppe/go-internal@v1.16.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0074,セキュリティ Dependabot,Go モジュール (service/api),github.com/russross/blackfriday/v2@v2.0.1 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0075,セキュリティ Dependabot,Go モジュール (service/api),github.com/shurcooL/sanitized_anchor_name@v1.0.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0076,セキュリティ Dependabot,Go モジュール (service/api),github.com/swaggo/swag@v1.16.6 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0077,セキュリティ Dependabot,Go モジュール (service/api),github.com/urfave/cli/v2@v2.3.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0078,セキュリティ Dependabot,Go モジュール (service/api),github.com/yuin/gopher-lua@v1.1.1 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0079,セキュリティ Dependabot,Go モジュール (service/api),go.uber.org/atomic@v1.12.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0080,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/mod@v0.41.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0081,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/net@v0.62.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0082,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/sync@v0.24.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0083,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/sys@v0.50.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0084,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/text@v0.43.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0085,セキュリティ Dependabot,Go モジュール (service/api),golang.org/x/tools@v0.51.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0086,セキュリティ Dependabot,Go モジュール (service/api),gopkg.in/yaml.v2@v2.4.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0087,セキュリティ Dependabot,Go モジュール (service/api),sigs.k8s.io/yaml@v1.3.0 (間接): 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,service/api/go.mod
+DEPB-0088,セキュリティ Dependabot,GitHub Actions,actions/cache: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows
+DEPB-0089,セキュリティ Dependabot,GitHub Actions,actions/checkout: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows
+DEPB-0090,セキュリティ Dependabot,GitHub Actions,actions/setup-node: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows
+DEPB-0091,セキュリティ Dependabot,GitHub Actions,actions/upload-artifact: 未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,.github/workflows

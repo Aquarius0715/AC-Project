@@ -1,7 +1,335 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-CQL-0001,セキュリティ CodeQL,GitHub Actions,main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL actions
-CQL-0002,セキュリティ CodeQL,C/C++ (ファームウェア),main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL c-cpp
-CQL-0003,セキュリティ CodeQL,Go,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 20 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL go
-CQL-0004,セキュリティ CodeQL,JavaScript/TypeScript,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 9 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL javascript-typescript
-CQL-0005,セキュリティ CodeQL,Python,main の未解決アラート 0 件,不合格,2026-12-03,GitHub API: 未解決 27 件 (最終解析 2026-12-03),,IR939: 拡張クエリの指摘を全件確認。2 件はコードを修正、残りは誤検知・テスト専用・受容と判定 (理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
-CQL-0006,セキュリティ CodeQL,Swift,main の未解決アラート 0 件,実施済み,2026-12-03,GitHub API: 未解決 0 件 (最終解析 2026-12-03),,,CodeQL swift
+CQL-0001,セキュリティ CodeQL,GitHub Actions,actions/artifact-poisoning/critical: Artifact poisoning (深刻度 9),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0002,セキュリティ CodeQL,GitHub Actions,actions/artifact-poisoning/medium: Artifact poisoning (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0003,セキュリティ CodeQL,GitHub Actions,actions/cache-poisoning/code-injection: Cache Poisoning via code injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0004,セキュリティ CodeQL,GitHub Actions,actions/cache-poisoning/direct-cache: Cache Poisoning via caching of untrusted files (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0005,セキュリティ CodeQL,GitHub Actions,actions/cache-poisoning/poisonable-step: Cache Poisoning via execution of untrusted code (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0006,セキュリティ CodeQL,GitHub Actions,actions/code-injection/critical: Code injection (深刻度 9),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0007,セキュリティ CodeQL,GitHub Actions,actions/code-injection/medium: Code injection (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0008,セキュリティ CodeQL,GitHub Actions,actions/envpath-injection/critical: PATH environment variable built from user-controlled sources (深刻度 9),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0009,セキュリティ CodeQL,GitHub Actions,actions/envpath-injection/medium: PATH environment variable built from user-controlled sources (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0010,セキュリティ CodeQL,GitHub Actions,actions/envvar-injection/critical: Environment variable built from user-controlled sources (深刻度 9),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0011,セキュリティ CodeQL,GitHub Actions,actions/envvar-injection/medium: Environment variable built from user-controlled sources (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0012,セキュリティ CodeQL,GitHub Actions,actions/excessive-secrets-exposure: Excessive Secrets Exposure (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0013,セキュリティ CodeQL,GitHub Actions,actions/improper-access-control: Improper Access Control (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0014,セキュリティ CodeQL,GitHub Actions,actions/missing-workflow-permissions: Workflow does not contain permissions (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0015,セキュリティ CodeQL,GitHub Actions,actions/secrets-in-artifacts: Storage of sensitive information in GitHub Actions artifact (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0016,セキュリティ CodeQL,GitHub Actions,actions/unmasked-secret-exposure: Unmasked Secret Exposure (深刻度 9),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0017,セキュリティ CodeQL,GitHub Actions,actions/unpinned-tag: Unpinned tag for a non-immutable Action or reusable workflow (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0018,セキュリティ CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/critical: Untrusted Checkout TOCTOU (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0019,セキュリティ CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/high: Untrusted Checkout TOCTOU (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0020,セキュリティ CodeQL,GitHub Actions,actions/untrusted-checkout/critical: Checkout of untrusted code in a privileged context (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0021,セキュリティ CodeQL,GitHub Actions,actions/untrusted-checkout/high: Checkout of untrusted code in a privileged context (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0022,セキュリティ CodeQL,GitHub Actions,actions/untrusted-checkout/medium: Checkout of untrusted code in a non-privileged context (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0023,セキュリティ CodeQL,GitHub Actions,actions/vulnerable-action: Use of a known vulnerable action (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL actions
+CQL-0024,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/alloca-in-loop: Call to alloca in a loop (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0025,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/allocation-too-small: Not enough memory allocated for pointer type (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0026,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/bad-addition-overflow-check: Bad check for overflow of integer addition (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0027,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/bad-strncpy-size: Possibly wrong buffer size in string copy (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0028,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/badly-bounded-write: Badly bounded write (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0029,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/boost/tls-settings-misconfiguration: boost::asio TLS settings misconfiguration (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0030,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/boost/use-of-deprecated-hardcoded-security-protocol: boost::asio use of deprecated hardcoded protocol (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0031,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/certificate-not-checked: Certificate not checked (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0032,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/certificate-result-conflation: Certificate result conflation (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0033,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/cgi-xss: CGI script vulnerable to cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0034,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/cleartext-storage-buffer: Cleartext storage of sensitive information in buffer (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0035,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/cleartext-storage-database: Cleartext storage of sensitive information in an SQLite database (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0036,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/cleartext-storage-file: Cleartext storage of sensitive information in file (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0037,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/cleartext-transmission: Cleartext transmission of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0038,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/comma-before-misleading-indentation: Comma before misleading indentation (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0039,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/command-line-injection: Uncontrolled data used in OS command (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0040,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/comparison-with-wider-type: Comparison of narrow type with wide type in loop condition (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0041,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/dangerous-cin: Dangerous use of 'cin' (深刻度 10),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0042,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/dangerous-function-overflow: Use of dangerous function (深刻度 10),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0043,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/double-free: Potential double free (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0044,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/external-entity-expansion: XML external entity expansion (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0045,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/hresult-boolean-conversion: Cast between HRESULT and a Boolean type (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0046,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/incorrect-allocation-error-handling: Incorrect allocation-error handling (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0047,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/incorrect-not-operator-usage: Incorrect 'not' operator usage (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0048,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/incorrect-string-type-conversion: Cast from char* to wchar_t* (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0049,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/incorrectly-checked-scanf: Incorrect return-value check for a 'scanf'-like function (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0050,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/insufficient-key-size: Use of a cryptographic algorithm with insufficient key size (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0051,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/integer-multiplication-cast-to-long: Multiplication result converted to larger type (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0052,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/invalid-pointer-deref: Invalid pointer dereference (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0053,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/iterator-to-expired-container: Iterator to expired container (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0054,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/memset-may-be-deleted: Call to `memset` may be deleted (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0055,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/missing-check-scanf: Missing return-value check for a 'scanf'-like function (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0056,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/new-free-mismatch: Mismatching new/free or malloc/delete (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0057,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/no-space-for-terminator: No space for zero terminator (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0058,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/non-constant-format: Non-constant format string (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0059,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/non-https-url: Failure to use HTTPS URLs (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0060,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/offset-use-before-range-check: Array offset used before range check (深刻度 8.2),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0061,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/open-call-with-mode-argument: File opened with O_CREAT flag but without mode argument (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0062,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/openssl-heartbleed: Use of a version of OpenSSL with Heartbleed (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0063,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/overflow-buffer: Call to memory access function may overflow buffer (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0064,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/overflowing-snprintf: Potentially overflowing call to snprintf (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0065,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/overrun-write: Overrunning write (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0066,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/overrunning-write: Potentially overrunning write (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0067,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/overrunning-write-with-float: Potentially overrunning write with float to string conversion (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0068,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/path-injection: Uncontrolled data used in path expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0069,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/pointer-overflow-check: Pointer overflow check (深刻度 2.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0070,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/potential-system-data-exposure: Potential exposure of sensitive system data to an unauthorized control sphere (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0071,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/potentially-dangerous-function: Use of potentially dangerous function (深刻度 10),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0072,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/redundant-null-check-simple: Redundant null check due to previous dereference (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0073,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/return-stack-allocated-memory: Returning stack-allocated memory (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0074,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/signed-overflow-check: Signed overflow check (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0075,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/sql-injection: Uncontrolled data in SQL query (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0076,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/static-buffer-overflow: Static array access may cause overflow (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0077,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/summary/lines-of-code: Total lines of C/C++ code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0078,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/summary/lines-of-user-code: Total lines of user written C/C++ code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0079,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/suspicious-add-sizeof: Suspicious add with sizeof (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0080,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/suspicious-allocation-size: Not enough memory allocated for array of pointer type (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0081,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/suspicious-pointer-scaling: Suspicious pointer scaling (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0082,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/suspicious-pointer-scaling-void: Suspicious pointer scaling to void (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0083,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/suspicious-sizeof: Suspicious 'sizeof' use (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0084,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/system-data-exposure: Exposure of system data to an unauthorized control sphere (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0085,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/tainted-format-string: Uncontrolled format string (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0086,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/tainted-permissions-check: Untrusted input for a condition (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0087,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/compiler-errors: Compiler errors,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0088,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/database-quality: Database quality,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0089,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/extraction-information: C/C++ extraction information,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0090,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/extraction-metrics: Extraction metrics,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0091,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/failed-includes: Failed to include header file,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0092,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/telemetry/succeeded-includes: Successfully included header files,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0093,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/toctou-race-condition: Time-of-check time-of-use filesystem race condition (深刻度 7.7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0094,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/too-few-arguments: Call to function with fewer arguments than declared parameters (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0095,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/type-confusion: Type confusion (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0096,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unbounded-write: Unbounded write (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0097,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/uncontrolled-allocation-size: Uncontrolled allocation size (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0098,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/uncontrolled-arithmetic: Uncontrolled data in arithmetic expression (深刻度 8.6),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0099,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/uncontrolled-process-operation: Uncontrolled process operation (深刻度 8.2),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0100,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/uninitialized-local: Potentially uninitialized local variable (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0101,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsafe-create-process-call: NULL application name with an unquoted path in call to CreateProcess (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0102,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsafe-dacl-security-descriptor: Setting a DACL to NULL in a SECURITY_DESCRIPTOR (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0103,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsafe-strcat: Potentially unsafe use of strcat (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0104,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsafe-strncat: Potentially unsafe call to strncat (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0105,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsafe-use-of-this: Unsafe use of this in constructor (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0106,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unsigned-difference-expression-compared-zero: Unsigned difference expression compared to zero (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0107,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/unterminated-variadic-call: Unterminated variadic call (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0108,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/upcast-array-pointer-arithmetic: Upcast array used in pointer arithmetic (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0109,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/use-after-free: Potential use after free (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0110,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/use-of-string-after-lifetime-ends: Use of string after lifetime ends (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0111,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/use-of-unique-pointer-after-lifetime-ends: Use of unique pointer after lifetime ends (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0112,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/user-controlled-bypass: Authentication bypass by spoofing (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0113,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/using-expired-stack-address: Use of expired stack-address (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0114,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/very-likely-overrunning-write: Likely overrunning write (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0115,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/weak-cryptographic-algorithm: Use of a broken or risky cryptographic algorithm (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0116,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/world-writable-file-creation: File created without restricting permissions (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0117,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/wrong-number-format-arguments: Too few arguments to formatting function (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0118,セキュリティ CodeQL,C/C++ (ファームウェア),cpp/wrong-type-format-argument: Wrong type of arguments to formatting function (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL c-cpp
+CQL-0119,セキュリティ CodeQL,Go,go/allocation-size-overflow: Size computation for allocation may overflow (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0120,セキュリティ CodeQL,Go,go/bad-redirect-check: Bad redirect check (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0121,セキュリティ CodeQL,Go,go/clear-text-logging: Clear-text logging of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0122,セキュリティ CodeQL,Go,go/command-injection: Command built from user-controlled sources (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0123,セキュリティ CodeQL,Go,go/constant-oauth2-state: Use of constant `state` value in OAuth 2.0 URL (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0124,セキュリティ CodeQL,Go,go/cookie-httponly-not-set: Cookie 'HttpOnly' attribute is not set to true (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0125,セキュリティ CodeQL,Go,go/cookie-secure-not-set: Cookie 'Secure' attribute is not set to true (深刻度 4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0126,セキュリティ CodeQL,Go,go/disabled-certificate-check: Disabled TLS certificate check (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0127,セキュリティ CodeQL,Go,go/email-injection: Email content injection (深刻度 9.8),不合格,2026-12-03,GitHub API: 未解決 1 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL go
+CQL-0128,セキュリティ CodeQL,Go,go/html-template-escaping-bypass-xss: Cross-site scripting via HTML template escaping bypass (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0129,セキュリティ CodeQL,Go,go/incomplete-hostname-regexp: Incomplete regular expression for hostnames (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0130,セキュリティ CodeQL,Go,go/incomplete-url-scheme-check: Incomplete URL scheme check (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0131,セキュリティ CodeQL,Go,go/incorrect-integer-conversion: Incorrect conversion between integer types (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0132,セキュリティ CodeQL,Go,go/insecure-hostkeycallback: Use of insecure HostKeyCallback implementation (深刻度 8.2),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0133,セキュリティ CodeQL,Go,go/insecure-randomness: Use of insufficient randomness as the key of a cryptographic algorithm (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0134,セキュリティ CodeQL,Go,go/insecure-tls: Insecure TLS configuration (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0135,セキュリティ CodeQL,Go,go/log-injection: Log entries created from user input (深刻度 6.1),不合格,2026-12-03,GitHub API: 未解決 17 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL go
+CQL-0136,セキュリティ CodeQL,Go,go/missing-jwt-signature-check: Missing JWT signature check (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0137,セキュリティ CodeQL,Go,go/path-injection: Uncontrolled data used in path expression (深刻度 7.5),不合格,2026-12-03,GitHub API: 未解決 2 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL go
+CQL-0138,セキュリティ CodeQL,Go,go/reflected-xss: Reflected cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0139,セキュリティ CodeQL,Go,go/regex/missing-regexp-anchor: Missing regular expression anchor (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0140,セキュリティ CodeQL,Go,go/request-forgery: Uncontrolled data used in network request (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件・却下 1,,,CodeQL go
+CQL-0141,セキュリティ CodeQL,Go,go/sql-injection: Database query built from user-controlled sources (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0142,セキュリティ CodeQL,Go,go/stack-trace-exposure: Information exposure through a stack trace (深刻度 5.4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0143,セキュリティ CodeQL,Go,go/summary/lines-of-code: Total lines of Go code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0144,セキュリティ CodeQL,Go,go/suspicious-character-in-regex: Suspicious characters in a regular expression (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0145,セキュリティ CodeQL,Go,go/uncontrolled-allocation-size: Slice memory allocation with excessive size value (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0146,セキュリティ CodeQL,Go,go/unsafe-quoting: Potentially unsafe quoting (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0147,セキュリティ CodeQL,Go,go/unsafe-unzip-symlink: Arbitrary file write extracting an archive containing symbolic links (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0148,セキュリティ CodeQL,Go,go/unvalidated-url-redirection: Open URL redirect (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0149,セキュリティ CodeQL,Go,go/weak-crypto-key: Use of a weak cryptographic key (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0150,セキュリティ CodeQL,Go,go/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0151,セキュリティ CodeQL,Go,go/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0152,セキュリティ CodeQL,Go,go/xml/xpath-injection: XPath injection (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0153,セキュリティ CodeQL,Go,"go/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (深刻度 7.5)",実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL go
+CQL-0154,セキュリティ CodeQL,JavaScript/TypeScript,js/angular/disabling-sce: Disabling SCE (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0155,セキュリティ CodeQL,JavaScript/TypeScript,js/angular/double-compilation: Double compilation (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0156,セキュリティ CodeQL,JavaScript/TypeScript,js/angular/insecure-url-whitelist: Insecure URL whitelist (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0157,セキュリティ CodeQL,JavaScript/TypeScript,js/bad-code-sanitization: Improper code sanitization (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0158,セキュリティ CodeQL,JavaScript/TypeScript,js/bad-tag-filter: Bad HTML filtering regexp (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0159,セキュリティ CodeQL,JavaScript/TypeScript,js/biased-cryptographic-random: Creating biased random numbers from a cryptographically secure source (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0160,セキュリティ CodeQL,JavaScript/TypeScript,js/build-artifact-leak: Storage of sensitive information in build artifact (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0161,セキュリティ CodeQL,JavaScript/TypeScript,js/case-sensitive-middleware-path: Case-sensitive middleware path (深刻度 7.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0162,セキュリティ CodeQL,JavaScript/TypeScript,js/clear-text-cookie: Clear text transmission of sensitive cookie (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0163,セキュリティ CodeQL,JavaScript/TypeScript,js/clear-text-logging: Clear-text logging of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0164,セキュリティ CodeQL,JavaScript/TypeScript,js/clear-text-storage-of-sensitive-data: Clear text storage of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0165,セキュリティ CodeQL,JavaScript/TypeScript,js/client-exposed-cookie: Sensitive server cookie exposed to the client (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0166,セキュリティ CodeQL,JavaScript/TypeScript,js/client-side-request-forgery: Client-side request forgery (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0167,セキュリティ CodeQL,JavaScript/TypeScript,js/client-side-unvalidated-url-redirection: Client-side URL redirect (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0168,セキュリティ CodeQL,JavaScript/TypeScript,js/code-injection: Code injection (深刻度 9.3),不合格,2026-12-03,GitHub API: 未解決 1 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL javascript-typescript
+CQL-0169,セキュリティ CodeQL,JavaScript/TypeScript,js/command-line-injection: Uncontrolled command line (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0170,セキュリティ CodeQL,JavaScript/TypeScript,js/cors-misconfiguration-for-credentials: CORS misconfiguration for credentials transfer (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0171,セキュリティ CodeQL,JavaScript/TypeScript,js/cors-permissive-configuration: Permissive CORS configuration (深刻度 6),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0172,セキュリティ CodeQL,JavaScript/TypeScript,js/cross-window-information-leak: Cross-window communication with unrestricted target origin (深刻度 4.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0173,セキュリティ CodeQL,JavaScript/TypeScript,js/disabling-certificate-validation: Disabling certificate validation (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0174,セキュリティ CodeQL,JavaScript/TypeScript,js/disabling-electron-websecurity: Disabling Electron webSecurity (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0175,セキュリティ CodeQL,JavaScript/TypeScript,js/double-escaping: Double escaping or unescaping (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0176,セキュリティ CodeQL,JavaScript/TypeScript,js/empty-password-in-configuration-file: Empty password in configuration file (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0177,セキュリティ CodeQL,JavaScript/TypeScript,js/enabling-electron-insecure-content: Enabling Electron allowRunningInsecureContent (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0178,セキュリティ CodeQL,JavaScript/TypeScript,js/exposure-of-private-files: Exposure of private files (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0179,セキュリティ CodeQL,JavaScript/TypeScript,js/file-access-to-http: File data in outbound network request (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0180,セキュリティ CodeQL,JavaScript/TypeScript,js/file-system-race: Potential file system race condition (深刻度 7.7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0181,セキュリティ CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-domain: Untrusted domain used in script or other content (深刻度 7.2),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0182,セキュリティ CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-source: Inclusion of functionality from an untrusted source (深刻度 6),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0183,セキュリティ CodeQL,JavaScript/TypeScript,js/hardcoded-data-interpreted-as-code: Hard-coded data interpreted as code (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0184,セキュリティ CodeQL,JavaScript/TypeScript,js/host-header-forgery-in-email-generation: Host header poisoning in email generation (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0185,セキュリティ CodeQL,JavaScript/TypeScript,js/html-constructed-from-input: Unsafe HTML constructed from library input (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0186,セキュリティ CodeQL,JavaScript/TypeScript,js/http-to-file-access: Network data written to file (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0187,セキュリティ CodeQL,JavaScript/TypeScript,js/identity-replacement: Replacement of a substring with itself (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0188,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-hostname-regexp: Incomplete regular expression for hostnames (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0189,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-html-attribute-sanitization: Incomplete HTML attribute sanitization (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0190,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-multi-character-sanitization: Incomplete multi-character sanitization (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0191,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-sanitization: Incomplete string escaping or encoding (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 1,,,CodeQL javascript-typescript
+CQL-0192,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-url-scheme-check: Incomplete URL scheme check (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0193,セキュリティ CodeQL,JavaScript/TypeScript,js/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0194,セキュリティ CodeQL,JavaScript/TypeScript,js/incorrect-suffix-check: Incorrect suffix check (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0195,セキュリティ CodeQL,JavaScript/TypeScript,js/indirect-command-line-injection: Indirect uncontrolled command line (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0196,セキュリティ CodeQL,JavaScript/TypeScript,js/insecure-dependency: Dependency download using unencrypted communication channel (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0197,セキュリティ CodeQL,JavaScript/TypeScript,js/insecure-download: Download of sensitive file through insecure connection (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0198,セキュリティ CodeQL,JavaScript/TypeScript,js/insecure-helmet-configuration: Insecure configuration of Helmet security middleware (深刻度 7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0199,セキュリティ CodeQL,JavaScript/TypeScript,js/insecure-randomness: Insecure randomness (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0200,セキュリティ CodeQL,JavaScript/TypeScript,js/insecure-temporary-file: Insecure temporary file (深刻度 7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0201,セキュリティ CodeQL,JavaScript/TypeScript,js/insufficient-key-size: Use of a weak cryptographic key (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0202,セキュリティ CodeQL,JavaScript/TypeScript,js/insufficient-password-hash: Use of password hash with insufficient computational effort (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0203,セキュリティ CodeQL,JavaScript/TypeScript,js/jwt-missing-verification: JWT missing secret or public key verification (深刻度 7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0204,セキュリティ CodeQL,JavaScript/TypeScript,js/log-injection: Log injection (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0205,セキュリティ CodeQL,JavaScript/TypeScript,js/loop-bound-injection: Loop bound injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0206,セキュリティ CodeQL,JavaScript/TypeScript,js/missing-origin-check: Missing origin verification in `postMessage` handler (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0207,セキュリティ CodeQL,JavaScript/TypeScript,js/missing-rate-limiting: Missing rate limiting (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0208,セキュリティ CodeQL,JavaScript/TypeScript,js/missing-token-validation: Missing CSRF middleware (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0209,セキュリティ CodeQL,JavaScript/TypeScript,js/overly-large-range: Overly permissive regular expression range (深刻度 4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0210,セキュリティ CodeQL,JavaScript/TypeScript,js/path-injection: Uncontrolled data used in path expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0211,セキュリティ CodeQL,JavaScript/TypeScript,js/polynomial-redos: Polynomial regular expression used on uncontrolled data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0212,セキュリティ CodeQL,JavaScript/TypeScript,js/prototype-polluting-assignment: Prototype-polluting assignment (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0213,セキュリティ CodeQL,JavaScript/TypeScript,js/prototype-pollution: Prototype-polluting merge call (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0214,セキュリティ CodeQL,JavaScript/TypeScript,js/prototype-pollution-utility: Prototype-polluting function (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0215,セキュリティ CodeQL,JavaScript/TypeScript,js/redos: Inefficient regular expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0216,セキュリティ CodeQL,JavaScript/TypeScript,js/reflected-xss: Reflected cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0217,セキュリティ CodeQL,JavaScript/TypeScript,js/regex-injection: Regular expression injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0218,セキュリティ CodeQL,JavaScript/TypeScript,js/regex/missing-regexp-anchor: Missing regular expression anchor (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0219,セキュリティ CodeQL,JavaScript/TypeScript,js/remote-property-injection: Remote property injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0220,セキュリティ CodeQL,JavaScript/TypeScript,js/request-forgery: Server-side request forgery (深刻度 9.1),不合格,2026-12-03,GitHub API: 未解決 8 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL javascript-typescript
+CQL-0221,セキュリティ CodeQL,JavaScript/TypeScript,js/resource-exhaustion: Resource exhaustion (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0222,セキュリティ CodeQL,JavaScript/TypeScript,js/resource-exhaustion-from-deep-object-traversal: Resources exhaustion from deep object traversal (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0223,セキュリティ CodeQL,JavaScript/TypeScript,js/samesite-none-cookie: Sensitive cookie without SameSite restrictions (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0224,セキュリティ CodeQL,JavaScript/TypeScript,js/second-order-command-line-injection: Second order command injection (深刻度 7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0225,セキュリティ CodeQL,JavaScript/TypeScript,js/sensitive-get-query: Sensitive data read from GET request (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0226,セキュリティ CodeQL,JavaScript/TypeScript,js/server-crash: Server crash (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0227,セキュリティ CodeQL,JavaScript/TypeScript,js/server-side-unvalidated-url-redirection: Server-side URL redirect (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0228,セキュリティ CodeQL,JavaScript/TypeScript,js/session-fixation: Failure to abandon session (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0229,セキュリティ CodeQL,JavaScript/TypeScript,js/shell-command-constructed-from-input: Unsafe shell command constructed from library input (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0230,セキュリティ CodeQL,JavaScript/TypeScript,js/shell-command-injection-from-environment: Shell command built from environment values (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0231,セキュリティ CodeQL,JavaScript/TypeScript,js/sql-injection: Database query built from user-controlled sources (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0232,セキュリティ CodeQL,JavaScript/TypeScript,js/stack-trace-exposure: Information exposure through a stack trace (深刻度 5.4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0233,セキュリティ CodeQL,JavaScript/TypeScript,js/stored-xss: Stored cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0234,セキュリティ CodeQL,JavaScript/TypeScript,js/summary/lines-of-code: Total lines of JavaScript and TypeScript code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0235,セキュリティ CodeQL,JavaScript/TypeScript,js/summary/lines-of-user-code: Total lines of user written JavaScript and TypeScript code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0236,セキュリティ CodeQL,JavaScript/TypeScript,js/system-prompt-injection: System prompt injection (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0237,セキュリティ CodeQL,JavaScript/TypeScript,js/tainted-format-string: Use of externally-controlled format string (深刻度 7.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0238,セキュリティ CodeQL,JavaScript/TypeScript,js/template-object-injection: Template Object Injection (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0239,セキュリティ CodeQL,JavaScript/TypeScript,js/type-confusion-through-parameter-tampering: Type confusion through parameter tampering (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0240,セキュリティ CodeQL,JavaScript/TypeScript,js/unnecessary-use-of-cat: Unnecessary use of `cat` process (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0241,セキュリティ CodeQL,JavaScript/TypeScript,js/unsafe-code-construction: Unsafe code constructed from library input (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0242,セキュリティ CodeQL,JavaScript/TypeScript,js/unsafe-deserialization: Deserialization of user-controlled data (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0243,セキュリティ CodeQL,JavaScript/TypeScript,js/unsafe-dynamic-method-access: Unsafe dynamic method access (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0244,セキュリティ CodeQL,JavaScript/TypeScript,js/unsafe-html-expansion: Unsafe expansion of self-closing HTML tag (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0245,セキュリティ CodeQL,JavaScript/TypeScript,js/unsafe-jquery-plugin: Unsafe jQuery plugin (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0246,セキュリティ CodeQL,JavaScript/TypeScript,js/unvalidated-dynamic-method-call: Unvalidated dynamic method call (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0247,セキュリティ CodeQL,JavaScript/TypeScript,js/useless-regexp-character-escape: Useless regular-expression character escape (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0248,セキュリティ CodeQL,JavaScript/TypeScript,js/user-controlled-bypass: User-controlled bypass of security check (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0249,セキュリティ CodeQL,JavaScript/TypeScript,js/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0250,セキュリティ CodeQL,JavaScript/TypeScript,js/xml-bomb: XML internal entity expansion (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0251,セキュリティ CodeQL,JavaScript/TypeScript,js/xpath-injection: XPath injection (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0252,セキュリティ CodeQL,JavaScript/TypeScript,js/xss: Client-side cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0253,セキュリティ CodeQL,JavaScript/TypeScript,js/xss-through-dom: DOM text reinterpreted as HTML (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0254,セキュリティ CodeQL,JavaScript/TypeScript,js/xss-through-exception: Exception text reinterpreted as HTML (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0255,セキュリティ CodeQL,JavaScript/TypeScript,js/xxe: XML external entity expansion (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0256,セキュリティ CodeQL,JavaScript/TypeScript,"js/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (深刻度 7.5)",実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL javascript-typescript
+CQL-0257,セキュリティ CodeQL,Python,py/bad-tag-filter: Bad HTML filtering regexp (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0258,セキュリティ CodeQL,Python,py/bind-socket-all-network-interfaces: Binding a socket to all network interfaces (深刻度 6.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0259,セキュリティ CodeQL,Python,py/clear-text-logging-sensitive-data: Clear-text logging of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0260,セキュリティ CodeQL,Python,py/clear-text-storage-sensitive-data: Clear-text storage of sensitive information (深刻度 7.5),不合格,2026-12-03,GitHub API: 未解決 1 件・修正済み 1,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
+CQL-0261,セキュリティ CodeQL,Python,py/client-exposed-cookie: Sensitive cookie missing `HttpOnly` attribute (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0262,セキュリティ CodeQL,Python,py/code-injection: Code injection (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0263,セキュリティ CodeQL,Python,py/command-line-injection: Uncontrolled command line (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0264,セキュリティ CodeQL,Python,py/cookie-injection: Construction of a cookie using user-supplied input (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0265,セキュリティ CodeQL,Python,py/csrf-protection-disabled: CSRF protection weakened or disabled (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0266,セキュリティ CodeQL,Python,py/flask-debug: Flask app is run in debug mode (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0267,セキュリティ CodeQL,Python,py/full-ssrf: Full server-side request forgery (深刻度 9.1),不合格,2026-12-03,GitHub API: 未解決 2 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
+CQL-0268,セキュリティ CodeQL,Python,py/http-response-splitting: HTTP Response Splitting (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0269,セキュリティ CodeQL,Python,py/incomplete-hostname-regexp: Incomplete regular expression for hostnames (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0270,セキュリティ CodeQL,Python,py/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0271,セキュリティ CodeQL,Python,py/insecure-cookie: Failure to use secure cookies (深刻度 5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0272,セキュリティ CodeQL,Python,py/insecure-default-protocol: Default version of SSL/TLS may be insecure (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0273,セキュリティ CodeQL,Python,py/insecure-protocol: Use of insecure SSL/TLS version (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0274,セキュリティ CodeQL,Python,py/insecure-temporary-file: Insecure temporary file (深刻度 7),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0275,セキュリティ CodeQL,Python,py/jinja2/autoescape-false: Jinja2 templating with autoescape=False (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0276,セキュリティ CodeQL,Python,py/ldap-injection: LDAP query built from user-controlled sources (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0277,セキュリティ CodeQL,Python,py/log-injection: Log Injection (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0278,セキュリティ CodeQL,Python,py/nosql-injection: NoSQL Injection (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0279,セキュリティ CodeQL,Python,py/overly-large-range: Overly permissive regular expression range (深刻度 4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0280,セキュリティ CodeQL,Python,py/overly-permissive-file: Overly permissive file permissions (深刻度 7.8),不合格,2026-12-03,GitHub API: 未解決 2 件,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
+CQL-0281,セキュリティ CodeQL,Python,py/pam-auth-bypass: PAM authorization bypass due to incorrect usage (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0282,セキュリティ CodeQL,Python,py/paramiko-missing-host-key-validation: Accepting unknown SSH host keys when using Paramiko (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0283,セキュリティ CodeQL,Python,py/partial-ssrf: Partial server-side request forgery (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0284,セキュリティ CodeQL,Python,py/path-injection: Uncontrolled data used in path expression (深刻度 7.5),不合格,2026-12-03,GitHub API: 未解決 22 件・修正済み 1,,IR939: 全件確認済み (誤検知・テスト専用・受容。理由は review-resolution-contracts.md)。GitHub 上の却下はリポジトリ所有者の操作待ち,CodeQL python
+CQL-0285,セキュリティ CodeQL,Python,py/polynomial-redos: Polynomial regular expression used on uncontrolled data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0286,セキュリティ CodeQL,Python,py/redos: Inefficient regular expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 5,,,CodeQL python
+CQL-0287,セキュリティ CodeQL,Python,py/reflective-xss: Reflected server-side cross-site scripting (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0288,セキュリティ CodeQL,Python,py/regex-injection: Regular expression injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0289,セキュリティ CodeQL,Python,py/request-without-cert-validation: Request without certificate validation (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0290,セキュリティ CodeQL,Python,py/samesite-none-cookie: Sensitive cookie with `SameSite` attribute set to `None` (深刻度 4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0291,セキュリティ CodeQL,Python,py/shell-command-constructed-from-input: Unsafe shell command constructed from library input (深刻度 6.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0292,セキュリティ CodeQL,Python,py/sql-injection: SQL query built from user-controlled sources (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0293,セキュリティ CodeQL,Python,py/stack-trace-exposure: Information exposure through an exception (深刻度 5.4),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0294,セキュリティ CodeQL,Python,py/summary/lines-of-code: Total lines of Python code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0295,セキュリティ CodeQL,Python,py/summary/lines-of-user-code: Total lines of user written Python code in the database,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0296,セキュリティ CodeQL,Python,py/tarslip: Arbitrary file write during tarfile extraction (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0297,セキュリティ CodeQL,Python,py/template-injection: Server Side Template Injection (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0298,セキュリティ CodeQL,Python,py/unsafe-deserialization: Deserialization of user-controlled data (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0299,セキュリティ CodeQL,Python,py/url-redirection: URL redirection from remote source (深刻度 6.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0300,セキュリティ CodeQL,Python,py/use-of-input: 'input' function used in Python 2 (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0301,セキュリティ CodeQL,Python,py/weak-crypto-key: Use of weak cryptographic key (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0302,セキュリティ CodeQL,Python,py/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0303,セキュリティ CodeQL,Python,py/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0304,セキュリティ CodeQL,Python,py/xml-bomb: XML internal entity expansion (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0305,セキュリティ CodeQL,Python,py/xpath-injection: XPath query built from user-controlled sources (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0306,セキュリティ CodeQL,Python,py/xxe: XML external entity expansion (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
+CQL-0307,セキュリティ CodeQL,Swift,swift/bad-tag-filter: Bad HTML filtering regexp (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0308,セキュリティ CodeQL,Swift,swift/cleartext-logging: Cleartext logging of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0309,セキュリティ CodeQL,Swift,swift/cleartext-storage-database: Cleartext storage of sensitive information in a local database (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0310,セキュリティ CodeQL,Swift,swift/cleartext-storage-preferences: Cleartext storage of sensitive information in an application preference store (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0311,セキュリティ CodeQL,Swift,swift/cleartext-transmission: Cleartext transmission of sensitive information (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0312,セキュリティ CodeQL,Swift,swift/command-line-injection: System command built from user-controlled sources (深刻度 9.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0313,セキュリティ CodeQL,Swift,swift/constant-salt: Use of constant salts (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0314,セキュリティ CodeQL,Swift,swift/diagnostics/ast-nodes: Number of extracted AST nodes,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0315,セキュリティ CodeQL,Swift,swift/diagnostics/successfully-extracted-lines: Successfully extracted lines,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0316,セキュリティ CodeQL,Swift,swift/diagnostics/unresolved-ast-nodes: Number of unresolved AST nodes,実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0317,セキュリティ CodeQL,Swift,swift/ecb-encryption: Encryption using ECB (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0318,セキュリティ CodeQL,Swift,swift/incomplete-hostname-regexp: Incomplete regular expression for hostnames (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0319,セキュリティ CodeQL,Swift,swift/insecure-tls: Insecure TLS configuration (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0320,セキュリティ CodeQL,Swift,swift/insufficient-hash-iterations: Insufficient hash iterations (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0321,セキュリティ CodeQL,Swift,swift/missing-regexp-anchor: Missing regular expression anchor (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0322,セキュリティ CodeQL,Swift,swift/path-injection: Uncontrolled data used in path expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0323,セキュリティ CodeQL,Swift,swift/predicate-injection: Predicate built from user-controlled sources (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0324,セキュリティ CodeQL,Swift,swift/redos: Inefficient regular expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0325,セキュリティ CodeQL,Swift,swift/regex-injection: Regular expression injection (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0326,セキュリティ CodeQL,Swift,swift/sql-injection: Database query built from user-controlled sources (深刻度 8.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0327,セキュリティ CodeQL,Swift,swift/static-initialization-vector: Static initialization vector for encryption (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0328,セキュリティ CodeQL,Swift,swift/string-length-conflation: String length conflation (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0329,セキュリティ CodeQL,Swift,swift/uncontrolled-format-string: Uncontrolled format string (深刻度 7.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0330,セキュリティ CodeQL,Swift,swift/unsafe-js-eval: JavaScript Injection (深刻度 9.3),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0331,セキュリティ CodeQL,Swift,swift/unsafe-webview-fetch: Unsafe WebView fetch (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0332,セキュリティ CodeQL,Swift,swift/weak-password-hashing: Use of an inappropriate cryptographic hashing algorithm on passwords (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0333,セキュリティ CodeQL,Swift,swift/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift
+CQL-0334,セキュリティ CodeQL,Swift,swift/xxe: Resolving XML external entity in user-controlled data (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL swift

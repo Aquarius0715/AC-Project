@@ -46,7 +46,7 @@ func testDB(t *testing.T) *db.TxManager {
 func testURL() string {
 	url := os.Getenv("AC_TEST_DATABASE_URL")
 	if url == "" {
-		//nolint:gosec // local test database password, not a secret
+		//nolint:gosec // G101: local test database password, not a secret
 		url = "postgres://ac_app_login:local@localhost:5432/ac_test?sslmode=disable"
 	}
 

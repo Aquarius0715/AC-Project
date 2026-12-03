@@ -70,7 +70,7 @@ func (f *accountsRealm) answer(writer http.ResponseWriter, req *http.Request) {
 
 // cannedAdminAnswers are the admin API's answers to the reads the test makes, by method and path.
 func cannedAdminAnswers() map[string]string {
-	return map[string]string{ //nolint:gosec // the keys are Keycloak admin API paths (…/credentials), not credentials
+	return map[string]string{ //nolint:gosec // G101: Keycloak admin API paths (…/credentials), not credentials
 		"GET /admin/users": `[{"id":"old-id"}]`,
 		"GET /admin/users/old-id": `{"id":"old-id","username":"tech@contractor.example","email":"tech@contractor.example",` +
 			`"enabled":false,"attributes":{"locale":["ms"],"membership_id":["m0"]}}`,

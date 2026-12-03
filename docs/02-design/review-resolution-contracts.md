@@ -11890,3 +11890,25 @@ The second run (46951695551, main) scanned all six targets: the ZAP image was pu
    - Every run: `technician/language.e2e.ts` still expected the lowercase "tiada dasar" of the earlier alert page. Since IR877, the Related list shows "Dasar — Tiada dasar", so the assertion now matches that row.
    - Once each: `every filter of /partner/jobs` and `/customer/energy` counted 0 filters 0.6 s after the navigation. `chooseEveryFilter` now waits until the list's first filter is on screen before counting.
 
+## IR943 Each security sheet lists its tool's check items — 2026-12-03
+
+The user asked for the security results to come with what was tested, not only with "0 findings" per tool. Each security sheet now has one row per check item, with that item's result. `scripts/security_items.py` reads each list from the tool at the version the repository pins, so no list is written by hand.
+
+1. **The items.**
+
+   | Sheet | Items | Rows | Result |
+   | --- | --- | --- | --- |
+   | CodeQL | the queries of main's latest analysis per language (its SARIF), with each query's severity | 334 | 不合格 while a query has an open alert on main; dismissed and fixed alerts are counted beside it |
+   | gosec | the rule and analyzer lists of the gosec module golangci-lint v2.15.0 is built with (gosec v2.29.0) | 61 | the Go lint job, plus how many times the code suppresses the rule |
+   | ESLint security | the security rules the web apps' configuration turns on (`--print-config`), with each plugin's description | 18 | the web lint jobs, plus suppressions |
+   | zizmor | the audits of zizmor 1.31.1's documentation | 41 | the workflow lint job. The 4 audits that need the network are スキップ, because CI runs `--offline` |
+   | hadolint | the DL rules of hadolint 2.15.1's README | 70 | the lint job, plus suppressions |
+   | Dependabot | the direct dependencies of npm, Go and Actions, and npm's indirect ones in one row | 91 | open alerts per package |
+   | govulncheck | the Go standard library and each module of `go.mod` | 42 | `govulncheck -format json`: a vulnerability in a function the code calls fails the row; one only in the module is noted |
+   | npm audit | each direct dependency (shipped or development), and the indirect ones in one row | 46 | `npm audit --json` |
+   | DAST | the six targets as before, then each passive and active ZAP rule | — | the rule's alerts on each target |
+
+   `dast.yml` now saves ZAP's rule list from the API of the image it ran (`dast-reports/rules/`), so the DAST rule rows appear from the next run.
+2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
+3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
+

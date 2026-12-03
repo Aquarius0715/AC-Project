@@ -81,7 +81,7 @@ func testDB(t *testing.T) *pgx.Conn {
 
 	adminURL := os.Getenv("MIGRATE_TEST_ADMIN_URL")
 	if adminURL == "" {
-		//nolint:gosec // local test database password, not a secret
+		//nolint:gosec // G101: local test database password, not a secret
 		adminURL = "postgres://postgres:local@localhost:5432/postgres?sslmode=disable"
 	}
 

@@ -153,7 +153,7 @@ func NewModule(tenantID, deviceID, firmware string, seed uint64) *Module {
 		TenantID: tenantID,
 		DeviceID: deviceID,
 		Firmware: firmware,
-		//nolint:gosec // simulated readings: a predictable per-device generator is wanted, not a secure one
+		//nolint:gosec // G404: simulated readings: a predictable per-device generator is wanted, not a secure one
 		rng:       rand.New(rand.NewPCG(seed, seed^seedSpread)),
 		setpoint:  initialSetpointCelsius,
 		sequence:  0,

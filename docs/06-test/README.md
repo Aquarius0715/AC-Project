@@ -9,8 +9,8 @@
 | `sheets/01-go-unit.csv` … `09-static.csv` | Go ユニット … 静的チェック | テスト 1 件ごとに 1 行 (Go のテスト関数、Vitest のケース、E2E、iOS、負荷テストのシナリオ、静的チェックの各ツール) |
 | `sheets/10-e2e-controls.csv` | E2E 操作 | E2E の実行中に画面に出た操作 (ボタン、リンク、入力欄、タブなど) 1 つごとに 1 行: アプリ、画面、種類、名前、操作済み / 未操作 / 対象外 |
 | `sheets/11-e2e-requirements.csv` | E2E 要件 | 機能要件 (`docs/01-requirements` の FR-…) 1 つごとに 1 行: それを名指しする E2E のテストファイルと、その最新の結果 |
-| `sheets/12-security-codeql.csv` … `20-security-secrets.csv` | セキュリティ CodeQL … セキュリティ secret scanning | セキュリティテストのツールごとに 1 ページ、検査の対象 (言語、ワークスペース、依存の種類) ごとに 1 行: CodeQL、gosec、ESLint security、zizmor、hadolint、Dependabot、govulncheck、npm audit、secret scanning |
-| `sheets/21-security-dast.csv` | セキュリティ DAST (OWASP ZAP) | ブラックボックスの脆弱性検査 (`dast.yml`) の対象 (4 つのアプリ、ポータル、サインイン画面) ごとに 1 行: High・Medium のアラートがなければ実施済み |
+| `sheets/12-security-codeql.csv` … `20-security-secrets.csv` | セキュリティ CodeQL … セキュリティ secret scanning | セキュリティテストのツールごとに 1 ページ。ツールが検査する項目ごとに 1 行 (IR943): CodeQL はクエリ、gosec・ESLint security・zizmor・hadolint はルール (コードでの抑止の数つき)、Dependabot・govulncheck・npm audit は依存パッケージ、secret scanning は未解決アラートとプッシュ保護 |
+| `sheets/21-security-dast.csv` | セキュリティ DAST (OWASP ZAP) | ブラックボックスの脆弱性検査 (`dast.yml`) の対象 (4 つのアプリ、ポータル、サインイン画面) ごとに 1 行 (受容していない High・Medium のアラートがなければ実施済み)、続けて ZAP の受動・能動の検査ルールごとに 1 行 (IR943) |
 | `sheets/22-security-dast-alerts.csv` | セキュリティ DAST アラート | ZAP のアラート 1 件 (対象・リスク・種類) ごとに 1 行: CWE、件数、例の URL。High・Medium は要対応、Low・Informational は確認 |
 
 ## 結果の決め方
@@ -22,6 +22,7 @@
   - 毎晩の iOS UI (`ios-ui.yml`): 失敗したジョブは結果ファイル (xcresult) からテスト 1 件ごとに読む。成功したジョブは全件合格。ただし `XCTSkip` で開発スタックを待つ Live 系のテストはスキップとする。
   - セキュリティテスト: CodeQL・Dependabot・secret scanning は `fetch` が GitHub API から読む main の未解決アラート (0 件で実施済み、1 件以上で不合格)。gosec・ESLint security・zizmor・hadolint は main の CI のジョブ。govulncheck と npm audit はネットワークが要るので `run --only security` がローカルで流す。
   - DAST: `fetch` が最新の `dast.yml` の実行から ZAP のレポート (成果物 `dast-reports`) を取る (`--dast-run ID` でその実行)。
+  - 項目の一覧 (IR943, `scripts/security_items.py`): リポジトリが固定する版のツールから読む。gosec は golangci-lint の gosec モジュールのルール一覧、ESLint は `--print-config` で有効なルール、zizmor と hadolint は CI が入れる版のドキュメント、CodeQL は main の最新の解析 (SARIF) のクエリ、ZAP は `dast.yml` が保存する検査ルール (`dast-reports/rules/`)。zizmor のネットワークが要る監査は、CI が `--offline` で流すのでスキップ。一覧を読めないときは前回の行が残る。
 - **不合格** と **スキップ**: その実行での結果。
 - **未実施**: どの実行も通っていない。新しく足したテストや、負荷テスト (手動で起動するもの) がこれにあたる。
 - E2E のカバレッジは **画面** で数える。各アプリの画面 (Next.js の `page.tsx`、404 用の catch-all は除く) のうち、E2E の実行中にブラウザが開いた画面の割合。URL で開いた画面も、クリックやリダイレクトでたどり着いた画面も数える (`e2e/fixtures/visits.ts` が記録し、`e2e/fixtures/screens.ts` が実行の最後にログへ 1 アプリ 1 行で書く)。開いていない画面は「計測元」列に並ぶ。

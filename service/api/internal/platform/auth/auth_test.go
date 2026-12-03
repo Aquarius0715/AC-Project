@@ -38,7 +38,7 @@ func setup(t *testing.T) *auth.Authenticator {
 	t.Helper()
 
 	ctx := context.Background()
-	//nolint:gosec // local test database password, not a secret
+	//nolint:gosec // G101: local test database password, not a secret
 	owner := "postgres://postgres:local@localhost:5432/ac_test?sslmode=disable"
 
 	conn, err := pgx.Connect(ctx, owner)
@@ -64,7 +64,7 @@ func setup(t *testing.T) *auth.Authenticator {
 
 	url := os.Getenv("AC_TEST_DATABASE_URL")
 	if url == "" {
-		//nolint:gosec // local test database password, not a secret
+		//nolint:gosec // G101: local test database password, not a secret
 		url = "postgres://ac_app_login:local@localhost:5432/ac_test?sslmode=disable"
 	}
 
