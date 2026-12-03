@@ -1,26 +1,26 @@
 ﻿ID,区分,対象,テスト名,結果,実施日,根拠,担当者,備考,ファイル
-IUI-0001,iOS UI,Customer アプリ,Sign in shows the customers ACs and sign out returns (testSignInShowsTheCustomersACsAndSignOutReturns),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0002,iOS UI,Customer アプリ,Sign in chooses the server (testSignInChoosesTheServer),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0003,iOS UI,Customer アプリ,A temperature is sent once settled and undone (testATemperatureIsSentOnceSettledAndUndone),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0004,iOS UI,Customer アプリ,The largest text size keeps the controls (testTheLargestTextSizeKeepsTheControls),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0005,iOS UI,Customer アプリ,The power is sent with one tap (testThePowerIsSentWithOneTap),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0006,iOS UI,Customer アプリ,Notifications are read and marked read all at once (testNotificationsAreReadAndMarkedReadAllAtOnce),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0007,iOS UI,Customer アプリ,Home or away is reported once switched on (testHomeOrAwayIsReportedOnceSwitchedOn),不合格,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0008,iOS UI,Customer アプリ,The devices language is shown (testTheDevicesLanguageIsShown),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0009,iOS UI,Customer アプリ,An account of another app is refused (testAnAccountOfAnotherAppIsRefused),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0010,iOS UI,Customer アプリ,Live presence is reported to the dev stack (testLivePresenceIsReportedToTheDevStack),スキップ,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0011,iOS UI,Customer アプリ,Live sign in to the dev stack (testLiveSignInToTheDevStack),スキップ,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/CustomerUITests/CustomerUITests.swift
-IUI-0012,iOS UI,Technician アプリ,Sign in shows the technicians jobs and sign out returns (testSignInShowsTheTechniciansJobsAndSignOutReturns),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0013,iOS UI,Technician アプリ,A job is accepted checked in paused and resumed (testAJobIsAcceptedCheckedInPausedAndResumed),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0014,iOS UI,Technician アプリ,A report is filled signed and submitted (testAReportIsFilledSignedAndSubmitted),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0015,iOS UI,Technician アプリ,The unit shows its register and its monitoring (testTheUnitShowsItsRegisterAndItsMonitoring),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0016,iOS UI,Technician アプリ,An alert is acknowledged then resolved with its evidence (testAnAlertIsAcknowledgedThenResolvedWithItsEvidence),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0017,iOS UI,Technician アプリ,A diagnostic command and a test run are sent for the job (testADiagnosticCommandAndATestRunAreSentForTheJob),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0018,iOS UI,Technician アプリ,A device is checked calibrated updated and answered (testADeviceIsCheckedCalibratedUpdatedAndAnswered),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0019,iOS UI,Technician アプリ,Cant make is sent with its reason (testCantMakeIsSentWithItsReason),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0020,iOS UI,Technician アプリ,Notifications have their tab (testNotificationsHaveTheirTab),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0021,iOS UI,Technician アプリ,The devices language is shown (testTheDevicesLanguageIsShown),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0022,iOS UI,Technician アプリ,An account of another app is refused (testAnAccountOfAnotherAppIsRefused),実施済み,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0023,iOS UI,Technician アプリ,Live sign in to the dev stack (testLiveSignInToTheDevStack),スキップ,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0024,iOS UI,Technician アプリ,Live job is accepted checked in and paused (testLiveJobIsAcceptedCheckedInAndPaused),スキップ,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
-IUI-0025,iOS UI,Technician アプリ,Live report is saved signed and submitted (testLiveReportIsSavedSignedAndSubmitted),スキップ,2026-12-02,iOS UI 夜間 #6 c4224983,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0001,iOS UI,Customer アプリ,Sign in shows the customers ACs and sign out returns (testSignInShowsTheCustomersACsAndSignOutReturns),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0002,iOS UI,Customer アプリ,Sign in chooses the server (testSignInChoosesTheServer),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0003,iOS UI,Customer アプリ,A temperature is sent once settled and undone (testATemperatureIsSentOnceSettledAndUndone),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0004,iOS UI,Customer アプリ,The largest text size keeps the controls (testTheLargestTextSizeKeepsTheControls),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0005,iOS UI,Customer アプリ,The power is sent with one tap (testThePowerIsSentWithOneTap),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0006,iOS UI,Customer アプリ,Notifications are read and marked read all at once (testNotificationsAreReadAndMarkedReadAllAtOnce),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0007,iOS UI,Customer アプリ,Home or away is reported once switched on (testHomeOrAwayIsReportedOnceSwitchedOn),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0008,iOS UI,Customer アプリ,The devices language is shown (testTheDevicesLanguageIsShown),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0009,iOS UI,Customer アプリ,An account of another app is refused (testAnAccountOfAnotherAppIsRefused),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0010,iOS UI,Customer アプリ,Live presence is reported to the dev stack (testLivePresenceIsReportedToTheDevStack),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0011,iOS UI,Customer アプリ,Live sign in to the dev stack (testLiveSignInToTheDevStack),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/CustomerUITests/CustomerUITests.swift
+IUI-0012,iOS UI,Technician アプリ,Sign in shows the technicians jobs and sign out returns (testSignInShowsTheTechniciansJobsAndSignOutReturns),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0013,iOS UI,Technician アプリ,A job is accepted checked in paused and resumed (testAJobIsAcceptedCheckedInPausedAndResumed),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0014,iOS UI,Technician アプリ,A report is filled signed and submitted (testAReportIsFilledSignedAndSubmitted),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0015,iOS UI,Technician アプリ,The unit shows its register and its monitoring (testTheUnitShowsItsRegisterAndItsMonitoring),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0016,iOS UI,Technician アプリ,An alert is acknowledged then resolved with its evidence (testAnAlertIsAcknowledgedThenResolvedWithItsEvidence),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0017,iOS UI,Technician アプリ,A diagnostic command and a test run are sent for the job (testADiagnosticCommandAndATestRunAreSentForTheJob),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0018,iOS UI,Technician アプリ,A device is checked calibrated updated and answered (testADeviceIsCheckedCalibratedUpdatedAndAnswered),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0019,iOS UI,Technician アプリ,Cant make is sent with its reason (testCantMakeIsSentWithItsReason),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0020,iOS UI,Technician アプリ,Notifications have their tab (testNotificationsHaveTheirTab),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0021,iOS UI,Technician アプリ,The devices language is shown (testTheDevicesLanguageIsShown),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0022,iOS UI,Technician アプリ,An account of another app is refused (testAnAccountOfAnotherAppIsRefused),実施済み,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0023,iOS UI,Technician アプリ,Live sign in to the dev stack (testLiveSignInToTheDevStack),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0024,iOS UI,Technician アプリ,Live job is accepted checked in and paused (testLiveJobIsAcceptedCheckedInAndPaused),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift
+IUI-0025,iOS UI,Technician アプリ,Live report is saved signed and submitted (testLiveReportIsSavedSignedAndSubmitted),スキップ,2026-12-03,iOS UI 夜間 #9 fe6e1752,,,service/ios/TechnicianUITests/TechnicianUITests.swift

@@ -732,17 +732,18 @@ DAST_RISKS = ["High", "Medium", "Low", "Informational"]
 # ZAP alerts accepted after review (IR940): (alert, the targets it is accepted on, or None for every target) → why. They
 # stay on the alerts sheet as 受容 with the reason, and do not fail the target's check.
 DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
-    "Absence of Anti-CSRF Tokens@identity": ({"identity"}, "Keycloak のサインインフォーム。送信先 URL の session_code / execution / tab_id と AUTH_SESSION_ID Cookie で"
-                                                         "その画面を出したブラウザーに限られる (Keycloak の設計)"),
-    "Absence of Anti-CSRF Tokens": ({"customer", "partner", "technician", "admin", "portal"}, "唯一のフォームはサインアウト (POST /bff/auth/logout)。他サイトからの POST は Sec-Fetch-Site / Origin で 403 (IR358)、"
-                                          "セッション Cookie は SameSite=Lax。トークンは不要"),
-    "HTTP Only Site": (None, "検査したのは TLS なしのローカル compose スタック。本番はエッジで TLS 終端し、HTTPS では HSTS と upgrade-insecure-requests を付ける (IR354)"),
-    "CSP: style-src unsafe-inline": ({"portal", "identity"}, "portal の /docs は gateway が返す Swagger UI (style 属性と <style> を使う。script-src は自ホストと固定版の unpkg に限定)。"
-                                                             "identity は Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
-    "CSP: script-src unsafe-inline": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
-    "CSP: Wildcard Directive": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
-    "CSP: Failure to Define Directive with No Fallback": ({"identity"}, "Keycloak 本体の画面 (ログイン・アカウント・管理コンソール) の既定のヘッダー。上流製品の設計で、管理コンソールは本番では HQ 社内ネットワークのみ (DEC-68)"),
-    "Missing Anti-clickjacking Header": ({"identity"}, "3p-cookies/step1.html は Keycloak 自身が iframe で読み込むページ。他のページは frame-ancestors 'self'"),
+    "Absence of Anti-CSRF Tokens": ({"identity"}, "Keycloak のサインインフォーム。送信先 URL の session_code / execution / tab_id と AUTH_SESSION_ID Cookie で"
+                                                  "その画面を出したブラウザーに限られる (Keycloak の設計)"),
+    "Missing Anti-clickjacking Header": ({"identity"}, "3p-cookies/step1.html と step2.html は Keycloak 自身が iframe で読み込む確認用ページで、操作できるものがない。"
+                                                       "他のページは frame-ancestors 'self'"),
+}
+# alerts fixed after the run the sheet shows: still 不合格, as that run found them, with the note. Emptied by the next run.
+CONSOLE_FIXED = "管理コンソール (master レルム) の CSP は検査後に修正済み (IR946)。次の DAST で確認する"
+DAST_FIXED: dict[str, str] = {
+    "CSP: Wildcard Directive": CONSOLE_FIXED,
+    "CSP: script-src unsafe-inline": CONSOLE_FIXED,
+    "CSP: style-src unsafe-inline": CONSOLE_FIXED,
+    "CSP: Failure to Define Directive with No Fallback": CONSOLE_FIXED + "。3p-cookies の確認用ページの分は残る見込み",
 }
 
 
@@ -776,15 +777,23 @@ def dast_alerts() -> list[dict[str, str]]:
     return rows
 
 
+def only_fixed(name: str, alerts: list[dict[str, str]]) -> bool:
+    """Whether every High or Medium alert left on this target was fixed after the run (DAST_FIXED)."""
+    return name == "identity" and all(
+        a["アラート"] in DAST_FIXED for a in alerts
+        if a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(name, a["アラート"]))
+
+
 def dast_alert_rows() -> list[dict[str, str]]:
     run = json.loads(read(CI / "dast.json")) if (CI / "dast.json").exists() else None
     rows = dast_alerts()
     for i, r in enumerate(rows, 1):
         r["ID"] = f"ZAP-{i:04d}"
         why = dast_accepted(r["name"], r["アラート"])
-        r["結果"] = "受容" if why else "要対応" if r["リスク"] in ("High", "Medium") else "確認"
+        fixed = DAST_FIXED.get(r["アラート"]) if r["name"] == "identity" else None
+        r["結果"] = "受容" if why else "再検査待ち" if fixed else "要対応" if r["リスク"] in ("High", "Medium") else "確認"
         r["根拠"] = f"DAST #{run['number']} {run['headSha'][:8]}" if run else ""
-        r["担当者"], r["備考"] = "", why or ""
+        r["担当者"], r["備考"] = "", why or fixed or ""
     return rows
 
 
@@ -846,8 +855,9 @@ def item_result(kind: str, what: str, ev: Evidence, items: dict, remote: dict,
     hits = [a for a in alerts if a.get("pluginid") == what]
     open_hits = [a for a in hits if a["リスク"] in ("High", "Medium") and not dast_accepted(a["name"], a["アラート"])]
     # one rule raises several alerts (the CSP checks): each target and risk once
-    shown = "・".join(dict.fromkeys(f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else "")
-                                    for a in hits))
+    shown = "・".join(dict.fromkeys(
+        f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else
+                                    " 修正済み・再検査待ち" if a["name"] == "identity" and a["アラート"] in DAST_FIXED else "") for a in hits))
     return Result(FAIL if open_hits else PASS, day(run["createdAt"]),
                   f"DAST #{run['number']} {run['headSha'][:8]}: " + (shown or "検出なし"))
 
@@ -878,7 +888,8 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
                 accepted = n["High"] + n["Medium"] - left
                 c.result = Result(PASS if left == 0 else FAIL, day(dast_run["createdAt"]),
                                   f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + "・".join(f"{k} {v}" for k, v in n.items())
-                                  + (f" (High/Medium のうち受容 {accepted})" if accepted else ""))
+                                  + (f" (High/Medium のうち受容 {accepted})" if accepted else "")
+                                  + (" (残りは修正済み・再検査待ち)" if left and only_fixed(what, alerts) else ""))
         elif kind == "local" and src and what in local:
             c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
         elif remote:
