@@ -58,7 +58,11 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
     await page.evaluate(() => new Promise<void>((done) => { setTimeout(done, 150); })).catch(() => { /* the press opened another page */ });
     if (FAILED_PAGE.test(await page.locator("body").innerText())) say("the page failed");
     if (await page.locator(DIALOG).count() > 0) {
-      const violations = await axeViolations(page, '[role="dialog"], [role="alertdialog"]');
+      // a dialog that closes by itself meanwhile has nothing left to check
+      const violations = await axeViolations(page, '[role="dialog"], [role="alertdialog"]').catch((error: unknown) => {
+        if (String(error).includes("No elements found for include")) return [];
+        throw error;
+      });
       for (const v of violations) say(v);
       await page.keyboard.press("Escape");
       await expect(page.locator(DIALOG)).toHaveCount(0, { timeout: 3000 }).catch(async () => {
