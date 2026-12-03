@@ -568,7 +568,7 @@ def nightly_result(what: str, run: dict | None) -> Result | None:
     if conclusion == "success":
         return Result(PASS, *src)
     failures = [line for line in read(CI / "nightly.log").splitlines() if line.startswith(job + "\t")
-                and re.search(r"hostile_test\.go:\d+: |--- FAIL|FAIL |vulnerabilities with a fix:", line)]
+                and re.search(r"hostile_test\.go:\d+: |--- FAIL|FAIL |vulnerabilities with a fix:|Grype failed:", line)]
     if any(mark in line for line in failures):
         return Result(FAIL, *src)
     marks = [m for *_, m in nightly_rows() if m.startswith(f"nightly:{job}|")]
