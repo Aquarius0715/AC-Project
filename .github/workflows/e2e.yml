@@ -147,7 +147,9 @@ jobs:
           # github: each failure becomes an annotation (readable on the run without the logs); stop early when the
           # stack is broken instead of timing out spec after spec
           mkdir -p "$HOME/.cache/ac-e2e-npm" # the npm cache, owned by the runner's user
+          # Docker makes /tmp/home as root for the mount below; Edge writes its settings there and does not start without
           docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
+            -e XDG_CONFIG_HOME=/tmp/xdg-config -e XDG_CACHE_HOME=/tmp/xdg-cache \
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
