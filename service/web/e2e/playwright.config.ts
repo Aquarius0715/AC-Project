@@ -14,6 +14,7 @@ const BROWSERS = new Map<string, PlaywrightTestConfig["use"]>([
   // one device pixel per pixel: at Safari's two, a frame takes about a second without a graphics card
   ["webkit", { ...devices["Desktop Safari"], deviceScaleFactor: 1 }],
 ]);
+const PRESS = /specs\/shared\/press\.e2e\.ts$/;
 const browser = must(BROWSERS.get(process.env.E2E_BROWSER ?? "chromium"));
 
 export default defineConfig<object, { app: App }>({
@@ -34,6 +35,7 @@ export default defineConfig<object, { app: App }>({
           name: app.id,
           dependencies: [`${app.id}-setup`],
           testMatch: [/specs\/shared\/.*\.e2e\.ts$/, new RegExp(String.raw`specs/${app.id}/.*\.e2e\.ts$`)],
+          testIgnore: PRESS,
           use: { app, baseURL: app.url, storageState: app.state },
         },
       ];
@@ -42,5 +44,7 @@ export default defineConfig<object, { app: App }>({
     // by then an app's first sign-in can be past its 30 idle minutes, so each app signs in again after the apps' specs
     ...APPS.map((app) => { return { name: `${app.id}-setup-again`, dependencies: [`${app.id}-setup`], testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } }; }),
     { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup-again`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
+    // the presses of every button take minutes, in which the next app's sign-in would grow too old: they run after it too (IR958)
+    ...APPS.map((app) => { return { name: `${app.id}-press`, dependencies: [`${app.id}-setup-again`], testMatch: PRESS, use: { app, baseURL: app.url, storageState: app.state } }; }),
   ],
 });

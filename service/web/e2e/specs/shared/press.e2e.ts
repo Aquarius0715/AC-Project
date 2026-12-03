@@ -52,8 +52,14 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
     if (name === undefined) break;
     pressed.add(name);
     const say = (what: string) => { wrong.push(`${path}: ${name}: ${what}`); };
-    await page.locator(CONTROLS).nth(names.indexOf(name)).click({ timeout: 3000 }).catch((error: unknown) => {
-      say(String(error).split("\n").find((l) => l.includes("intercepts"))?.trim() ?? "cannot be pressed");
+    await page.locator(CONTROLS).nth(names.indexOf(name)).click({ timeout: 3000 }).catch(async (error: unknown) => {
+      // the list may have been drawn anew meanwhile: the control is pressed at its new place, if it still has one
+      const now = await namesOn(page);
+      const at = now.indexOf(name);
+      if (at === -1) return;
+      await page.locator(CONTROLS).nth(at).click({ timeout: 3000 }).catch(() => {
+        say(String(error).split("\n").find((l) => l.includes("intercepts"))?.trim() ?? "cannot be pressed");
+      });
     });
     await page.evaluate(() => new Promise<void>((done) => { setTimeout(done, 150); })).catch(() => { /* the press opened another page */ });
     if (FAILED_PAGE.test(await page.locator("body").innerText())) say("the page failed");
