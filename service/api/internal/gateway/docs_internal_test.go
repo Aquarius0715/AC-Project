@@ -93,12 +93,14 @@ func checkDocsPage(t *testing.T, app *echo.Echo) {
 	checkDocsCSP(t, csp)
 }
 
-// checkDocsCSP: the page runs only the pinned Swagger UI file and its own script, and no one frames it.
+// checkDocsCSP: the page runs only the pinned Swagger UI file and its own script, takes styles only from the pinned
+// sheet (no 'unsafe-inline', IR946), and no one frames it.
 func checkDocsCSP(t *testing.T, csp string) {
 	t.Helper()
 
 	if !strings.Contains(csp, "script-src 'self' "+swaggerUIBundle+";") ||
-		strings.Contains(csp, "unsafe-eval") ||
+		!strings.Contains(csp, "style-src "+swaggerUICSS+";") ||
+		strings.Contains(csp, "unsafe-eval") || strings.Contains(csp, "unsafe-inline") ||
 		!strings.Contains(csp, "frame-ancestors 'none'") {
 		t.Errorf("/docs CSP: %q", csp)
 	}
