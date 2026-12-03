@@ -11,6 +11,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"time"
 
 	"github.com/google/uuid"
@@ -234,8 +235,19 @@ type Fixture struct {
 	} `json:"demoSeed"`
 }
 
+// jsonFixturePath is the shape of a fixture file's path: a .json file named with letters, digits, "_", "-", "." and "/"
+// only (IR945).
+var jsonFixturePath = regexp.MustCompile(`^[\w./-]+\.json$`)
+
+// errFixturePath refuses a fixture path of another shape.
+var errFixturePath = errors.New("the fixture is not the path of a .json file")
+
 // Load reads a fixture file.
 func Load(path string) (*Fixture, error) {
+	if !jsonFixturePath.MatchString(path) {
+		return nil, fmt.Errorf("%w: %q", errFixturePath, path)
+	}
+
 	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, apperr.Wrap(err, "os.ReadFile")

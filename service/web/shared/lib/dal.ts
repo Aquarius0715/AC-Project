@@ -12,6 +12,7 @@ import type { ListArgs, OpArgs } from "@ac/web/lib/opTypes";
 import { orNull } from "@ac/web/lib/promises";
 import { answerOf } from "@ac/web/lib/answer";
 import { filled } from "@ac/web/lib/filled";
+import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 
 /** The session of the cookie (sealed, or stored under the sealed ID it holds, IR382), or null. proxy.ts refreshes tokens
 before pages render (Server Components cannot write cookies), so an expired token here means the refresh failed.
@@ -168,7 +169,7 @@ async function coreCall<T>(operation: string, input: unknown, options: CoreOptio
   if (req.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.write) headers["Idempotency-Key"] = options.idempotencyKey ?? crypto.randomUUID();
   if (options.expectedVersion !== undefined) headers["X-Expected-Version"] = String(options.expectedVersion);
-  const res = await fetch(`${process.env.CORE_API_URL ?? "http://localhost:8080"}${req.path}`, { method: req.method, body: req.body, cache: "no-store", headers });
+  const res = await fetch(`${coreApiUrl()}${req.path}`, { method: req.method, body: req.body, cache: "no-store", headers });
   const body: unknown = await orNull<unknown>(res.json());
   // the Core API no longer takes this sign-in (HQ signed the user out everywhere, IR384, or the membership ended): the
   // stored session goes too, so the next page asks to sign in; the caller still gets the refusal (IR385)

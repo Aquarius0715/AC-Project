@@ -33,6 +33,15 @@ func secretKey(k string) bool {
 	return false
 }
 
+// Line keeps a value on its log line: carriage returns and line feeds become the two characters \r and \n, so a value
+// read from a file, a flag or a peer cannot start a line of its own that looks like the process's (log injection,
+// CodeQL go/log-injection, IR945).
+func Line(s string) string {
+	s = strings.ReplaceAll(s, "\n", `\n`)
+
+	return strings.ReplaceAll(s, "\r", `\r`)
+}
+
 // Mask hides the e-mail addresses, international phone numbers and connection-URL passwords in a text.
 func Mask(s string) string {
 	s = userURL.ReplaceAllString(s, "${1}"+Masked+"@")

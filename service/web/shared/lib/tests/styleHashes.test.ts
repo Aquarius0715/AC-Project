@@ -3,8 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 // The <style> elements a library adds at run time without our nonce (DEC-75): Sonner (the shadcn/ui toasts) puts its
 // stylesheet into the page when its module loads, and has no nonce option. The page CSP allows exactly that stylesheet by
@@ -24,7 +24,8 @@ function sonnerStylesheet(): { css: string; emptyFirst: boolean } {
   while (end < code.length && (code.charAt(end) !== '"' || code.charAt(end - 1) === "\\")) end++;
   const insert = code.slice(code.indexOf("function __insertCSS"), code.indexOf("}", code.indexOf("function __insertCSS")));
   return {
-    css: String(runInNewContext(code.slice(start, end + 1))), // the string literal's value, as the browser gets it
+    // the string literal's value, as the browser gets it: read as JSON, not run as code (IR945)
+    css: z.string().parse(JSON.parse(code.slice(start, end + 1))),
     emptyFirst: insert.includes("head.appendChild(style)") && insert.indexOf("head.appendChild(style)") < insert.indexOf("createTextNode"),
   };
 }

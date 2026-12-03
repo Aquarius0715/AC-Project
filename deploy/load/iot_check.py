@@ -10,7 +10,23 @@ exit status: 0 when every check holds, 1 when one does not.
 """
 
 import json
+import os
 import sys
+import tempfile
+
+
+REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+
+
+def local_path(path: str) -> str:
+    """`path` made absolute; it must be inside the working directory, the repository, the temporary directory or the
+    user's home, so this script reads and writes no file elsewhere (IR945)."""
+    full = os.path.realpath(path)
+    roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
+    if full.startswith(roots):  # the path is used only where the check passed: CodeQL's form (IR945)
+        return full
+    sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
+
 
 FRESHNESS_P95_MS = 10_000  # section 13: telemetry freshness p95 within 10 seconds
 PACE_MIN = 0.95  # the generator has to have sent at least this part of what its schedule asked for
@@ -49,7 +65,7 @@ def checks(report: dict) -> list[tuple[str, bool, str]]:
 
 
 def main() -> int:
-    with open(sys.argv[1], encoding="utf-8") as f:
+    with open(local_path(sys.argv[1]), encoding="utf-8") as f:
         report = json.load(f)
     print(
         f"\nIoT telemetry: {report['devices']} devices every {report['intervalSeconds']:.0f} s for "

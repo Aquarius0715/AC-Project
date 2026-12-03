@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readSession } from "@ac/web/lib/session";
+import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 
 const coreSession = z.object({ data: z.object({ clientRole: z.string().nullish() }).optional(), meta: z.object({ snapshotAt: z.string().optional() }).optional() });
 
@@ -14,7 +15,7 @@ export async function GET() {
   let clientRole: string | null = null;
   if (isApi && s) {
     try {
-      const r = await fetch(`${process.env.CORE_API_URL ?? "http://localhost:8080"}/v1/session`, {
+      const r = await fetch(`${coreApiUrl()}/v1/session`, {
         cache: "no-store", signal: AbortSignal.timeout(3000), // a stalled Core API must not hang the page's session bootstrap
         headers: { Authorization: `Bearer ${s.accessToken}`, "X-Tenant-Id": s.tenantId, "X-Membership-Id": s.membershipId },
       });

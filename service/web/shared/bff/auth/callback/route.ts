@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { APP_ROLE, cookieOptions, createSessionCookie, endIdpSession, LOGIN_HINT_COOKIE, loginHintCookieOptions, loginHintFor, OIDC_COOKIE, oidcConfigFor, oidcCookieOptions, roleHome, SESSION_COOKIE, sessionFromTokens, tokenResponse, unsealAs, type Session, type TokenResponse } from "@ac/web/lib/session";
 import { z } from "zod";
 import { orNull } from "@ac/web/lib/promises";
+import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 
 const refusal = z.object({ messageKey: z.string().optional() });
 const pendingSignIn = z.object({ state: z.string(), verifier: z.string(), returnTo: z.string().nullable(), reauth: z.boolean().optional() });
@@ -10,7 +11,7 @@ const pendingSignIn = z.object({ state: z.string(), verifier: z.string(), return
 provider's single sign-on answered with the old sign-in. Any other answer, or none, lets the sign-in go on. */
 async function revokedSignIn(s: Session): Promise<boolean> {
   try {
-    const r = await fetch(`${process.env.CORE_API_URL ?? "http://localhost:8080"}/v1/session`, {
+    const r = await fetch(`${coreApiUrl()}/v1/session`, {
       cache: "no-store", signal: AbortSignal.timeout(3000),
       headers: { Authorization: `Bearer ${s.accessToken}`, "X-Tenant-Id": s.tenantId, "X-Membership-Id": s.membershipId },
     });

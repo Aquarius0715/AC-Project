@@ -10,8 +10,24 @@ own product), and a JSON and an HTML report. JSON is YAML, so the plans are writ
 """
 
 import json
+import os
 import sys
+import tempfile
 from pathlib import Path
+
+
+REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+
+
+def local_path(path: str) -> str:
+    """`path` made absolute; it must be inside the working directory, the repository, the temporary directory or the
+    user's home, so this script reads and writes no file elsewhere (IR945)."""
+    full = os.path.realpath(path)
+    roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
+    if full.startswith(roots):  # the path is used only where the check passed: CodeQL's form (IR945)
+        return full
+    sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
+
 
 # (name, start URL, app whose session it uses or None, active scan)
 TARGETS = [
@@ -59,7 +75,7 @@ def plan(name: str, url: str, session: str | None, active: bool) -> dict[str, ob
 
 
 def main() -> int:
-    out, auth = Path(sys.argv[1]), Path(sys.argv[2])
+    out, auth = Path(local_path(sys.argv[1])), Path(local_path(sys.argv[2]))
     out.mkdir(parents=True, exist_ok=True)
     for name, url, app, active in TARGETS:
         session = cookie_header(auth / f"{app}.json") if app else None

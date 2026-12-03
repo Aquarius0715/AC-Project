@@ -9,6 +9,8 @@ const coreOp = vi.fn();
 const api = { on: true };
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: () => Promise.resolve() }));
+const jar: { session?: string } = {};
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve({ get: () => (jar.session === undefined ? undefined : { value: jar.session }) }) }));
 vi.mock("@ac/web/lib/dal", () => {
   return {
     apiMode: () => api.on,
@@ -20,6 +22,7 @@ vi.mock("@ac/web/lib/dal", () => {
 });
 
 import { loadShell } from "@ac/web/lib/shell";
+import { csrfToken, seal } from "@ac/web/lib/session";
 
 // HQ's alerts per filter: 2 open and 1 acknowledged critical, 5 warnings each
 const alertTotal = (f: { severity?: string; status?: string }) => {
@@ -28,6 +31,7 @@ const alertTotal = (f: { severity?: string; status?: string }) => {
 };
 
 beforeEach(() => {
+  delete jar.session;
   api.on = true;
   coreOp.mockReset();
 });
@@ -66,5 +70,15 @@ describe("loadShell", () => {
     coreOp.mockImplementation((op: string) => (op === "summaries.get" ? Promise.reject(new Error("unavailable")) : Promise.resolve({ total: 6 })));
     const shell = await loadShell("client");
     expect(shell?.badges).toStrictEqual({ "/notifications": 6 });
+  });
+  it("passes the session's anti-CSRF token to the sign-out form, and none without a session (IR944)", async () => {
+    coreOp.mockResolvedValue({ total: 0, counts: { alertCount: 0 } });
+    const signedOut = await loadShell("client");
+    expect(signedOut?.csrf).toBe("");
+    jar.session = seal({ accessToken: "a.b.c", refreshToken: null, tenantId: "t-1", membershipId: "m-1", role: "client", expiresAt: 9_999_999_999 });
+    const token = csrfToken(jar.session);
+    expect(token).toMatch(/^[\w-]{43}$/);
+    const shell = await loadShell("client");
+    expect(shell?.csrf).toBe(token);
   });
 });

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 )
@@ -22,12 +23,23 @@ type linkRecord struct {
 	Connection string            `json:"connection"`
 }
 
+// jsonPath is the shape of the links file's path: a .json file named with letters, digits, "_", "-", "." and "/" only
+// (IR945), so IOT_LINKS_FILE cannot name a device or another kind of file.
+var jsonPath = regexp.MustCompile(`^[\w./-]+\.json$`)
+
+// errLinksPath refuses a links file path of another shape.
+var errLinksPath = errors.New("IOT_LINKS_FILE is not the path of a .json file")
+
 // LoadLinks reads the links of devices that are not in the demo fixture, from a file {"links":[{device, unit, sensors,
 // connection}]} (the load test writes one with cmd/loadseed). An empty path reads nothing. A device with no connection
 // is taken as online, as Links does.
 func LoadLinks(path string) ([]Link, error) {
 	if path == "" {
 		return nil, nil
+	}
+
+	if !jsonPath.MatchString(path) {
+		return nil, fmt.Errorf("%w: %q", errLinksPath, path)
 	}
 
 	raw, err := os.ReadFile(filepath.Clean(path))

@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "7438a4b8ef26a7b2ee9d7446eb1e3c1bae8df1bb8e3c1f291ad98f3cfcb27c74",
+  "spec_baseline_id": "6a6106b411e2f63ad63c225ae96fc0559181c9056534bc055bfa11db34b641c9",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -106,7 +106,7 @@
     },
     {
       "path": "02-design/backend-architecture.md",
-      "sha256": "b38ac2ec652ddbbb740af5985699186a279b99e0c0e799aeb99707fc1df7de37"
+      "sha256": "1bea10df6e1366b711dfdd08c29f01db215838c38a0e035676fe0f234ba76df7"
     },
     {
       "path": "02-design/backend-go-design.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "b59abbbff933a9c8c563ddcf59578fc62d3e111b70f0c7b8cdfd44f377c17e7b"
+      "sha256": "fa4ca77edd9949d43106fe31b0b35eb1ec8ec870f91e244439ebae619f36240a"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -406,7 +406,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f9c7649c04b1dc31a61853c2892a1d2a254ac3286a55f41e237d6726acb280fd"
+      "sha256": "4e3f973832f3dcf44dacc181fd38f67304545d201e93012162eb275c910b8c30"
     },
     {
       "path": "tools/check_review_regressions.py",

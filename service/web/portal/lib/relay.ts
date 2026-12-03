@@ -2,6 +2,7 @@
 // test environment (IR373), so these three fixed paths are fetched from it here: /docs, /docs/init.js and /swagger.json.
 // Nothing else is relayed, and the path is never taken from the request.
 import "server-only";
+import { serviceBase } from "@ac/web/lib/serviceUrl";
 
 export type ApiPagePath = "/docs" | "/docs/init.js" | "/swagger.json";
 
@@ -12,7 +13,7 @@ export async function relayApiPage(path: ApiPagePath, env: Readonly<Record<strin
   const base = env.CORE_API_URL;
   if (!base) return new Response("Not found", { status: 404 });
   try {
-    const upstream = await fetch(`${base.replace(/\/$/, "")}${path}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const upstream = await fetch(`${serviceBase(base)}${path}`, { cache: "no-store", signal: AbortSignal.timeout(5000) });
     if (!upstream.ok) return new Response("The API documentation is not available", { status: 502 });
     const headers = new Headers();
     for (const name of KEPT) {

@@ -44,7 +44,7 @@ func main() {
 
 	err := run(*role, *domain)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal(logging.Line(err.Error()))
 	}
 }
 
@@ -157,23 +157,18 @@ func runMail(ctx context.Context) error {
 
 	sender := notify.SMTP{
 		Addr: addr,
-		From: envOr("MAIL_FROM", "AC Project <no-reply@ac-project.local>"),
+		From: notify.Configured(envOr("MAIL_FROM", "AC Project <no-reply@ac-project.local>")),
 	}
 	apps := notify.Apps{
-		Customer: envOr(
-			"APP_URL_CUSTOMER",
-			"http://localhost:3000",
-		),
-		Partner: envOr("APP_URL_PARTNER", "http://localhost:3001"),
-		Technician: envOr(
-			"APP_URL_TECHNICIAN",
-			"http://localhost:3002",
-		),
-		Admin: envOr("APP_URL_ADMIN", "http://localhost:3003"),
-		Hosts: publicHosts(os.Getenv("PUBLIC_HOSTS")),
+		// configured values reach the e-mails' text: no control characters (IR945)
+		Customer:   notify.Configured(envOr("APP_URL_CUSTOMER", "http://localhost:3000")),
+		Partner:    notify.Configured(envOr("APP_URL_PARTNER", "http://localhost:3001")),
+		Technician: notify.Configured(envOr("APP_URL_TECHNICIAN", "http://localhost:3002")),
+		Admin:      notify.Configured(envOr("APP_URL_ADMIN", "http://localhost:3003")),
+		Hosts:      publicHosts(os.Getenv("PUBLIC_HOSTS")),
 	}
 
-	log.Printf("notification worker: sending e-mails through %s", strconv.Quote(addr))
+	log.Printf("notification worker: sending e-mails through %s", strconv.Quote(logging.Line(addr)))
 
 	deliverEvery(ctx, srv, sender, apps)
 
