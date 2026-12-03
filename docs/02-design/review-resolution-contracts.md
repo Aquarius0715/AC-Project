@@ -11912,6 +11912,12 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR950 The account console of the demo accounts, and E2E tests for FR-C14 and FR-C17 — 2026-12-03
+
+1. **Account console.** The portal's Account link led the demo accounts to a page that answered 401. Keycloak gives the roles of its client `account` to the accounts it creates, so invited people have them, but not to the users of an imported realm file. `realm-ac.json` now names `manage-account` and `view-profile` for each demo user, and `configure.sh` gives them to the demo users of a realm imported earlier. A user still cannot change their own role, tenant or name there (IR463).
+2. **Group control (FR-C14)** has an E2E test: choosing the ACs of a room, the review, the send, and one result for each AC. The CI's stack has no devices, so the results there are "no device response".
+3. **Confirm, rate and report a problem (FR-C17)** has an E2E scenario: check-in, report, the partner's acceptance, the customer's rating and its change, and the follow-up request. It completes the seed's one job in its work window, so it runs last.
+
 ## IR949 The checklist with DAST run #7 — 2026-12-03
 
 DAST run #7 (47058615080, all six targets scanned) confirms IR946: no High alert, no Medium alert on the four apps and the portal, and none on Keycloak's administration console. CodeQL has no open alert on main.

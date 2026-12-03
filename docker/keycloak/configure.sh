@@ -112,12 +112,26 @@ if [ -n "$scope" ]; then
   "$KC" update "clients/$admin_id/default-client-scopes/$scope" -r ac
   echo "realm ac: identity-api's service account has the admin API scope"
 fi
+# the users of realm-ac.json, the demo accounts
+demo_users="customer-a customer-b contractor-a contractor-b tech-internal-a tech-external-a tech-external-b
+  hq-operator hq-restriction-manager hq-override-only"
+# The account console (the portal's Account link) answers 401 to an account without the roles of the client "account"
+# (IR950). Keycloak gives them to every account it creates, but not to the users of a realm file, so a realm imported
+# before realm-ac.json named them gets them here. A role's users and the accounts are each read once
+account_id=$("$KC" get clients -r ac -q clientId=account --fields id --format csv --noquotes)
+having=$("$KC" get "clients/$account_id/roles/manage-account/users" -r ac --fields username --format csv --noquotes)
+accounts=$("$KC" get users -r ac -q max=-1 --fields username --format csv --noquotes)
+for user in $demo_users; do
+  if grep -qx "$user" <<<"$accounts" && ! grep -qx "$user" <<<"$having"; then
+    "$KC" add-roles -r ac --uusername "$user" --cclientid account --rolename manage-account --rolename view-profile
+    echo "realm ac: $user can open the account console"
+  fi
+done
 # the demo users' passwords are in the repository: an environment that names its own (the shared test environment's
 # DEMO_USER_PASSWORD, IR720) sets it on every start; empty (dev, CI, E2E) leaves them as imported
 if [ -n "${DEMO_USER_PASSWORD:-}" ]; then
-  # the users of realm-ac.json (deploy/test/realm.py sets the same password when it writes a new realm)
-  for user in customer-a customer-b contractor-a contractor-b tech-internal-a tech-external-a tech-external-b \
-    hq-operator hq-restriction-manager hq-override-only; do
+  # deploy/test/realm.py sets the same password when it writes a new realm
+  for user in $demo_users; do
     KC_CLI_PASSWORD=$DEMO_USER_PASSWORD "$KC" set-password -r ac --username "$user"   # from the environment, not the command line
   done
   echo "realm ac: the demo users have this environment's password"

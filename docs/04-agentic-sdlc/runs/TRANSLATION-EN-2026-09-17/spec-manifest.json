@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "a6a5b5cdffec98eeb46041af5d71f6c78ab2439051a1c02693664ff53e569ecc",
+  "spec_baseline_id": "149aef79e3d24ae7a43258944d37513acf6c1dbdce7dbcc2799ec85eb2eab630",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "ca8d607812fd488ab545227abc6e9cedc0a5a52ec65237ebc6524dfd50938d43"
+      "sha256": "f9c2e80a1a42da0470f627b287af4008579acd6d918432f45c175bad06642849"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -310,7 +310,7 @@
     },
     {
       "path": "06-test/coverage.csv",
-      "sha256": "26cd41b25e54b0d40f2d08ead3aac539db5b5948595ec8babbc3864c4b5b4f90"
+      "sha256": "b423d02ac0c8fdd1e7a0f5cddb28694ef1d0a4ac0e7d4ad5728ccf992d3c32e2"
     },
     {
       "path": "06-test/sheets/01-go-unit.csv",
@@ -330,7 +330,7 @@
     },
     {
       "path": "06-test/sheets/05-e2e.csv",
-      "sha256": "4bc6934148f02ed34e875a0beaf4b536acfc1d1c472508c4f566d49e19ceefc3"
+      "sha256": "37d8a00bc92e663c1ca962cabe29ade0ef5e2a7de648b38a0bbb6e5e5f48135b"
     },
     {
       "path": "06-test/sheets/06-ios-unit.csv",
@@ -354,7 +354,7 @@
     },
     {
       "path": "06-test/sheets/11-e2e-requirements.csv",
-      "sha256": "6dc8d4bf5f2ba78fca206eb2ec191b9f75ef76aef496e97767e69dce07aa0599"
+      "sha256": "e6826092e073f9d6741449791c18e8b32647d6e4f65b6cf4bc51d4b1a2af1a30"
     },
     {
       "path": "06-test/sheets/12-security-codeql.csv",
@@ -402,11 +402,11 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "6bff5c9dd29a1b97f1a6b68b3b483d295463d2ab3e434f33da3ae7131e86aecc"
+      "sha256": "010a5ff7e8677a7e2f9a7fe837fe19632905966df1640a0e8a0e6eaab35c947d"
     },
     {
       "path": "README.md",
-      "sha256": "6d9f739ebafcb67b54f51c6016e373a217d58070df3e5ebded2b8b873633603e"
+      "sha256": "cecfb4783aec91cb740fa347964438c590a9150ff1609b01e2010b4e5c40e8c4"
     },
     {
       "path": "tools/check_review_regressions.py",
