@@ -14,6 +14,8 @@ export async function axeViolations(page: Page, scope?: string): Promise<string[
   if (scope) await page.locator(scope).first().waitFor({ state: "visible" });
   // a transition still running (a button fading from disabled, a dialog opening) would be measured half-way
   await page.waitForFunction(() => document.getAnimations().every((a) => a.effect?.getComputedTiming().endTime === Infinity || a.playState !== "running"));
+  // what the page does after its first frames (a checkbox takes its label's name, a table that overflows becomes focusable)
+  await page.evaluate(() => new Promise<void>((done) => { requestAnimationFrame(() => { requestAnimationFrame(() => { done(); }); }); }));
   await page.evaluate(AXE);
   const found = await page.evaluate(async ([s, tags]) => {
     // axe-core put itself on the page by the evaluate above; the check says so instead of asserting it

@@ -11,7 +11,8 @@ import { must } from "./fixtures/must";
 const BROWSERS = new Map<string, PlaywrightTestConfig["use"]>([
   ["chromium", devices["Desktop Chrome"]],
   ["msedge", { ...devices["Desktop Edge"], channel: "msedge" }],
-  ["webkit", devices["Desktop Safari"]],
+  // one device pixel per pixel: at Safari's two, a frame takes about a second without a graphics card
+  ["webkit", { ...devices["Desktop Safari"], deviceScaleFactor: 1 }],
 ]);
 const browser = must(BROWSERS.get(process.env.E2E_BROWSER ?? "chromium"));
 
@@ -37,7 +38,9 @@ export default defineConfig<object, { app: App }>({
         },
       ];
     }),
-    // flows that cross the apps (customer → HQ → partner → technician), each with its own browser contexts
-    { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
+    // flows that cross the apps (customer → HQ → partner → technician), each with its own browser contexts. They run last:
+    // by then an app's first sign-in can be past its 30 idle minutes, so each app signs in again after the apps' specs
+    ...APPS.map((app) => { return { name: `${app.id}-setup-again`, dependencies: [`${app.id}-setup`], testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } }; }),
+    { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup-again`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
   ],
 });
