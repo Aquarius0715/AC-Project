@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "f8925892d07753f1c87b92794070356f48cb2a445800eab85228ee9b22eda3c6",
+  "spec_baseline_id": "a25d493dbc5943812eeeb61b327d1c62f6120422d3cbe1a8f3b8fa1e66c5a9e3",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -154,7 +154,7 @@
     },
     {
       "path": "02-design/load-test.md",
-      "sha256": "91b98a1405972c62e98ecdbe3a2f2b1b9f4e9bf1182413d84ded177395eb55c4"
+      "sha256": "4d3538d5f910c39f9275ac5158a4fbc2b528584ebce21e495c12c93427988f27"
     },
     {
       "path": "02-design/network-architecture.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "d1c8e7cb2f65623e221eb1d2f149ddc519093a986fecef6c9fc902f9910e83c1"
+      "sha256": "e5c132d036198a6aa721014c5699192975b82e13313da1b1a28de4505585a6d1"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -342,7 +342,7 @@
     },
     {
       "path": "06-test/sheets/08-load.csv",
-      "sha256": "8d1c623b7727ddf84d237e6ecff233910a3afeefa004cc09fead322d71bb373f"
+      "sha256": "a4f544f0804663c9fedc9e833b12363861326731196f1ff48bcb037410466f02"
     },
     {
       "path": "06-test/sheets/09-static.csv",
@@ -402,7 +402,7 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "48893720a1b31c71b12b208fb5754dcdd38a8257b82e91e40553b2597a629070"
+      "sha256": "a5ac81acaa7f2573a811152ace6ab2bd2be72f34858d24da9008737b7062136f"
     },
     {
       "path": "README.md",

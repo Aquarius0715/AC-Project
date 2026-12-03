@@ -72,7 +72,8 @@ The load test measures the Core API, and the web apps in front of it, against th
 | `web`, 285 users (IR951) | GitHub's runner | Passes its only limit, 0 errors in 23,390 answers, but pages are slow: p50 5.9 s, p95 15.5 s, sign-in p95 10.7 s. The machine's CPU was nearly used up, so this does not say how fast the apps are on a larger one |
 | `spike` (IR951) | GitHub's runner | Passes: 0 errors; pages p50 2.2 s, p95 5.9 s, sign-in p95 30 s, on a busy CPU |
 | `iot`, 3,000 devices a minute (IR951) | GitHub's runner | Passes: 0 errors, command round trip p95 2.0 s, probe readings p95 27 ms |
-| `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored (see IR951); commands had 0 errors, round trip p95 4.2 s |
-| every scenario | the lab server | not run yet |
+| `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored; commands had 0 errors, round trip p95 4.2 s |
+| `iot-design` (IR951) | the lab server | Passes: all 65,299 readings and 619 probes stored, probes p95 29 ms; commands 0 errors, round trip p95 2.0 s |
+| every other scenario | the lab server | not run yet |
 
 §13 stays PROPOSED until `load` has been run on the lab server and its numbers have been read.
