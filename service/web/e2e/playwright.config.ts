@@ -4,6 +4,16 @@
 // run one at a time. Run from service/web: `npm run e2e` (`-- --project=admin` for one app).
 import { defineConfig, devices } from "@playwright/test";
 import { APPS, type App } from "./fixtures/apps";
+import { must } from "./fixtures/must";
+
+// The browser of the run (IR954): Chromium, Microsoft Edge, or WebKit, Safari's engine. The pull requests run Chromium,
+// e2e-browsers.yml the other two every night.
+const BROWSERS = new Map([
+  ["chromium", devices["Desktop Chrome"]],
+  ["msedge", { ...devices["Desktop Edge"], channel: "msedge" }],
+  ["webkit", devices["Desktop Safari"]],
+]);
+const browser = must(BROWSERS.get(process.env.E2E_BROWSER ?? "chromium"));
 
 export default defineConfig<object, { app: App }>({
   testDir: ".",
@@ -14,7 +24,7 @@ export default defineConfig<object, { app: App }>({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   // E2E_SELF_SIGNED_TLS=1: the DAST stack's TLS edge signs localhost with the run's own certificate authority (IR946)
-  use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
+  use: { ...browser, viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
   projects: [
     ...APPS.flatMap((app) => {
       return [

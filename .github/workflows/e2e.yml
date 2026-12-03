@@ -18,13 +18,27 @@ on:
   schedule:
     - cron: "0 19 * * *" # 02:00 WIB
   workflow_dispatch:
+    inputs:
+      browser:
+        description: the browser
+        type: choice
+        options: [chromium, msedge, webkit]
+        default: chromium
+      tests:
+        description: only these spec files (parts of their paths, separated by spaces); empty runs them all
+        type: string
+        default: ""
+  workflow_call: # e2e-browsers.yml
+    inputs:
+      browser: { type: string, required: true }
+      tests: { type: string, default: "" }
 
 permissions:
   contents: read
 
 concurrency:
   # a newer push to a pull request replaces its running E2E; the night and the runs by hand are never cancelled
-  group: e2e-${{ github.event.pull_request.number || github.run_id }}
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}-${{ inputs.browser || 'chromium' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -33,9 +47,13 @@ jobs:
     # the night runs in this repository only, not in a fork that keeps the workflow
     if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: ${{ (inputs.browser || 'chromium') == 'chromium' && 75 || 120 }}
     env:
       IMAGE_TAG: e2e
+      BROWSER: ${{ inputs.browser || 'chromium' }}
+      TESTS: ${{ inputs.tests }}
+      MAX_FAILURES: ${{ (inputs.browser || 'chromium') == 'chromium' && 10 || 40 }}
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
@@ -119,6 +137,11 @@ jobs:
           done
       - name: 30 days of mock fleet history (the IoT demo spec's charts)
         run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot run --rm mock-history
+      - name: Microsoft Edge on top of Playwright's image, which has no Edge
+        if: inputs.browser == 'msedge'
+        run: |
+          printf 'FROM %s\nRUN npx --yes playwright@1.65.1 install msedge\n' "$PLAYWRIGHT_IMAGE" | docker build -t ac-e2e-edge -
+          echo "PLAYWRIGHT_IMAGE=ac-e2e-edge" >>"$GITHUB_ENV"
       - name: Playwright (in its own image, as the runner's user)
         run: |
           # github: each failure becomes an annotation (readable on the run without the logs); stop early when the
@@ -128,12 +151,13 @@ jobs:
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
-            -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
-            bash -c 'npm ci && npm run e2e -- --reporter=github,list --max-failures=10'
+            -e E2E_BROWSER="$BROWSER" -e TESTS -e MAX_FAILURES \
+            -v "$GITHUB_WORKSPACE:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
+            bash -c 'npm ci && read -ra tests <<<"$TESTS" && npm run e2e -- --reporter=github,list --max-failures="$MAX_FAILURES" "${tests[@]}"'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() # the screens and controls the run opened and operated (IR932, IR933), read by scripts/test_checklist.py
         with:
-          name: e2e-coverage
+          name: e2e-coverage${{ (inputs.browser || 'chromium') != 'chromium' && format('-{0}', inputs.browser) || '' }}
           path: service/web/e2e/test-results/e2e-coverage
           if-no-files-found: ignore
           retention-days: 30
@@ -143,7 +167,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: e2e-report
+          name: e2e-report${{ (inputs.browser || 'chromium') != 'chromium' && format('-{0}', inputs.browser) || '' }}
           path: |
             service/web/e2e/playwright-report
             service/web/e2e/test-results

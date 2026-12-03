@@ -269,7 +269,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     if args.e2e_run:  # a pull request's run or a branch's (gh workflow run e2e.yml --ref <branch>), not main's nightly one
         e2e = gh_json("run", "view", str(args.e2e_run), "--json", RUN_FIELDS)
     else:
-        e2e = next((r for r in gh_json("run", "list", "--workflow", "e2e.yml", "--branch", "main", "--status", "completed", "-L", "10",
+        e2e = next((r for r in gh_json("run", "list", "--workflow", "e2e.yml", "--branch", "main", "--event", "schedule", "--status", "completed", "-L", "10",
                                        "--json", RUN_FIELDS) if r["conclusion"] in ("success", "failure")), None)
     if e2e:
         (CI / "e2e.json").write_text(json.dumps(e2e, indent=2))
