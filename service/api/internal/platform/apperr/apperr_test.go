@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"os"
 	"regexp"
@@ -103,6 +104,8 @@ func TestFrom(t *testing.T) {
 	}{
 		{pgError("23514", ""), apperr.Validation},
 		{pgError("22P02", ""), apperr.Validation},
+		{pgError("22021", ""), apperr.Validation}, // a NUL character in text
+		{pgError("22P05", ""), apperr.Validation}, // and in JSON
 		{pgError("42501", "new row violates row-level security policy"), apperr.NotFound},
 		{pgError("42501", "permission denied for table units"), apperr.Unavailable},
 		{pgError("23503", ""), apperr.NotFound},
@@ -173,5 +176,17 @@ func TestWrap(t *testing.T) {
 
 	if apperr.From(apperr.Wrap(context.DeadlineExceeded, "tx.Exec")).Code != apperr.Timeout {
 		t.Fatal("a wrapped deadline is still a timeout")
+	}
+}
+
+func TestIsVersion(t *testing.T) {
+	t.Parallel()
+
+	for version, want := range map[int]bool{
+		-1: false, 0: false, 1: true, math.MaxInt32: true, math.MaxInt32 + 1: false,
+	} {
+		if got := apperr.IsVersion(version); got != want {
+			t.Errorf("IsVersion(%d) = %v", version, got)
+		}
 	}
 }

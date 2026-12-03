@@ -3,6 +3,7 @@ package integration_test
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"os"
 	"regexp"
@@ -20,6 +21,20 @@ import (
 // and IR440 each added an action that needed its title by hand.
 func TestMain(m *testing.M) {
 	code := m.Run()
+
+	// the hostile inputs last, after the parallel tests too: they leave the database in a state no other test expects
+	if code == 0 && os.Getenv(hostileRounds) != "" {
+		err := errors.Join(
+			flag.Set("test.run", "^TestHostileInputs$"),
+			os.Setenv(hostileAlone, "1"),
+		)
+		if err != nil {
+			panic(err)
+		}
+
+		code = m.Run()
+	}
+
 	if code == 0 {
 		err := checkJobEventTitles()
 		if err != nil {

@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strings"
 
@@ -164,10 +165,15 @@ func From(err error) *DomainError {
 	return caused(E(Unavailable, KeyUnavailable), err)
 }
 
+// IsVersion reports whether n can be a record's version: from 1 to the largest the integer columns hold. A larger one
+// would fail in the database driver, as a failure of the service (IR961).
+func IsVersion(n int) bool { return n >= 1 && n <= math.MaxInt32 }
+
 // fromPostgres maps the PostgreSQL error codes with a meaning of their own; nil for any other code.
 func fromPostgres(pgError *pgconn.PgError) *DomainError {
 	switch pgError.Code {
-	case "23514", "22P02", "22001", "22003", "22007", "22008":
+	case "23514", "22P02", "22001", "22003", "22007", "22008",
+		"22021", "22P05": // text with a NUL character, which no column holds (IR961)
 		return E(Validation, KeyValidation)
 	case "42501":
 		if strings.HasPrefix(

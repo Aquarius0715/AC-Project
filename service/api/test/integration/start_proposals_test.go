@@ -264,7 +264,7 @@ func assertStartProposal(
 	t.Helper()
 
 	want := map[string]any{
-		"unitId": unit, "weekday": float64(weekday), "from": "18:30", "to": start,
+		"unitId": unit, "weekday": float64(weekday), fieldFrom: "18:30", "to": start,
 		"endLocal": "23:30", "occurrences": float64(4), "supportDates": dates,
 	}
 

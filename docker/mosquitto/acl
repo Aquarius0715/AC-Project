@@ -1,0 +1,26 @@
+# What each client of the broker may read and publish (IR963): the topics of its own work, and nothing else. A client that
+# publishes elsewhere is not told (MQTT 3.1.1); the message reaches nobody.
+
+# the bridge takes what the devices send and gives them their commands
+user iot-bridge
+topic read t/+/d/+/telemetry
+topic read t/+/d/+/heartbeat
+topic read t/+/d/+/cmd/ack
+topic write t/+/d/+/cmd
+
+# the simulated modules play every device, and keep their own state on sim/kept
+user device-sim
+topic write t/+/d/+/telemetry
+topic write t/+/d/+/heartbeat
+topic write t/+/d/+/cmd/ack
+topic read t/+/d/+/cmd
+topic readwrite t/+/d/+/sim/kept
+
+# a device that logs in by its own ID has the topics of that device only, as the policy of AWS IoT Core gives it
+pattern write t/+/d/%u/telemetry
+pattern write t/+/d/%u/heartbeat
+pattern write t/+/d/%u/event
+pattern write t/+/d/%u/cmd/ack
+pattern write t/+/d/%u/fw/status
+pattern read t/+/d/%u/cmd
+pattern read t/+/d/%u/fw

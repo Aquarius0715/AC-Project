@@ -527,8 +527,8 @@ func expectedVersion(spec Spec, body []byte, header string) (int, bool, error) {
 	}
 
 	version, err := strconv.Atoi(header)
-	if err != nil ||
-		version < 0 { // 0 names an absent row (IR120 item 7: a default rule without a stored setting)
+	// 0 names an absent row (IR120 item 7: a default rule without a stored setting)
+	if err != nil || version != 0 && !apperr.IsVersion(version) {
 		return 0, false, apperr.Fields(map[string]string{fieldExpectedVersion: apperr.KeyInvalid})
 	}
 
@@ -695,7 +695,7 @@ func (r *Registry) run(
 
 	principal := PrincipalFrom(ctx)
 
-	// permission before input (IR958): a caller without one learns nothing of the input rules, and the refused write is
+	// permission before input (IR960): a caller without one learns nothing of the input rules, and the refused write is
 	// in the audit log whatever it sent
 	cands, err := r.authorize(ctx, operation, principal, input, corr)
 	if err != nil {

@@ -1,0 +1,107 @@
+# The security tests that are too long for each pull request (IR965), every night at 05:00 WIB (22:00 UTC) and by hand: known
+# vulnerabilities in the container images, hostile inputs to every operation of the Core API, the Go fuzz tests, and the
+# logins, topics and encryption of the MQTT broker. A pull request that changes what one of them covers runs them too. DAST
+# has a workflow of its own (dast.yml). Everything runs on the runner, against databases and containers of its own.
+name: Security tests
+
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security.yml
+      - scripts/image-scan.sh
+      - "**/*Dockerfile"
+      - docker/mosquitto/**
+      - service/api/test/integration/hostile_test.go
+      - service/api/**/fuzz_test.go
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  images:
+    name: Container images (Grype)
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project' # not in a fork that keeps the workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env: { IMAGE_TAG: scan, MQTT_DEVICE_SIM_KEY: unused, MQTT_IOT_BRIDGE_KEY: unused }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - name: build the images, one at a time
+        run: |
+          compose() { docker compose --env-file /dev/null --profile full --profile iot "$@"; }
+          compose config --format json | python3 -c '
+          import json, sys
+          seen = {}
+          for name, service in sorted(json.load(sys.stdin)["services"].items()):
+              if "build" in service:
+                  seen.setdefault(service["image"], name)
+          for image, name in seen.items():
+              print(name, image)
+          ' > images.txt
+          while read -r service image; do
+            echo "::group::$image"
+            compose --progress plain build "$service" </dev/null
+            echo "::endgroup::"
+          done < images.txt
+      - name: scan them
+        # shellcheck disable=SC2046 # the image names split into words
+        run: sh scripts/image-scan.sh $(cut -d" " -f2 images.txt)
+
+  api:
+    name: Hostile inputs (Core API)
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container: { image: "golang:1.26-trixie" }
+    services:
+      postgres: # reached through socat at localhost:5432 (below), where the tests look
+        image: postgres:19
+        env: { POSTGRES_PASSWORD: local }
+        options: >-
+          --tmpfs /var/lib/postgresql:rw,size=2g
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PG_ADMIN_URL: postgres://postgres:local@localhost:5432/postgres?sslmode=disable
+      GOFLAGS: -buildvcs=false # the container works as root in the runner user's workspace (ci.yml)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - name: the database at localhost:5432, where the tests look (socat to the service)
+        run: |
+          apt-get update -qq && apt-get install -y -qq postgresql-client socat >/dev/null
+          setsid nohup socat TCP-LISTEN:5432,fork,reuseaddr TCP:postgres:5432 >/dev/null 2>&1 &
+          until pg_isready -q -h localhost -p 5432; do sleep 1; done
+      - name: the integration suite, then hostile inputs to every operation
+        working-directory: service/api
+        run: make test-hostile
+
+  fuzz:
+    name: Go fuzz tests
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: { image: "golang:1.26-trixie" }
+    env: { GOFLAGS: -buildvcs=false }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - working-directory: service/api
+        run: make fuzz FUZZ_TIME=3m
+
+  mqtt:
+    name: MQTT broker (logins, topics, TLS)
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - run: sh docker/mosquitto/broker.test.sh

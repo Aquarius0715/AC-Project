@@ -12,7 +12,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/platform/authz"
 )
 
-// TestRoleMatrix calls every operation as every kind of caller its authorization gives nothing (IR958): nobody signed
+// TestRoleMatrix calls every operation as every kind of caller its authorization gives nothing (IR960): nobody signed
 // in is UNAUTHENTICATED, and a signed-in caller without the role or the permission is FORBIDDEN, whatever the input.
 // The input holds the route's path parameters alone, so the permission is what refuses a call that would fail on its
 // input too. The HQ actors hold different permissions: one of them has restriction.override alone.
@@ -121,7 +121,7 @@ func principalOf(t *testing.T, caller *actor) *authz.Principal {
 }
 
 // allowedCaller is a caller whose role and permissions the operation takes, HQ first: one a test of the input rules
-// calls it as, since the permission is checked before the input (IR958).
+// calls it as, since the permission is checked before the input (IR960).
 func allowedCaller(t *testing.T, spec ops.Spec) *actor {
 	t.Helper()
 

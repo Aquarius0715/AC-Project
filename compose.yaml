@@ -61,7 +61,7 @@ x-backend: &backend          # Core API business-domain services (service/api/cm
     APP_URL_PARTNER: ${PARTNER_WEB_URL:-http://localhost:3001}
     APP_URL_TECHNICIAN: ${TECHNICIAN_WEB_URL:-http://localhost:3002}
     APP_URL_ADMIN: ${ADMIN_WEB_URL:-http://localhost:3003}
-    MQTT_URL: tcp://mosquitto:1883
+    MQTT_URL: ssl://mosquitto:8883
     STRIPE_API_BASE: http://stripe-mock:12111
     WEATHER_API_BASE: http://weather-mock:8080          # WireMock GET /v1/current
     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
@@ -395,9 +395,10 @@ services:
     read_only: true               # distroless, non-root, no capability needed (IR539)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    command: ["/app/iotbridge", "--broker", "tcp://mosquitto:1883", "--api", "http://gateway:8080"]
+    command: ["/app/iotbridge", "--broker", "ssl://mosquitto:8883", "--api", "http://gateway:8080"]
     environment:
       MQTT_USER: iot-bridge
+      SSL_CERT_DIR: /mqtt-tls                          # the broker's certificate, beside the system's roots (IR963)
       MQTT_PASSWORD: ${MQTT_IOT_BRIDGE_KEY:?set MQTT_IOT_BRIDGE_KEY in .env.local}
       EQUIPMENT_API_URL: http://equipment-api:8080     # the control domain's internal queries (requested commands)
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-local-internal-token-change-me}   # the same dev value as the Core API services (backend-env)
@@ -409,6 +410,7 @@ services:
       REAL_MQTT_USER: ${REAL_MQTT_USER:-}
       REAL_MQTT_PASSWORD: ${REAL_MQTT_PASSWORD:-}
       REAL_MQTT_COMMANDS: ${REAL_MQTT_COMMANDS:-}
+    volumes: ["mqtt-tls:/mqtt-tls:ro"]
     networks: [data, app]
     depends_on: { mosquitto: { condition: service_started }, gateway: { condition: service_healthy }, equipment-api: { condition: service_healthy } }
     profiles: [iot]
@@ -419,10 +421,12 @@ services:
     read_only: true               # distroless, non-root, no capability needed (IR539)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    command: ["/app/devicesim", "--broker", "tcp://mosquitto:1883"]
+    command: ["/app/devicesim", "--broker", "ssl://mosquitto:8883"]
     environment:
       MQTT_USER: device-sim
+      SSL_CERT_DIR: /mqtt-tls
       MQTT_PASSWORD: ${MQTT_DEVICE_SIM_KEY:?set MQTT_DEVICE_SIM_KEY in .env.local}
+    volumes: ["mqtt-tls:/mqtt-tls:ro"]
     networks: [data, app]
     depends_on: { mosquitto: { condition: service_started } }
     profiles: [iot]
@@ -479,13 +483,37 @@ services:
     networks: [data]
     profiles: [infra, backend, full]
 
+  mosquitto-tls:       # one-off: the broker's certificate, made once and kept (IR963); the key is in a volume only the broker has
+    image: postgres:19@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e   # for its openssl
+    user: "0:0"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    network_mode: none
+    entrypoint:
+      - sh
+      - -euc
+      - |
+        [ -s /cert/server.crt ] && [ -s /key/server.key ] && exit 0
+        openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj /CN=mosquitto \
+          -addext subjectAltName=DNS:mosquitto,DNS:localhost -keyout /key/server.key -out /cert/server.crt
+        chmod 644 /cert/server.crt /key/server.key   # the broker reads them as its own user
+    volumes: ["mqtt-tls:/cert", "mqtt-tls-key:/key"]
+    restart: "no"
+    profiles: [infra, backend, full]
+
   mosquitto:           # AWS IoT Core stand-in (MQTT 3.1.1/5); mutual TLS is verified in staging against IoT Core
     image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4   # pinned by digest (IR373)
     user: "1883:1883"              # the image's mosquitto user, not root (security loop, IR414)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    ports: ["127.0.0.1:1883:1883"]   # this machine only: not reachable from other devices on the network (IR373)
-    volumes: [./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro, "${MOSQUITTO_PASSWD_DIR:-./docker/mosquitto}/passwd:/mosquitto/config/passwd:ro"]   # the test environment's lies outside the checkout (deploy/test/deploy.sh)
+    ports: ["127.0.0.1:8883:8883"]   # this machine only: not reachable from other devices on the network (IR373)
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./docker/mosquitto/acl:/mosquitto/config/acl:ro
+      - "${MOSQUITTO_PASSWD_DIR:-./docker/mosquitto}/passwd:/mosquitto/config/passwd:ro"   # the test environment's lies outside the checkout (deploy/test/deploy.sh)
+      - mqtt-tls:/mosquitto/tls:ro
+      - mqtt-tls-key:/mosquitto/tls-key:ro
+    depends_on: { mosquitto-tls: { condition: service_completed_successfully } }
     networks: [data]
     profiles: [infra, backend, full]
 
@@ -590,4 +618,6 @@ networks:
 
 volumes:
   pgdata19: {}
+  mqtt-tls: {}         # the broker's certificate, which its clients trust (IR963)
+  mqtt-tls-key: {}     # and its key, for the broker only
   blobs: {}            # maintenance-api local blob store (development; S3 in staging and production)

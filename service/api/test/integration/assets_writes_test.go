@@ -25,8 +25,13 @@ const versionZero = -100
 
 const requiredExpectedVersion = "expectedVersion=error.required"
 
-func write(srv *apiserver.Server, who *actor, op, body string, version int) (int, map[string]any) {
-	method, target, reqBody := ops.ClientRequest(op, body)
+func write(
+	srv *apiserver.Server,
+	who *actor,
+	operation, body string,
+	version int,
+) (int, map[string]any) {
+	method, target, reqBody := ops.ClientRequest(operation, body)
 	req := httptest.NewRequestWithContext(context.Background(), method, target, reqBody)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+who.token)
@@ -48,6 +53,7 @@ func write(srv *apiserver.Server, who *actor, op, body string, version int) (int
 	var m map[string]any
 
 	_ = json.Unmarshal(rec.Body.Bytes(), &m)
+	remember(who, operation, body, version, rec.Code)
 
 	return rec.Code, m
 }

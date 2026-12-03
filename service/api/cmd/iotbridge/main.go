@@ -73,7 +73,7 @@ const (
 const defaultEquipmentURL = "http://equipment-api:8080" //nolint:revive // unsecure-url-scheme: private network
 
 func main() {
-	broker := flag.String("broker", envOr("MQTT_URL", "tcp://localhost:1883"), "MQTT broker URL")
+	broker := flag.String("broker", envOr("MQTT_URL", "ssl://localhost:8883"), "MQTT broker URL")
 	api := flag.String(
 		"api",
 		envOr("CORE_API_URL", "http://localhost:8080"),

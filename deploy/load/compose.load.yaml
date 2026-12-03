@@ -110,11 +110,12 @@ services:
     user: "${LOAD_UID:-65532}:${LOAD_GID:-65532}"
     command: ["/app/iotload", "--links", "/out/links.json", "--out", "/out/iotload.json"]
     environment:
-      MQTT_URL: tcp://mosquitto:1883
+      MQTT_URL: ssl://mosquitto:8883
       MQTT_USER: device-sim
+      SSL_CERT_DIR: /mqtt-tls
       MQTT_PASSWORD: ${MQTT_DEVICE_SIM_KEY:-}
       OWNER_DATABASE_URL: postgres://postgres:local@postgres:5432/ac_load?sslmode=disable
-    volumes: ["${LOAD_OUT:-./load-out}:/out"]
+    volumes: ["${LOAD_OUT:-./load-out}:/out", "mqtt-tls:/mqtt-tls:ro"]
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

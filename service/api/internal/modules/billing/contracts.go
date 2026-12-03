@@ -846,7 +846,7 @@ func (in *InvoiceInput) Validate() map[string]string {
 		fieldErrs["amountMinor"] = apperr.KeyRange
 	}
 
-	if in.ContractID == uuid.Nil || in.ContractVersion < 1 {
+	if in.ContractID == uuid.Nil || !apperr.IsVersion(in.ContractVersion) {
 		fieldErrs["contractId"] = apperr.KeyRequired
 	}
 
