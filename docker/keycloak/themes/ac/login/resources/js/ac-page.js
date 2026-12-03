@@ -58,10 +58,13 @@ document.addEventListener("click", (event) => {
   }
 });
 
-// the language choice opens the page in that language
+// the language choice opens the page in that language: a page of a realm on this server, nothing else
+const REALM_PAGE = /^\/realms\/[\w./?=&%:~+-]+$/;
 document.addEventListener("change", (event) => {
   const select = event.target;
-  if (select instanceof HTMLSelectElement && select.matches("[data-kc-navigate]") && select.value) window.location.href = select.value;
+  if (!(select instanceof HTMLSelectElement) || !select.matches("[data-kc-navigate]")) return;
+  const page = select.value;
+  if (REALM_PAGE.test(page)) window.location.href = page;
 });
 
 // a form sent once: its sign-in button is disabled while the next page loads
