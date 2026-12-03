@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "d70f88027db4d9c5e7ff42bc282dab424ea736cfc531e8eec11bcfe94332c25c",
+  "spec_baseline_id": "7438a4b8ef26a7b2ee9d7446eb1e3c1bae8df1bb8e3c1f291ad98f3cfcb27c74",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -394,19 +394,19 @@
     },
     {
       "path": "06-test/sheets/21-security-dast.csv",
-      "sha256": "d59f21fc458b1e33009c7cb54324f32b5a96f04f610cfefdc670f5bc77e26412"
+      "sha256": "9e900c4dc716c0a6baa68990ab250bbbe5949f0a5edd67c3555e53c5b59dded9"
     },
     {
       "path": "06-test/sheets/22-security-dast-alerts.csv",
-      "sha256": "51869f8b75a388e0613a8c989a660019f865bb90b0dc2824ec82d9dcf48f32cb"
+      "sha256": "f8898efbded2cdb428b94b0ff8bbb2858f9074cf26b13b8f8c9a394314589b3e"
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "d98a3d207241e75d003d78f61932609ce313933270b05e083d1bd6b4a31b67ce"
+      "sha256": "9959c2fe965260daebb68bf4902fee5041aa76a6e96a184d79b701c999135f81"
     },
     {
       "path": "README.md",
-      "sha256": "6cbcdb815ba1bc43f71ac09f25589e4dde45a4b29231a9a2c8f2fa2970e6f975"
+      "sha256": "f9c7649c04b1dc31a61853c2892a1d2a254ac3286a55f41e237d6726acb280fd"
     },
     {
       "path": "tools/check_review_regressions.py",
