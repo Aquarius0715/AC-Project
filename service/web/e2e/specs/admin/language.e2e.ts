@@ -29,6 +29,8 @@ test.afterEach(async ({ page }) => {
 });
 
 test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ page }) => {
+  // it walks through every HQ screen: a minute on a GitHub-hosted runner, more than the 90 s limit on a slow one (IR952)
+  test.slow();
   const zone = await displayZone(page);
   zoneBefore = zone;
   await setDisplay(page, MALAY, "Asia/Tokyo");
