@@ -2,6 +2,7 @@ package seed
 
 import (
 	"context"
+	"errors"
 	"os"
 	"testing"
 	"time"
@@ -30,6 +31,13 @@ func TestLoadErrors(t *testing.T) {
 	_, err := Load("nope.json")
 	if err == nil {
 		t.Fatal("missing file")
+	}
+
+	for _, path := range []string{"/etc/passwd", "fixture.json\n", "a b.json"} { // IR945: only a .json path
+		_, err = Load(path)
+		if !errors.Is(err, errFixturePath) {
+			t.Errorf("%q: %v", path, err)
+		}
 	}
 
 	bad := t.TempDir() + "/bad.json"

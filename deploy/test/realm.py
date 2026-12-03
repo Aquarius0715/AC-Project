@@ -10,7 +10,24 @@ usage: python3 deploy/test/realm.py REALM_IN REALM_OUT SETTINGS  (the URLs and s
 import json
 import os
 import sys
+import tempfile
 from urllib.parse import urlsplit, urlunsplit
+
+
+REPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
+
+
+def local_path(path: str) -> str:
+    """`path` made absolute; it must be inside the working directory, the repository, the temporary directory or the
+    user's home, so this script reads and writes no file elsewhere (IR945)."""
+    if path == "/dev/stdin":  # settings piped in, as the tests send them
+        return path
+    full = os.path.realpath(path)
+    roots = tuple(os.path.join(os.path.realpath(r), "") for r in (os.getcwd(), REPO, tempfile.gettempdir(), os.path.expanduser("~")))
+    if full.startswith(roots):  # the path is used only where the check passed: CodeQL's form (IR945)
+        return full
+    sys.exit(f"{path}: outside the working directory, the repository, the temporary directory and the home directory")
+
 
 APPS = {  # client -> the apps that sign in with it
     "ac-customer-web": ["CUSTOMER_WEB_URL"],
@@ -49,7 +66,7 @@ def read_settings(path: str) -> dict[str, str]:
 
 
 def main() -> None:
-    source, target, settings_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    source, target, settings_path = local_path(sys.argv[1]), local_path(sys.argv[2]), local_path(sys.argv[3])
     settings = read_settings(settings_path)
 
     def setting(name: str) -> str:
@@ -76,7 +93,7 @@ def main() -> None:
             for credential in user.get("credentials", []):
                 if credential.get("type") == "password":
                     credential["value"] = demo_password
-    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)  # Keycloak reads it as another user
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)  # it holds secrets: Keycloak runs as this user (KEYCLOAK_UID, IR945)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(realm, f, ensure_ascii=False, indent=2)
         f.write("\n")

@@ -10,6 +10,7 @@ import { createClient } from "@redis/client";
 import { z } from "zod";
 import { filled } from "@ac/web/lib/filled";
 import { addressFor, issuerHeaders } from "@ac/web/lib/publicOrigin";
+import { serviceBase } from "@ac/web/lib/serviceUrl";
 
 
 const roleSchema = z.enum(["client", "contractor", "technician", "admin"]);
@@ -388,7 +389,7 @@ export function oidcConfig() {
   const issuer = process.env.OIDC_ISSUER ?? "http://localhost:8081/realms/ac";
   return {
     issuer, // browser-facing issuer (authorize redirect)
-    internalIssuer: process.env.OIDC_INTERNAL_ISSUER ?? issuer, // server-to-server token endpoint
+    internalIssuer: serviceBase(process.env.OIDC_INTERNAL_ISSUER ?? issuer), // server-to-server token endpoint (IR945)
     clientId: process.env.OIDC_APP_CLIENT_ID ?? "ac-customer-web",
     clientSecret: process.env.OIDC_APP_CLIENT_SECRET ?? "local-ac-web-secret",
     appUrl: process.env.APP_URL ?? "http://localhost:3000",

@@ -18,6 +18,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/pradita/ac-project/service/api/internal/platform/logging"
 )
 
 // read returns the rows of a catalog CSV as maps from its header names.
@@ -55,18 +57,22 @@ type restRoute struct{ method, path, field, value string }
 
 func parseRoutes(operation, column string) []restRoute {
 	if column == "" {
-		log.Fatalf("%s has no rest_routes", operation)
+		log.Fatalf("%s has no rest_routes", logging.Line(operation))
 	}
 
 	var out []restRoute
 
 	for entry := range strings.SplitSeq(column, ";") {
-		m := route.FindStringSubmatch(entry)
-		if m == nil {
-			log.Fatalf("%s: malformed REST route %q", operation, entry)
+		parts := route.FindStringSubmatch(entry)
+		if parts == nil {
+			log.Fatalf(
+				"%s: malformed REST route %s",
+				logging.Line(operation),
+				strconv.Quote(logging.Line(entry)),
+			)
 		}
 
-		out = append(out, restRoute{m[1], m[2], m[3], m[4]})
+		out = append(out, restRoute{parts[1], parts[2], parts[3], parts[4]})
 	}
 
 	return out
@@ -219,7 +225,7 @@ func catalogGo(ops []map[string]string, joined catalogs, kinds map[string]string
 		}
 
 		if joined.modules[name] == "" {
-			log.Fatalf("%s missing in operation-persistence-map.csv", name)
+			log.Fatalf("%s missing in operation-persistence-map.csv", logging.Line(name))
 		}
 
 		fmt.Fprintf(

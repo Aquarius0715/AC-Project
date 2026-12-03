@@ -94,7 +94,7 @@ func main() {
 
 	err := run(*broker, *api, *equipment, *tenant)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal(logging.Line(err.Error()))
 	}
 }
 
@@ -388,20 +388,28 @@ func liveOptions(raw, host, topic string, handle mqtt.MessageHandler) *mqtt.Clie
 		SetOnConnectHandler(func(c mqtt.Client) {
 			if tok := c.Subscribe(topic, 0, handle); tok.Wait() && tok.Error() != nil {
 				log.Printf(
-					"live broker %s: subscribe %s: %v",
-					strconv.Quote(host),
-					strconv.Quote(topic),
-					tok.Error(),
+					"live broker %s: subscribe %s: %s",
+					strconv.Quote(logging.Line(host)),
+					strconv.Quote(logging.Line(topic)),
+					logging.Line(tok.Error().Error()),
 				)
 
 				return
 			}
 
-			log.Printf("live broker %s: listening to %s", strconv.Quote(host), strconv.Quote(topic))
+			log.Printf(
+				"live broker %s: listening to %s",
+				strconv.Quote(logging.Line(host)),
+				strconv.Quote(logging.Line(topic)),
+			)
 		}).
 		SetConnectionLostHandler(
 			func(_ mqtt.Client, err error) {
-				log.Printf("live broker %s: connection lost: %v", strconv.Quote(host), err)
+				log.Printf(
+					"live broker %s: connection lost: %s",
+					strconv.Quote(logging.Line(host)),
+					logging.Line(err.Error()),
+				)
 			})
 }
 
@@ -442,9 +450,9 @@ func startLive(
 	client.Connect() // not waited for: the client keeps trying while the broker is out of reach
 	log.Printf(
 		"iot-bridge: live sensors from %s (%s) → %s; the nodes are the devices' MQTT node IDs",
-		strconv.Quote(host),
-		strconv.Quote(topic),
-		endpoint,
+		strconv.Quote(logging.Line(host)),
+		strconv.Quote(logging.Line(topic)),
+		logging.Line(endpoint),
 	)
 
 	control := newLiveControl(

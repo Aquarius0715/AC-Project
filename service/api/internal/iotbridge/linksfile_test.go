@@ -66,6 +66,13 @@ func TestLoadLinksRefusesAFileThatCannotBeTrusted(t *testing.T) {
 		t.Errorf("missing file: %v", err)
 	}
 
+	for _, path := range []string{"/dev/zero", "links.json;rm", "../links.txt"} { // IR945: only a .json path
+		_, err = iotbridge.LoadLinks(path)
+		if err == nil || errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%q: %v", path, err)
+		}
+	}
+
 	links, err := iotbridge.LoadLinks("")
 	if err != nil || links != nil {
 		t.Errorf("an empty path reads nothing: %v %v", links, err)

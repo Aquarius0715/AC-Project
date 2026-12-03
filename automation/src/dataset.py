@@ -2,6 +2,7 @@
 
 import copy
 import json
+import os
 import re
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
@@ -16,10 +17,11 @@ DEFAULT_DATA = ROOT / "data"
 
 
 def inside_automation(path: Path) -> Path:
-    resolved = path.resolve()
-    if not resolved.is_relative_to(ROOT):
+    # normalized, then checked as text: the form CodeQL's path check knows (IR945)
+    resolved = os.path.realpath(path)
+    if not resolved.startswith(os.path.join(os.path.realpath(ROOT), "")):
         raise InputError("入力・生成先・結果のパスは automation/ 内を指定してください")
-    return resolved
+    return Path(resolved)
 
 
 def read_json(path: Path):

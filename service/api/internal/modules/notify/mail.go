@@ -27,6 +27,21 @@ import (
 // errHeaderLineBreak refuses a header value with a line break in it (header injection).
 var errHeaderLineBreak = errors.New("mail: line break in a header")
 
+// Configured drops the control characters (below a space, and DEL) of a value the process is configured with (the
+// sender address, the apps' URLs), so the value cannot add a line to a message's header or body (e-mail injection,
+// CodeQL go/email-injection, IR945). Other text, UTF-8 included, is kept byte for byte.
+func Configured(s string) string {
+	out := make([]byte, 0, len(s))
+
+	for i := range len(s) {
+		if c := s[i]; c >= ' ' && c != 0x7f {
+			out = append(out, c)
+		}
+	}
+
+	return string(out)
+}
+
 // Sender sends one plain-text e-mail and answers the provider's message ID (IR418). In development it is SMTP to
 // Mailpit, which keeps every message for its web inbox and delivers nothing; production sends through Amazon SES.
 type Sender interface {

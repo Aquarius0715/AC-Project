@@ -34,6 +34,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/migrations"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 	"github.com/pradita/ac-project/service/api/internal/platform/democlock"
+	"github.com/pradita/ac-project/service/api/internal/platform/logging"
 	"github.com/pradita/ac-project/service/api/internal/seed"
 )
 
@@ -47,7 +48,7 @@ var (
 func main() {
 	err := run(context.Background(), os.Args[1:])
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal(strconv.Quote(logging.Line(err.Error())))
 	}
 }
 
@@ -256,8 +257,8 @@ func seedLive(ctx context.Context, conn *pgx.Conn, fixture *seed.Fixture) error 
 
 	log.Printf( // quoted: SEED_LIVE_CLIENT chose the site's customer
 		"migrate: live sensor site of %s ready (%s)",
-		strconv.Quote(site.CustomerName),
-		strconv.Quote(strings.Join(site.UnitNames(), ", ")),
+		strconv.Quote(logging.Line(site.CustomerName)),
+		strconv.Quote(logging.Line(strings.Join(site.UnitNames(), ", "))),
 	)
 
 	return nil

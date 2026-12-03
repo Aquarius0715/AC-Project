@@ -25,7 +25,7 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+API = "https://api.github.com"  # the requests, and the token with them, go to GitHub only (IR945)
 RUNNING = {"queued", "in_progress", "waiting", "requested", "pending"}
 # states in which a pull request whose CI passed merges by itself (unknown: GitHub has not worked the state out yet)
 MERGING = {"clean", "unstable", "has_hooks", "unknown"}

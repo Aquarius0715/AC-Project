@@ -6,8 +6,7 @@ usage: GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/name python3 deploy/test/ci_gate
   exit 0 when CI passed; 1 when it failed, or did not pass within MINUTES (60). MINUTES 0 reads once and exits 3 while
   CI still runs, and 4 when no CI run exists for the commit at all (a merge made with the workflow's own token starts
   no CI on main: the deployment workflow then starts it). The CI runs on the same runner, so the deployment workflow
-  must not hold it waiting. GITHUB_API_URL
-  and CI_GATE_POLL_SECONDS change the API and the pause between two reads (tests).
+  must not hold it waiting. CI_GATE_POLL_SECONDS changes the pause between two reads (tests).
 """
 
 import json
@@ -16,7 +15,7 @@ import sys
 import time
 import urllib.request
 
-API = os.environ.get("GITHUB_API_URL", "https://api.github.com").rstrip("/")
+API = "https://api.github.com"  # the requests, and the token with them, go to GitHub only (IR945)
 WORKFLOW = "CI"
 POLL_SECONDS = int(os.environ.get("CI_GATE_POLL_SECONDS", "20"))  # shorter in tests
 

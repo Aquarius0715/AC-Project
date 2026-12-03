@@ -32,6 +32,7 @@ import (
 	"github.com/pradita/ac-project/service/api/internal/iotload"
 	"github.com/pradita/ac-project/service/api/internal/loadseed"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
+	"github.com/pradita/ac-project/service/api/internal/platform/logging"
 	"github.com/pradita/ac-project/service/api/internal/seed"
 )
 
@@ -183,7 +184,7 @@ func main() {
 
 	err := run(cfg)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal(logging.Line(err.Error()))
 	}
 }
 

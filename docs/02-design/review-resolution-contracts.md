@@ -11912,6 +11912,27 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR945 The CodeQL alerts are fixed in the code, none dismissed — 2026-12-03
+
+The user asked for every CodeQL alert to be fixed, the ones dismissed as false positives too; those nine were reopened. The sources CodeQL follows are the environment, the command line and files (the repository's threat model includes local sources), so each fix checks such a value where it is used, in a form the query recognises.
+
+1. **Log lines (go/log-injection, 17).** `logging.Line` turns carriage returns and line feeds into `\r` and `\n`. The commands' log lines pass flag, file and environment values, and errors, through it; quoted values are `strconv.Quote(logging.Line(…))`, which gosec's G706 also accepts.
+2. **E-mail (go/email-injection).** `notify.Configured` drops the control characters of the configured sender and app URLs before they reach a message.
+3. **Requests (go/request-forgery, js/request-forgery, py/full-ssrf).**
+   - The healthcheck asks `127.0.0.1` at a numeric port.
+   - The BFF's Core API, identity provider and portal relay addresses pass `serviceBase` (`shared/lib/serviceUrl.ts`): an anchored pattern of an http(s) base URL without credentials, query or fragment, or the request is not sent.
+   - The Amazon Location region must be a region name.
+   - The CI gate and the pull request keeper call `https://api.github.com` only.
+4. **Paths (go/path-injection, py/path-injection, 24).**
+   - The fixture and IoT links files must be `.json` paths of plain characters.
+   - The Python scripts normalise each path given on the command line and refuse one outside the working directory, the repository, the temporary directory and the home directory.
+   - The theme test reads only under `themes/`, and the automation data only under `automation/`.
+5. **The realm file (py/overly-permissive-file).** The realm copies hold the environment's client secrets and are written 0600, not 0644.
+   - Keycloak runs as the user who wrote the copy, in group 0, as the image's files expect: compose's `user: "${KEYCLOAK_UID:-1000}:0"`. `setup.sh`, `deploy.sh`, `run.sh` and the E2E and DAST workflows set `KEYCLOAK_UID` to `id -u`.
+   - Before the stack starts, `deploy.sh` hands over the test environment's Keycloak data volume to that user (`chown -R` in a one-off container), when the user is not the image's own 1000.
+   - The Python scripts check each path and return it only where the check passed: CodeQL does not take `sys.exit` as the end of a branch.
+6. **Smaller ones.** The style-hash test reads Sonner's CSS literal with `JSON.parse` instead of running it (js/code-injection). The checklist's count of open secret-scanning alerts is no longer named `secret_alerts`, which CodeQL took for a secret written in clear text.
+
 ## IR944 The sign-out form carries an anti-CSRF token — 2026-12-03
 
 DAST reported "Absence of Anti-CSRF Tokens" (Medium) on the four apps; IR942 accepted it, because the only form is sign-out and IR358 already refuses a POST from another site. The user asked for the accepted alerts to be fixed instead.
