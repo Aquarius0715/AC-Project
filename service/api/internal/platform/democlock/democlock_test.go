@@ -21,7 +21,7 @@ func scratch(t *testing.T) *pgxpool.Pool {
 
 	admin := os.Getenv("AC_TEST_ADMIN_DATABASE_URL")
 	if admin == "" {
-		//nolint:gosec // local test database password, not a secret
+		//nolint:gosec // G101: local test database password, not a secret
 		admin = "postgres://postgres:local@localhost:5432/postgres?sslmode=disable"
 	}
 

@@ -152,11 +152,22 @@ jobs:
             echo "::endgroup::"
           done
           python3 deploy/dast/summary.py "$RUNNER_TEMP/zap"
+      - name: the scan rules ZAP ran
+        # every passive and active rule of this image, from ZAP's API: the checklist lists each one (IR943)
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/zap-rules"
+          docker run -d --name zap-rules --network host "$ZAP_IMAGE" zap.sh -daemon -host 127.0.0.1 -port 8090 -config api.disablekey=true
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8090/JSON/core/view/version/ > /dev/null && break; [ "$i" = 60 ] && exit 1; sleep 5; done
+          curl -sf http://127.0.0.1:8090/JSON/pscan/view/scanners/ > "$RUNNER_TEMP/zap-rules/passive.json"
+          curl -sf http://127.0.0.1:8090/JSON/ascan/view/scanners/ > "$RUNNER_TEMP/zap-rules/active.json"
+          docker rm -f zap-rules
       - name: keep the reports
         if: always()
         run: |
-          mkdir -p dast-reports
+          mkdir -p dast-reports/rules
           cp "$RUNNER_TEMP"/zap/*.json "$RUNNER_TEMP"/zap/*.html dast-reports/ 2>/dev/null || true
+          cp "$RUNNER_TEMP"/zap-rules/*.json dast-reports/rules/ 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

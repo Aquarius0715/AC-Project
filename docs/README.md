@@ -106,6 +106,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.754.0 (2026-12-03): IR943: each security sheet lists its tool's check items (CodeQL queries, gosec/ESLint/zizmor/hadolint rules, dependencies, ZAP rules) with a result each; gosec suppressions name their rule.
 0.753.0 (2026-12-03): IR942: third DAST run (6/6, no High, Medium alerts accepted), security sheets 12–22 filled, hosted E2E fixes (Malay policy row, filters counted once drawn).
 0.752.0 (2026-12-03): IR941: DAST signs each app in again right before its scan (SSO idle 30 min); Keycloak's own header alerts on the identity target accepted.
 0.751.0 (2026-12-03): IR940: first DAST run: the portal sends the page CSP, the ZAP image is pulled with retries and a missing report fails the scan, accepted ZAP alerts kept with their reasons.

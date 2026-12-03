@@ -36,6 +36,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+import security_items
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/06-test"
 RESULTS = ROOT / ".test-checklist"
@@ -155,6 +157,11 @@ def run_security(dest: Path) -> None:
         found[name] = {"ok": total == 0, "detail": "脆弱性 0 件" if total == 0 else
                        "・".join(f"{k} {v}" for k, v in counts.items() if k != "total" and v)}
     (dest / "security.json").write_text(json.dumps(found, indent=2, ensure_ascii=False))
+    # each tool's check items, and govulncheck's findings by module (IR943)
+    vuln = re.search(r"(golang.org/x/vuln/cmd/govulncheck@\S+)", read(API / "Makefile"))
+    if vuln:
+        sh(["go", "run", vuln.group(1), "-format", "json", "./..."], API, GO_ENV, out=dest / "govulncheck.json")
+    security_items.gather_local(dest, dest / "govulncheck.json")
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -253,6 +260,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         print("no nightly E2E run in the last 10 passed or failed (all cancelled?)", file=sys.stderr)
 
     fetch_security()
+    security_items.gather_remote(CI, gh_json, REPO)
     fetch_dast(args.dast_run)
 
     for old in CI.glob("ios-ui*.json"):
@@ -477,10 +485,71 @@ SECURITY_CHECKS = [  # (sheet, 対象, テスト名, ファイル: where it runs
 ]
 
 
+def items_of(folder: Path) -> dict[str, object]:
+    path = folder / security_items.ITEMS
+    return json.loads(read(path)) if path.exists() else {}
+
+
+DEPENDABOT_ITEMS = {"npm": "npm (service/web)", "go": "Go モジュール (service/api)", "actions": "GitHub Actions"}
+
+
+def security_item_rows() -> list[tuple[str, str, str, str, str]]:
+    """One row per thing each tool checks (IR943): (sheet, 対象, テスト名, ファイル, match)."""
+    local, remote, rows = items_of(LOCAL), items_of(CI), []
+    for lang, label in CODEQL_LANGUAGES.items():
+        for rule, text, severity in remote.get("codeql", {}).get(lang, {}).get("rules", []):
+            rows.append(("セキュリティ CodeQL", label, f"{rule}: {text}" + (f" (深刻度 {severity})" if severity else ""), f"CodeQL {lang}",
+                         f"codeql-rule:{lang}:{rule}"))
+    if local:
+        rows += [("セキュリティ gosec", "Go (service/api)", f"{rule}: {text}", "service/api/.golangci.yml", f"rule:{GO_LINT}|gosec:{rule}")
+                 for rule, text in local["gosec"]["rules"]]
+        rows += [("セキュリティ ESLint security", "Web (全ワークスペース)", f"{rule}: {text}" if text else rule, "service/web/eslint.base.mjs",
+                  f"rule:Web lint|eslint:{rule}") for rule, text in local["eslint"]["rules"]]
+        rows += [("セキュリティ zizmor", "ワークフロー (.github/workflows)", f"{audit}: {text}", ".github/workflows",
+                  f"rule:{OTHER_LINT}|zizmor:{audit}" if offline else "online-only:") for audit, text, offline in local["zizmor"]["audits"]]
+        rows += [("セキュリティ hadolint", "Dockerfile (全部)", f"{rule}: {text}", "Dockerfile", f"rule:{OTHER_LINT}|hadolint:{rule}")
+                 for rule, text in local["hadolint"]["rules"]]
+        direct = {"npm": [(n, f"{n}@{v}") for n, v, _ in local["npm"]],
+                  "go": [(p, f"{p}@{v}" + (" (間接)" if ind else "")) for p, v, ind in local["go"]["modules"]],
+                  "actions": [(a, a) for a in local["actions"]]}
+        for eco, label in DEPENDABOT_ITEMS.items():
+            rows += [("セキュリティ Dependabot", label, f"{shown}: 未解決アラート 0 件", DEPENDABOT[eco][1], f"depb:{eco}:{name}")
+                     for name, shown in direct[eco]]
+            if eco == "npm":
+                rows.append(("セキュリティ Dependabot", label, "上記以外 (間接依存): 未解決アラート 0 件", DEPENDABOT[eco][1], "depb-other:npm"))
+        rows.append(("セキュリティ govulncheck", "Go 標準ライブラリ", f"Go {local['go']['go']}: 呼んでいる関数に既知の脆弱性なし",
+                     "service/api/go.mod", "govuln:stdlib"))
+        rows += [("セキュリティ govulncheck", "間接依存" if ind else "直接依存", f"{p}@{v}: 呼んでいる関数に既知の脆弱性なし",
+                  "service/api/go.mod", f"govuln:{p}") for p, v, ind in local["go"]["modules"]]
+        rows += [("セキュリティ npm audit", "出荷する依存" if kind == "prod" else "開発用の依存", f"{name}@{v}: 既知の脆弱性なし",
+                  "service/web/package-lock.json", f"npm:{name}") for name, v, kind in local["npm"]]
+        rows.append(("セキュリティ npm audit", "間接依存", "上記以外のパッケージ (間接依存): 既知の脆弱性なし",
+                     "service/web/package-lock.json", "npm-other:"))
+    for rule, name, kind in security_items.zap_rules(CI / "dast"):
+        rows.append(("セキュリティ DAST (OWASP ZAP)", f"{kind}検査のルール", f"{rule}: {name}", f"ZAP {kind}", f"zap:{rule}"))
+    return rows
+
+
 def security_cases() -> dict[str, list[Case]]:
     sheets: dict[str, list[Case]] = {sheet: [] for sheet, *_ in SECURITY_SHEETS}
+    items = security_item_rows()
+    with_items = {sheet for sheet, *_ in items}
     for sheet, target, name, where, match in SECURITY_CHECKS:
+        # a tool's items replace its one-line check; secret scanning has none, and DAST keeps its per-target checks
+        if sheet not in with_items or sheet in ("セキュリティ secret scanning", "セキュリティ DAST (OWASP ZAP)"):
+            sheets[sheet].append(Case(sheet, target, name, where, match))
+    for sheet, target, name, where, match in items:
         sheets[sheet].append(Case(sheet, target, name, where, match))
+    checks = {(sheet, target, name) for sheet, target, name, *_ in SECURITY_CHECKS}
+    for sheet, file, *_ in SECURITY_SHEETS:  # no items at hand for a tool that had them: its last list stays
+        path = OUT / "sheets" / file
+        if sheet in with_items or not path.exists():
+            continue
+        old = [Case(sheet, r["対象"], r["テスト名"], r["ファイル"], "kept:") for r in csv.DictReader(path.open(encoding="utf-8-sig"))
+               if (sheet, r["対象"], r["テスト名"]) not in checks]
+        if old:
+            keep_checks = sheet in ("セキュリティ secret scanning", "セキュリティ DAST (OWASP ZAP)")
+            sheets[sheet] = [*(sheets[sheet] if keep_checks else []), *old]
     return sheets
 
 
@@ -698,6 +767,7 @@ def dast_alerts() -> list[dict[str, str]]:
                 risk = a.get("riskdesc", "").split(" ")[0]
                 instances = a.get("instances", [])
                 rows.append({"対象": label, "name": name, "リスク": risk, "アラート": a.get("name", a.get("alert", "")),
+                             "pluginid": str(a.get("pluginid", "")),
                              "CWE": f"CWE-{a['cweid']}" if a.get("cweid", "-1") not in ("-1", "0", "") else "",
                              "件数": str(a.get("count", len(instances))), "例の URL": instances[0]["uri"] if instances else ""})
     order = {r: i for i, r in enumerate(DAST_RISKS)}
@@ -717,6 +787,68 @@ def dast_alert_rows() -> list[dict[str, str]]:
     return rows
 
 
+def item_result(kind: str, what: str, ev: Evidence, items: dict, remote: dict,
+                dast: tuple[dict | None, list[dict[str, str]]]) -> Result | None:
+    """The result of one check item of a security tool (IR943)."""
+    src = ev.local_source("security")
+    if kind == "rule":  # a lint rule: its CI job passed, so nothing broke it; the code's suppressions of it are counted
+        job, _, rule = what.partition("|")
+        tool, _, name = rule.partition(":")
+        jobs = [v for k, v in ev.jobs.items() if k == job or k.startswith(job + " (")]
+        if not jobs or any(v != "success" for v in jobs):
+            return None
+        n = items.get("suppressions", {}).get(tool, {}).get(name, 0)
+        date, source = ev.ci_source()
+        return Result(PASS, date, source + (f"・抑止 {n} 箇所 (理由付き)" if n else ""))
+    if kind == "online-only":
+        return Result(SKIP, *(ev.ci_source()[0], "CI は --offline で実行 (この監査はネットワークが要る)")) if ev.ci else None
+    if kind == "codeql-rule":
+        lang, _, rule = what.partition(":")
+        data = remote.get("codeql", {}).get(lang, {})
+        counts = data.get("alerts", {}).get(rule, {})
+        n = counts.get("open", 0)
+        extra = "".join(f"・{label} {counts[state]}" for state, label in (("dismissed", "却下"), ("fixed", "修正済み")) if counts.get(state))
+        return Result(PASS if n == 0 else FAIL, day(data["analysed"]) if data.get("analysed") else "", f"GitHub API: 未解決 {n} 件{extra}")
+    if kind in ("depb", "depb-other"):
+        if "dependabot" not in remote:
+            return None
+        eco, _, name = what.partition(":")
+        found = remote["dependabot"].get(eco, {})
+        if kind == "depb":
+            n = found.get(name, 0)
+        else:
+            direct = {x[0] for x in items.get("npm", [])}
+            n = sum(v for k, v in found.items() if k not in direct)
+        date = day(json.loads(read(CI / "security.json"))["time"]) if (CI / "security.json").exists() else ""
+        return Result(PASS if n == 0 else FAIL, date, f"GitHub API: 未解決 {n} 件")
+    if kind == "govuln":
+        if not src or "govulncheck" not in items:
+            return None
+        hit = items["govulncheck"].get(what, {"called": [], "imported": []})
+        note = f"・呼ばない関数のみ {', '.join(hit['imported'])}" if hit["imported"] else ""
+        return Result(FAIL if hit["called"] else PASS, src[0],
+                      f"{src[1]}: " + (f"呼んでいる {', '.join(hit['called'])}" if hit["called"] else "該当なし") + note)
+    if kind in ("npm", "npm-other"):
+        audit = LOCAL / "npm-audit-all.json"
+        if not src or not audit.exists():
+            return None
+        vulns = json.loads(read(audit)).get("vulnerabilities", {})
+        if kind == "npm":
+            v = vulns.get(what)
+            return Result(FAIL if v else PASS, src[0], f"{src[1]}: " + (f"{v['severity']}" if v else "該当なし"))
+        direct = {x[0] for x in items.get("npm", [])}
+        other = sorted(k for k in vulns if k not in direct)
+        return Result(FAIL if other else PASS, src[0], f"{src[1]}: " + (", ".join(other) if other else "該当なし"))
+    run, alerts = dast
+    if not run:
+        return None
+    hits = [a for a in alerts if a.get("pluginid") == what]
+    open_hits = [a for a in hits if a["リスク"] in ("High", "Medium") and not dast_accepted(a["name"], a["アラート"])]
+    shown = "・".join(f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else "") for a in hits)
+    return Result(FAIL if open_hits else PASS, day(run["createdAt"]),
+                  f"DAST #{run['number']} {run['headSha'][:8]}: " + (shown or "検出なし"))
+
+
 def apply_security(cases: list[Case], ev: Evidence) -> None:
     remote = json.loads(read(CI / "security.json")) if (CI / "security.json").exists() else None
     local_path = LOCAL / "security.json"
@@ -728,9 +860,12 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
             if (CI / "dast" / f"{name}.json").exists()}
     open_alerts = {name: sum(a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(name, a["アラート"]) for a in alerts)
                    for name in dast}
+    items, remote_items = items_of(LOCAL), items_of(CI)
     for c in cases:
         kind, _, what = c.match.partition(":")
-        if kind == "ci":
+        if kind in ("rule", "online-only", "codeql-rule", "depb", "depb-other", "govuln", "npm", "npm-other", "zap"):
+            c.result = item_result(kind, what, ev, items, remote_items, (dast_run, alerts))
+        elif kind == "ci":
             jobs = [v for k, v in ev.jobs.items() if k == what or k.startswith(what + " (")]
             if jobs and all(v in ("success", "failure") for v in jobs):
                 c.result = Result(PASS if all(v == "success" for v in jobs) else FAIL, *ev.ci_source())
