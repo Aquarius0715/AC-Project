@@ -83,6 +83,19 @@ extension XCTestCase {
         add(shot)
     }
 
+    /// Switches a toggle on or off and waits until it says so. A tap on a screen that is being drawn anew (its appearance
+    /// changed a moment ago) may be lost: the toggle is then tapped again, as a person does.
+    @MainActor
+    func flip(_ toggle: XCUIElement, on isOn: Bool) {
+        let value = isOn ? "1" : "0"
+        let flipped = NSPredicate(format: "value == %@", value)
+        for _ in 0..<3 where toggle.value as? String != value {
+            toggle.switches.firstMatch.tap()
+            _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: flipped, object: toggle)], timeout: 10)
+        }
+        XCTAssertEqual(toggle.value as? String, value, "\(toggle) is switched")
+    }
+
     /// Opens a tab once the tab bar shows it: right after signing in the tab bar may not be drawn yet, and a tap on a
     /// button not there yet fails ("No matches found", seen under load in check.sh).
     @MainActor

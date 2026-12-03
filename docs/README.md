@@ -106,6 +106,10 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.781.0 (2026-12-04): IR969: a page that cannot reach the server once does not show the demo's values.
+0.780.0 (2026-12-04): IR968: the image scan tells a finding from a scanner that failed.
+0.779.0 (2026-12-04): IR967: the iOS UI tests wait up to 20 seconds for a screen.
+0.778.0 (2026-12-04): IR966: the new security tests are in the test checklist.
 0.777.0 (2026-12-04): IR965: the long security tests run every night; the iOS apps were scanned with MobSF.
 0.776.0 (2026-12-04): IR964: Go fuzz tests of what reads outside data.
 0.775.0 (2026-12-04): IR963: the stack's MQTT broker takes TLS only and limits each client to its topics.

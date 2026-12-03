@@ -11912,6 +11912,24 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR969 A page that cannot reach the server once does not show the demo's values — 2026-12-04
+
+The browser asks once per page load which data source the server has. When that request failed (offline for a moment, a deployment), the page took itself for the demo: lists read in the browser showed the demo's values, and the owner's menu had no Users, until the page was reloaded. It now asks again, after 1 second and then at growing intervals of up to 30 seconds.
+
+The press test (IR958) also runs on WebKit, which reports a load cancelled by the next page as a page error.
+
+## IR968 The image scan tells a finding from a scanner that failed — 2026-12-04
+
+`image-scan.sh` called every failure of Grype a vulnerability, also when Grype could not start and had scanned nothing. It now names the images that were not scanned; the run fails either way, and the checklist does not count such an image as passed.
+
+## IR967 The iOS UI tests wait longer for a screen — 2026-12-04
+
+The night's run failed on a runner so slow that finding one element took ten seconds. The checks that an element appears waited five seconds; they wait up to 20 now, and go on as soon as it is there. A tap on a switch right after the screen changed its appearance could still be lost (IR927); the test now sees that the switch did not move and taps it again.
+
+## IR966 The new security tests are in the test checklist — 2026-12-04
+
+Five pages are new: container images, hostile inputs (a row per operation), fuzz tests, the MQTT broker's cases, and what MobSF reported of the iOS apps. The first four take their results from the newest run of `security.yml`.
+
 ## IR965 The long security tests run every night — 2026-12-04
 
 `security.yml` runs the tests of IR961–IR964 every night at 05:00 WIB, and in a pull request that changes what they cover.

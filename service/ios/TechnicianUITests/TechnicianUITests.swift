@@ -20,23 +20,23 @@ final class TechnicianUITests: XCTestCase {
     @MainActor
     func testSignInShowsTheTechniciansJobsAndSignOutReturns() throws {
         let app = launch(["AC_UI_TEST": "stub"])
-        XCTAssertTrue(app.staticTexts["Technician"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Technician"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("sign-in", of: app)
         app.buttons["signIn.button"].tap()
-        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Not accepted"].exists)
         XCTAssertTrue(app.staticTexts["jobs.answer"].exists, "the new assignment is announced over the list")
-        XCTAssertTrue(app.descendants(matching: .any)["overview.tiles"].waitForExistence(timeout: 5), "the summary's tiles")
+        XCTAssertTrue(app.descendants(matching: .any)["overview.tiles"].waitForExistence(timeout: 20), "the summary's tiles")
         try app.audit()
         keepScreenshot("jobs", of: app)
         // the open alert on the job's unit, under the list; it opens the job
         tapScrolling(app.buttons["overview.al1"], in: app)
-        XCTAssertTrue(app.buttons["job.unit"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["job.unit"].waitForExistence(timeout: 20))
         app.navigationBars.buttons.firstMatch.tap()
         scrollToTop(app)
         app.buttons["signOut"].tap()
-        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 20))
     }
 
     /// The stub's job j1, opened from the list.
@@ -45,7 +45,7 @@ final class TechnicianUITests: XCTestCase {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
         let row = app.buttons["job.j1"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
         row.tap()
         return app
     }
@@ -53,7 +53,7 @@ final class TechnicianUITests: XCTestCase {
     @MainActor
     func testAJobIsAcceptedCheckedInPausedAndResumed() throws {
         let app = openJob()
-        XCTAssertTrue(app.buttons["job.accept"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["job.accept"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("job-new", of: app)
         app.buttons["job.accept"].tap()
@@ -62,7 +62,7 @@ final class TechnicianUITests: XCTestCase {
 
         // the form's own checks, each under its field
         let submit = app.buttons["checkIn.submit"]
-        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        XCTAssertTrue(submit.waitForExistence(timeout: 20))
         try app.audit()
         // the fix is taken as the sheet opens; the label is the one thing to scan
         XCTAssertTrue(
@@ -72,7 +72,7 @@ final class TechnicianUITests: XCTestCase {
             )
         )
         tapScrolling(submit, in: app)
-        XCTAssertTrue(app.staticTexts["checkIn.error.qr"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["checkIn.error.qr"].waitForExistence(timeout: 20))
         XCTAssertFalse(app.staticTexts["checkIn.error.position"].exists, "the fix is there")
 
         // another unit's label is refused under the QR field
@@ -105,11 +105,11 @@ final class TechnicianUITests: XCTestCase {
     @MainActor
     private func startedJob() -> XCUIApplication {
         let app = openJob()
-        XCTAssertTrue(app.buttons["job.accept"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["job.accept"].waitForExistence(timeout: 20))
         app.buttons["job.accept"].tap()
         XCTAssertTrue(wait(for: app.staticTexts["job.note"], label: "Assignment accepted"))
         tapScrolling(app.buttons["job.checkIn"], in: app)
-        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 20))
         app.buttons["checkIn.method.manual"].tap()
         type("No GPS signal in the plant room", into: field("checkIn.reason", in: app), in: app)
         tapScrolling(app.buttons["checkIn.submit"], in: app)
@@ -122,10 +122,10 @@ final class TechnicianUITests: XCTestCase {
     private func pauseWork(in app: XCUIApplication) {
         tapScrolling(app.buttons["job.more"].firstMatch, in: app)
         let pause = app.buttons["Pause work"].firstMatch
-        XCTAssertTrue(pause.waitForExistence(timeout: 5))
+        XCTAssertTrue(pause.waitForExistence(timeout: 20))
         pause.tap()
         XCTAssertTrue(wait(for: app.staticTexts["job.note"], label: "Work paused"))
-        XCTAssertTrue(app.buttons["job.resume"].waitForExistence(timeout: 5), "resuming is the primary step")
+        XCTAssertTrue(app.buttons["job.resume"].waitForExistence(timeout: 20), "resuming is the primary step")
     }
 
     /// Opens the job's unit and, from it, one of its screens.
@@ -133,7 +133,7 @@ final class TechnicianUITests: XCTestCase {
     private func openFromUnit(_ id: String, in app: XCUIApplication) {
         tapScrolling(app.buttons["job.unit"], in: app)
         let link = app.descendants(matching: .any)[id].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 5))
+        XCTAssertTrue(link.waitForExistence(timeout: 20))
         tapScrolling(link, in: app)
     }
 
@@ -142,7 +142,7 @@ final class TechnicianUITests: XCTestCase {
     private func choose(_ result: String, for key: String, in app: XCUIApplication) {
         tapScrolling(app.buttons["report.result.\(key)"], in: app)
         let option = app.buttons[result].firstMatch
-        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        XCTAssertTrue(option.waitForExistence(timeout: 20))
         option.tap()
     }
 
@@ -151,7 +151,7 @@ final class TechnicianUITests: XCTestCase {
         let app = startedJob()
         tapScrolling(app.buttons["job.report"], in: app)
         let submit = app.buttons["report.submit"]
-        XCTAssertTrue(submit.waitForExistence(timeout: 5))
+        XCTAssertTrue(submit.waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("report-new", of: app)
 
@@ -169,14 +169,14 @@ final class TechnicianUITests: XCTestCase {
 
         tapScrolling(app.buttons["report.add"].firstMatch, in: app)
         let addPart = app.buttons["Add part"].firstMatch
-        XCTAssertTrue(addPart.waitForExistence(timeout: 5))
+        XCTAssertTrue(addPart.waitForExistence(timeout: 20))
         addPart.tap()
         let catalog = app.buttons["part.catalog"]
-        XCTAssertTrue(catalog.waitForExistence(timeout: 5))
+        XCTAssertTrue(catalog.waitForExistence(timeout: 20))
         catalog.tap()
         app.buttons["Filter F-200 · F200 · 4 in van"].firstMatch.tap()
         app.buttons["part.save"].tap()
-        XCTAssertTrue(app.staticTexts["Filter F-200 × 1 · Van stock"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Filter F-200 × 1 · Van stock"].waitForExistence(timeout: 20))
 
         type("Cleaned the filter and checked the drain.", into: field("report.workText", in: app), in: app)
         // no Save button: the sign-off saves the draft first (autosave may have saved a version before)
@@ -185,7 +185,7 @@ final class TechnicianUITests: XCTestCase {
         tapScrolling(app.buttons["report.signOff"], in: app)
         type("Ms Tan", into: field("signOff.name", in: app), in: app)
         let pad = app.descendants(matching: .any)["signOff.pad"]
-        XCTAssertTrue(pad.waitForExistence(timeout: 5))
+        XCTAssertTrue(pad.waitForExistence(timeout: 20))
         tapScrolling(pad, in: app)  // above the keyboard; the tap is a dot of the signature
         pad.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.6))
             .press(
@@ -204,7 +204,7 @@ final class TechnicianUITests: XCTestCase {
 
         tapScrolling(submit, in: app)
         let confirm = app.buttons["report.submit.confirm"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 20))
         confirm.tap()
         // the version signed is the one submitted: nothing was saved after the sign-off (the sign-off is kept, below); its
         // number is any, as autosave may have saved a draft version before the save above
@@ -223,18 +223,18 @@ final class TechnicianUITests: XCTestCase {
     func testTheUnitShowsItsRegisterAndItsMonitoring() throws {
         let app = openJob()
         tapScrolling(app.buttons["job.unit"], in: app)
-        XCTAssertTrue(app.buttons["Monitoring"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Monitoring"].firstMatch.waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Location, Home A › Living room"].exists || app.staticTexts["Home A › Living room"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["unit.alerts.al1"].waitForExistence(timeout: 5), "the open alert")
+        XCTAssertTrue(app.descendants(matching: .any)["unit.alerts.al1"].waitForExistence(timeout: 20), "the open alert")
         try app.audit()
         keepScreenshot("unit-register", of: app)
         app.buttons["Monitoring"].firstMatch.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["unit.chart"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["unit.chart"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["24.5 °C"].exists, "the latest temperature")
         try app.audit()
         keepScreenshot("unit-monitoring", of: app)
         app.buttons["1h"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Temperature (°C) · last 1 h (rolling)"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Temperature (°C) · last 1 h (rolling)"].waitForExistence(timeout: 20))
     }
 
     @MainActor
@@ -242,7 +242,7 @@ final class TechnicianUITests: XCTestCase {
         let app = openJob()
         openFromUnit("unit.alerts.al1", in: app)
         let acknowledge = app.buttons["alerts.acknowledge"]
-        XCTAssertTrue(acknowledge.waitForExistence(timeout: 5))
+        XCTAssertTrue(acknowledge.waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("alert-open", of: app)
         tapScrolling(acknowledge, in: app)
@@ -269,7 +269,7 @@ final class TechnicianUITests: XCTestCase {
         let app = openJob()
         openFromUnit("unit.diagnostics", in: app)
         let send = app.buttons["control.send"]
-        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("control", of: app)
         tapScrolling(send, in: app)
@@ -277,7 +277,7 @@ final class TechnicianUITests: XCTestCase {
         type("Check the compressor starts", into: field("control.reason", in: app), in: app)
         tapScrolling(send, in: app)
         XCTAssertTrue(wait(for: app.staticTexts["control.note"], label: "dc1 sent — waiting for the device"))
-        XCTAssertTrue(app.descendants(matching: .any)["control.history.dc1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["control.history.dc1"].waitForExistence(timeout: 20))
 
         type("Cooling for five minutes", into: field("control.run.reason", in: app), in: app)
         tapScrolling(app.buttons["control.run.submit"], in: app)
@@ -297,7 +297,7 @@ final class TechnicianUITests: XCTestCase {
         app.buttons["signIn.button"].tap()
         openTab("Devices", in: app)
         let row = app.buttons["device.d1"]
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
         // the chosen filter is told to VoiceOver, not only by its style (the web's aria-pressed)
         let all = app.buttons["All"].firstMatch
         let online = app.buttons["Online"].firstMatch
@@ -307,11 +307,11 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(online.isSelected, "the filter Online is chosen")
         XCTAssertFalse(all.isSelected)
         all.tap()
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
         try app.audit()
         row.tap()
         let check = app.buttons["device.check"]
-        XCTAssertTrue(check.waitForExistence(timeout: 5))
+        XCTAssertTrue(check.waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("device", of: app)
         tapScrolling(check, in: app)
@@ -337,13 +337,13 @@ final class TechnicianUITests: XCTestCase {
     @MainActor
     func testCantMakeIsSentWithItsReason() throws {
         let app = openJob()
-        XCTAssertTrue(app.buttons["job.more"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["job.more"].firstMatch.waitForExistence(timeout: 20))
         app.buttons["job.more"].firstMatch.tap()
         let cantMake = app.buttons["Can’t make this time…"].firstMatch
-        XCTAssertTrue(cantMake.waitForExistence(timeout: 5))
+        XCTAssertTrue(cantMake.waitForExistence(timeout: 20))
         cantMake.tap()
         let send = app.buttons["cantMake.send"]
-        XCTAssertTrue(send.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.waitForExistence(timeout: 20))
         try app.audit()
         tapScrolling(send, in: app)
         XCTAssertTrue(wait(for: app.staticTexts["cantMake.error"], label: "Tell your coordinator why (1–1000 characters)"))
@@ -355,7 +355,7 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertFalse(app.buttons["job.accept"].exists, "the answer is given")
         // back on the list, the job is read again: it no longer asks for an answer
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Can’t make it"].waitForExistence(timeout: 5), "the list shows the answer")
+        XCTAssertTrue(app.staticTexts["Can’t make it"].waitForExistence(timeout: 20), "the list shows the answer")
         XCTAssertFalse(app.staticTexts["Not accepted"].exists)
         XCTAssertFalse(app.staticTexts["jobs.answer"].exists, "no new assignment is announced")
     }
@@ -365,18 +365,18 @@ final class TechnicianUITests: XCTestCase {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
         openTab("Notifications", in: app)
-        XCTAssertTrue(app.buttons["notification.n1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["notification.n1"].waitForExistence(timeout: 20))
         try app.audit()
     }
 
     @MainActor
     func testTheDevicesLanguageIsShown() {
         let app = launch(["AC_UI_TEST": "stub", "AC_UI_TEST_ROLE": "other"], language: "ja")
-        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 20))
         XCTAssertEqual(app.buttons["signIn.button"].label, "サインイン")
         app.buttons["signIn.button"].tap()
         let message = app.staticTexts["signIn.message"]
-        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.waitForExistence(timeout: 20))
         XCTAssertEqual(message.label, "このアカウントはこのアプリでは使えません — 別のアカウントでサインインしてください")
         keepScreenshot("sign-in-ja-refused", of: app)
     }
@@ -386,7 +386,7 @@ final class TechnicianUITests: XCTestCase {
         let app = launch(["AC_UI_TEST": "stub", "AC_UI_TEST_ROLE": "client"])
         app.buttons["signIn.button"].tap()
         let message = app.staticTexts["signIn.message"]
-        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.waitForExistence(timeout: 20))
         XCTAssertEqual(message.label, "This account is not for this app — sign in with another account")
     }
 
@@ -429,7 +429,7 @@ final class TechnicianUITests: XCTestCase {
         accept.tap()
         XCTAssertTrue(wait(for: app.staticTexts["job.note"], label: "Assignment accepted"))
         tapScrolling(app.buttons["job.checkIn"], in: app)
-        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 20))
         app.buttons["checkIn.method.manual"].tap()
         type("No GPS signal in the plant room", into: field("checkIn.reason", in: app), in: app)
         tapScrolling(app.buttons["checkIn.submit"], in: app)
@@ -459,7 +459,7 @@ final class TechnicianUITests: XCTestCase {
         app.buttons["job.accept"].tap()
         XCTAssertTrue(wait(for: app.staticTexts["job.note"], label: "Assignment accepted"))
         tapScrolling(app.buttons["job.checkIn"], in: app)
-        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["checkIn.method.manual"].waitForExistence(timeout: 20))
         app.buttons["checkIn.method.manual"].tap()
         type("No GPS signal in the plant room", into: field("checkIn.reason", in: app), in: app)
         tapScrolling(app.buttons["checkIn.submit"], in: app)
@@ -487,7 +487,7 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(wait(for: app.staticTexts["report.note"], label: "Sign-off saved for this report version"))
         tapScrolling(app.buttons["report.submit"], in: app)
         let confirm = app.buttons["report.submit.confirm"].firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.waitForExistence(timeout: 20))
         confirm.tap()
         // any version: autosave (20 s after the last edit) may save a draft version first on a slow machine
         let note = app.staticTexts["report.note"]

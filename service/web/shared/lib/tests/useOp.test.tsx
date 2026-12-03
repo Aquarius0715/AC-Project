@@ -44,6 +44,27 @@ describe("useOp", () => {
     expect(callOp).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ["cannot be reached", () => Promise.reject(new TypeError("Failed to fetch"))],
+    ["answers with an error", () => Promise.resolve(new Response("Bad gateway", { status: 502 }))],
+  ])("asks for the session again when the server %s, and is not in mock mode meanwhile", async (_, failure) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      session("api");
+      vi.mocked(fetch).mockImplementationOnce(failure);
+      callOp.mockResolvedValueOnce({ n: 4 });
+      const { useOp, SESSION_RETRY_MS } = await load();
+      const { result } = renderHook(() => useOp<{ n: number }, number>(UNITS_LIST, {}, 0, (d) => d.n));
+      await act(() => vi.advanceTimersByTimeAsync(SESSION_RETRY_MS / 2));
+      expect(result.current.source).toBeNull();
+      await act(() => vi.advanceTimersByTimeAsync(SESSION_RETRY_MS));
+      await waitFor(() => { expect(result.current).toMatchObject({ data: 4, source: "api" }); });
+      expect(fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("reads and maps the operation in api mode, and reads again after invalidate", async () => {
     session("api");
     callOp.mockResolvedValueOnce({ n: 1 }).mockResolvedValueOnce({ n: 2 });

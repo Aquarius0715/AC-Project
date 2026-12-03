@@ -3,7 +3,7 @@
 // saved: the run answers no Server Action and no write of the relay, so a button that saves at once shows what the app says when
 // the server cannot be reached (IR717). One page per screen and tab, each control once by its name.
 import type { Page } from "@playwright/test";
-import { test, expect, FAILED_PAGE } from "../../fixtures/test";
+import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
 import { axeViolations } from "../../fixtures/a11y";
 import type { App } from "../../fixtures/apps";
 import { routes } from "../../fixtures/screens";
@@ -40,11 +40,19 @@ const namesOn = (page: Page) => page.locator(CONTROLS).evaluateAll((els) => els.
   return `${el.getAttribute("role") ?? el.tagName.toLowerCase()} ${name.replaceAll(/\d+/g, "#").slice(0, 60)}`;
 }));
 
+/** Opens a page. WebKit stops the opening when the link pressed before it is only now followed: it is then opened again. */
+async function open(page: Page, url: string) {
+  await page.goto(url).catch(async (error: unknown) => {
+    if (!String(error).includes("interrupted by another navigation")) throw error;
+    await page.goto(url);
+  });
+}
+
 /** Presses each control of one page once and returns what went wrong. */
 async function pressAll(page: Page, path: string): Promise<string[]> {
   const wrong: string[] = [];
   const pressed = new Set<string>();
-  await page.goto(path);
+  await open(page, path);
   const start = page.url();
   while (pressed.size < PER_PAGE) {
     const names = await namesOn(page);
@@ -73,11 +81,11 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
       await page.keyboard.press("Escape");
       await expect(page.locator(DIALOG)).toHaveCount(0, { timeout: 3000 }).catch(async () => {
         say("Escape does not close the dialog");
-        await page.goto(start);
+        await open(page, start);
       });
     }
     if (new URL(page.url()).pathname === new URL(start).pathname) await page.keyboard.press("Escape"); // a menu or a list it opened
-    else await page.goto(start);
+    else await open(page, start);
   }
   return wrong;
 }
@@ -85,7 +93,7 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
 test("every button, tab and disclosure answers a press", async ({ page, app }) => {
   test.setTimeout(1_500_000);
   const errors: string[] = [];
-  page.on("pageerror", (e) => { if (!/_rsc=.* due to access control checks/.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
+  page.on("pageerror", (e) => { if (!CANCELLED_LOAD.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
   await page.route("**/*", async (route) => {
     const headers = route.request().headers();
     const isWrite = route.request().method() !== "GET" && (headers["next-action"] !== undefined || headers["idempotency-key"] !== undefined);
