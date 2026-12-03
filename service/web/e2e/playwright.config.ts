@@ -2,8 +2,19 @@
 // and the apps on ports 3000–3003 (or E2E_<APP>_URL). One project per app runs the shared specs and its own; each signs
 // in once through the UI in its setup project. The specs restore what they change; they share the demo users, so they
 // run one at a time. Run from service/web: `npm run e2e` (`-- --project=admin` for one app).
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/test";
 import { APPS, type App } from "./fixtures/apps";
+import { must } from "./fixtures/must";
+
+// The browser of the run (IR954): Chromium, Microsoft Edge, or WebKit, Safari's engine. The pull requests run Chromium,
+// e2e-browsers.yml the other two every night.
+const BROWSERS = new Map<string, PlaywrightTestConfig["use"]>([
+  ["chromium", devices["Desktop Chrome"]],
+  ["msedge", { ...devices["Desktop Edge"], channel: "msedge" }],
+  // one device pixel per pixel: at Safari's two, a frame takes about a second without a graphics card
+  ["webkit", { ...devices["Desktop Safari"], deviceScaleFactor: 1 }],
+]);
+const browser = must(BROWSERS.get(process.env.E2E_BROWSER ?? "chromium"));
 
 export default defineConfig<object, { app: App }>({
   testDir: ".",
@@ -14,7 +25,7 @@ export default defineConfig<object, { app: App }>({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   // E2E_SELF_SIGNED_TLS=1: the DAST stack's TLS edge signs localhost with the run's own certificate authority (IR946)
-  use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
+  use: { ...browser, viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
   projects: [
     ...APPS.flatMap((app) => {
       return [
@@ -27,7 +38,9 @@ export default defineConfig<object, { app: App }>({
         },
       ];
     }),
-    // flows that cross the apps (customer → HQ → partner → technician), each with its own browser contexts
-    { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
+    // flows that cross the apps (customer → HQ → partner → technician), each with its own browser contexts. They run last:
+    // by then an app's first sign-in can be past its 30 idle minutes, so each app signs in again after the apps' specs
+    ...APPS.map((app) => { return { name: `${app.id}-setup-again`, dependencies: [`${app.id}-setup`], testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } }; }),
+    { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup-again`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
   ],
 });

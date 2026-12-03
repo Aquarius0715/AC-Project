@@ -222,8 +222,8 @@ function RegistryPaging({ shown, total, page }: Readonly<{ shown: number; total:
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
       <span>{t("{n} of {total}", { n: shown, total })}</span>
       <span className="flex items-center gap-3">
-        {cursor && <Plain className="font-semibold text-primary" onClick={() => { nav({ cursor: null, deviceId: null }); }}><Icon name="chevronLeft" /> {t("First page")}</Plain>}
-        {next && <Plain className="font-semibold text-primary" onClick={() => { nav({ cursor: next, deviceId: null }); }}>{t("Next")} <Icon name="chevronRight" /></Plain>}
+        {cursor && <Plain touch className="font-semibold text-primary" onClick={() => { nav({ cursor: null, deviceId: null }); }}><Icon name="chevronLeft" /> {t("First page")}</Plain>}
+        {next && <Plain touch className="font-semibold text-primary" onClick={() => { nav({ cursor: next, deviceId: null }); }}>{t("Next")} <Icon name="chevronRight" /></Plain>}
       </span>
     </div>
   );

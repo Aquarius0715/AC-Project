@@ -14,7 +14,8 @@ FR-C09,顧客,P0,Maintenance requests/bookings/history,実施済み,2,"customer/
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
 FR-C10,顧客,P0,Contracts/invoices,実施済み,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
 FR-C11,顧客,P0,Payment guidance/demo,実施済み,1,customer/invoice-reminders.e2e.ts,E2E #426 2477dfb6,,
-FR-C12,顧客,P0,Restriction explanation,実施済み,2,customer/restriction-notice.e2e.ts,E2E #426 2477dfb6,,
+FR-C12,顧客,P0,Restriction explanation,実施済み,3,"customer/inquiry.e2e.ts
+customer/restriction-notice.e2e.ts",E2E #426 2477dfb6,,
 FR-C13,顧客,P1,Emissions/offset access,実施済み,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
 FR-C14,顧客,P1,Group control,実施済み,1,customer/group-control.e2e.ts,E2E #426 2477dfb6,,
 FR-C15,顧客,P0,Customer alert policies,実施済み,2,customer/alert-policies.e2e.ts,E2E #426 2477dfb6,,
@@ -22,7 +23,8 @@ FR-C16,顧客,P1,Monthly energy report export,実施済み,2,customer/energy.e2e
 FR-C17,顧客,P1,"Confirm, rate, and report a problem",実施済み,1,scenarios/work-completed-and-rated.e2e.ts,E2E #426 2477dfb6,,
 FR-C18,顧客,P1,Filter care,実施済み,3,customer/filter-care.e2e.ts,E2E #426 2477dfb6,,
 FR-C19,顧客,P1,Customer users (owner),実施済み,3,customer/users.e2e.ts,E2E #426 2477dfb6,,
-FR-C20,顧客,P1,Installation request,実施済み,1,scenarios/installation-request.e2e.ts,E2E #426 2477dfb6,,
+FR-C20,顧客,P1,Installation request,実施済み,2,"customer/installation-cancel.e2e.ts
+scenarios/installation-request.e2e.ts",E2E #426 2477dfb6,,
 FR-P01,施工会社,P0,Accepted-work dashboard and job list,実施済み,1,partner/language.e2e.ts,E2E #426 2477dfb6,,
 FR-P02,施工会社,P0,Accept/decline jobs,実施済み,2,"partner/jobs.e2e.ts
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
@@ -66,25 +68,27 @@ FR-T15,技術者,P1,Customer sign-off,実施済み,1,technician/report-checks.e2
 FR-T16,技術者,P1,New aircon installation,実施済み,1,admin/installation.e2e.ts,E2E #426 2477dfb6,,
 FR-A01,管理者 (HQ),P0,Overall dashboard,実施済み,4,"admin/language.e2e.ts
 admin/overview.e2e.ts",E2E #426 2477dfb6,,
-FR-A02,管理者 (HQ),P0,Customers & units,実施済み,3,"admin/customers.e2e.ts
+FR-A02,管理者 (HQ),P0,Customers & units,実施済み,4,"admin/customers.e2e.ts
 admin/installation.e2e.ts
+admin/unit-edit.e2e.ts
 admin/units-delete.e2e.ts",E2E #426 2477dfb6,,
 FR-A03,管理者 (HQ),P0,"Access & roles (HQ, contractor, technician)",実施済み,4,"admin/access.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A04,管理者 (HQ),P1,Model/IoT capabilities,実施済み,7,admin/devices.e2e.ts,E2E #426 2477dfb6,,
+FR-A04,管理者 (HQ),P1,Model/IoT capabilities,実施済み,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
 FR-A05,管理者 (HQ),P0,Alerts and alert policies,実施済み,8,"admin/alert-policies.e2e.ts
 admin/alerts.e2e.ts",E2E #426 2477dfb6,,
 FR-A06,管理者 (HQ),P0,Maintenance plans/quality/costs,実施済み,4,"admin/installation.e2e.ts
 admin/language.e2e.ts
 scenarios/installation-request.e2e.ts
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
-FR-A07,管理者 (HQ),P0,Contract plans,実施済み,2,"admin/contracts.e2e.ts
+FR-A07,管理者 (HQ),P0,Contract plans,実施済み,3,"admin/contracts.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
 FR-A08,管理者 (HQ),P0,Invoices/receipts/reminders,実施済み,4,"admin/billing.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A09,管理者 (HQ),P0,Notice/restriction/release after payment,実施済み,2,"admin/restrictions-language.e2e.ts
+FR-A09,管理者 (HQ),P0,Notice/restriction/release after payment,実施済み,3,"admin/restrictions-language.e2e.ts
 admin/restrictions.e2e.ts",E2E #426 2477dfb6,,
-FR-A10,管理者 (HQ),P0,Grace/exceptions/manual release/audit,実施済み,1,admin/restrictions-language.e2e.ts,E2E #426 2477dfb6,,
+FR-A10,管理者 (HQ),P0,Grace/exceptions/manual release/audit,実施済み,3,"admin/restrictions-language.e2e.ts
+admin/restrictions.e2e.ts",E2E #426 2477dfb6,,
 FR-A11,管理者 (HQ),P1,Automation policies,実施済み,2,"admin/automation.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
 FR-A12,管理者 (HQ),P1,Air-quality limits (merged into alert policies),実施済み,6,admin/alert-policies.e2e.ts,E2E #426 2477dfb6,,
@@ -100,9 +104,10 @@ FR-A17,管理者 (HQ),P0,Client user accounts,実施済み,2,"admin/client-users
 scenarios/sign-out-everywhere.e2e.ts",E2E #426 2477dfb6,,
 FR-A18,管理者 (HQ),P1,CSV unit import,実施済み,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
 FR-A19,管理者 (HQ),P1,Warranty and coverage,実施済み,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
-FR-A20,管理者 (HQ),P1,Firmware campaigns,実施済み,7,admin/devices.e2e.ts,E2E #426 2477dfb6,,
+FR-A20,管理者 (HQ),P1,Firmware campaigns,実施済み,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
 FR-A21,管理者 (HQ),P1,Contractor register,実施済み,2,admin/contractors.e2e.ts,E2E #426 2477dfb6,,
-FR-A22,管理者 (HQ),P1,SLA scorecard,実施済み,1,admin/language.e2e.ts,E2E #426 2477dfb6,,
+FR-A22,管理者 (HQ),P1,SLA scorecard,実施済み,2,"admin/language.e2e.ts
+admin/sla.e2e.ts",E2E #426 2477dfb6,,
 FR-A23,管理者 (HQ),P1,Contractor payouts,実施済み,4,"admin/billing.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
 FR-X01,共通 (全アプリ),P0,"Sign in/out, reset passwords, select demo role and display language",実施済み,21,"admin/language.e2e.ts
@@ -116,8 +121,8 @@ technician/language.e2e.ts",E2E #426 2477dfb6,,
 FR-X02,共通 (全アプリ),—,Withdrawn (DEC-101): the voice and text assistant was removed,対象外,0,,,,
 FR-X03,共通 (全アプリ),P0,"Distinguish severity, measured/estimated/inspection results, data quality, and units",実施済み,5,"admin/alerts.e2e.ts
 customer/monitoring.e2e.ts",E2E #426 2477dfb6,,
-FR-X04,共通 (全アプリ),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",実施済み,1,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
+FR-X04,共通 (全アプリ),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",実施済み,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
 FR-X05,共通 (全アプリ),P0,"Clarify shared demo data, reset, and differences from real processing",実施済み,5,shared/demo.e2e.ts,E2E #426 2477dfb6,,
-FR-X06,共通 (全アプリ),P0,Distinguish supported features and non-RTO treatment,実施済み,1,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
+FR-X06,共通 (全アプリ),P0,Distinguish supported features and non-RTO treatment,実施済み,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
 FR-X07,共通 (全アプリ),P0,"Provide notifications, history, and audit",実施済み,1,shared/notifications.e2e.ts,E2E #426 2477dfb6,,
 FR-X08,共通 (全アプリ),P1,Two-step verification (demo),実施済み,7,shared/preferences.e2e.ts,E2E #426 2477dfb6,,

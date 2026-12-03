@@ -2,7 +2,7 @@
 // with their counts, the eligibility of each row, and the editor of the seed's RTO contract — its customer & units,
 // plan and eligibility sections, and Save disabled while its restriction is active (SR19), without a link to that
 // restriction for hq-operator (no restriction.* permission). The seed has two contracts of Demo Customer A: RTO
-// (eligible, demo-v1, restricted) and General. Nothing is saved.
+// (eligible, demo-v1, restricted) and General. The last test saves the General contract's price and puts it back.
 import { test, expect } from "../../fixtures/test";
 
 test("the contract scope, plan counts, eligibility and the restricted contract's editor", async ({ page }) => {
@@ -30,4 +30,35 @@ test("the contract scope, plan counts, eligibility and the restricted contract's
   await page.waitForURL(/customerId=[0-9a-f-]{36}/);
   await expect(main).toContainText("0 contracts in scope");
   await expect(main.getByRole("heading", { name: "No contracts" })).toBeVisible();
+});
+
+test("a contract's new price is saved as its next version", async ({ page }) => {
+  await page.goto("/admin/billing/contracts");
+  const main = page.getByRole("main");
+  await main.locator("button[aria-pressed]").filter({ hasText: "General" }).click();
+  await page.waitForURL(/contractId=[0-9a-f-]{36}/);
+  const price = main.getByRole("spinbutton", { name: /^Price/ });
+  const save = main.getByRole("button", { name: /^Save as version \d+$/ });
+  const next = async () => {
+    const label = await save.innerText();
+    return Number(label.replaceAll(/\D/g, ""));
+  };
+  const version = await next();
+  const before = await price.inputValue();
+
+  // a negative price is refused, then a new one is saved and put back
+  await price.fill("-1");
+  await save.click();
+  await expect(price).toHaveAttribute("aria-invalid", "true");
+  await price.fill("61.50");
+  await save.click();
+  await expect(page.getByText(`Saved as version ${String(version)}`).first()).toBeVisible();
+  await expect.poll(next).toBe(version + 1);
+  await page.reload();
+  await expect(price).toHaveValue("61.50");
+  await price.fill(before);
+  await save.click();
+  await expect(page.getByText(`Saved as version ${String(version + 1)}`).first()).toBeVisible();
+  await page.reload();
+  await expect(price).toHaveValue(before);
 });

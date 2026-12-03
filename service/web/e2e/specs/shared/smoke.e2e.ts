@@ -77,7 +77,8 @@ test("every linked page of the app renders", async ({ page, app }) => {
   // prefetches the page's links. 150 s on a Mac for the customer app, past 240 s on the lab runners (IR730)
   test.setTimeout(480_000);
   const errors: string[] = [];
-  page.on("pageerror", (e) => { errors.push(`${page.url()}: ${e.message}`); });
+  // WebKit reports a prefetch (_rsc) that the next navigation cancels as an error of the page
+  page.on("pageerror", (e) => { if (!/_rsc=.* due to access control checks/.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
   const refused: string[] = []; // Chromium logs each CSP violation as a console error
   page.on("console", (m) => { if (m.type() === "error" && /Content Security Policy/i.test(m.text())) refused.push(`${page.url()}: ${m.text().slice(0, 200)}`); });
   const r = await crawl(page, app);

@@ -187,3 +187,36 @@ test("a new firmware campaign is refused under its fields until it has a version
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toHaveCount(0);
 });
+
+// DD-A04, DEC-105: an aircon model and an IoT model are created, changed with a reason (a new version) and deleted. Each
+// has a name of its own per run, so a run that fails before the delete leaves no name the next one needs.
+for (const kind of [
+  { tab: "models", add: "New model", create: "Create model", created: "Model created", save: "Save as capability v2", saved: "Saved — capability version 2", remove: "Delete model…", removed: "Model deleted" },
+  { tab: "iot", add: "New IoT model", create: "Create IoT model", created: "IoT model created", save: "Save as IoT model v2", saved: "Saved — IoT model version 2", remove: "Delete IoT model…", removed: "IoT model deleted" },
+]) {
+  test(`${kind.add}: created, saved as version 2 and deleted`, async ({ page }) => {
+    await page.goto(`/admin/devices?tab=${kind.tab}`);
+    const main = page.getByRole("main");
+    const name = `E2E-${String(Date.now())}`;
+    await main.getByRole("button", { name: kind.add, exact: true }).click();
+    await main.getByRole("textbox", { name: /^Manufacturer/ }).fill("E2E Works");
+    const model = main.getByRole("textbox", { name: /^Model/ });
+    await model.fill(name);
+    await main.getByRole("button", { name: kind.create, exact: true }).click();
+    await expect(page.getByText(kind.created).first()).toBeVisible();
+
+    await model.fill(`${name}-b`);
+    await main.getByRole("button", { name: kind.save }).click();
+    await expect(main).toContainText("A reason is required (1–1000 characters)");
+    await main.getByRole("textbox", { name: /^Change reason/ }).fill("E2E: the name on the label");
+    await main.getByRole("button", { name: kind.save }).click();
+    await expect(page.getByText(kind.saved).first()).toBeVisible();
+
+    await main.getByRole("button", { name: kind.remove }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("textbox", { name: /^Reason/ }).fill("E2E: added by mistake");
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText(kind.removed).first()).toBeVisible();
+    await expect(main.getByText(name)).toHaveCount(0);
+  });
+}

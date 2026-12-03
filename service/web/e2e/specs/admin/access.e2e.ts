@@ -93,6 +93,12 @@ test("HQ adds a new person with a membership, and revoking it ends the membershi
   if (await inboxAvailable()) {
     await expect.poll(() => messageCount(search), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
   }
+  // a change of the saved membership: an end of access, kept as the next version
+  await pickDateTime(main.getByRole("group", { name: "Valid until" }), "2027-01-31T18:00");
+  await main.getByRole("textbox", { name: /^Change reason/ }).fill("E2E: a fixed-term contract");
+  await main.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Access saved — open screens pick up the new scope on their next action").first()).toBeVisible();
+  await expect(main).toContainText("· version 2");
   await main.getByRole("button", { name: "Revoke access…" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("turns their sign-in off. Only HQ can give the access back");

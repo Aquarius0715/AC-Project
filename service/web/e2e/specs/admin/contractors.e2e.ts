@@ -25,6 +25,15 @@ test("HQ adds a new contractor company with its profile; the same name again is 
   await page.waitForURL(/contractorId=[0-9a-f-]{36}/);
   await expect(main.getByRole("heading", { name: company })).toBeVisible();
 
+  // offers to it are suspended with a reason, and resumed
+  for (const [button, banner] of [["Suspend offers", `Offers to ${company} suspended`], ["Resume offers", `Offers to ${company} resumed.`]] as const) {
+    await main.getByRole("button", { name: button }).click();
+    const status = page.getByRole("dialog");
+    await status.getByRole("textbox", { name: /^Reason/ }).fill("E2E: insurance certificate");
+    await status.getByRole("button", { name: button }).click();
+    await expect(main).toContainText(banner);
+  }
+
   // the same name again: refused, and no second company
   const again = await add();
   await again.getByRole("button", { name: "Add contractor" }).click();

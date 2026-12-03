@@ -1,0 +1,24 @@
+# The E2E suite in the other supported browsers (IR954): Microsoft Edge, and WebKit, the engine of Safari. Every night at
+# 04:00 WIB (21:00 UTC), each on a stack of its own (e2e.yml). The pull requests run Chromium only, because a run takes about
+# 50 minutes. One browser, or a few spec files, by hand: Actions > E2E > Run workflow.
+name: E2E browsers
+
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: ${{ matrix.browser }}
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project' # not in a fork that keeps the workflow
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [msedge, webkit]
+    uses: ./.github/workflows/e2e.yml # zizmor: ignore[self-repository] actionlint 1.7.12 refuses the $/ form
+    with:
+      browser: ${{ matrix.browser }}
