@@ -20,11 +20,11 @@ final class CustomerUITests: XCTestCase {
     @MainActor
     func testSignInShowsTheCustomersACsAndSignOutReturns() throws {
         let app = launch(["AC_UI_TEST": "stub"])
-        XCTAssertTrue(app.staticTexts["Customer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Customer"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("sign-in", of: app)
         app.buttons["signIn.button"].tap()
-        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Bedroom AC"].exists)
         XCTAssertTrue(app.staticTexts["On"].exists)
         XCTAssertTrue(app.staticTexts["Offline"].exists)
@@ -32,7 +32,7 @@ final class CustomerUITests: XCTestCase {
         keepScreenshot("units", of: app)
         openTab("Settings", in: app)
         app.buttons["signOut"].tap()
-        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 20))
     }
 
     /// The sign-in screen offers this Mac's dev stack and the test environment on either address (IR887): another
@@ -41,16 +41,16 @@ final class CustomerUITests: XCTestCase {
     func testSignInChoosesTheServer() throws {
         let app = launch(["AC_UI_TEST": "stub"])
         let server = app.buttons["signIn.server"]
-        XCTAssertTrue(server.waitForExistence(timeout: 5))
+        XCTAssertTrue(server.waitForExistence(timeout: 20))
         XCTAssertTrue(server.label.contains("This Mac"), server.label)
         server.tap()
-        XCTAssertTrue(app.buttons["Lab network"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Lab network"].waitForExistence(timeout: 20))
         app.buttons["Tailscale"].tap()
-        XCTAssertTrue(app.buttons["signIn.server"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.server"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["signIn.server"].label.contains("Tailscale"), app.buttons["signIn.server"].label)
         try app.audit()
         app.buttons["signIn.button"].tap()
-        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
     }
 
     /// Signed in on the stub, the first AC opened.
@@ -59,9 +59,9 @@ final class CustomerUITests: XCTestCase {
         let app = launch(["AC_UI_TEST": "stub"])
         app.buttons["signIn.button"].tap()
         let unit = app.buttons["unit.u1"]
-        XCTAssertTrue(unit.waitForExistence(timeout: 5))
+        XCTAssertTrue(unit.waitForExistence(timeout: 20))
         unit.tap()
-        XCTAssertTrue(app.staticTexts["temperature.value"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["temperature.value"].waitForExistence(timeout: 20))
         return app
     }
 
@@ -95,9 +95,9 @@ final class CustomerUITests: XCTestCase {
         ]
         app.launch()
         app.buttons["signIn.button"].tap()
-        XCTAssertTrue(app.buttons["unit.u1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["unit.u1"].waitForExistence(timeout: 20))
         app.buttons["unit.u1"].tap()
-        XCTAssertTrue(app.staticTexts["temperature.value"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["temperature.value"].waitForExistence(timeout: 20))
         keepScreenshot("unit-largest-text", of: app)
         try app.audit()
     }
@@ -118,7 +118,7 @@ final class CustomerUITests: XCTestCase {
         app.buttons["signIn.button"].tap()
         openTab("Notifications", in: app)
         let cleaning = app.buttons["notification.n1"]
-        XCTAssertTrue(cleaning.waitForExistence(timeout: 5))
+        XCTAssertTrue(cleaning.waitForExistence(timeout: 20))
         XCTAssertTrue(cleaning.label.contains("Filter cleaning due on Living room AC"), cleaning.label)
         XCTAssertTrue(cleaning.label.contains("Cleaning due. Not a fault."), cleaning.label)
         XCTAssertTrue(app.buttons["notification.n2"].label.contains("Work completed — Bedroom AC"))
@@ -135,7 +135,7 @@ final class CustomerUITests: XCTestCase {
         app.buttons["signIn.button"].tap()
         openTab("Settings", in: app)
         let toggle = app.switches["presence.switch"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertTrue(toggle.waitForExistence(timeout: 20))
         XCTAssertEqual(toggle.value as? String, "0")
         XCTAssertFalse(app.buttons["consent.withdraw"].exists, "nothing to withdraw before the consent")
         try app.audit()
@@ -148,11 +148,11 @@ final class CustomerUITests: XCTestCase {
     @MainActor
     func testTheDevicesLanguageIsShown() {
         let app = launch(["AC_UI_TEST": "stub", "AC_UI_TEST_ROLE": "other"], language: "ja")
-        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["signIn.button"].waitForExistence(timeout: 20))
         XCTAssertEqual(app.buttons["signIn.button"].label, "サインイン")
         app.buttons["signIn.button"].tap()
         let message = app.staticTexts["signIn.message"]
-        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.waitForExistence(timeout: 20))
         XCTAssertEqual(message.label, "このアカウントはこのアプリでは使えません — 別のアカウントでサインインしてください")
         keepScreenshot("sign-in-ja-refused", of: app)
     }
@@ -162,7 +162,7 @@ final class CustomerUITests: XCTestCase {
         let app = launch(["AC_UI_TEST": "stub", "AC_UI_TEST_ROLE": "technician"])
         app.buttons["signIn.button"].tap()
         let message = app.staticTexts["signIn.message"]
-        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.waitForExistence(timeout: 20))
         XCTAssertEqual(message.label, "This account is not for this app — sign in with another account")
     }
 

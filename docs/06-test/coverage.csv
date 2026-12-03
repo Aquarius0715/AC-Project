@@ -54,12 +54,12 @@ E2E (screens),Customer,,,,,100%,,,20 / 20 screens,2026-12-03,E2E #426 2477dfb6: 
 E2E (screens),Partner,,,,,100%,,,17 / 17 screens,2026-12-03,E2E #426 2477dfb6: opened URLs against each app's page.tsx
 E2E (screens),Technician,,,,,100%,,,15 / 15 screens,2026-12-03,E2E #426 2477dfb6: opened URLs against each app's page.tsx
 E2E (screens),Admin (HQ),,,,,100%,,,22 / 22 screens,2026-12-03,E2E #426 2477dfb6: opened URLs against each app's page.tsx
-E2E (controls),Customer,,,,,,41.3%,,160 / 387 controls,2026-12-03,"E2E #426 2477dfb6: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Partner,,,,,,52.5%,,73 / 139 controls,2026-12-03,"E2E #426 2477dfb6: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Technician,,,,,,52.3%,,56 / 107 controls,2026-12-03,"E2E #426 2477dfb6: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Admin (HQ),,,,,,40.1%,,236 / 588 controls,2026-12-03,"E2E #426 2477dfb6: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (requirements),Customer,,,,,,,100.0%,20 / 20 requirements (20 passed),2026-12-03,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Partner,,,,,,,100.0%,11 / 11 requirements (11 passed),2026-12-03,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Technician,,,,,,,100.0%,16 / 16 requirements (16 passed),2026-12-03,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Admin (HQ),,,,,,,100.0%,23 / 23 requirements (23 passed),2026-12-03,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Shared (all apps),,,,,,,100.0%,7 / 7 requirements (7 passed),2026-12-03,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (controls),Customer,,,,,,41.3%,,160 / 387 controls,2026-12-02,"E2E #404 c4224983: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Partner,,,,,,52.5%,,73 / 139 controls,2026-12-02,"E2E #404 c4224983: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Technician,,,,,,52.3%,,56 / 107 controls,2026-12-02,"E2E #404 c4224983: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Admin (HQ),,,,,,40.1%,,236 / 588 controls,2026-12-02,"E2E #404 c4224983: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (requirements),Customer,,,,,,,100.0%,20 / 20 requirements (0 passed),2026-12-02,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Partner,,,,,,,100.0%,11 / 11 requirements (0 passed),2026-12-02,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Technician,,,,,,,100.0%,16 / 16 requirements (0 passed),2026-12-02,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Admin (HQ),,,,,,,100.0%,23 / 23 requirements (0 passed),2026-12-02,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Shared (all apps),,,,,,,100.0%,7 / 7 requirements (0 passed),2026-12-02,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
