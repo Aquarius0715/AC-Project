@@ -1,0 +1,22 @@
+# The DAST stack on HTTPS (IR946): compose.yaml and deploy/test/compose.test.yaml with this file on top, in dast.yml
+# only. Caddy (deploy/dast/Caddyfile) terminates TLS for the apps (4300–4303), the portal (4304) and Keycloak (8443) on
+# the runner's loopback; the settings give those https addresses to the apps, the realm and Keycloak's hostname.
+services:
+  tls-edge:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    user: "1000:1000"        # not root: the ports are above 1024
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment: { XDG_DATA_HOME: /data, XDG_CONFIG_HOME: /config }   # the local CA and its certificates, thrown away with the run
+    tmpfs: [/data, /config]
+    volumes: ["./deploy/dast/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports:
+      - "127.0.0.1:4300-4304:4300-4304"
+      - "127.0.0.1:8443:8443"
+    depends_on: [customer-web-api, partner-web-api, technician-web-api, admin-web-api, portal-web, keycloak]
+    networks: [edge]
+    profiles: [full]
+  keycloak:
+    environment:
+      KC_PROXY_HEADERS: xforwarded   # behind the edge: the scheme and host come from X-Forwarded-*

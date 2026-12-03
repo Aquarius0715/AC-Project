@@ -56,10 +56,13 @@ jobs:
           TECHNICIAN_WEB_PORT=3302
           ADMIN_WEB_PORT=3303
           PORTAL_WEB_PORT=3304
-          CUSTOMER_WEB_URL=http://localhost:3300
-          PARTNER_WEB_URL=http://localhost:3301
-          TECHNICIAN_WEB_URL=http://localhost:3302
-          ADMIN_WEB_URL=http://localhost:3303
+          CUSTOMER_WEB_URL=https://localhost:4300
+          PARTNER_WEB_URL=https://localhost:4301
+          TECHNICIAN_WEB_URL=https://localhost:4302
+          ADMIN_WEB_URL=https://localhost:4303
+          PORTAL_WEB_URL=https://localhost:4304
+          KEYCLOAK_URL=https://localhost:8443
+          SESSION_SECRET=$(openssl rand -hex 32)
           KEYCLOAK_REALM_FILE=$RUNNER_TEMP/realm-ac.json
           AC_WEB_CLIENT_SECRET=$(openssl rand -hex 32)
           AC_ADMIN_WEB_CLIENT_SECRET=$(openssl rand -hex 32)
@@ -72,7 +75,7 @@ jobs:
         run: |
           # four Next.js builds at once need more memory than a runner has, so they go one after the
           # other; the Go images are small and build together in one call (IR634)
-          compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full "$@"; }
+          compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml -f deploy/dast/compose.tls.yaml --profile full "$@"; }
           services=$(compose config --format json | python3 -c '
           import json, sys
           seen = set()
@@ -95,19 +98,20 @@ jobs:
       - name: start the stack
         run: |
           # on failure the last lines become an annotation, readable on the run without the logs
-          if ! docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full up -d > compose-up.log 2>&1; then
+          if ! docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml -f deploy/dast/compose.tls.yaml --profile full up -d > compose-up.log 2>&1; then
             tail -n 40 compose-up.log | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}' | sed 's/^/::error title=compose up failed::/'; echo
             exit 1
           fi
       - name: wait for the apps and the identity provider
         run: |
-          for url in http://localhost:8081/realms/ac/.well-known/openid-configuration http://localhost:3300/login http://localhost:3301/login http://localhost:3302/login http://localhost:3303/login; do
+          # through the TLS edge (IR946): -k, its certificate authority is the run's own
+          for url in https://localhost:8443/realms/ac/.well-known/openid-configuration https://localhost:4300/login https://localhost:4301/login https://localhost:4302/login https://localhost:4303/login https://localhost:4304/; do
             for i in $(seq 1 120); do
               # an app's /login answers 307 to the identity provider (IR790): up is any answer below 400
               # a port that is open before its app listens resets the connection (curl 56): that is "not yet", not a failure
-              code=$(curl -s -o /dev/null -w '%{http_code}' "$url" || true)
+              code=$(curl -sk -o /dev/null -w '%{http_code}' "$url" || true)
               if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then echo "ready: $url"; break; fi
-              [ "$i" = 120 ] && { echo "not ready: $url"; docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full ps; exit 1; }
+              [ "$i" = 120 ] && { echo "not ready: $url"; docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml -f deploy/dast/compose.tls.yaml --profile full ps; exit 1; }
               sleep 5
             done
           done
@@ -116,8 +120,8 @@ jobs:
           mkdir -p "$HOME/.cache/ac-e2e-npm"
           docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
-            -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
-            -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
+            -e E2E_CUSTOMER_URL=https://localhost:4300 -e E2E_PARTNER_URL=https://localhost:4301 \
+            -e E2E_TECHNICIAN_URL=https://localhost:4302 -e E2E_ADMIN_URL=https://localhost:4303 -e E2E_SELF_SIGNED_TLS=1 \
             -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
             bash -c 'npm ci && npx playwright test -c e2e/playwright.config.ts --project customer-setup --project partner-setup --project technician-setup --project admin-setup'
       - name: the scan plans
@@ -140,8 +144,8 @@ jobs:
               # the second run's later targets were scanned on the sign-in page (IR941)
               docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
                 -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
-                -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
-                -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
+                -e E2E_CUSTOMER_URL=https://localhost:4300 -e E2E_PARTNER_URL=https://localhost:4301 \
+                -e E2E_TECHNICIAN_URL=https://localhost:4302 -e E2E_ADMIN_URL=https://localhost:4303 -e E2E_SELF_SIGNED_TLS=1 \
                 -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
                 npx playwright test -c e2e/playwright.config.ts --project "$name-setup"
               python3 deploy/dast/plan.py "$RUNNER_TEMP/zap" service/web/e2e/.auth > /dev/null
@@ -177,4 +181,4 @@ jobs:
           retention-days: 30
       - name: stack logs on failure
         if: failure()
-        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full logs --no-color --tail 200
+        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml -f deploy/dast/compose.tls.yaml --profile full logs --no-color --tail 200

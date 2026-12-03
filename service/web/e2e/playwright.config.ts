@@ -13,7 +13,8 @@ export default defineConfig<object, { app: App }>({
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 10_000 },
-  use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  // E2E_SELF_SIGNED_TLS=1: the DAST stack's TLS edge signs localhost with the run's own certificate authority (IR946)
+  use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
   projects: [
     ...APPS.flatMap((app) => {
       return [
