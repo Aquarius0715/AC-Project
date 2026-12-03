@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR966 The new security tests are in the test checklist — 2026-12-04
+
+Five pages are new: container images, hostile inputs (a row per operation), fuzz tests, the MQTT broker's cases, and what MobSF reported of the iOS apps. The first four take their results from the newest run of `security.yml`.
+
 ## IR965 The long security tests run every night — 2026-12-04
 
 `security.yml` runs the tests of IR961–IR964 every night at 05:00 WIB, and in a pull request that changes what they cover.

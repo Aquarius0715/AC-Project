@@ -34,3 +34,8 @@ GOVC,Security govulncheck,All,Passed,42,0,0,0,42,,2026-12-03,local run (docs/sec
 NPMA,Security npm audit,All,Passed,46,0,0,0,46,,2026-12-03,local run (docs/security-results-sheet ad264a8a + uncommitted changes),,,python3 scripts/test_checklist.py run --only security,when the checklist is updated
 SECR,Security secret scanning,All,Passed,2,0,0,0,2,,2026-12-03,GitHub API,,,python3 scripts/test_checklist.py fetch,each push (GitHub)
 DAST,Security DAST (OWASP ZAP),All,Passed,121,0,0,0,121,,2026-12-03,DAST #7 4c3aa56f,,,start dast.yml by hand in Actions,"every Monday 03:00 WIB (dast.yml), by hand"
+IMG,Security container images,All,Not run,0,0,0,15,15,,,,,,sh scripts/image-scan.sh <image>,"every night 05:00 WIB (security.yml), by hand"
+HOST,Security hostile inputs,All,Not run,0,0,0,232,232,,,,,,make test-hostile (service/api),"every night 05:00 WIB (security.yml), by hand"
+FUZZ,Security fuzz tests,All,Not run,0,0,0,5,5,,,,,,make fuzz (service/api),"every night 05:00 WIB (security.yml), by hand"
+MQTT,Security MQTT broker,All,Not run,0,0,0,20,20,,,,,,sh docker/mosquitto/broker.test.sh,"every night 05:00 WIB (security.yml), by hand"
+MOB,Security iOS apps (MobSF),All,Passed,14,0,0,0,14,,2026-12-04,MobSF 4.6.9,,,MobSF on the release build of each app,by hand
