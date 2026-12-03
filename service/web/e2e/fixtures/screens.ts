@@ -10,7 +10,7 @@ import { VISITS_DIR } from "./visits";
 import { controlReport } from "./controls";
 
 /** The screen of the controls of an app's frame (sidebar, header): they are the same on every screen. */
-export const FRAME = "(アプリの枠: サイドバーとヘッダー)";
+export const FRAME = "(the app's frame: sidebar and header)";
 
 const WEB = path.resolve(__dirname, "../..");
 
@@ -58,7 +58,7 @@ const TEMPLATES = KEYS.filter((key) => /\{\w+\}/.test(key))
   .toSorted((a, b) => b.literal - a.literal);
 
 /** The name of the controls that a screen names by its data (a unit, a device, a job): one control per screen and kind. */
-export const DATA_NAMED = "(データの名前: 一覧の行など)";
+export const DATA_NAMED = "(a name from data, such as a row of a list)";
 
 // A control's name without the run's data: its display text (a text and its count, "Alerts 3", is the text), the key of
 // the text it was made from, or DATA_NAMED when its name is none of them.

@@ -1,55 +1,56 @@
-# テスト一覧チェックシート
+# Test checklist
 
-このフォルダの CSV は、このリポジトリで行っているテストの一覧と結果です。`scripts/test_checklist.py` がテストファイルと実行結果から作ります。手で編集するのは 担当者・備考 の列だけです（どの実行も結果を出していない行は、結果・実施日も手で書けます）。手元に新しい実行結果がない行は、前回の結果・実施日・根拠をそのまま残します。
+The CSV files in this folder list the tests of this repository and their results. `scripts/test_checklist.py` builds them from the test files and the runs. Only the Assignee and Notes columns are edited by hand (and Result and Run date on a row that no run has a result for). A row with no new run at hand keeps its last result, run date and evidence.
 
-| ファイル | Sheets のページ | 中身 |
-| --- | --- | --- |
-| `test-checklist.csv` | 一覧 | 区分と対象ごとに 1 行: 結果、実施済み / 不合格 / スキップ / 未実施 の件数、カバレッジ、根拠、実行コマンド |
-| `coverage.csv` | カバレッジ | Go (パッケージごとの文)、Web (ワークスペースごとの行・文・関数・分岐)、iOS (モジュールごとの行・関数)、E2E (アプリごとの画面と操作、ロールごとの要件) |
-| `sheets/01-go-unit.csv` … `09-static.csv` | Go ユニット … 静的チェック | テスト 1 件ごとに 1 行 (Go のテスト関数、Vitest のケース、E2E、iOS、負荷テストのシナリオ、静的チェックの各ツール) |
-| `sheets/10-e2e-controls.csv` | E2E 操作 | E2E の実行中に画面に出た操作 (ボタン、リンク、入力欄、タブなど) 1 つごとに 1 行: アプリ、画面、種類、名前、操作済み / 未操作 / 対象外 |
-| `sheets/11-e2e-requirements.csv` | E2E 要件 | 機能要件 (`docs/01-requirements` の FR-…) 1 つごとに 1 行: それを名指しする E2E のテストファイルと、その最新の結果 |
-| `sheets/12-security-codeql.csv` … `20-security-secrets.csv` | セキュリティ CodeQL … セキュリティ secret scanning | セキュリティテストのツールごとに 1 ページ。ツールが検査する項目ごとに 1 行 (IR943): CodeQL はクエリ、gosec・ESLint security・zizmor・hadolint はルール (コードでの抑止の数つき)、Dependabot・govulncheck・npm audit は依存パッケージ、secret scanning は未解決アラートとプッシュ保護 |
-| `sheets/21-security-dast.csv` | セキュリティ DAST (OWASP ZAP) | ブラックボックスの脆弱性検査 (`dast.yml`) の対象 (4 つのアプリ、ポータル、サインイン画面) ごとに 1 行 (受容していない High・Medium のアラートがなければ実施済み)、続けて ZAP の受動・能動の検査ルールごとに 1 行 (IR943) |
-| `sheets/22-security-dast-alerts.csv` | セキュリティ DAST アラート | ZAP のアラート 1 件 (対象・リスク・種類) ごとに 1 行: CWE、件数、例の URL。High・Medium は要対応、Low・Informational は確認 |
+| File | Page of the Sheet | Content |
+|---|---|---|
+| `test-checklist.csv` | Summary | One row per category and target: the result, the numbers passed, failed, skipped and not run, the coverage, the evidence and the command |
+| `coverage.csv` | Coverage | Go (statements per package), Web (lines, statements, functions and branches per workspace), iOS (lines and functions per module), E2E (screens and controls per app, requirements per role) |
+| `sheets/01-go-unit.csv` … `09-static.csv` | Go unit … Static checks | One row per test: Go test functions, Vitest cases, E2E, iOS, load test scenarios and each static check |
+| `sheets/10-e2e-controls.csv` | E2E controls | One row per control (button, link, field, tab) the E2E run showed: app, screen, kind, name, and Operated, Not operated or Excluded |
+| `sheets/11-e2e-requirements.csv` | E2E requirements | One row per functional requirement (the FR-… of `docs/01-requirements`): the E2E test files that name it and their newest result |
+| `sheets/12-security-codeql.csv` … `20-security-secrets.csv` | Security CodeQL … Security secret scanning | One page per security tool, one row per thing it checks (IR943): CodeQL's queries; the rules of gosec, ESLint security, zizmor and hadolint, with the suppressions in the code; the packages of Dependabot, govulncheck and npm audit; secret scanning's open alerts and push protection |
+| `sheets/21-security-dast.csv` | Security DAST (OWASP ZAP) | One row per target of the black-box scan `dast.yml` (the four apps, the portal and the sign-in pages), passed when no High or Medium alert is left unaccepted, then one row per passive and active rule of ZAP (IR943) |
+| `sheets/22-security-dast-alerts.csv` | Security DAST alerts | One row per ZAP alert (target, risk, kind): CWE, count and an example URL. High and Medium are To fix, Low and Informational To review |
 
-## 結果の決め方
+## How a result is decided
 
-- **実施済み**: 実行がそのテストの合格を出した。どの実行を根拠にしたかは「根拠」列にある。
-  - ローカル実行 (`run`): Go・Vitest・iOS ユニット。今の作業ツリーで実行する。
-  - CI: main の最新の CI。ジョブが成功していれば、そのコミットにあるテストはすべて合格している。ローカル実行がない区分と、静的チェックに使う。CI のログには 1 件ごとの結果がないので、テストの中でスキップしたもの (Go の `t.Skip` など) も実施済みに数える。スキップを分けたいときは `run` でローカルに流す。
-  - 毎晩の E2E (`e2e.yml`) のログ: テスト 1 件ごとの結果。共通 (shared) のテストは 4 つのアプリで流れる。
-  - 毎晩の iOS UI (`ios-ui.yml`): 失敗したジョブは結果ファイル (xcresult) からテスト 1 件ごとに読む。成功したジョブは全件合格。ただし `XCTSkip` で開発スタックを待つ Live 系のテストはスキップとする。
-  - セキュリティテスト: CodeQL・Dependabot・secret scanning は `fetch` が GitHub API から読む main の未解決アラート (0 件で実施済み、1 件以上で不合格)。gosec・ESLint security・zizmor・hadolint は main の CI のジョブ。govulncheck と npm audit はネットワークが要るので `run --only security` がローカルで流す。
-  - DAST: `fetch` が最新の `dast.yml` の実行から ZAP のレポート (成果物 `dast-reports`) を取る (`--dast-run ID` でその実行)。
-  - 項目の一覧 (IR943, `scripts/security_items.py`): リポジトリが固定する版のツールから読む。gosec は golangci-lint の gosec モジュールのルール一覧、ESLint は `--print-config` で有効なルール、zizmor と hadolint は CI が入れる版のドキュメント、CodeQL は main の最新の解析 (SARIF) のクエリ、ZAP は `dast.yml` が保存する検査ルール (`dast-reports/rules/`)。zizmor のネットワークが要る監査は、CI が `--offline` で流すのでスキップ。一覧を読めないときは前回の行が残る。
-- **不合格** と **スキップ**: その実行での結果。
-- **未実施**: どの実行も通っていない。新しく足したテストや、負荷テスト (手動で起動するもの) がこれにあたる。
-- E2E のカバレッジは **画面** で数える。各アプリの画面 (Next.js の `page.tsx`、404 用の catch-all は除く) のうち、E2E の実行中にブラウザが開いた画面の割合。URL で開いた画面も、クリックやリダイレクトでたどり着いた画面も数える (`e2e/fixtures/visits.ts` が記録し、`e2e/fixtures/screens.ts` が実行の最後にログへ 1 アプリ 1 行で書く)。開いていない画面は「計測元」列に並ぶ。
-- E2E の **操作** は、実行中に画面に出た操作のうち、テストがクリック・入力・変更したものの割合 (`e2e/fixtures/controls.ts` が各ページで記録し、実行の最後に `test-results/e2e-coverage/controls.json` にまとめる。CI は `e2e-coverage` の成果物として残し、`fetch` が取る)。
-  - 操作は アプリ・画面・種類・名前 で 1 つと数える。名前が画面の文言 (英語の辞書のキー、または「Alerts 3」のように文言と件数) ならその文言、`Rename {name}` のように文言から作った名前ならそのキーを名前にする。どちらでもない名前 (一覧の行の機器名や AC 名など、データから来たもの) は、画面と種類ごとに「(データの名前: 一覧の行など)」の 1 つにまとめる。英語以外で表示したページ (言語のテスト) は数えない。サイドバーとヘッダーの操作は、どの画面でも同じなので「(アプリの枠: サイドバーとヘッダー)」にまとめる。名前のない操作は数えない。
-  - わざと操作しないもの (デモデータのリセット、デモの時計を進める、支払い、取り消せない削除、メールの送信) は **対象外** とし、理由を備考に書く。決まった名前のものは `scripts/test_checklist.py` の `EXCLUDED_CONTROLS` が対象外にする。それ以外は E2E 操作のページで結果を **対象外** に書き換える。その操作をテストが使うまで、対象外は次の build でも残る。対象外は割合の分母に入れない。
-- E2E の **要件** は、機能要件のうち、E2E のテストファイルが名指しする (ファイルのどこかに `FR-C01` のように書く。`FR-T10–FR-T13` のような範囲も数える) ものの割合。その要件のテストが最新の E2E で 1 件でも不合格なら **不合格**、合格があれば **実施済み**、テストがなければ **テストなし**。取り下げた要件 (優先度が「—」) は **対象外**。
-- 一覧の **結果** は、その区分と対象のテストから決める。不合格が 1 件でもあれば **不合格**、全件が未実施なら **未実施**、未実施が一部にあれば **一部実施**、それ以外 (スキップを含む) は **実施済み**。
+- **Passed**: a run passed the test. The Evidence column names the run.
+  - Local runs (`run`): Go, Vitest and the iOS unit tests, on the current working tree.
+  - CI: the newest CI of `main`. A passing job means that every test of its commit passed. It serves the categories without a local run, and the static checks. CI's logs have no result per test, so a test that skips itself (Go's `t.Skip`) counts as passed; a local `run` tells them apart.
+  - The log of the nightly E2E (`e2e.yml`): a result per test. The shared tests run in all four apps.
+  - The nightly iOS UI tests (`ios-ui.yml`): a failed job is read test by test from its result file (xcresult); a passing job passed them all. The Live tests, which skip themselves (`XCTSkip`) without a development stack, are Skipped.
+  - Security tests: `fetch` reads the open alerts of `main` for CodeQL, Dependabot and secret scanning from the GitHub API (none: Passed, any: Failed). gosec, ESLint security, zizmor and hadolint are jobs of `main`'s CI. govulncheck and npm audit need the network, so `run --only security` runs them locally.
+  - DAST: `fetch` takes ZAP's reports (the artifact `dast-reports`) from the newest run of `dast.yml`, or from `--dast-run ID`.
+  - The lists of rules and packages (IR943, `scripts/security_items.py`) come from the tool versions the repository pins: gosec's from golangci-lint's gosec module, ESLint's from `--print-config`, zizmor's and hadolint's from the documentation of the version CI installs, CodeQL's from the newest analysis of `main` (SARIF), and ZAP's from the rules `dast.yml` saves (`dast-reports/rules/`). zizmor's audits that need the network are Skipped, because CI runs it with `--offline`. When a list cannot be read, its last rows stay.
+- **Failed** and **Skipped**: the result in that run.
+- **Not run**: no run has reached it, such as a new test, or a load test, which is started by hand.
+- E2E coverage counts **screens**: the share of an app's screens (Next.js `page.tsx`, without the 404 catch-all) that the browser opened in the run, by URL, click or redirect. `e2e/fixtures/visits.ts` records them, and `e2e/fixtures/screens.ts` writes one line per app to the log at the end. The Source column lists the screens not opened.
+- E2E **controls** are the share of the controls shown in the run that a test clicked, typed in or changed. `e2e/fixtures/controls.ts` records them on each page, and the run gathers them in `test-results/e2e-coverage/controls.json`, which CI keeps as the artifact `e2e-coverage` and `fetch` takes.
+  - A control is one app, screen, kind and name. A name that is a text of the screen (a key of the English dictionary, or a text with a count such as "Alerts 3") stays as that text, and one made from a text, such as `Rename {name}`, takes its key. Any other name comes from data (a device or an AC in a list), and those are one row per screen and kind, "(a name from data, such as a row of a list)". Pages shown in another language (the language tests) and controls without a name do not count. The sidebar and the header are the same on every screen, so they are one screen, "(the app's frame: sidebar and header)".
+  - A control the suite leaves alone on purpose (resetting the demo data, advancing the demo clock, paying, deleting for good, sending e-mail) is **Excluded**, with the reason in Notes, and does not count in the share. `EXCLUDED_CONTROLS` in `scripts/test_checklist.py` holds the ones with a fixed name. For any other, change its Result to **Excluded** on the E2E controls page. It stays so in the next builds until a test operates it.
+- E2E **requirements** are the share of the functional requirements that an E2E test file names (`FR-C01` anywhere in the file; a range such as `FR-T10–FR-T13` counts too). A requirement is **Failed** when one of its tests failed in the newest E2E run, **Passed** when one passed, and **No test** when there is none. A withdrawn requirement (priority "—") is **Excluded**.
+- The summary's **Result** comes from the tests of its category and target: **Failed** when one failed, **Not run** when none ran, **Partly run** when some did not run, else **Passed** (skipped ones included).
 
-## 更新のしかた
+## Updating it
 
 ```sh
-python3 scripts/test_checklist.py fetch     # CI の結果を .test-checklist/ci/ に取る (gh)
-python3 scripts/test_checklist.py fetch --e2e-run <ID>   # E2E だけ、ブランチで流した実行 (gh workflow run e2e.yml --ref <ブランチ>) から取る
-python3 scripts/test_checklist.py run       # ローカルでテストとカバレッジを流す (.test-checklist/local/、30 分ほど)
-python3 scripts/test_checklist.py build     # CSV を作り直す (担当者・備考は残る)
-python3 scripts/test_checklist.py build --check   # テストの一覧が古ければ exit 1
+python3 scripts/test_checklist.py fetch     # CI's results into .test-checklist/ci/ (gh)
+python3 scripts/test_checklist.py fetch --e2e-run <ID>   # the E2E results from a branch's run (gh workflow run e2e.yml --ref <branch>)
+python3 scripts/test_checklist.py run       # the tests and coverage locally (.test-checklist/local/, about 30 minutes)
+python3 scripts/test_checklist.py build     # the CSV files again (Assignee and Notes stay)
+python3 scripts/test_checklist.py build --check   # exits 1 when the list of tests is out of date
 ```
 
-- `run` の Go の部分には、compose の postgres が要る (`docker compose --profile infra up -d postgres`)。開発スタックの API とワーカーは止めておく (止めないと接続数が足りなくなる)。
-- `run --only web` のように、一部だけ流すこともできる。
-- iOS の部分には Xcode が要る。ない場合は飛ばす。
+- The Go part of `run` needs the compose PostgreSQL (`docker compose --profile infra up -d postgres`). Stop the development stack's API and workers first, or the connections run out.
+- `run --only web` runs one part.
+- The iOS part needs Xcode and is left out without it.
 
-Sheets に記入した担当者・備考を引き継ぐ手順:
+To carry over what people wrote in the Sheet:
 
-1. Sheets の各ページを CSV でダウンロードする
-2. `python3 scripts/test_checklist.py build --merge <CSV> <CSV> …` を実行する
-3. できた CSV を Sheets に取り込み直す (Claude に頼めば取り込める)
+1. Download each page of the Sheet as CSV.
+2. Run `python3 scripts/test_checklist.py build --merge <CSV> <CSV> …`.
+3. Run `python3 scripts/checklist_xlsx.py checklist.xlsx`: one file with a page per CSV, its colours and column widths.
+   Import it into the Sheet and delete the old pages (Claude can do it).
 
-行は 区分・ファイル・テスト名 の組で突き合わせる (一覧は 区分・対象)。テスト名を変えると、その行の記入は引き継がれない。
+Rows are matched by Category, File and Test (the summary's by Category and Target). A renamed test does not keep what was written on its row.

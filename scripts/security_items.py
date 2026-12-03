@@ -80,7 +80,7 @@ def eslint_rules() -> dict[str, object]:
     on = sorted(rule for rule, value in config["rules"].items()
                 if SECURITY_ESLINT.search(rule) and (value[0] if isinstance(value, list) else value) not in (0, "off"))
     text = json.loads(_run(["node", "-e", ESLINT_DESCRIPTIONS, json.dumps(on)], WEB))
-    return {"version": "service/web の ESLint 設定 (eslint.base.mjs)", "rules": [(rule, text.get(rule, "")) for rule in on]}
+    return {"version": "ESLint configuration of service/web (eslint.base.mjs)", "rules": [(rule, text.get(rule, "")) for rule in on]}
 
 
 def zizmor_audits() -> dict[str, object]:
@@ -229,9 +229,9 @@ def gather_remote(dest: Path, gh_json: Callable[..., object], repo: str) -> None
 def zap_rules(folder: Path) -> list[tuple[str, str, str]]:
     """The scan rules of the DAST run (rules/ of its dast-reports): id, name, passive or active."""
     rules = []
-    for kind, label in (("passive", "受動"), ("active", "能動")):
+    for kind, label in (("passive", "Passive"), ("active", "Active")):
         path = folder / "rules" / f"{kind}.json"
         if path.exists():
             rules += [(s["id"], s["name"], label) for s in json.loads(path.read_text(encoding="utf-8")).get("scanners", [])
                       if str(s.get("enabled", "true")) == "true"]
-    return sorted(rules, key=lambda r: (r[2] != "受動", int(r[0]) if r[0].isdigit() else 0))
+    return sorted(rules, key=lambda r: (r[2] != "Passive", int(r[0]) if r[0].isdigit() else 0))
