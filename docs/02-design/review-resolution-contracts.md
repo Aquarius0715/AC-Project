@@ -11912,6 +11912,15 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR947 The checklist with DAST run #6 — 2026-12-03
+
+The security sheets show DAST run #6 (47045113160, all six targets scanned) and main's CodeQL state after IR945.
+
+1. **Accepted alerts.** Only the two that come from how Keycloak works stay accepted: the missing token field and the framing headers of the third-party-cookie pages. The fixed ones left the list.
+2. **Fixed after the run.** The administration console's policy (IR946) was added after run #6, so its alerts stay 不合格 with 再検査待ち until the next run (`DAST_FIXED`).
+3. **Go coverage.** `coverage.csv` had no Go rows, because no local Go run was at hand when it was first built. `make cover` on main (5d90ee46) in throwaway containers gives 89.6 % of the statements; the sheet lists the module and each package.
+4. **Sources on the summary sheet.** 根拠 names only the runs; the findings stand on each kind's own sheet.
+
 ## IR946 The sign-in pages, Swagger UI and DAST's stack without the accepted Medium alerts — 2026-12-03
 
 The user asked for the Medium alerts that IR942 accepted to be fixed. Each fix is in the product or its configuration; DAST's own proxy only adds TLS.

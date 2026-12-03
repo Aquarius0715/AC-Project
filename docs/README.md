@@ -106,6 +106,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.759.0 (2026-12-03): IR947: the security sheets filled from DAST run #6 and main's CodeQL state; the accepted alerts are the two Keycloak ones. The coverage sheet has Go's figures.
 0.758.0 (2026-12-03): IR946: Keycloak's pages and Swagger UI run without inline code under a strict Content-Security-Policy, and DAST scans the stack over TLS.
 0.757.0 (2026-12-03): IR945: every CodeQL alert fixed in the code (log lines, e-mail, request addresses, file paths, the realm file 0600 with Keycloak running as its writer); the nine dismissed ones reopened.
 0.756.0 (2026-12-03): IR944: the sign-out form carries a per-session anti-CSRF token, which the logout route checks (DAST "Absence of Anti-CSRF Tokens" fixed, not accepted).
