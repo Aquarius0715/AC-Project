@@ -146,15 +146,18 @@ hashes() { # hashes TAG HTML: the hash sources of the inline TAG blocks the brow
     printf " 'sha256-%s'" "$(sha256 "${rest%%"</$1>"*}")"
   done
 }
-account=$(page /realms/ac/account/)
-scripts=$(hashes script "$account")
-# the console's sign-in library opens these pages of the realm in frames
-for helper in 3p-cookies/step1.html 3p-cookies/step2.html login-status-iframe.html; do
-  scripts="$scripts$(hashes script "$(page "/realms/ac/protocol/openid-connect/$helper")")"
-done
-[ -n "$scripts" ] || { echo "realm ac: the account console's page could not be read for its Content-Security-Policy" >&2; exit 1; }
+set_policy() { # set_policy REALM CONSOLE_PAGE FORM_TARGETS: the realm's policy, with the inline blocks of its console
+  console=$(page "$2")
+  scripts=$(hashes script "$console")
+  [ -n "$scripts" ] || { echo "realm $1: the page $2 could not be read for its Content-Security-Policy" >&2; exit 1; }
+  # the console's sign-in library opens these pages of the realm in frames
+  for helper in 3p-cookies/step1.html 3p-cookies/step2.html login-status-iframe.html; do
+    scripts="$scripts$(hashes script "$(page "/realms/$1/protocol/openid-connect/$helper")")"
+  done
+  "$KC" update "realms/$1" -s "browserSecurityHeaders.contentSecurityPolicy=default-src 'self'; script-src 'self'$scripts; style-src 'self'$(hashes style "$console"); img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; form-action 'self'$3; base-uri 'self'; object-src 'none'"
+}
 # a sign-in form may lead to this environment's apps only (a browser checks the redirects after it too)
-apps="ac-customer: ac-technician:"
+apps=" ac-customer: ac-technician:"
 for url in "$CUSTOMER_WEB_URL" "$PARTNER_WEB_URL" "$TECHNICIAN_WEB_URL" "$ADMIN_WEB_URL"; do
   origin=$(printf '%s' "$url" | cut -d/ -f1-3)
   apps="$apps $origin"
@@ -164,5 +167,8 @@ for url in "$CUSTOMER_WEB_URL" "$PARTNER_WEB_URL" "$TECHNICIAN_WEB_URL" "$ADMIN_
     apps="$apps ${origin%%://*}://$host$port"
   done
 done
-"$KC" update realms/ac -s "browserSecurityHeaders.contentSecurityPolicy=default-src 'self'; script-src 'self'$scripts; style-src 'self'$(hashes style "$account"); img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; form-action 'self' $apps; base-uri 'self'; object-src 'none'"
+set_policy ac /realms/ac/account/ "$apps"
+# the administration console is a page of the realm master; its sign-in page takes the theme without inline scripts
+"$KC" update realms/master -s loginTheme=ac
+set_policy master /admin/master/console/ ""
 echo "realm ac: AC Project sign-in themes and languages are set"
