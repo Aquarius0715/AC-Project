@@ -281,7 +281,7 @@ CQL-0279,セキュリティ CodeQL,Python,py/overly-large-range: Overly permissi
 CQL-0280,セキュリティ CodeQL,Python,py/overly-permissive-file: Overly permissive file permissions (深刻度 7.8),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 2,,,CodeQL python
 CQL-0281,セキュリティ CodeQL,Python,py/pam-auth-bypass: PAM authorization bypass due to incorrect usage (深刻度 8.1),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
 CQL-0282,セキュリティ CodeQL,Python,py/paramiko-missing-host-key-validation: Accepting unknown SSH host keys when using Paramiko (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
-CQL-0283,セキュリティ CodeQL,Python,py/partial-ssrf: Partial server-side request forgery (深刻度 9.1),不合格,2026-12-03,GitHub API: 未解決 2 件,,PR #804 で修正済み。main へのマージ後の再解析待ち,CodeQL python
+CQL-0283,セキュリティ CodeQL,Python,py/partial-ssrf: Partial server-side request forgery (深刻度 9.1),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 2,,,CodeQL python
 CQL-0284,セキュリティ CodeQL,Python,py/path-injection: Uncontrolled data used in path expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 23,,,CodeQL python
 CQL-0285,セキュリティ CodeQL,Python,py/polynomial-redos: Polynomial regular expression used on uncontrolled data (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件,,,CodeQL python
 CQL-0286,セキュリティ CodeQL,Python,py/redos: Inefficient regular expression (深刻度 7.5),実施済み,2026-12-03,GitHub API: 未解決 0 件・修正済み 5,,,CodeQL python

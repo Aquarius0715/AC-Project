@@ -729,31 +729,24 @@ def apply_static(cases: list[Case], ev: Evidence) -> None:
 
 
 DAST_RISKS = ["High", "Medium", "Low", "Informational"]
-# ZAP alerts accepted after review (IR940): (alert, the targets it is accepted on, or None for every target) → why. They
-# stay on the alerts sheet as 受容 with the reason, and do not fail the target's check.
-DAST_ACCEPTED: dict[str, tuple[set[str] | None, str]] = {
-    "Absence of Anti-CSRF Tokens": ({"identity"}, "Keycloak のサインインフォーム。送信先 URL の session_code / execution / tab_id と AUTH_SESSION_ID Cookie で"
-                                                  "その画面を出したブラウザーに限られる (Keycloak の設計)"),
-    "Missing Anti-clickjacking Header": ({"identity"}, "3p-cookies/step1.html と step2.html は Keycloak 自身が iframe で読み込む確認用ページで、操作できるものがない。"
-                                                       "他のページは frame-ancestors 'self'"),
-}
-# alerts fixed after the run the sheet shows: still 不合格, as that run found them, with the note. Emptied by the next run.
-CONSOLE_FIXED = "管理コンソール (master レルム) の CSP は検査後に修正済み (IR946)。次の DAST で確認する"
-DAST_FIXED: dict[str, str] = {
-    "CSP: Wildcard Directive": CONSOLE_FIXED,
-    "CSP: script-src unsafe-inline": CONSOLE_FIXED,
-    "CSP: style-src unsafe-inline": CONSOLE_FIXED,
-    "CSP: Failure to Define Directive with No Fallback": CONSOLE_FIXED + "。3p-cookies の確認用ページの分は残る見込み",
+# ZAP alerts of the sign-in server accepted after review (IR940): alert → (what each of its addresses holds, why). They stay
+# on the alerts sheet as 受容 with the reason, and do not fail the target's check. The same alert on another page does.
+THIRD_PARTY = ("/3p-cookies/", "3p-cookies/step1.html と step2.html は Keycloak 自身が他サイトの iframe で読み込む確認用ページで、操作できるものがない。"
+                               "他のページは frame-ancestors 'self'")
+DAST_ACCEPTED: dict[str, tuple[str, str]] = {
+    "Absence of Anti-CSRF Tokens": ("/realms/", "Keycloak のサインインフォーム。送信先 URL の session_code / execution / tab_id と AUTH_SESSION_ID Cookie で"
+                                                "その画面を出したブラウザーに限られる (Keycloak の設計)"),
+    "Missing Anti-clickjacking Header": THIRD_PARTY,
+    "CSP: Failure to Define Directive with No Fallback": THIRD_PARTY,
 }
 
 
-def dast_accepted(name: str, alert: str) -> str | None:
-    """Why this target's alert is accepted, or None."""
-    for key in (f"{alert}@{name}", alert):  # a reason for this target first, then the alert's general one
-        scope, why = DAST_ACCEPTED.get(key, (set(), ""))
-        if scope is None or name in scope:
-            return why
-    return None
+def dast_accepted(alert: dict[str, str]) -> str | None:
+    """Why this alert (a row of dast_alerts) is accepted, or None."""
+    part, why = DAST_ACCEPTED.get(alert["アラート"], ("", ""))
+    return why if part and alert["name"] == "identity" and all(part in u for u in alert["addresses"].split("\n")) else None
+
+
 DAST_COLUMNS = ["ID", "対象", "リスク", "アラート", "CWE", "件数", "例の URL", "結果", "根拠", "担当者", "備考"]
 
 
@@ -771,17 +764,11 @@ def dast_alerts() -> list[dict[str, str]]:
                 rows.append({"対象": label, "name": name, "リスク": risk, "アラート": a.get("name", a.get("alert", "")),
                              "pluginid": str(a.get("pluginid", "")),
                              "CWE": f"CWE-{a['cweid']}" if a.get("cweid", "-1") not in ("-1", "0", "") else "",
-                             "件数": str(a.get("count", len(instances))), "例の URL": instances[0]["uri"] if instances else ""})
+                             "件数": str(a.get("count", len(instances))), "例の URL": instances[0]["uri"] if instances else "",
+                             "addresses": "\n".join(i["uri"] for i in instances)})
     order = {r: i for i, r in enumerate(DAST_RISKS)}
     rows.sort(key=lambda r: (order.get(r["リスク"], len(order)), r["対象"], r["アラート"]))
     return rows
-
-
-def only_fixed(name: str, alerts: list[dict[str, str]]) -> bool:
-    """Whether every High or Medium alert left on this target was fixed after the run (DAST_FIXED)."""
-    return name == "identity" and all(
-        a["アラート"] in DAST_FIXED for a in alerts
-        if a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(name, a["アラート"]))
 
 
 def dast_alert_rows() -> list[dict[str, str]]:
@@ -789,11 +776,10 @@ def dast_alert_rows() -> list[dict[str, str]]:
     rows = dast_alerts()
     for i, r in enumerate(rows, 1):
         r["ID"] = f"ZAP-{i:04d}"
-        why = dast_accepted(r["name"], r["アラート"])
-        fixed = DAST_FIXED.get(r["アラート"]) if r["name"] == "identity" else None
-        r["結果"] = "受容" if why else "再検査待ち" if fixed else "要対応" if r["リスク"] in ("High", "Medium") else "確認"
+        why = dast_accepted(r)
+        r["結果"] = "受容" if why else "要対応" if r["リスク"] in ("High", "Medium") else "確認"
         r["根拠"] = f"DAST #{run['number']} {run['headSha'][:8]}" if run else ""
-        r["担当者"], r["備考"] = "", why or fixed or ""
+        r["担当者"], r["備考"] = "", why or ""
     return rows
 
 
@@ -853,11 +839,10 @@ def item_result(kind: str, what: str, ev: Evidence, items: dict, remote: dict,
     if not run:
         return None
     hits = [a for a in alerts if a.get("pluginid") == what]
-    open_hits = [a for a in hits if a["リスク"] in ("High", "Medium") and not dast_accepted(a["name"], a["アラート"])]
+    open_hits = [a for a in hits if a["リスク"] in ("High", "Medium") and not dast_accepted(a)]
     # one rule raises several alerts (the CSP checks): each target and risk once
     shown = "・".join(dict.fromkeys(
-        f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a["name"], a["アラート"]) else
-                                    " 修正済み・再検査待ち" if a["name"] == "identity" and a["アラート"] in DAST_FIXED else "") for a in hits))
+        f"{a['対象']} {a['リスク']}" + (" 受容" if dast_accepted(a) else "") for a in hits))
     return Result(FAIL if open_hits else PASS, day(run["createdAt"]),
                   f"DAST #{run['number']} {run['headSha'][:8]}: " + (shown or "検出なし"))
 
@@ -871,7 +856,7 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
     alerts = dast_alerts()
     dast = {name: {k: sum(a["name"] == name and a["リスク"] == k for a in alerts) for k in DAST_RISKS} for name, *_ in DAST_TARGETS
             if (CI / "dast" / f"{name}.json").exists()}
-    open_alerts = {name: sum(a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(name, a["アラート"]) for a in alerts)
+    open_alerts = {name: sum(a["name"] == name and a["リスク"] in ("High", "Medium") and not dast_accepted(a) for a in alerts)
                    for name in dast}
     items, remote_items = items_of(LOCAL), items_of(CI)
     for c in cases:
@@ -888,8 +873,7 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
                 accepted = n["High"] + n["Medium"] - left
                 c.result = Result(PASS if left == 0 else FAIL, day(dast_run["createdAt"]),
                                   f"DAST #{dast_run['number']} {dast_run['headSha'][:8]}: " + "・".join(f"{k} {v}" for k, v in n.items())
-                                  + (f" (High/Medium のうち受容 {accepted})" if accepted else "")
-                                  + (" (残りは修正済み・再検査待ち)" if left and only_fixed(what, alerts) else ""))
+                                  + (f" (High/Medium のうち受容 {accepted})" if accepted else ""))
         elif kind == "local" and src and what in local:
             c.result = Result(PASS if local[what]["ok"] else FAIL, src[0], f"{src[1]}: {local[what]['detail']}")
         elif remote:

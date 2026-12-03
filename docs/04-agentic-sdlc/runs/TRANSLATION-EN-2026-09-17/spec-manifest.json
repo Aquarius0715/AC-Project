@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "ec0bb07d2997109d8159e221df9ee765df9133324f8d2fe0d47b3e37bbe19766",
+  "spec_baseline_id": "a6a5b5cdffec98eeb46041af5d71f6c78ab2439051a1c02693664ff53e569ecc",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "5df3122496081e8a41e20671ea8ed581f5723c401540032f08f8eeed56746b08"
+      "sha256": "ca8d607812fd488ab545227abc6e9cedc0a5a52ec65237ebc6524dfd50938d43"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -358,7 +358,7 @@
     },
     {
       "path": "06-test/sheets/12-security-codeql.csv",
-      "sha256": "daa632a6e06a23184fd8a13a0ab398dcc3c8082f61bcee97a3da09dc382b6f71"
+      "sha256": "59ef5b8686942aaa943eabd758587682318f507e56f13010253a5e063b7d1f96"
     },
     {
       "path": "06-test/sheets/13-security-gosec.csv",
@@ -394,19 +394,19 @@
     },
     {
       "path": "06-test/sheets/21-security-dast.csv",
-      "sha256": "6734e889f541ac38cbc8b0332fa6061940bb1000fb79d0fadb85f27427517847"
+      "sha256": "8ec1a407ca01886b5f86c9ba8815d15daa36456ee07f4e354efd9847240bf7e1"
     },
     {
       "path": "06-test/sheets/22-security-dast-alerts.csv",
-      "sha256": "967438c1d7258efd9536bcc79ff0230137bd1d828141e737ceb00d7ec4d0764c"
+      "sha256": "c03a996a49af324c1955560af9cde96d4f47b970f6319adf8c4ec391817b7067"
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "7579fa9ad0899ce1a010b1ce63d313a759725fe022e29c4383074bf8c4c29cd8"
+      "sha256": "6bff5c9dd29a1b97f1a6b68b3b483d295463d2ab3e434f33da3ae7131e86aecc"
     },
     {
       "path": "README.md",
-      "sha256": "1eea342c246fca26e2a86cfdf59612a00ebd419539fb961dba4e400b4689a055"
+      "sha256": "6d9f739ebafcb67b54f51c6016e373a217d58070df3e5ebded2b8b873633603e"
     },
     {
       "path": "tools/check_review_regressions.py",
