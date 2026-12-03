@@ -1,116 +1,116 @@
-﻿ID,ロール,優先度,要件,結果,テスト件数,テストのファイル,根拠,担当者,備考
-FR-C01,顧客,P0,Monitoring dashboard,実施済み,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
-FR-C02,顧客,P0,Location hierarchy (owner-managed),実施済み,1,scenarios/client-structure.e2e.ts,E2E #426 2477dfb6,,
-FR-C03,顧客,P0,Remote control,実施済み,3,"customer/command-history.e2e.ts
+﻿ID,Role,Priority,Requirement,Result,Tests,Test files,Evidence,Assignee,Notes
+FR-C01,Customer,P0,Monitoring dashboard,Passed,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
+FR-C02,Customer,P0,Location hierarchy (owner-managed),Passed,1,scenarios/client-structure.e2e.ts,E2E #426 2477dfb6,,
+FR-C03,Customer,P0,Remote control,Passed,3,"customer/command-history.e2e.ts
 customer/remote-control.e2e.ts
 customer/unit-rename.e2e.ts",E2E #426 2477dfb6,,
-FR-C04,顧客,P1,Schedules/pre-arrival cooling,実施済み,1,customer/automations.e2e.ts,E2E #426 2477dfb6,,
-FR-C05,顧客,P1,Automation with consent,実施済み,1,customer/automations.e2e.ts,E2E #426 2477dfb6,,
-FR-C06,顧客,P1,Power/cost comparison,実施済み,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
-FR-C07,顧客,P1,Air quality,実施済み,2,"customer/air-chart.e2e.ts
+FR-C04,Customer,P1,Schedules/pre-arrival cooling,Passed,1,customer/automations.e2e.ts,E2E #426 2477dfb6,,
+FR-C05,Customer,P1,Automation with consent,Passed,1,customer/automations.e2e.ts,E2E #426 2477dfb6,,
+FR-C06,Customer,P1,Power/cost comparison,Passed,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
+FR-C07,Customer,P1,Air quality,Passed,2,"customer/air-chart.e2e.ts
 customer/air-quality.e2e.ts",E2E #426 2477dfb6,,
-FR-C08,顧客,P0,Fault/inspection notifications,実施済み,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
-FR-C09,顧客,P0,Maintenance requests/bookings/history,実施済み,2,"customer/maintenance-request.e2e.ts
+FR-C08,Customer,P0,Fault/inspection notifications,Passed,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
+FR-C09,Customer,P0,Maintenance requests/bookings/history,Passed,2,"customer/maintenance-request.e2e.ts
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
-FR-C10,顧客,P0,Contracts/invoices,実施済み,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
-FR-C11,顧客,P0,Payment guidance/demo,実施済み,1,customer/invoice-reminders.e2e.ts,E2E #426 2477dfb6,,
-FR-C12,顧客,P0,Restriction explanation,実施済み,3,"customer/inquiry.e2e.ts
+FR-C10,Customer,P0,Contracts/invoices,Passed,3,customer/monitoring.e2e.ts,E2E #426 2477dfb6,,
+FR-C11,Customer,P0,Payment guidance/demo,Passed,1,customer/invoice-reminders.e2e.ts,E2E #426 2477dfb6,,
+FR-C12,Customer,P0,Restriction explanation,Passed,3,"customer/inquiry.e2e.ts
 customer/restriction-notice.e2e.ts",E2E #426 2477dfb6,,
-FR-C13,顧客,P1,Emissions/offset access,実施済み,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
-FR-C14,顧客,P1,Group control,実施済み,1,customer/group-control.e2e.ts,E2E #426 2477dfb6,,
-FR-C15,顧客,P0,Customer alert policies,実施済み,2,customer/alert-policies.e2e.ts,E2E #426 2477dfb6,,
-FR-C16,顧客,P1,Monthly energy report export,実施済み,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
-FR-C17,顧客,P1,"Confirm, rate, and report a problem",実施済み,1,scenarios/work-completed-and-rated.e2e.ts,E2E #426 2477dfb6,,
-FR-C18,顧客,P1,Filter care,実施済み,3,customer/filter-care.e2e.ts,E2E #426 2477dfb6,,
-FR-C19,顧客,P1,Customer users (owner),実施済み,3,customer/users.e2e.ts,E2E #426 2477dfb6,,
-FR-C20,顧客,P1,Installation request,実施済み,2,"customer/installation-cancel.e2e.ts
+FR-C13,Customer,P1,Emissions/offset access,Passed,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
+FR-C14,Customer,P1,Group control,Passed,1,customer/group-control.e2e.ts,E2E #426 2477dfb6,,
+FR-C15,Customer,P0,Customer alert policies,Passed,2,customer/alert-policies.e2e.ts,E2E #426 2477dfb6,,
+FR-C16,Customer,P1,Monthly energy report export,Passed,2,customer/energy.e2e.ts,E2E #426 2477dfb6,,
+FR-C17,Customer,P1,"Confirm, rate, and report a problem",Passed,1,scenarios/work-completed-and-rated.e2e.ts,E2E #426 2477dfb6,,
+FR-C18,Customer,P1,Filter care,Passed,3,customer/filter-care.e2e.ts,E2E #426 2477dfb6,,
+FR-C19,Customer,P1,Customer users (owner),Passed,3,customer/users.e2e.ts,E2E #426 2477dfb6,,
+FR-C20,Customer,P1,Installation request,Passed,2,"customer/installation-cancel.e2e.ts
 scenarios/installation-request.e2e.ts",E2E #426 2477dfb6,,
-FR-P01,施工会社,P0,Accepted-work dashboard and job list,実施済み,1,partner/language.e2e.ts,E2E #426 2477dfb6,,
-FR-P02,施工会社,P0,Accept/decline jobs,実施済み,2,"partner/jobs.e2e.ts
+FR-P01,Partner,P0,Accepted-work dashboard and job list,Passed,1,partner/language.e2e.ts,E2E #426 2477dfb6,,
+FR-P02,Partner,P0,Accept/decline jobs,Passed,2,"partner/jobs.e2e.ts
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
-FR-P03,施工会社,P0,Schedules and own technician assignments,実施済み,1,scenarios/request-to-technician.e2e.ts,E2E #426 2477dfb6,,
-FR-P04,施工会社,P0,View target units and alert evidence,実施済み,1,scenarios/request-to-technician.e2e.ts,E2E #426 2477dfb6,,
-FR-P05,施工会社,P0,Report quality review/rework,実施済み,2,"partner/review.e2e.ts
+FR-P03,Partner,P0,Schedules and own technician assignments,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #426 2477dfb6,,
+FR-P04,Partner,P0,View target units and alert evidence,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #426 2477dfb6,,
+FR-P05,Partner,P0,Report quality review/rework,Passed,2,"partner/review.e2e.ts
 scenarios/work-completed-and-rated.e2e.ts",E2E #426 2477dfb6,,
-FR-P06,施工会社,P1,View own workers and availability,実施済み,6,partner/team.e2e.ts,E2E #426 2477dfb6,,
-FR-P07,施工会社,P1,Job communication/history,実施済み,3,"partner/history.e2e.ts
+FR-P06,Partner,P1,View own workers and availability,Passed,6,partner/team.e2e.ts,E2E #426 2477dfb6,,
+FR-P07,Partner,P1,Job communication/history,Passed,3,"partner/history.e2e.ts
 partner/language.e2e.ts",E2E #426 2477dfb6,,
-FR-P08,施工会社,P0,Delegation/work-period boundaries,実施済み,2,partner/history.e2e.ts,E2E #426 2477dfb6,,
-FR-P09,施工会社,P1,Certificate expiry and renewals,実施済み,8,"partner/certificates.e2e.ts
+FR-P08,Partner,P0,Delegation/work-period boundaries,Passed,2,partner/history.e2e.ts,E2E #426 2477dfb6,,
+FR-P09,Partner,P1,Certificate expiry and renewals,Passed,8,"partner/certificates.e2e.ts
 partner/language.e2e.ts
 partner/team.e2e.ts",E2E #426 2477dfb6,,
-FR-P10,施工会社,P1,Payout statements,実施済み,2,"partner/language.e2e.ts
+FR-P10,Partner,P1,Payout statements,Passed,2,"partner/language.e2e.ts
 partner/payouts.e2e.ts",E2E #426 2477dfb6,,
-FR-P11,施工会社,P1,Company users (contractor),実施済み,9,"partner/team.e2e.ts
+FR-P11,Partner,P1,Company users (contractor),Passed,9,"partner/team.e2e.ts
 partner/users.e2e.ts",E2E #426 2477dfb6,,
-FR-T01,技術者,P0,Assigned-work dashboard,実施済み,2,"scenarios/request-to-technician.e2e.ts
+FR-T01,Technician,P0,Assigned-work dashboard,Passed,2,"scenarios/request-to-technician.e2e.ts
 technician/language.e2e.ts",E2E #426 2477dfb6,,
-FR-T02,技術者,P0,Unit register,実施済み,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
-FR-T03,技術者,P0,Time-series monitoring,実施済み,2,"technician/language.e2e.ts
+FR-T02,Technician,P0,Unit register,Passed,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
+FR-T03,Technician,P0,Time-series monitoring,Passed,2,"technician/language.e2e.ts
 technician/unit-chart.e2e.ts",E2E #426 2477dfb6,,
-FR-T04,技術者,P0,Indoor inspection,実施済み,2,"scenarios/work-completed-and-rated.e2e.ts
+FR-T04,Technician,P0,Indoor inspection,Passed,2,"scenarios/work-completed-and-rated.e2e.ts
 technician/language.e2e.ts",E2E #426 2477dfb6,,
-FR-T05,技術者,P0,Outdoor inspection,実施済み,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
-FR-T06,技術者,P0,Electrical/control inspection,実施済み,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
-FR-T07,技術者,P0,Alert evidence,実施済み,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
-FR-T08,技術者,P0,Scheduled/reactive/preventive maintenance,実施済み,2,"scenarios/request-to-technician.e2e.ts
+FR-T05,Technician,P0,Outdoor inspection,Passed,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
+FR-T06,Technician,P0,Electrical/control inspection,Passed,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
+FR-T07,Technician,P0,Alert evidence,Passed,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
+FR-T08,Technician,P0,Scheduled/reactive/preventive maintenance,Passed,2,"scenarios/request-to-technician.e2e.ts
 scenarios/work-completed-and-rated.e2e.ts",E2E #426 2477dfb6,,
-FR-T09,技術者,P0,Work reports,実施済み,2,"scenarios/work-completed-and-rated.e2e.ts
+FR-T09,Technician,P0,Work reports,Passed,2,"scenarios/work-completed-and-rated.e2e.ts
 technician/report-checks.e2e.ts",E2E #426 2477dfb6,,
-FR-T10,技術者,P0,Remote diagnostics/test runs,実施済み,2,"technician/diagnostics.e2e.ts
+FR-T10,Technician,P0,Remote diagnostics/test runs,Passed,2,"technician/diagnostics.e2e.ts
 technician/language.e2e.ts",E2E #426 2477dfb6,,
-FR-T11,技術者,P1,IoT device lifecycle,実施済み,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
-FR-T12,技術者,P1,IoT faults,実施済み,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
-FR-T13,技術者,P1,QR scan and site check-in,実施済み,2,"technician/language.e2e.ts
+FR-T11,Technician,P1,IoT device lifecycle,Passed,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
+FR-T12,Technician,P1,IoT faults,Passed,1,technician/language.e2e.ts,E2E #426 2477dfb6,,
+FR-T13,Technician,P1,QR scan and site check-in,Passed,2,"technician/language.e2e.ts
 technician/qr-scan.e2e.ts",E2E #426 2477dfb6,,
-FR-T14,技術者,P1,"Parts, refrigerant, and time on site",実施済み,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
-FR-T15,技術者,P1,Customer sign-off,実施済み,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
-FR-T16,技術者,P1,New aircon installation,実施済み,1,admin/installation.e2e.ts,E2E #426 2477dfb6,,
-FR-A01,管理者 (HQ),P0,Overall dashboard,実施済み,4,"admin/language.e2e.ts
+FR-T14,Technician,P1,"Parts, refrigerant, and time on site",Passed,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
+FR-T15,Technician,P1,Customer sign-off,Passed,1,technician/report-checks.e2e.ts,E2E #426 2477dfb6,,
+FR-T16,Technician,P1,New aircon installation,Passed,1,admin/installation.e2e.ts,E2E #426 2477dfb6,,
+FR-A01,Admin (HQ),P0,Overall dashboard,Passed,4,"admin/language.e2e.ts
 admin/overview.e2e.ts",E2E #426 2477dfb6,,
-FR-A02,管理者 (HQ),P0,Customers & units,実施済み,4,"admin/customers.e2e.ts
+FR-A02,Admin (HQ),P0,Customers & units,Passed,4,"admin/customers.e2e.ts
 admin/installation.e2e.ts
 admin/unit-edit.e2e.ts
 admin/units-delete.e2e.ts",E2E #426 2477dfb6,,
-FR-A03,管理者 (HQ),P0,"Access & roles (HQ, contractor, technician)",実施済み,4,"admin/access.e2e.ts
+FR-A03,Admin (HQ),P0,"Access & roles (HQ, contractor, technician)",Passed,4,"admin/access.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A04,管理者 (HQ),P1,Model/IoT capabilities,実施済み,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
-FR-A05,管理者 (HQ),P0,Alerts and alert policies,実施済み,8,"admin/alert-policies.e2e.ts
+FR-A04,Admin (HQ),P1,Model/IoT capabilities,Passed,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
+FR-A05,Admin (HQ),P0,Alerts and alert policies,Passed,8,"admin/alert-policies.e2e.ts
 admin/alerts.e2e.ts",E2E #426 2477dfb6,,
-FR-A06,管理者 (HQ),P0,Maintenance plans/quality/costs,実施済み,4,"admin/installation.e2e.ts
+FR-A06,Admin (HQ),P0,Maintenance plans/quality/costs,Passed,4,"admin/installation.e2e.ts
 admin/language.e2e.ts
 scenarios/installation-request.e2e.ts
 scenarios/request-to-technician.e2e.ts",E2E #426 2477dfb6,,
-FR-A07,管理者 (HQ),P0,Contract plans,実施済み,3,"admin/contracts.e2e.ts
+FR-A07,Admin (HQ),P0,Contract plans,Passed,3,"admin/contracts.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A08,管理者 (HQ),P0,Invoices/receipts/reminders,実施済み,4,"admin/billing.e2e.ts
+FR-A08,Admin (HQ),P0,Invoices/receipts/reminders,Passed,4,"admin/billing.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A09,管理者 (HQ),P0,Notice/restriction/release after payment,実施済み,3,"admin/restrictions-language.e2e.ts
+FR-A09,Admin (HQ),P0,Notice/restriction/release after payment,Passed,3,"admin/restrictions-language.e2e.ts
 admin/restrictions.e2e.ts",E2E #426 2477dfb6,,
-FR-A10,管理者 (HQ),P0,Grace/exceptions/manual release/audit,実施済み,3,"admin/restrictions-language.e2e.ts
+FR-A10,Admin (HQ),P0,Grace/exceptions/manual release/audit,Passed,3,"admin/restrictions-language.e2e.ts
 admin/restrictions.e2e.ts",E2E #426 2477dfb6,,
-FR-A11,管理者 (HQ),P1,Automation policies,実施済み,2,"admin/automation.e2e.ts
+FR-A11,Admin (HQ),P1,Automation policies,Passed,2,"admin/automation.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A12,管理者 (HQ),P1,Air-quality limits (merged into alert policies),実施済み,6,admin/alert-policies.e2e.ts,E2E #426 2477dfb6,,
-FR-A13,管理者 (HQ),P1,Energy-saving analysis,実施済み,2,"admin/energy.e2e.ts
+FR-A12,Admin (HQ),P1,Air-quality limits (merged into alert policies),Passed,6,admin/alert-policies.e2e.ts,E2E #426 2477dfb6,,
+FR-A13,Admin (HQ),P1,Energy-saving analysis,Passed,2,"admin/energy.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A14,管理者 (HQ),P1,Digital MRV demo,実施済み,3,"admin/language.e2e.ts
+FR-A14,Admin (HQ),P1,Digital MRV demo,Passed,3,"admin/language.e2e.ts
 admin/mrv.e2e.ts",E2E #426 2477dfb6,,
-FR-A15,管理者 (HQ),P1,Offset demo,実施済み,2,"admin/language.e2e.ts
+FR-A15,Admin (HQ),P1,Offset demo,Passed,2,"admin/language.e2e.ts
 admin/offsets.e2e.ts",E2E #426 2477dfb6,,
-FR-A16,管理者 (HQ),P0,Unusual actions/audit,実施済み,3,"admin/audit.e2e.ts
+FR-A16,Admin (HQ),P0,Unusual actions/audit,Passed,3,"admin/audit.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-A17,管理者 (HQ),P0,Client user accounts,実施済み,2,"admin/client-users.e2e.ts
+FR-A17,Admin (HQ),P0,Client user accounts,Passed,2,"admin/client-users.e2e.ts
 scenarios/sign-out-everywhere.e2e.ts",E2E #426 2477dfb6,,
-FR-A18,管理者 (HQ),P1,CSV unit import,実施済み,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
-FR-A19,管理者 (HQ),P1,Warranty and coverage,実施済み,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
-FR-A20,管理者 (HQ),P1,Firmware campaigns,実施済み,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
-FR-A21,管理者 (HQ),P1,Contractor register,実施済み,2,admin/contractors.e2e.ts,E2E #426 2477dfb6,,
-FR-A22,管理者 (HQ),P1,SLA scorecard,実施済み,2,"admin/language.e2e.ts
+FR-A18,Admin (HQ),P1,CSV unit import,Passed,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
+FR-A19,Admin (HQ),P1,Warranty and coverage,Passed,2,admin/units-import.e2e.ts,E2E #426 2477dfb6,,
+FR-A20,Admin (HQ),P1,Firmware campaigns,Passed,8,admin/devices.e2e.ts,E2E #426 2477dfb6,,
+FR-A21,Admin (HQ),P1,Contractor register,Passed,2,admin/contractors.e2e.ts,E2E #426 2477dfb6,,
+FR-A22,Admin (HQ),P1,SLA scorecard,Passed,2,"admin/language.e2e.ts
 admin/sla.e2e.ts",E2E #426 2477dfb6,,
-FR-A23,管理者 (HQ),P1,Contractor payouts,実施済み,4,"admin/billing.e2e.ts
+FR-A23,Admin (HQ),P1,Contractor payouts,Passed,4,"admin/billing.e2e.ts
 admin/language.e2e.ts",E2E #426 2477dfb6,,
-FR-X01,共通 (全アプリ),P0,"Sign in/out, reset passwords, select demo role and display language",実施済み,21,"admin/language.e2e.ts
+FR-X01,Shared (all apps),P0,"Sign in/out, reset passwords, select demo role and display language",Passed,21,"admin/language.e2e.ts
 admin/restrictions-language.e2e.ts
 customer/unit-language.e2e.ts
 partner/language.e2e.ts
@@ -118,11 +118,11 @@ shared/preferences.e2e.ts
 shared/session.e2e.ts
 shared/sign-in.e2e.ts
 technician/language.e2e.ts",E2E #426 2477dfb6,,
-FR-X02,共通 (全アプリ),—,Withdrawn (DEC-101): the voice and text assistant was removed,対象外,0,,,,
-FR-X03,共通 (全アプリ),P0,"Distinguish severity, measured/estimated/inspection results, data quality, and units",実施済み,5,"admin/alerts.e2e.ts
+FR-X02,Shared (all apps),—,Withdrawn (DEC-101): the voice and text assistant was removed,Excluded,0,,,,
+FR-X03,Shared (all apps),P0,"Distinguish severity, measured/estimated/inspection results, data quality, and units",Passed,5,"admin/alerts.e2e.ts
 customer/monitoring.e2e.ts",E2E #426 2477dfb6,,
-FR-X04,共通 (全アプリ),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",実施済み,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
-FR-X05,共通 (全アプリ),P0,"Clarify shared demo data, reset, and differences from real processing",実施済み,5,shared/demo.e2e.ts,E2E #426 2477dfb6,,
-FR-X06,共通 (全アプリ),P0,Distinguish supported features and non-RTO treatment,実施済み,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
-FR-X07,共通 (全アプリ),P0,"Provide notifications, history, and audit",実施済み,1,shared/notifications.e2e.ts,E2E #426 2477dfb6,,
-FR-X08,共通 (全アプリ),P1,Two-step verification (demo),実施済み,7,shared/preferences.e2e.ts,E2E #426 2477dfb6,,
+FR-X04,Shared (all apps),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",Passed,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
+FR-X05,Shared (all apps),P0,"Clarify shared demo data, reset, and differences from real processing",Passed,5,shared/demo.e2e.ts,E2E #426 2477dfb6,,
+FR-X06,Shared (all apps),P0,Distinguish supported features and non-RTO treatment,Passed,2,admin/contracts.e2e.ts,E2E #426 2477dfb6,,
+FR-X07,Shared (all apps),P0,"Provide notifications, history, and audit",Passed,1,shared/notifications.e2e.ts,E2E #426 2477dfb6,,
+FR-X08,Shared (all apps),P1,Two-step verification (demo),Passed,7,shared/preferences.e2e.ts,E2E #426 2477dfb6,,
