@@ -62,9 +62,11 @@ import Testing
         job: JobDetail? = nil,
         unit: UnitDetail? = nil,
         canWork: Bool = true,
-        reloads: Reloads = Reloads()
+        reloads: Reloads = Reloads(),
+        delay: Duration = .zero,
+        gate: Gate? = nil
     ) throws -> (ReportModel, StubTransport) {
-        let transport = StubTransport(answers)
+        let transport = StubTransport(answers, delay: delay, gate: gate)
         let base = URL(string: "http://core.test") ?? URL(filePath: "/")
         let client = CoreClient(baseURL: base, transport: transport, credentials: FixedCredentials())
         let model = ReportModel(
@@ -230,6 +232,32 @@ import Testing
         let input = try body(StubDraftBody.self, save)
         #expect(input.reportId == reportId && input.workText == "Cleaned the filter and the coil.")
         #expect(model.report?.version == 2)
+    }
+
+    /// IR993: the autosave cancelled its own task, and a cancelled task's request fails.
+    @Test func theAutosaveIsNotCancelledByItself() async throws {
+        let (model, transport) = try model([try reportAnswer, try partsAnswer, try saved()], delay: .milliseconds(20))
+        await model.load()
+        model.edit { $0.workText = "Cleaned the filter." }
+        for _ in 0..<100 where model.isDirty || model.isSending { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!model.isDirty && model.refusal == nil)
+        #expect(await transport.requests.count == 3, "saved at once")
+    }
+
+    /// IR993: a sign-off tapped while the draft saves itself was dropped without a word.
+    @Test func aSignOffWaitsForTheRunningAutosave() async throws {
+        let gate = Gate(after: 2)
+        let (model, transport) = try model([try reportAnswer, try partsAnswer, try saved(), try saved()], gate: gate)
+        await model.load()
+        model.edit { $0.workText = "Cleaned the filter." }
+        await gate.until()
+        #expect(!model.isSending, "the buttons stay enabled")
+        let signing = Task { await model.signOff(signer: "Ms Tan", signature: Data([1]), absentReason: nil, sitePhoto: nil) }
+        for _ in 0..<100 { await Task.yield() }
+        await gate.open()
+        #expect(await signing.value)
+        #expect(model.note == "Sign-off saved for this report version")
+        #expect(await transport.requests.count == 4, "one save, then the sign-off")
     }
 
     @Test func aSaveByHandTakesThePendingAutosave() async throws {

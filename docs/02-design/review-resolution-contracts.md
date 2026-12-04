@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR993 The technician's report saves itself, and a sign-off waits for it (iPhone) — 2026-12-04
+
+The report's draft is saved 20 seconds after an edit. That save cancelled the task it ran in, and a cancelled task's request fails, so only a save by a step (the sign-off, the submit, leaving the screen) reached the Core API. The save now runs in a task of its own. A sign-off or a submit tapped while it ran was dropped without a word; it now waits for the save. Both came to light through a UI test that failed once.
+
 ## IR992 The E2E tests renew an old sign-in — 2026-12-04
 
 Each app signs in at the start of the E2E run, and the identity provider ends a sign-in unused for 30 minutes. In Microsoft Edge the technician's turn came after 32 minutes, so its tests met the sign-in page. A sign-in older than 20 minutes is now made again just before the test that uses it.

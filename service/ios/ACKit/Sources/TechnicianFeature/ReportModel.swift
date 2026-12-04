@@ -51,7 +51,11 @@ public final class ReportModel {
     let jobChanged: @MainActor () async -> Void
     let pause: @Sendable (Duration) async -> Void
     private var edits = 0
+    /// The wait before the next save by itself; cancelled when another save takes the edits.
     private var autosave: Task<Void, Never>?
+    /// The last save by itself. It is a task of its own, which no one cancels (a cancelled task's request fails), and the
+    /// steps wait for it instead of being refused (IR993).
+    private var background: Task<Void, Never>?
     /// The save that got no answer: it may have been made, and then the draft has a version the phone does not know (IR985).
     private var unanswered: (input: WorkReportDraft, version: Int?)?
 
@@ -186,8 +190,12 @@ public final class ReportModel {
             await pause(Self.autosaveAfter)
             // a save since then (by hand, or before a step) took the edit: nothing to save, and a save with no edit
             // would only make a version, and clear the sign-off
-            guard !Task.isCancelled, self?.isDirty == true else { return }
-            await self?.save()
+            guard !Task.isCancelled, let self, isDirty, !isSending else { return }
+            let earlier = background
+            background = Task {
+                await earlier?.value
+                if self.isDirty { _ = await self.saved() }
+            }
         }
     }
 
@@ -198,6 +206,7 @@ public final class ReportModel {
         autosave?.cancel()
         isSending = true
         defer { isSending = false }
+        await background?.value
         return await saved()
     }
 
@@ -237,6 +246,7 @@ public final class ReportModel {
         isSending = true
         defer { isSending = false }
         autosave?.cancel()
+        await background?.value
         if isDirty || report == nil {
             guard await saved() else { return }
         }
