@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # with pipefail: a tool that fails before `| tee` fails the step
+
 concurrency:
   group: mutation-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -63,12 +67,13 @@ jobs:
         env: { PART: "${{ matrix.part }}", GOFLAGS: -buildvcs=false }
         run: |
           mkdir -p mutation
+          GOTOOLCHAIN=auto go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.7.0 # built with the Go it asks for
           # the packages with unit tests that need no database
           for package in $(go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.Dir}}{{end}}' "./internal/$PART/..."); do
             if grep -qE "DATABASE_URL|localhost:5432|ac_test" "$package"/*_test.go; then continue; fi
             path=${package#"$PWD"/} name=$(basename "$package")
             echo "== $path"
-            go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.7.0 unleash --output "mutation/$name.json" "./$path" 2>&1 | tee "mutation/$name.txt"
+            gremlins unleash --output "mutation/$name.json" "./$path" 2>&1 | tee "mutation/$name.txt"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

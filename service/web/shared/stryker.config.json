@@ -2,11 +2,33 @@
   "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/api/schema/stryker-core.json",
   "packageManager": "npm",
   "testRunner": "vitest",
-  "plugins": ["@stryker-mutator/vitest-runner"],
-  "mutate": ["lib/*.ts", "!lib/*.gen.ts", "!lib/i18n*.ts", "!lib/demo*.ts", "!lib/*Demo.ts", "!lib/permissionLabels.ts", "!lib/metricLabels.ts"],
+  "plugins": [
+    "@stryker-mutator/vitest-runner"
+  ],
+  "mutate": [
+    "lib/*.ts",
+    "!lib/*.gen.ts",
+    "!lib/i18n*.ts",
+    "!lib/demo*.ts",
+    "!lib/*Demo.ts",
+    "!lib/permissionLabels.ts",
+    "!lib/metricLabels.ts"
+  ],
   "ignoreStatic": true,
-  "reporters": ["clear-text", "json", "html"],
-  "clearTextReporter": { "allowColor": false, "reportTests": false, "reportMutants": false },
+  "reporters": [
+    "clear-text",
+    "json",
+    "html"
+  ],
+  "clearTextReporter": {
+    "allowColor": false,
+    "reportTests": false,
+    "reportMutants": false
+  },
   "concurrency": 4,
-  "timeoutMS": 20000
+  "timeoutMS": 20000,
+  "inPlace": true,
+  "vitest": {
+    "configFile": "vitest.stryker.config.mts"
+  }
 }
