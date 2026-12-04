@@ -38,6 +38,7 @@ test("people keep working while the stack is upgraded", async ({ browser }, test
   expect(wrong).toEqual([]);
   for (const { app, page } of people) {
     await page.goto(app.home);
-    await expect(page.locator("main h1").first()).toBeVisible();
+    await expect(page).not.toHaveURL(/login/);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   }
 });
