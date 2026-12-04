@@ -47,7 +47,7 @@ jobs:
     # the night runs in this repository only, not in a fork that keeps the workflow
     if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.browser || 'chromium') == 'chromium' && 75 || 120 }}
+    timeout-minutes: ${{ (inputs.browser || 'chromium') == 'chromium' && 90 || 120 }}
     env:
       IMAGE_TAG: e2e
       BROWSER: ${{ inputs.browser || 'chromium' }}
@@ -153,7 +153,7 @@ jobs:
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
-            -e E2E_BROWSER="$BROWSER" -e TESTS -e MAX_FAILURES \
+            -e E2E_BROWSER="$BROWSER" -e GITHUB_EVENT_NAME -e TESTS -e MAX_FAILURES \
             -v "$GITHUB_WORKSPACE:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
             bash -c 'npm ci && read -ra tests <<<"$TESTS" && npm run e2e -- --reporter=github,list --max-failures="$MAX_FAILURES" "${tests[@]}"'
       - name: the database comes back from a dump (a restore drill on the data the tests left)
