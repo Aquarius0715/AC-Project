@@ -1,6 +1,6 @@
 // Every button, tab and disclosure an app's pages show answers a press (IR958): the page stays (no error boundary, no
 // page error), and a dialog it opens has no critical or serious axe violation and closes with Escape. The fields of the
-// page and of its dialogs are then filled in, and the dialogs' buttons pressed (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at once shows what the app says when
+// page and of its dialogs are then filled in, and the dialogs' buttons pressed, but not in a pull request's run (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at once shows what the app says when
 // the server cannot be reached (IR717). One page per screen and tab, each control once by its name.
 import type { Locator, Page, Request } from "@playwright/test";
 import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
@@ -19,6 +19,8 @@ const TOGGLES = new Set(["checkbox", "radio", "switch"]);
 /** A dialog's buttons that only leave it: they are pressed last. */
 const LEAVES = /^button (?:Close|Cancel|Back|Keep|Not now|Done)/;
 const PER_PAGE = 40;
+/** The fields and the dialogs' buttons take 13 minutes more: a pull request's run leaves them to the night's. */
+const IS_FULL = process.env.GITHUB_EVENT_NAME !== "pull_request";
 
 /** The screens the app links to, one URL per route and tab. */
 async function screensOf(page: Page, app: App): Promise<string[]> {
@@ -162,7 +164,7 @@ async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise
         await open(page, start);
       });
       // the same dialog opens from many screens: it is used once
-      if (!dialogs.has(title)) {
+      if (IS_FULL && !dialogs.has(title)) {
         dialogs.add(title);
         await press(controls, name);
         await settle(page);
@@ -173,6 +175,7 @@ async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise
     if (page.url() === start) await page.keyboard.press("Escape"); // a menu or a list it opened
     else await open(page, start);
   }
+  if (!IS_FULL) return wrong;
   await open(page, start);
   await fillIn(page, page.locator("main"), (what) => { wrong.push(`${path}: ${what}`); });
   return wrong;

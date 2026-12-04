@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR973 The press test fills in fields and dialogs — 2026-12-04
+
+The press test opened each dialog and closed it again, so most controls of the dialogs were never operated. At night and in runs by hand it now also fills in the fields of each page, uses each dialog once, and presses the dialog's buttons; nothing is saved. A pull request's run presses the pages' buttons as before. All four apps passed. The test checklist has the results of #818.
+
 ## IR972 iOS apps: a step is said to be done once the new state is read — 2026-12-04
 
 After a step (an assignment answered, an alert acknowledged, a device or a unit worked on, notifications marked as read) the app said it was done before it had read the new state. On a slow connection "Sent to your coordinator" stood beside "New assignment for …". The words now come after the read. The test checklist has the results of #817's E2E run, with the corrected control coverage.
