@@ -5,6 +5,7 @@
 
 A workbook holds 200 sheets, deleted ones counted, so its pages are edited in place instead of imported anew. BASE is the
 commit whose checklist the Sheet shows. Each printed line is the `edits` of one `applyEdits`, to send in that order.
+A page that BASE does not have is written whole: its sheet has to be there, blank and under the page's name.
 """
 from __future__ import annotations
 
@@ -24,9 +25,13 @@ SCRATCH = "AA"  # a column right of every page's table
 
 
 def before(commit: str) -> list[list[list[str]]]:
-    """The rows of each page as the commit has them, in the order of pages()."""
+    """The rows of each page as the commit has them, in the order of pages(); none for a page that it does not have."""
     out = []
+    there = subprocess.run(["git", "ls-tree", "-r", "--name-only", commit, "."], cwd=DOCS, capture_output=True, check=True, text=True).stdout.split("\n")
     for path in [DOCS / "test-checklist.csv", DOCS / "coverage.csv", *sorted((DOCS / "sheets").glob("*.csv"))]:
+        if path.relative_to(DOCS).as_posix() not in there:
+            out.append([])
+            continue
         text = subprocess.run(["git", "show", f"{commit}:./{path.name}"], cwd=path.parent, capture_output=True, check=True).stdout.decode("utf-8-sig")
         out.append(list(csv.reader(io.StringIO(text))))
     return out
@@ -81,8 +86,10 @@ def reshape(name: str, old: list[list[str]], new: list[list[str]]) -> tuple[list
         now[a:b] = [["", *r[1:]] for r in new[c:d]]
     free.sort()
     room = len(more) - len(free)
-    # the IDs are a plain sequence: they are kept aside over the change and put back
-    edits = [copy(name, f"A1:A{len(old)}", "Web unit", f"{SCRATCH}1")]
+    # the IDs are a plain sequence: they are kept aside over the change and put back; those of the page that holds them
+    # aside, whose sort would take them along, are written anew
+    aside = name != "Web unit"
+    edits = [copy(name, f"A1:A{len(old)}", "Web unit", f"{SCRATCH}1")] if aside else []
     if room > 0:
         edits.append({"kind": "insertRows", "sheet": name, "besideRow": len(old), "side": "below", "count": room})
         free += range(len(old), len(old) + room)
@@ -96,6 +103,8 @@ def reshape(name: str, old: list[list[str]], new: list[list[str]]) -> tuple[list
     edits.append({"kind": "sortRows", "sheet": name, "rows": f"2:{max(len(old), len(old) + room)}", "byColumn": "A", "direction": "ascending"})
     if room < 0:
         edits.append({"kind": "deleteRows", "sheet": name, "rows": f"{len(new) + 1}:{len(old)}"})
+    if not aside:
+        return edits, [now[0], *(["", *r[1:]] for r in now[1:])]
     last = min(len(old), len(new))
     edits += [copy("Web unit", f"{SCRATCH}1:{SCRATCH}{last}", name, "A1"), {"kind": "deleteColumns", "sheet": "Web unit", "columns": SCRATCH}]
     for i in range(last):
@@ -108,8 +117,15 @@ def main() -> None:
     filled: dict[str, tuple[str, int, int, int]] = {}  # a value: where most cells hold it already (sheet, column, first row, count)
     todo = list(zip(pages(), before(sys.argv[1]), strict=True))
     for (name, new), old in sorted(todo, key=lambda t: -len(t[0][1])):
+        if not old:
+            edits.append(write(name, 1, 0, new))
+            continue
         now = old
-        if len(old) != len(new):
+        names = slice(1, old[0].index("Result")) if "Result" in old[0] else slice(0, 2)  # the columns that say what a row is about
+        if len(old) < len(new) and all(a[names] == b[names] for a, b in zip(old, new)):  # rows more at the end only
+            edits.append(write(name, len(old) + 1, 0, new[len(old):]))
+            now = [*old, *new[len(old):]]
+        elif len(old) != len(new):
             more, now = reshape(name, old, new)
             edits += more
         for col in range(len(new[0])):
