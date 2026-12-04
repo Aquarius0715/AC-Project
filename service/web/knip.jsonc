@@ -14,6 +14,8 @@
       "ignoreDependencies": ["tailwindcss", "shadcn", "globals", "k6"]
     },
     "shared": {
+      // Stryker reads it (mutation.yml)
+      "entry": ["vitest.stryker.config.mts"],
       // shadcn/ui components are added whole, with every part they export, and are kept as the generator wrote them
       "ignore": ["components/ui/**"],
       // imported by the CSS (@import "tw-animate-css"), which knip does not read

@@ -290,6 +290,40 @@ def fetch_results() -> None:
                     break
 
 
+MUTATION_PARTS = {"web": "web/shared", "platform": "internal/platform", "ops": "internal/ops", "iotbridge": "internal/iotbridge", "devicesim": "internal/devicesim"}
+
+
+def fetch_mutation() -> None:
+    """How many changes of the code the unit tests noticed, from the newest report of mutation.yml (IR983)."""
+    for run in gh_json("run", "list", "--workflow", "mutation.yml", "--status", "success", "-L", "1", "--json", RUN_FIELDS):
+        counts: dict[str, list[int]] = {}
+        for part, target in MUTATION_PARTS.items():
+            with tempfile.TemporaryDirectory() as work:
+                if sh(["gh", "run", "download", str(run["databaseId"]), "-n", f"mutation-{part}", "-D", work]) != 0:
+                    continue
+                noticed = missed = 0
+                for report in map(json.loads, map(read, Path(work).rglob("*.json"))):
+                    if "mutants_killed" in report:  # Gremlins
+                        noticed, missed = noticed + report["mutants_killed"], missed + report["mutants_lived"]
+                    else:  # Stryker
+                        found = [m["status"] for f in report["files"].values() for m in f["mutants"]]
+                        noticed, missed = noticed + found.count("Killed") + found.count("Timeout"), missed + found.count("Survived")
+                counts[target] = [noticed, noticed + missed]
+        if counts:
+            (CI / "mutation.json").write_text(json.dumps({"run": run, "counts": counts}, indent=2))
+
+
+def mutation_rows() -> list[dict[str, str]]:
+    path = CI / "mutation.json"
+    if not path.exists():
+        return []
+    report = json.loads(read(path))
+    run = report["run"]
+    return [{"Category": "Mutation tests", "Target": target, "Covered / total": f"{pct(noticed, total)}: {noticed} / {total} changes noticed",
+             "Measured": day(run["createdAt"]), "Source": f"Mutation tests #{run['number']} {run['headSha'][:8]}: changes made on purpose to code the unit tests run"}
+            for target, (noticed, total) in report["counts"].items()]
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     CI.mkdir(parents=True, exist_ok=True)
     ci = gh_json("run", "list", "--workflow", "ci.yml", "--branch", "main", "--status", "completed", "-L", "1", "--json", RUN_FIELDS)[0]
@@ -316,6 +350,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     fetch_nightly()
     fetch_load()
     fetch_results()
+    fetch_mutation()
 
     for old in CI.glob("ios-ui*.json"):
         old.unlink()
@@ -1109,6 +1144,7 @@ def coverage_rows(ev: Evidence) -> list[dict[str, str]]:
                              "Source": f"{ios_src[1]}: scripts/coverage.sh (without generated code and screens)"})
                 module = ""
     rows.extend(e2e_screen_rows())
+    rows.extend(mutation_rows())
     return rows
 
 
@@ -1403,7 +1439,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     keep_marks(requirements, requirements_path, ("ID",), merge)
     extra = e2e_extra_coverage(controls, requirements)  # a kind it cannot measure now (no E2E run at hand) keeps its last rows
     coverage = [r for r in coverage if r["Category"] not in {x["Category"] for x in extra}] + extra
-    order = ["Go", "Web (Vitest)", "iOS (hand-written code)", "E2E (screens)", "E2E (controls)", "E2E (requirements)"]
+    order = ["Go", "Web (Vitest)", "iOS (hand-written code)", "E2E (screens)", "E2E (controls)", "E2E (requirements)", "Mutation tests"]
     coverage.sort(key=lambda r: order.index(r["Category"]) if r["Category"] in order else len(order))
     alerts_path = OUT / "sheets/22-security-dast-alerts.csv"
     alerts = dast_alert_rows()
