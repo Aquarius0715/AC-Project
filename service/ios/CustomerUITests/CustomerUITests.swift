@@ -71,13 +71,13 @@ final class CustomerUITests: XCTestCase {
         XCTAssertEqual(app.staticTexts["temperature.value"].label, "26°C")
         XCTAssertFalse(app.staticTexts["pending"].exists, "nothing to send before a change")
         keepScreenshot("unit-control", of: app)
-        // in one gesture: on a slow runner, two separate taps can be further apart than the wait before the send
-        app.buttons["temperature.lower"].tap(withNumberOfTaps: 2, numberOfTouches: 1)
-        XCTAssertEqual(app.staticTexts["temperature.value"].label, "24°C")
-        // the two taps go as one command, without a confirmation
+        // one tap: on a slow runner, two can be further apart than the wait before the send (the unit tests cover several)
+        app.buttons["temperature.lower"].tap()
+        XCTAssertEqual(app.staticTexts["temperature.value"].label, "25°C")
+        // it goes by itself, without a confirmation
         let outcome = app.staticTexts["outcome"]
         XCTAssertTrue(outcome.waitForExistence(timeout: 15))
-        XCTAssertEqual(outcome.label, "Living room AC: Set temperature 24°C — acknowledged by device")
+        XCTAssertEqual(outcome.label, "Living room AC: Set temperature 25°C — acknowledged by device")
         // at once: the line and its undo go after 10 seconds, which a slow runner needs for a screenshot and a scroll
         app.buttons["outcome.undo"].tap()
         XCTAssertTrue(wait(for: app.staticTexts["outcome"], label: "Living room AC: Set temperature 26°C — acknowledged by device"))
