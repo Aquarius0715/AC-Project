@@ -47,7 +47,7 @@ export default defineConfig<object, { app: App }>({
     ...APPS.map((app) => { return { name: `${app.id}-setup-again`, dependencies: [`${app.id}-setup`], testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } }; }),
     { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup-again`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
     // while the stack is upgraded (deploy/test/upgrade-test.sh, IR981)
-    ...(process.env.E2E_UPGRADE_DONE ? [{ name: "upgrade", testMatch: /specs\/upgrade\/.*\.e2e\.ts$/ }] : []),
+    ...(process.env.E2E_UPGRADE ? [{ name: "upgrade", testMatch: /specs\/upgrade\/.*\.e2e\.ts$/ }] : []),
     // the presses of every button take minutes, in which the next app's sign-in would grow too old: they run last, and each signs in by itself (IR958, IR976)
     ...APPS.map((app) => { return { name: `${app.id}-press`, dependencies: [`${app.id}-setup-again`], testMatch: PRESS, use: { app, baseURL: app.url } }; }),
   ],

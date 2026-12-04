@@ -92,7 +92,7 @@ done_file=$here/service/web/e2e/.upgrade-done
 docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp/home -e CI=1 \
   -e E2E_CUSTOMER_URL=http://localhost:3200 -e E2E_PARTNER_URL=http://localhost:3201 \
   -e E2E_TECHNICIAN_URL=http://localhost:3202 -e E2E_ADMIN_URL=http://localhost:3203 \
-  -e E2E_UPGRADE_DONE=/work/service/web/e2e/.upgrade-done -v "$here:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
+  -e E2E_UPGRADE=1 -v "$here:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
   bash -c 'mkdir -p /tmp/home && npm ci --silent && npm run e2e -- --project=upgrade --reporter=github,list' >"$work/people.log" 2>&1 &
 people=$!
 for _ in $(seq 1 120); do
