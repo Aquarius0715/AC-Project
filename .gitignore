@@ -55,3 +55,5 @@ load-out/
 
 # the test checklist's run and CI results (scripts/test_checklist.py run / fetch)
 .test-checklist/
+service/web/e2e/.upgrade-done*
+service/web/e2e/visual-before/

@@ -44,6 +44,23 @@ func TestResolveDefaults(t *testing.T) {
 	}
 }
 
+// A page holds 1 to MaxLimit records: the limits themselves are allowed, one beyond them is refused (IR983).
+func TestResolveLimits(t *testing.T) {
+	t.Parallel()
+
+	for limit, allowed := range map[int]bool{0: false, 1: true, paging.MaxLimit: true, paging.MaxLimit + 1: false} {
+		_, err := paging.Resolve(
+			paging.Query{Cursor: nil, Limit: new(limit), Sort: nil, Filters: nil},
+			nil,
+			1,
+			1,
+		)
+		if (err == nil) != allowed {
+			t.Errorf("limit %d: %v, allowed %t", limit, err, allowed)
+		}
+	}
+}
+
 func TestResolveAndNext(t *testing.T) {
 	t.Parallel()
 

@@ -28,6 +28,8 @@ export default defineConfig<object, { app: App }>({
   // E2E_SELF_SIGNED_TLS=1: the DAST stack's TLS edge signs localhost with the run's own certificate authority (IR946)
   use: { ...browser, viewport: { width: 1920, height: 1080 }, trace: "retain-on-failure", screenshot: "only-on-failure", ignoreHTTPSErrors: process.env.E2E_SELF_SIGNED_TLS === "1" },
   projects: [
+    // first, before the other specs change what the screens show (IR982)
+    ...APPS.map((app) => { return { name: `${app.id}-visual`, testMatch: /specs\/visual\/.*\.e2e\.ts$/, use: { app, baseURL: app.url }, snapshotPathTemplate: "{testDir}/visual-before/{arg}{ext}" }; }),
     ...APPS.flatMap((app) => {
       return [
         { name: `${app.id}-setup`, testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } },
@@ -44,6 +46,8 @@ export default defineConfig<object, { app: App }>({
     // by then an app's first sign-in can be past its 30 idle minutes, so each app signs in again after the apps' specs
     ...APPS.map((app) => { return { name: `${app.id}-setup-again`, dependencies: [`${app.id}-setup`], testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } }; }),
     { name: "scenarios", dependencies: APPS.map((a) => `${a.id}-setup-again`), testMatch: /specs\/scenarios\/.*\.e2e\.ts$/ },
+    // while the stack is upgraded (deploy/test/upgrade-test.sh, IR981)
+    ...(process.env.E2E_UPGRADE ? [{ name: "upgrade", testMatch: /specs\/upgrade\/.*\.e2e\.ts$/ }] : []),
     // the presses of every button take minutes, in which the next app's sign-in would grow too old: they run last, and each signs in by itself (IR958, IR976)
     ...APPS.map((app) => { return { name: `${app.id}-press`, dependencies: [`${app.id}-setup-again`], testMatch: PRESS, use: { app, baseURL: app.url } }; }),
   ],

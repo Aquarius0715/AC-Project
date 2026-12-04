@@ -14,6 +14,7 @@ The CSV files in this folder list the tests of this repository and their results
 | `sheets/22-security-dast-alerts.csv` | Security DAST alerts | One row per ZAP alert (target, risk, kind): CWE, count and an example URL. High and Medium are To fix, Low and Informational To review |
 | `sheets/23-security-images.csv` … `26-security-mqtt.csv` | Security container images … Security MQTT broker | The nightly security tests (`security.yml`): one row per image, operation, fuzz test and case of the broker |
 | `sheets/27-security-ios.csv` | Security iOS apps (MobSF) | What MobSF reported of each app, and why it stays |
+| `sheets/28-faults.csv` … `31-look.csv` | Fault tests … Look of the screens | One row per check of the fault tests, the upgrade test and the ESP32 program, and one per screen whose picture is compared with the newest run on `main` (IR984) |
 
 ## How a result is decided
 
@@ -52,7 +53,8 @@ To carry over what people wrote in the Sheet:
 
 1. Download each page of the Sheet as CSV.
 2. Run `python3 scripts/test_checklist.py build --merge <CSV> <CSV> …`.
-3. Run `python3 scripts/checklist_xlsx.py checklist.xlsx`: one file with a page per CSV, its colours and column widths.
-   Import it into the Sheet and delete the old pages (Claude can do it).
+3. Run `python3 scripts/checklist_sheet_edits.py <commit>`, where the Sheet shows that commit's checklist: it prints the edits that
+   bring the Sheet up to date in place (Claude can send them). A Sheet holds 200 pages, deleted ones counted, so its pages are not
+   imported anew. `scripts/checklist_xlsx.py` writes one file for a new Sheet.
 
 Rows are matched by Category, File and Test (the summary's by Category and Target). A renamed test does not keep what was written on its row.

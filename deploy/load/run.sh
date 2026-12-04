@@ -22,7 +22,7 @@ cd "$(dirname "$0")/../.."
 
 scenario=${1:-smoke}
 case $scenario in
-  smoke | load | stress) web=0 iot=0 ;;
+  smoke | load | stress | fault) web=0 iot=0 ;;
   web-smoke | web | spike | soak) web=1 iot=0 ;;
   iot-smoke) web=0 iot=1 iot_seconds=90 iot_interval=60s ;;
   iot) web=0 iot=1 iot_seconds=600 iot_interval=60s ;;
@@ -175,6 +175,7 @@ if [ "$iot" = 1 ]; then
 fi
 
 echo "== k6 $scenario"
+k6_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # k6's exit status goes through a file, because the pipe to tee would hide it: non-zero when a threshold is breached
 { status=0; compose --profile k6 run --rm --no-deps -T k6 run "/load/scenarios/$k6_script.ts" 2>&1 || status=$?; echo "$status" >"$LOAD_OUT/k6.status"; } | tee "$LOAD_OUT/k6.log"
 rc=$(cat "$LOAD_OUT/k6.status")
@@ -195,8 +196,8 @@ if [ "$iot" = 1 ]; then
 fi
 # the write limit must have been checked on every write: a service that could not reach its store lets the write through
 # (fail open) and logs it, which would make the writes look fast and the limit absent
-unchecked=$(all_profiles logs --no-color 2>&1 | grep -c 'write limit not checked' || true)
-if [ "$unchecked" -gt 0 ]; then
+unchecked=$(all_profiles logs --no-color --since "$k6_started" 2>&1 | grep -c 'write limit not checked' || true)
+if [ "$unchecked" -gt 0 ] && [ "$scenario" != fault ]; then # a fault test stops Valkey too (deploy/load/fault.sh)
   echo "FAILED: the write limit was not checked $unchecked times (is valkey up?)" >&2
   [ "$rc" -ne 0 ] || rc=98
 fi

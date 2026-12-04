@@ -1,6 +1,6 @@
 # Device firmware requirements: ESP32 AC node (PoC)
 
-Version: 0.5.0 / Created: 2026-11-05 / Updated: 2026-11-10 (follows firmware 0.4.0, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
+Version: 0.5.0 / Created: 2026-11-05 / Updated: 2026-11-10 (follows firmware 0.4.1, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
 
 This document is self-contained. It tells the firmware developer what the ESP32 node must do. No other document is needed. Since 0.5.0 the formats are those of firmware 0.4.0 as built; where the firmware does less than an earlier draft asked, the earlier want is listed under §8.
 

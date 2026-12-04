@@ -16,7 +16,7 @@
 
 #include "config.h" 
 
-#define FIRMWARE_VERSION "0.4.0" // Versi firmware untuk heartbeat
+#define FIRMWARE_VERSION "0.4.1" // Versi firmware untuk heartbeat
 
 const uint16_t IR_PIN = 4;
 #define PZEM_RX 16
@@ -149,6 +149,10 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   String resultState = "sent";
   bool sendIR = false;
 
+  // The settings last sent to the AC (DEV-10): a command that is not sent leaves them as they were
+  const bool sentPower = ac_power;
+  const uint8_t sentMode = ac_mode, sentTemp = ac_temp, sentFan = ac_fan;
+
   StaticJsonDocument<256> doc;
   DeserializationError error = deserializeJson(doc, rawCommand);
 
@@ -243,6 +247,11 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
     String statePayload;
     serializeJson(stateDoc, statePayload);
     mqttClient.publish(topic_state, statePayload.c_str(), true); // true = Retained
+  } else {
+    ac_power = sentPower;
+    ac_mode = sentMode;
+    ac_temp = sentTemp;
+    ac_fan = sentFan;
   }
 
   sendCommandResult(commandId, rawCommand, resultState);

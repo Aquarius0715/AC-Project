@@ -35,10 +35,23 @@ func TestDistance(t *testing.T) {
 			t.Errorf("%s: %v m, want %v", name, got, example.want)
 		}
 	}
+}
 
-	for _, point := range []geo.Point{{Latitude: 91, Longitude: 0}, {Latitude: 0, Longitude: -181}} {
-		if point.OnGlobe() {
-			t.Errorf("%+v is off the globe", point)
+// The poles and the antimeridian belong to the globe; a ten-thousandth of a degree beyond them does not (IR983).
+func TestOnGlobe(t *testing.T) {
+	t.Parallel()
+
+	for _, sign := range []float64{-1, 1} {
+		for point, want := range map[geo.Point]bool{
+			{Latitude: sign * 90, Longitude: 0}:        true,
+			{Latitude: 0, Longitude: sign * 180}:       true,
+			{Latitude: sign * 90.0001, Longitude: 0}:   false,
+			{Latitude: 0, Longitude: sign * 180.0001}:  false,
+			{Latitude: sign * 91, Longitude: sign * 1}: false,
+		} {
+			if point.OnGlobe() != want {
+				t.Errorf("%+v on the globe: %t, want %t", point, !want, want)
+			}
 		}
 	}
 }
