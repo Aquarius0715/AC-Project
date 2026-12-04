@@ -131,7 +131,7 @@ async function useDialog(page: Page, say: (what: string) => void) {
 }
 
 /** Presses each control of one page once, fills in its fields and returns what went wrong. */
-async function pressAll(page: Page, path: string): Promise<string[]> {
+async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise<string[]> {
   const wrong: string[] = [];
   const pressed = new Set<string>();
   const controls = page.locator(CONTROLS);
@@ -148,6 +148,8 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
     await settle(page);
     if (FAILED_PAGE.test(await page.locator("body").innerText())) say("the page failed");
     if (await page.locator(DIALOG).count() > 0) {
+      const text = await page.locator(DIALOG).last().innerText({ timeout: 3000 }).catch(() => "");
+      const title = text.split("\n", 1).join("").replaceAll(/\d+/g, "#");
       // a dialog that closes by itself meanwhile has nothing left to check
       const violations = await axeViolations(page, '[role="dialog"], [role="alertdialog"]').catch((error: unknown) => {
         if (String(error).includes("No elements found for include")) return [];
@@ -159,10 +161,14 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
         say("Escape does not close the dialog");
         await open(page, start);
       });
-      await press(controls, name);
-      await settle(page);
-      if (await page.locator(DIALOG).count() > 0) await useDialog(page, say);
-      await open(page, start);
+      // the same dialog opens from many screens: it is used once
+      if (!dialogs.has(title)) {
+        dialogs.add(title);
+        await press(controls, name);
+        await settle(page);
+        if (await page.locator(DIALOG).count() > 0) await useDialog(page, say);
+        await open(page, start);
+      }
     }
     if (page.url() === start) await page.keyboard.press("Escape"); // a menu or a list it opened
     else await open(page, start);
@@ -186,7 +192,8 @@ test("every button, tab, disclosure and field answers", async ({ page, app }) =>
   page.on("requestfailed", (r) => { reading.delete(r); });
   const wrong: string[] = [];
   const screens = await screensOf(page, app);
-  for (const path of screens) wrong.push(...(await pressAll(page, path)));
+  const dialogs = new Set<string>();
+  for (const path of screens) wrong.push(...(await pressAll(page, path, dialogs)));
   expect.soft(wrong, "controls that did not answer a press").toEqual([]);
   expect(errors, "page errors").toEqual([]);
   expect(screens.length).toBeGreaterThan(3);
