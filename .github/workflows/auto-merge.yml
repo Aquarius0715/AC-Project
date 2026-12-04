@@ -13,6 +13,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   enable:
     name: Turn on auto-merge
@@ -20,8 +24,9 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft &&
       github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-latest
-    permissions: { contents: write, pull-requests: write }
-    container: { image: "python:3.13-bookworm" }
+    permissions: # no container: an image whose tag can move must not get a token that writes (IR975)
+      contents: write # the merge
+      pull-requests: write # auto-merge is turned on at the pull request
     steps:
       - name: ask GitHub to merge the pull request when its required checks pass
         env:

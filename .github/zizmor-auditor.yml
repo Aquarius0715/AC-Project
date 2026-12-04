@@ -1,0 +1,14 @@
+# zizmor's audits for its pedantic and auditor personas (IR975, ci.yml and security.yml). The regular ones run without this
+# file: they refuse an image without a tag, or with the tag latest.
+rules:
+  unpinned-images:
+    ignore:
+      # These jobs only read the repository, and have no secrets. Their official images (golang, node, python, postgres) stay
+      # at a tag, which brings the security updates: Dependabot does not update an image of a workflow by its digest.
+      - ci.yml
+      - security.yml
+  self-hosted-runner:
+    ignore:
+      # the lab server's runner: a tag on main or a person with write access starts these workflows, never a pull request
+      - deploy-test.yml
+      - load.yml

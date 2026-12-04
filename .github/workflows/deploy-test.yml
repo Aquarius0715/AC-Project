@@ -23,6 +23,9 @@ jobs:
   gate:
     name: Wait for CI
     if: github.repository == 'Aquarius0715/AC-Project' # only in this repository, never a fork's (IR732)
+    concurrency: # one run per tag
+      group: test-gate-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

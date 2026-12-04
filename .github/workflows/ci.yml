@@ -222,13 +222,14 @@ jobs:
           restore-keys: npm-${{ runner.os }}-
       - run: npm ci
       - name: lint
+        env: { WORKSPACE: "${{ matrix.workspace }}" }
         run: |
-          if [ "${{ matrix.workspace }}" = e2e ]; then
+          if [ "$WORKSPACE" = e2e ]; then
             npx eslint --max-warnings=0 -c e2e/eslint.config.mjs e2e
             npx eslint --max-warnings=0 -c load/eslint.config.mjs load   # the k6 scenarios share this job (its name is a required check)
             npx eslint --max-warnings=0 -c codegen/eslint.config.mjs codegen   # the iOS apps' Swift generators (DEC-112)
           else
-            npm run lint --workspace=${{ matrix.workspace }}
+            npm run lint --workspace="$WORKSPACE"
           fi
 
   # Python (ruff, ruff.toml), shell scripts (shellcheck), the workflows (actionlint, with the shell they run, and zizmor) and the Dockerfiles
@@ -257,6 +258,7 @@ jobs:
       - run: python3 .github/scripts/test_keep_prs_current.py # one pull request at a time is brought up to date with main
       - run: actionlint -config-file .github/actionlint.yaml
       - run: zizmor --offline .github/workflows # the workflows' security (IR732): triggers, credentials, permissions, injection
+      - run: zizmor --offline --persona auditor --config .github/zizmor-auditor.yml .github/workflows # the audits it runs only when asked (IR975)
       - run: find . -name '*Dockerfile' -not -path './.git/*' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 hadolint
 
   web-typecheck:
