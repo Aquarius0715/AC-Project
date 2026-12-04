@@ -46,5 +46,6 @@ jobs:
           name: upgrade
           path: |
             ${{ runner.temp }}/upgrade/*.txt
+            ${{ runner.temp }}/upgrade/results.tsv
             ${{ runner.temp }}/upgrade/people.log
           retention-days: 30

@@ -19,7 +19,7 @@ test("the screens look as before", async ({ app, browser }, testInfo) => {
   const page = await context.newPage();
   await signIn(page, app);
   mkdirSync(path.join(now, app.id), { recursive: true });
-  const changed: string[] = [];
+  const rows: string[][] = []; // app, test, result, what was seen: as the other results.tsv files
   const screens = routes(app.id).map((r) => r.path).filter((p) => !p.includes("[") && (p.startsWith(app.home) || p.startsWith("/settings") || p.startsWith("/notifications")));
   expect(screens.length).toBeGreaterThan(3);
   for (const screen of screens) {
@@ -29,14 +29,18 @@ test("the screens look as before", async ({ app, browser }, testInfo) => {
     const name = `${screen.slice(1).replaceAll("/", "-")}.png`;
     const picture = await page.screenshot({ animations: "disabled", caret: "hide" });
     writeFileSync(path.join(now, app.id, name), picture);
-    if (!existsSync(path.join(before, name))) continue;
+    const looks = `${screen} looks as before`;
+    if (!existsSync(path.join(before, name))) {
+      rows.push([app.id, looks, "Skipped", "no picture from before"]);
+      continue;
+    }
     try {
       expect(picture).toMatchSnapshot([app.id, name], { maxDiffPixelRatio: MAY_DIFFER });
+      rows.push([app.id, looks, "Passed", ""]);
     } catch (error) {
-      changed.push(`${screen}: ${/ratio ([0-9.]+)/.exec(String(error))?.[1] ?? "another size"}`);
+      rows.push([app.id, looks, "Failed", `looks different (${/ratio ([0-9.]+)/.exec(String(error))?.[1] ?? "another size"}): changed on purpose, or broken?`]);
     }
   }
   await context.close();
-  testInfo.annotations.push(...changed.map((c) => { return { type: "looks different", description: c }; }));
-  appendFileSync(path.join(now, "changed.txt"), `${app.id}: ${String(screens.length)} screens, ${String(changed.length)} look different\n${changed.map((c) => `  ${c}\n`).join("")}`);
+  appendFileSync(path.join(now, "results.tsv"), rows.map((r) => `${r.join("\t")}\n`).join(""));
 });

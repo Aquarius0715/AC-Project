@@ -11,7 +11,7 @@ int failures = 0;
 void check(const std::string &test, const std::string &got, const std::string &want) {
   const bool ok = got == want;
   if (!ok) failures++;
-  std::cout << (ok ? "Passed" : "Failed") << '\t' << test << (ok ? "" : "\tgot " + got + ", expected " + want) << '\n';
+  std::cout << "ESP32 program\t" << test << '\t' << (ok ? "Passed\t" : "Failed\tgot " + got + ", expected " + want) << '\n';
 }
 
 std::string last(const char *topic, const char *key) {

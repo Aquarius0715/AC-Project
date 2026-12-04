@@ -41,7 +41,7 @@ jobs:
       - name: the results
         if: always()
         run: |
-          { echo "| Part | Test | Result | Seen |"; echo "|---|---|---|---|"; sed -e 's/\t/ | /g' -e 's/^/| /' -e 's/$/ |/' "$RUNNER_TEMP/load-out/fault.txt"; } >>"$GITHUB_STEP_SUMMARY"
+          { echo "| Part | Test | Result | Seen |"; echo "|---|---|---|---|"; sed -e 's/\t/ | /g' -e 's/^/| /' -e 's/$/ |/' "$RUNNER_TEMP/load-out/results.tsv"; } >>"$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -49,4 +49,5 @@ jobs:
           path: |
             ${{ runner.temp }}/load-out/*.log
             ${{ runner.temp }}/load-out/*.txt
+            ${{ runner.temp }}/load-out/results.tsv
           retention-days: 30

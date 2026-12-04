@@ -269,6 +269,27 @@ def fetch_load() -> None:
             (dest / "run.json").write_text(json.dumps(run, indent=2))
 
 
+def fetch_results() -> None:
+    """The newest results.tsv of each test of RESULT_SHEETS (IR984): the screens' look comes from the E2E run at hand."""
+    for sheet in RESULT_SHEETS:
+        workflow, artifact = sheet[5:7]
+        if workflow == "e2e.yml":
+            runs = [json.loads(read(CI / "e2e.json"))] if (CI / "e2e.json").exists() else []
+        else:
+            runs = [r for r in gh_json("run", "list", "--workflow", workflow, "--status", "completed", "-L", "10", "--json", RUN_FIELDS)
+                    if r["conclusion"] in ("success", "failure")]
+        for run in runs:
+            with tempfile.TemporaryDirectory() as work:
+                found = None
+                if sh(["gh", "run", "download", str(run["databaseId"]), "-n", artifact, "-D", work]) == 0:
+                    found = next(Path(work).rglob("results.tsv"), None)
+                if found:
+                    (CI / "results").mkdir(exist_ok=True)
+                    shutil.copy(found, CI / "results" / f"{artifact}.tsv")
+                    (CI / "results" / f"{artifact}.json").write_text(json.dumps(run, indent=2))
+                    break
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     CI.mkdir(parents=True, exist_ok=True)
     ci = gh_json("run", "list", "--workflow", "ci.yml", "--branch", "main", "--status", "completed", "-L", "1", "--json", RUN_FIELDS)[0]
@@ -294,6 +315,7 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     fetch_dast(args.dast_run)
     fetch_nightly()
     fetch_load()
+    fetch_results()
 
     for old in CI.glob("ios-ui*.json"):
         old.unlink()
@@ -500,6 +522,35 @@ SECURITY_SHEETS = [
     ("Security MQTT broker", "26-security-mqtt.csv", "MQTT", "sh docker/mosquitto/broker.test.sh", NIGHTLY),
     ("Security iOS apps (MobSF)", "27-security-ios.csv", "MOB", "MobSF on the release build of each app", "by hand"),
 ]
+RESULT_SHEETS = [  # sheet, file, ID prefix, Command, When it runs, the workflow and its artifact with results.tsv, File (IR984)
+    ("Fault tests", "28-faults.csv", "FLT", "bash deploy/load/fault.sh (on a machine that is thrown away)", "every Sunday 02:23 WIB (fault.yml), by hand",
+     "fault.yml", "faults", "deploy/load/fault.sh"),
+    ("Upgrade test", "29-upgrade.csv", "UPG", "bash deploy/test/upgrade-test.sh <folder> (on a machine that is thrown away)",
+     "every Monday 02:23 WIB (upgrade.yml), by hand, PRs that change the deployment", "upgrade.yml", "upgrade", "deploy/test/upgrade-test.sh"),
+    ("ESP32 program", "30-device.csv", "ESP", "sh service/device/test/run.sh <folder>", "PRs that change it (device.yml)", "device.yml", "device",
+     "service/device/test/commands_test.cpp"),
+    ("Look of the screens", "31-look.csv", "LOOK", "npm run e2e -- specs/visual (service/web)", "each E2E run (e2e.yml)", "e2e.yml", "visual",
+     "service/web/e2e/specs/visual/screens.e2e.ts"),
+]
+
+
+def result_cases() -> dict[str, list[Case]]:
+    """The rows of the newest results.tsv of each test; without one at hand, the last list stays."""
+    sheets: dict[str, list[Case]] = {}
+    for sheet, file, _, _, _, _, artifact, where in RESULT_SHEETS:
+        tsv, path = CI / "results" / f"{artifact}.tsv", OUT / "sheets" / file
+        sheets[sheet] = []
+        if tsv.exists():
+            run = json.loads(read(tsv.with_suffix(".json")))
+            for target, test, outcome, seen in (line.split("\t") for line in read(tsv).splitlines()):
+                case = Case(sheet, target, test if target == "ESP32 program" else f"{target}: {test}", where, artifact)
+                case.result = Result(outcome, day(run["createdAt"]), f"{sheet} #{run['number']} {run['headSha'][:8]}" + (f": {seen}" if seen else ""))
+                sheets[sheet].append(case)
+        elif path.exists():
+            sheets[sheet] = [Case(sheet, r["Target"], r["Test"], r["File"], "kept:") for r in csv.DictReader(path.open(encoding="utf-8-sig"))]
+    return sheets
+
+
 SECURITY_CHECKS = [  # (sheet, Target, Test, File: where it runs, match: what the result is read from)
     *[("Security CodeQL", label, "0 open alerts on main", f"CodeQL {lang}", f"codeql:{lang}")
       for lang, label in CODEQL_LANGUAGES.items()],
@@ -1199,6 +1250,7 @@ SHEETS = [  # file, sheet (Category), ID prefix, Command, When it runs
     ("08-load.csv", "Load test", "LOAD", "start load.yml by hand in Actions, with a scenario", "by hand (on request)"),
     ("09-static.csv", "Static checks", "STC", "sh scripts/check.sh", "each PR (CI), before a commit"),
     *[(file, sheet, prefix, command, when) for sheet, file, prefix, command, when in SECURITY_SHEETS],
+    *[(file, sheet, prefix, command, when) for sheet, file, prefix, command, when, *_ in RESULT_SHEETS],
 ]
 DETAIL_COLUMNS = ["ID", "Category", "Target", "Test", "Result", "Run date", "Evidence", "Assignee", "Notes", "File"]
 SUMMARY_COLUMNS = ["ID", "Category", "Target", "Result", "Passed", "Failed", "Skipped", "Not run", "Total", "Coverage", "Last run", "Evidence",
@@ -1225,7 +1277,7 @@ def collect() -> dict[str, list[Case]]:
         apply_security(sheet, ev)
     return {"Go unit": go_unit, "Go integration": go_int, "Go integration (split services)": go_cluster, "Web unit": web, "E2E": e2e,
             "iOS unit": ios_unit, "iOS UI": ios_ui, "Load test": load, "Static checks": static,
-            **security}
+            **security, **result_cases()}
 
 
 def detail_rows(prefix: str, cases: list[Case]) -> list[dict[str, str]]:

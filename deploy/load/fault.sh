@@ -5,7 +5,7 @@
 # - once the part is back, everything works again without another restart (the scenarios smoke and iot-smoke, no error);
 # - every maintenance request the API confirmed is still there, and reached the other services through the events;
 # - no event was given up.
-# The results are one line per test in $LOAD_OUT/fault.txt: part, test, Passed or Failed, and what was seen. A failed test
+# The results are one line per test in $LOAD_OUT/results.tsv: part, test, Passed or Failed, and what was seen. A failed test
 # does not stop the ones after it; the exit status says whether one failed. The stack stays up: run it on a machine that is
 # thrown away (.github/workflows/fault.yml), never beside a stack that people use.
 #   bash deploy/load/fault.sh [PART...]
@@ -20,7 +20,7 @@ PROJECTED_SECONDS=900 # a failed event is tried again after 1, 2, 4 and 8 minute
 
 LOAD_OUT=$(mkdir -p "${LOAD_OUT:-load-out}" && cd "${LOAD_OUT:-load-out}" && pwd) || exit 2
 export LOAD_OUT KEEP_STACK=1
-report=$LOAD_OUT/fault.txt
+report=$LOAD_OUT/results.tsv
 : >"$report"
 failed=0
 

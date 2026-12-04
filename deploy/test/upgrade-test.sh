@@ -18,6 +18,12 @@ fi
 mkdir -p "$work/root"
 export AC_TEST_ROOT=$work/root AC_TEST_ENV=$work/env AC_TEST_REPO=$work/repo
 
+result() { # test, exit status, what was seen
+  if [ "$2" = 0 ]; then outcome=Passed; else outcome=Failed status=1; fi
+  printf 'Deployment\t%s\t%s\t%s\n' "$1" "$outcome" "$3" | tee -a "$work/results.tsv"
+}
+status=0
+
 secret() { openssl rand -hex 24; }
 cat >"$AC_TEST_ENV" <<EOF
 PUBLISH_ADDR=127.0.0.1
@@ -90,16 +96,22 @@ for _ in $(seq 1 120); do
 done
 
 echo "== the upgrade to ${new:0:8}"
-status=0
-bash deploy/test/deploy.sh deploy test0.0.1r2 || status=1
+rc=0
+bash deploy/test/deploy.sh deploy test0.0.1r2 || rc=$?
+result "the new version is deployed on the data of the one before" "$rc" "$old to ${new:0:8}"
 sleep 30
 touch "$done_file"
-wait "$people" || status=1
+rc=0
+wait "$people" || rc=$?
 cat "$work/people.log"
+result "people keep working during the upgrade, and stay signed in" "$rc" "$(grep -oE '[0-9]+ answers, [0-9]+ wrong' "$work/people.log" | head -n 1)"
 
 echo "== the data"
 rows >"$work/after.txt"
+rc=0
 awk 'NR == FNR { before[$1] = $2; next } { after[$1] = $2 }
   END { for (t in before) { all += before[t]; if (after[t] + 0 < before[t] + 0) { print "Failed: " t " had " before[t] " rows, now " after[t] + 0; lost = 1 } }
-    print all " rows in " length(before) " tables before the upgrade, " (lost ? "some lost" : "none lost"); exit lost }' "$work/before.txt" "$work/after.txt" || status=1
+    print all " rows in " length(before) " tables before the upgrade, " (lost ? "some lost" : "none lost"); exit lost }' "$work/before.txt" "$work/after.txt" >"$work/rows.txt" || rc=$?
+cat "$work/rows.txt"
+result "no table loses a row" "$rc" "$(tail -n 1 "$work/rows.txt")"
 exit "$status"

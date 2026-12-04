@@ -11,4 +11,7 @@ for header in Arduino WiFi PubSubClient IRremoteESP8266 IRsend ir_Daikin PZEM004
 done
 g++ -m32 -std=c++17 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
   -I "$out" -I "$here" -I "$here/../.pio/libdeps/esp32/ArduinoJson/src" "$here/commands_test.cpp" -o "$out/commands_test"
-"$out/commands_test"
+status=0
+"$out/commands_test" >"$out/results.tsv" || status=$? # target, test, result, what was seen
+cat "$out/results.tsv"
+exit "$status"
