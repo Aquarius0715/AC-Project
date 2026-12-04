@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "1f784a5b80cf5495174d293f16525fca6619efdaaf0cdc150ed698c8e8c8270e",
+  "spec_baseline_id": "f60213a31823496f9bac08ffdfaa228aa4ba60391947eca7f4484adba29ebc73",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -338,7 +338,7 @@
     },
     {
       "path": "06-test/sheets/07-ios-ui.csv",
-      "sha256": "6072a57207a1e0c73a71fc882911b9aaf694039d9966ee961310ce54017db4bd"
+      "sha256": "1ba802bc4de9314c24b69525a68a8755f51b169f9e942c425ca6809884d14ac0"
     },
     {
       "path": "06-test/sheets/08-load.csv",
@@ -438,7 +438,7 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "a018c3a6a87426c13c4041ecb943065996d97100575e8f6b466c0c532d248390"
+      "sha256": "86683a14db2dd1a759a4029ae848d416ee9dfd8d6c8663b5d5782d3dcdbe48ae"
     },
     {
       "path": "README.md",
