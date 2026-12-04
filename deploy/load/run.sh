@@ -150,11 +150,14 @@ if [ "$scenario" = years ]; then
   echo "== add three years of use (deploy/load/years.sql)"
   compose exec -T postgres psql -U postgres -d ac_load -q -v years=3 -f - <deploy/load/years.sql
   compose exec -T postgres psql -U postgres -d ac_load -qc "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
-  # their connections hold plans made for the nearly empty database, which a database that grows over years does not see
-  compose restart worker-scheduler-equipment worker-scheduler-maintenance worker-scheduler-billing worker-notification >/dev/null 2>&1
 fi
 fi
-[ "$scenario" != years ] || compose exec -T postgres psql -U postgres -d ac_load -qAtc "SELECT pg_stat_statements_reset()" >/dev/null
+if [ "$scenario" = years ]; then
+  compose exec -T postgres psql -U postgres -d ac_load -qAtc "SELECT pg_stat_statements_reset()" >/dev/null
+  # their connections hold plans made for the nearly empty database, which a database that grows over years does not see;
+  # and worker-outbox makes its hourly clean-up when it starts, here over three years of notifications
+  compose restart worker-scheduler-equipment worker-scheduler-maintenance worker-scheduler-billing worker-notification worker-outbox >/dev/null 2>&1
+fi
 
 echo "== sample connections and CPU while k6 runs"
 (
