@@ -1,21 +1,21 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-MQTT-0001,Security MQTT broker,Broker,a device's telemetry reaches the bridge,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0002,Security MQTT broker,Broker,a device's answer reaches the bridge,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0003,Security MQTT broker,Broker,a command reaches its device,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0004,Security MQTT broker,Broker,a command reaches the simulated modules,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0005,Security MQTT broker,Broker,the simulated modules' telemetry reaches the bridge,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0006,Security MQTT broker,Broker,the simulated modules read back their kept state,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0007,Security MQTT broker,Broker,a device publishes no other device's telemetry,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0008,Security MQTT broker,Broker,a device answers no other device's command,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0009,Security MQTT broker,Broker,a device reads no other device's commands,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0010,Security MQTT broker,Broker,a device sends no command to another,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0011,Security MQTT broker,Broker,a device reads no telemetry,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0012,Security MQTT broker,Broker,the bridge publishes no telemetry,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0013,Security MQTT broker,Broker,a topic outside the devices' is nobody's,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0014,Security MQTT broker,Broker,a client with its login over TLS,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0015,Security MQTT broker,Broker,a client without a login,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0016,Security MQTT broker,Broker,a client with a wrong password,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0017,Security MQTT broker,Broker,a client without TLS,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0018,Security MQTT broker,Broker,the port without TLS,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0019,Security MQTT broker,Broker,TLS 1.1,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
-MQTT-0020,Security MQTT broker,Broker,a certificate that the client does not trust,Passed,2026-12-04,Security tests #5 fe351f3d,,,docker/mosquitto/broker.test.sh
+MQTT-0001,Security MQTT broker,Broker,a device's telemetry reaches the bridge,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0002,Security MQTT broker,Broker,a device's answer reaches the bridge,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0003,Security MQTT broker,Broker,a command reaches its device,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0004,Security MQTT broker,Broker,a command reaches the simulated modules,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0005,Security MQTT broker,Broker,the simulated modules' telemetry reaches the bridge,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0006,Security MQTT broker,Broker,the simulated modules read back their kept state,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0007,Security MQTT broker,Broker,a device publishes no other device's telemetry,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0008,Security MQTT broker,Broker,a device answers no other device's command,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0009,Security MQTT broker,Broker,a device reads no other device's commands,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0010,Security MQTT broker,Broker,a device sends no command to another,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0011,Security MQTT broker,Broker,a device reads no telemetry,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0012,Security MQTT broker,Broker,the bridge publishes no telemetry,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0013,Security MQTT broker,Broker,a topic outside the devices' is nobody's,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0014,Security MQTT broker,Broker,a client with its login over TLS,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0015,Security MQTT broker,Broker,a client without a login,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0016,Security MQTT broker,Broker,a client with a wrong password,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0017,Security MQTT broker,Broker,a client without TLS,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0018,Security MQTT broker,Broker,the port without TLS,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0019,Security MQTT broker,Broker,TLS 1.1,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
+MQTT-0020,Security MQTT broker,Broker,a certificate that the client does not trust,Passed,2026-12-04,Security tests #6 5278b73f,,,docker/mosquitto/broker.test.sh
