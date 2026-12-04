@@ -180,7 +180,7 @@ describe("the Jobs tab", () => {
 
 describe("the Plans tab", () => {
   const plan = {
-    id: "plan-1", version: 3, unitId: "u-1", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "UTC", anchorDay: 8, nextDueAt: "2026-12-08T02:00:00Z",
+    id: "plan-1", version: 3, unitId: "u-1", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "Asia/Kuala_Lumpur", anchorDay: 8, nextDueAt: "2026-12-08T02:00:00Z",
     generatedOccurrences: [{ occurrenceAt: "2026-06-08T02:00:00Z", jobId: "job-a" }, { occurrenceAt: "2026-09-08T02:00:00Z", jobId: "job-b" }, { occurrenceAt: "2026-03-08T02:00:00Z", jobId: "job-old" }],
     createdAt: "2026-03-01T00:00:00Z", updatedAt: "2026-09-08T00:00:00Z",
   };

@@ -1043,8 +1043,8 @@ CREATE TABLE maintenance.plans (                 -- periodic plans (FR-A06)
   tenant_id         uuid NOT NULL,
   unit_id           uuid NOT NULL,
   interval_months   int NOT NULL CHECK (interval_months BETWEEN 1 AND 12),   -- D16
-  anchor_day        int NOT NULL CHECK (anchor_day BETWEEN 1 AND 31),        -- UTC day of nextDueAt (D16)
-  timezone          text NOT NULL DEFAULT 'UTC',
+  anchor_day        int NOT NULL CHECK (anchor_day BETWEEN 1 AND 31),        -- day of nextDueAt in Malaysia (D16, IR988)
+  timezone          text NOT NULL DEFAULT 'Asia/Kuala_Lumpur',
   next_due_at       timestamptz NOT NULL,
   version           int NOT NULL DEFAULT 1,
   created_at        timestamptz NOT NULL DEFAULT platform.app_now(),

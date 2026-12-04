@@ -1170,8 +1170,8 @@ Details fixed while implementing `attachments.add`, `attachments.getContent` and
 
 Details fixed while implementing `plans.*` (IR118); D16 stays authoritative. The schema follows D16 (intervalMonths 1–12, anchorDay 1–31).
 
-1. **plans.save.** unitId must be an existing, not archived unit of the tenant (unknown NOT_FOUND, archived VALIDATION); `recurrence.kind=monthly`, intervalMonths integer 1–12; nextDueAt after now. Create stores `anchorDay` = UTC day of nextDueAt; an update with a changed nextDueAt stores the new day; unitId cannot change after creation (VALIDATION `error.unitFixed`). expectedVersion follows the `id present` branch.
-2. **plans.generateNext.** `occurrenceDate` must equal the saved nextDueAt (otherwise CONFLICT `errors.occurrence_mismatch`); `occurrenceDate ≤ now` is CONFLICT `errors.next_date_past`; an occurrence that already has a job is CONFLICT. The job follows D16; the plan's nextDueAt advances by intervalMonths to the anchorDay (clamped to the month's last day) at the same UTC time, and the plan version increases.
+1. **plans.save.** unitId must be an existing, not archived unit of the tenant (unknown NOT_FOUND, archived VALIDATION); `recurrence.kind=monthly`, intervalMonths integer 1–12; nextDueAt after now. Create stores `anchorDay` = day of nextDueAt in Malaysia (IR988); an update with a changed nextDueAt stores the new day; unitId cannot change after creation (VALIDATION `error.unitFixed`). expectedVersion follows the `id present` branch.
+2. **plans.generateNext.** `occurrenceDate` must equal the saved nextDueAt (otherwise CONFLICT `errors.occurrence_mismatch`); `occurrenceDate ≤ now` is CONFLICT `errors.next_date_past`; an occurrence that already has a job is CONFLICT. The job follows D16; the plan's nextDueAt advances by intervalMonths to the anchorDay (clamped to the month's last day) at the same Malaysia time, and the plan version increases.
 3. **Reads.** `generatedOccurrences` lists the plan's jobs (occurrenceAt ascending). plans.list filters unitId / customerId / propertyId; order id asc; sort fields id, createdAt, updatedAt.
 
 ## IR131 Contractor register, rate cards and SLA in the backend — 2026-10-08
@@ -4566,7 +4566,7 @@ The second coverage round (IR325) adds Core API tests where business rules had n
    - **Status.** Decided on 2026-10-30: the start wins when it would run (IR504).
 5. **Open question — plan recurrence in UTC (for production).** D16 computes the monthly recurrence in UTC for Phase 1A, and the plan form says so.
    - **Effect.** A Kuala Lumpur plan due at 00:00 on the 1st is anchored to the UTC day, the 30th or 31st. Some of its later occurrences therefore fall on the last day of the previous month in Kuala Lumpur. The form shows the next occurrence before saving.
-   - **Decision.** Computing the recurrence in the property's time zone is a production decision; nothing changes in 1A.
+   - **Decision.** Computing the recurrence in the property's time zone is a production decision; nothing changes in 1A. Decided on 2026-12-04: the recurrence uses Malaysia time (IR988).
 
 Both Go suites pass (`make test-all`): 132 integration tests and 80 unit tests. Coverage is 87.7 %.
 
@@ -11911,6 +11911,22 @@ The user asked for the security results to come with what was tested, not only w
    `dast.yml` now saves ZAP's rule list from the API of the image it ran (`dast-reports/rules/`), so the DAST rule rows appear from the next run.
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
+
+## IR985 A write whose answer was lost is made once — 2026-12-04
+
+The Core API makes a write once per Idempotency-Key, but the web and iOS apps made a new key for each press. When the answer was lost and the user pressed again, a request, an invoice or an invitation could be made twice. The same write now keeps its key until it is answered. In the technician's report, a save without an answer is sent again unchanged, then the later edits are saved. Commands to an AC and reported positions are new each time.
+
+## IR986 The first minute after midnight — 2026-12-04
+
+From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: the customer's overview could not be read and HQ's showed an error. The first minute now counts from its start. Unit tests cover month ends, the end of the year, the leap day and time zones.
+
+## IR987 Every display language fits the screens — 2026-12-04
+
+An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
+
+## IR988 Maintenance plans recur by the day in Malaysia — 2026-12-04
+
+The user decided the open question of IR326 item 5: the recurrence and the anchor day use Malaysia time, not UTC. Visits before 08:00 no longer fall a day early in some months. Migration 000016 moves the saved plans whose two days differ to the local day of their next visit. `MaintenancePlan.timezone` is `Asia/Kuala_Lumpur`.
 
 ## IR984 The new tests are in the test checklist — 2026-12-04
 

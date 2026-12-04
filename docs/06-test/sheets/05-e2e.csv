@@ -74,112 +74,117 @@ E2E-0072,E2E,Customer,an owner switches a default rule and back,Passed,2026-12-0
 E2E-0073,E2E,Customer,"a policy is created, edited, switched off and deleted",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/alert-policies.e2e.ts
 E2E-0074,E2E,Customer,"a schedule previews its next runs, is saved off and deleted",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/automations.e2e.ts
 E2E-0075,E2E,Customer,the command history names a restriction's command and who sent it,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/command-history.e2e.ts
-E2E-0076,E2E,Customer,"the energy page and its demo report say what they do, in words",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/energy.e2e.ts
-E2E-0077,E2E,Customer,a demo offset quote says why it has no price,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/energy.e2e.ts
-E2E-0078,E2E,Customer,the Filter care tab lists every AC and goes back to My requests,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0079,E2E,Customer,"reminder settings refuse too few hours, then are saved and put back",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0080,E2E,Customer,"Request cleaning opens New request for that AC, prefilled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
-E2E-0081,E2E,Customer,"one setting is sent to the chosen ACs of a room, each with its own result",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/group-control.e2e.ts
-E2E-0082,E2E,Customer,an inquiry about an invoice is sent to HQ and listed,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/inquiry.e2e.ts
-E2E-0083,E2E,Customer,the owner sends an installation request and cancels it,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/installation-cancel.e2e.ts
-E2E-0084,E2E,Customer,the reminder previews offer only the channels that reach the customer,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/invoice-reminders.e2e.ts
-E2E-0085,E2E,Customer,the mock fleet's readings make a month of energy and a week of CO2,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/iot-demo.e2e.ts
-E2E-0086,E2E,Customer,"a request is validated, sent with three preferred times, noted and cancelled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/maintenance-request.e2e.ts
-E2E-0087,E2E,Customer,"the overview's Running opens the running ACs, and turning several off is reviewed first",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
-E2E-0088,E2E,Customer,the alerts keep unresolved warnings with their next step and filter by severity in the URL,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
-E2E-0089,E2E,Customer,contracts & payments list the contract's units and filter its invoices in the URL,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
-E2E-0090,E2E,Customer,"the setpoint, mode and fan are reviewed and the power is confirmed before anything is sent",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/remote-control.e2e.ts
-E2E-0091,E2E,Customer,a restricted AC links to its restriction's detail,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
-E2E-0092,E2E,Customer,the overview names what is overdue and the restriction it caused,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
-E2E-0093,E2E,Customer,reviews and approves a weekday suggestion from database history,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/start-proposals.e2e.ts
-E2E-0094,E2E,Customer,every tab of /customer opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0095,E2E,Customer,every tab of /customer/air-quality opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0096,E2E,Customer,every tab of /customer/alerts opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0097,E2E,Customer,every tab of /customer/energy opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0098,E2E,Customer,every tab of /customer/maintenance opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0099,E2E,Customer,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0100,E2E,Customer,every filter of /customer can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0101,E2E,Customer,every filter of /customer/alerts can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0102,E2E,Customer,every filter of /customer/energy can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
-E2E-0103,E2E,Customer,the customer screens in Malay keep IDs and units and use the display time zone,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/unit-language.e2e.ts
-E2E-0104,E2E,Customer,the unit screen renames its AC and gives it back its name,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/unit-rename.e2e.ts
-E2E-0105,E2E,Customer,the owner's own row shows the last sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0106,E2E,Customer,"the add dialog refuses a missing name, a bad or existing address and adds nobody when cancelled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0107,E2E,Customer,"the owner adds a user, changes the role and removes them",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
-E2E-0108,E2E,Partner,a technician the contractor adds sets a password from the e-mail and signs in as themselves,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/added-technician-signs-in.e2e.ts
-E2E-0109,E2E,Partner,an empty certificate takes focus to the first field to fix and the file picker shows its focus,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/certificates.e2e.ts
-E2E-0110,E2E,Partner,an empty 90-day history leads to the jobs under all time,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/history.e2e.ts
-E2E-0111,E2E,Partner,"the history's tabs, sort and period are URL state, and a job's timeline filters its events",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/history.e2e.ts
-E2E-0112,E2E,Partner,the status tabs keep the URL and open the jobs they list,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/jobs.e2e.ts
-E2E-0113,E2E,Partner,the contractor screens in Malay keep Kuala Lumpur days and show instants in the display zone,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/language.e2e.ts
-E2E-0114,E2E,Partner,an empty payouts page explains itself and clears its filters,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/payouts.e2e.ts
-E2E-0115,E2E,Partner,"a delegated job's quality review opens, and one outside the delegation is not found",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/review.e2e.ts
-E2E-0116,E2E,Partner,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0117,E2E,Partner,every tab of /partner/history?period=all opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0118,E2E,Partner,every tab of /partner/jobs opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0119,E2E,Partner,every tab of /partner/team opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0120,E2E,Partner,every filter of /partner/history?period=all can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0121,E2E,Partner,every filter of /partner/jobs can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0122,E2E,Partner,every filter of /partner/team can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
-E2E-0123,E2E,Partner,"the team shows the technicians, the week and the qualifications",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0124,E2E,Partner,a Saturday has no available hours,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0125,E2E,Partner,another company's roster reads as not found,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0126,E2E,Partner,the unavailable days form checks its days before saving,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0127,E2E,Partner,"unavailable days are listed, shortened and removed",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0128,E2E,Partner,the Certifications tab counts the certificates and checks an upload before sending it,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
-E2E-0129,E2E,Partner,"a contractor adds a technician, waits to resend the set-up e-mail, moves the access end and removes them, and cannot disable its booked technician",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0130,E2E,Partner,a contractor cannot give a technician access for more than a year,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0131,E2E,Partner,a row's dialog closed with Escape gives the focus back to the row's button,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
-E2E-0132,E2E,Technician,the jobs address opens all assigned jobs,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/addresses.e2e.ts
-E2E-0133,E2E,Technician,a refused test run names its fields and focuses the duration,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/diagnostics.e2e.ts
-E2E-0134,E2E,Technician,the technician overview in Malay keeps the timeline in Kuala Lumpur hours,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/language.e2e.ts
-E2E-0135,E2E,Technician,an unknown label is refused and a unit's label matches,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/qr-scan.e2e.ts
-E2E-0136,E2E,Technician,"the report autosaves once, 20 s after the last edit",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/report-autosave.e2e.ts
-E2E-0137,E2E,Technician,an incomplete report names its issues in words and focuses the first one,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/report-checks.e2e.ts
-E2E-0138,E2E,Technician,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
-E2E-0139,E2E,Technician,every tab of /technician opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
-E2E-0140,E2E,Technician,every filter of /technician can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
-E2E-0141,E2E,Technician,the device list's state chips and search narrow the devices,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
-E2E-0142,E2E,Technician,the job tabs and the device filters are touch-sized and filter,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/touch-chips.e2e.ts
-E2E-0143,E2E,Technician,"hovering the monitoring chart names the value, its unit and the time; a second metric joins it",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/unit-chart.e2e.ts
-E2E-0144,E2E,Shared (all apps),the account page opens after the sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/account-console.e2e.ts
-E2E-0145,E2E,Shared (all apps),the panel is labelled demo and shows the Core API clock,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0146,E2E,Shared (all apps),the clock has a button for each jump,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0147,E2E,Shared (all apps),the clock moves forward by a minute,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0148,E2E,Shared (all apps),a device loses its connection and gets it back,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0149,E2E,Shared (all apps),Expire session asks to sign in again,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
-E2E-0150,E2E,Shared (all apps),the bare address opens the role's Overview,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
-E2E-0151,E2E,Shared (all apps),Forgot password leads to the identity provider's sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
-E2E-0152,E2E,Shared (all apps),a dialog opened by keyboard keeps focus inside and returns it to its trigger,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/keyboard.e2e.ts
-E2E-0153,E2E,Shared (all apps),the first Tab offers a skip link to the page content,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/keyboard.e2e.ts
-E2E-0154,E2E,Shared (all apps),Mark all as read empties the Unread tab,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/notifications.e2e.ts
-E2E-0155,E2E,Shared (all apps),"the screen shows the saved language when the toast does, without a reload",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0156,E2E,Shared (all apps),language and time zone are saved and read back,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0157,E2E,Shared (all apps),"Japanese is saved and read back, with the shell, the screen and the times in Japanese (IR639)",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0158,E2E,Shared (all apps),"Indonesian is saved and read back, with the shell and the screen in Indonesian (DEC-108)",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0159,E2E,Shared (all apps),a client's consent and monthly report e-mail are saved,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0160,E2E,Shared (all apps),"HQ's two-step verification is required, with nothing to turn on or off (DEC-85, IR510)",Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0161,E2E,Shared (all apps),two-step verification turns on with the setup QR and off again,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
-E2E-0162,E2E,Shared (all apps),"every button, tab, disclosure and field answers",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/press.e2e.ts
-E2E-0163,E2E,Shared (all apps),pages carry the CSP with a fresh nonce and the static security headers,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0164,E2E,Shared (all apps),the BFF takes requests from the app's own pages only,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/security-headers.e2e.ts
-E2E-0165,E2E,Shared (all apps),"the shell names the signed-in user, not the demo persona",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0166,E2E,Shared (all apps),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0167,E2E,Shared (all apps),"Sign out ends the session, at the identity provider too",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0168,E2E,Shared (all apps),a copy of the session cookie stops working at sign-out,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0169,E2E,Shared (all apps),signed out › a returned sign-in says why,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0170,E2E,Shared (all apps),signed out › a sign-in that finds another app's account asks for this app's password,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0171,E2E,Shared (all apps),signed out › a protected page keeps where it was going,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
-E2E-0172,E2E,Shared (all apps),every sidebar link opens its page,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/sidebar.e2e.ts
-E2E-0173,E2E,Shared (all apps),signed out › /login leads straight to the identity provider's one page for the address and the password,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0174,E2E,Shared (all apps),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/sign-in.e2e.ts
-E2E-0175,E2E,Shared (all apps),every linked page of the app renders,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0176,E2E,Shared (all apps),phone width › every linked page at phone width in Malay is accessible and fits the screen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/smoke.e2e.ts
-E2E-0177,E2E,Business scenarios,"the owner adds a property with a floor, a room and an aircon, then removes them",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
-E2E-0178,E2E,Business scenarios,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
-E2E-0179,E2E,Business scenarios,the owner asks for an installation and HQ declines it with a reason,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
-E2E-0180,E2E,Business scenarios,"HQ adds a contractor company and its first contractor, who signs in to the partner app",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
-E2E-0181,E2E,Business scenarios,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
-E2E-0182,E2E,Business scenarios,a customer request reaches the partner's technician,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
-E2E-0183,E2E,Business scenarios,"HQ signs a client user out everywhere, and the password signs them in again",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
-E2E-0184,E2E,Business scenarios,"a finished job is accepted, rated and followed up",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts
+E2E-0076,E2E,Customer,a request whose answer is lost is made once when it is sent again,Not run,,,,,service/web/e2e/specs/customer/connection.e2e.ts
+E2E-0077,E2E,Customer,a request sent while offline keeps its text and is sent when the connection is back,Not run,,,,,service/web/e2e/specs/customer/connection.e2e.ts
+E2E-0078,E2E,Customer,"a slow request is made once, however often the button is pressed",Not run,,,,,service/web/e2e/specs/customer/connection.e2e.ts
+E2E-0079,E2E,Customer,"the energy page and its demo report say what they do, in words",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/energy.e2e.ts
+E2E-0080,E2E,Customer,a demo offset quote says why it has no price,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/energy.e2e.ts
+E2E-0081,E2E,Customer,the Filter care tab lists every AC and goes back to My requests,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0082,E2E,Customer,"reminder settings refuse too few hours, then are saved and put back",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0083,E2E,Customer,"Request cleaning opens New request for that AC, prefilled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/filter-care.e2e.ts
+E2E-0084,E2E,Customer,"one setting is sent to the chosen ACs of a room, each with its own result",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/group-control.e2e.ts
+E2E-0085,E2E,Customer,an inquiry about an invoice is sent to HQ and listed,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/inquiry.e2e.ts
+E2E-0086,E2E,Customer,the owner sends an installation request and cancels it,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/installation-cancel.e2e.ts
+E2E-0087,E2E,Customer,the reminder previews offer only the channels that reach the customer,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/invoice-reminders.e2e.ts
+E2E-0088,E2E,Customer,the mock fleet's readings make a month of energy and a week of CO2,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/iot-demo.e2e.ts
+E2E-0089,E2E,Customer,"a request is validated, sent with three preferred times, noted and cancelled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/maintenance-request.e2e.ts
+E2E-0090,E2E,Customer,"the overview's Running opens the running ACs, and turning several off is reviewed first",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
+E2E-0091,E2E,Customer,the alerts keep unresolved warnings with their next step and filter by severity in the URL,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
+E2E-0092,E2E,Customer,contracts & payments list the contract's units and filter its invoices in the URL,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/monitoring.e2e.ts
+E2E-0093,E2E,Customer,"the setpoint, mode and fan are reviewed and the power is confirmed before anything is sent",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/remote-control.e2e.ts
+E2E-0094,E2E,Customer,a restricted AC links to its restriction's detail,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
+E2E-0095,E2E,Customer,the overview names what is overdue and the restriction it caused,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/restriction-notice.e2e.ts
+E2E-0096,E2E,Customer,reviews and approves a weekday suggestion from database history,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/start-proposals.e2e.ts
+E2E-0097,E2E,Customer,every tab of /customer opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0098,E2E,Customer,every tab of /customer/air-quality opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0099,E2E,Customer,every tab of /customer/alerts opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0100,E2E,Customer,every tab of /customer/energy opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0101,E2E,Customer,every tab of /customer/maintenance opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0102,E2E,Customer,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0103,E2E,Customer,every filter of /customer can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0104,E2E,Customer,every filter of /customer/alerts can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0105,E2E,Customer,every filter of /customer/energy can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/tabs.e2e.ts
+E2E-0106,E2E,Customer,the customer screens in Malay keep IDs and units and use the display time zone,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/unit-language.e2e.ts
+E2E-0107,E2E,Customer,the unit screen renames its AC and gives it back its name,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/unit-rename.e2e.ts
+E2E-0108,E2E,Customer,the owner's own row shows the last sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0109,E2E,Customer,"the add dialog refuses a missing name, a bad or existing address and adds nobody when cancelled",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0110,E2E,Customer,"the owner adds a user, changes the role and removes them",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/customer/users.e2e.ts
+E2E-0111,E2E,Partner,a technician the contractor adds sets a password from the e-mail and signs in as themselves,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/added-technician-signs-in.e2e.ts
+E2E-0112,E2E,Partner,an empty certificate takes focus to the first field to fix and the file picker shows its focus,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/certificates.e2e.ts
+E2E-0113,E2E,Partner,an empty 90-day history leads to the jobs under all time,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/history.e2e.ts
+E2E-0114,E2E,Partner,"the history's tabs, sort and period are URL state, and a job's timeline filters its events",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/history.e2e.ts
+E2E-0115,E2E,Partner,the status tabs keep the URL and open the jobs they list,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/jobs.e2e.ts
+E2E-0116,E2E,Partner,the contractor screens in Malay keep Kuala Lumpur days and show instants in the display zone,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/language.e2e.ts
+E2E-0117,E2E,Partner,an empty payouts page explains itself and clears its filters,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/payouts.e2e.ts
+E2E-0118,E2E,Partner,"a delegated job's quality review opens, and one outside the delegation is not found",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/review.e2e.ts
+E2E-0119,E2E,Partner,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0120,E2E,Partner,every tab of /partner/history?period=all opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0121,E2E,Partner,every tab of /partner/jobs opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0122,E2E,Partner,every tab of /partner/team opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0123,E2E,Partner,every filter of /partner/history?period=all can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0124,E2E,Partner,every filter of /partner/jobs can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0125,E2E,Partner,every filter of /partner/team can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/tabs.e2e.ts
+E2E-0126,E2E,Partner,"the team shows the technicians, the week and the qualifications",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0127,E2E,Partner,a Saturday has no available hours,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0128,E2E,Partner,another company's roster reads as not found,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0129,E2E,Partner,the unavailable days form checks its days before saving,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0130,E2E,Partner,"unavailable days are listed, shortened and removed",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0131,E2E,Partner,the Certifications tab counts the certificates and checks an upload before sending it,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/team.e2e.ts
+E2E-0132,E2E,Partner,"a contractor adds a technician, waits to resend the set-up e-mail, moves the access end and removes them, and cannot disable its booked technician",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0133,E2E,Partner,a contractor cannot give a technician access for more than a year,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0134,E2E,Partner,a row's dialog closed with Escape gives the focus back to the row's button,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/partner/users.e2e.ts
+E2E-0135,E2E,Technician,the jobs address opens all assigned jobs,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/addresses.e2e.ts
+E2E-0136,E2E,Technician,a refused test run names its fields and focuses the duration,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/diagnostics.e2e.ts
+E2E-0137,E2E,Technician,the technician overview in Malay keeps the timeline in Kuala Lumpur hours,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/language.e2e.ts
+E2E-0138,E2E,Technician,an unknown label is refused and a unit's label matches,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/qr-scan.e2e.ts
+E2E-0139,E2E,Technician,"the report autosaves once, 20 s after the last edit",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/report-autosave.e2e.ts
+E2E-0140,E2E,Technician,an incomplete report names its issues in words and focuses the first one,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/report-checks.e2e.ts
+E2E-0141,E2E,Technician,edits after a save whose answer was lost are saved,Not run,,,,,service/web/e2e/specs/technician/report-connection.e2e.ts
+E2E-0142,E2E,Technician,every tab of /notifications opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
+E2E-0143,E2E,Technician,every tab of /technician opens,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
+E2E-0144,E2E,Technician,every filter of /technician can be chosen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
+E2E-0145,E2E,Technician,the device list's state chips and search narrow the devices,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/tabs.e2e.ts
+E2E-0146,E2E,Technician,the job tabs and the device filters are touch-sized and filter,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/touch-chips.e2e.ts
+E2E-0147,E2E,Technician,"hovering the monitoring chart names the value, its unit and the time; a second metric joins it",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/technician/unit-chart.e2e.ts
+E2E-0148,E2E,Shared (all apps),the account page opens after the sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/account-console.e2e.ts
+E2E-0149,E2E,Shared (all apps),the panel is labelled demo and shows the Core API clock,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0150,E2E,Shared (all apps),the clock has a button for each jump,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0151,E2E,Shared (all apps),the clock moves forward by a minute,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0152,E2E,Shared (all apps),a device loses its connection and gets it back,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0153,E2E,Shared (all apps),Expire session asks to sign in again,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/demo.e2e.ts
+E2E-0154,E2E,Shared (all apps),the bare address opens the role's Overview,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
+E2E-0155,E2E,Shared (all apps),Forgot password leads to the identity provider's sign-in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/entry-addresses.e2e.ts
+E2E-0156,E2E,Shared (all apps),a dialog opened by keyboard keeps focus inside and returns it to its trigger,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/keyboard.e2e.ts
+E2E-0157,E2E,Shared (all apps),the first Tab offers a skip link to the page content,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/keyboard.e2e.ts
+E2E-0158,E2E,Shared (all apps),every screen fits in ${name},Not run,,,,,service/web/e2e/specs/shared/languages.e2e.ts
+E2E-0159,E2E,Shared (all apps),Mark all as read empties the Unread tab,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/notifications.e2e.ts
+E2E-0160,E2E,Shared (all apps),"the screen shows the saved language when the toast does, without a reload",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0161,E2E,Shared (all apps),language and time zone are saved and read back,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0162,E2E,Shared (all apps),"Japanese is saved and read back, with the shell, the screen and the times in Japanese (IR639)",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0163,E2E,Shared (all apps),"Indonesian is saved and read back, with the shell and the screen in Indonesian (DEC-108)",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0164,E2E,Shared (all apps),a client's consent and monthly report e-mail are saved,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0165,E2E,Shared (all apps),"HQ's two-step verification is required, with nothing to turn on or off (DEC-85, IR510)",Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0166,E2E,Shared (all apps),two-step verification turns on with the setup QR and off again,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/preferences.e2e.ts
+E2E-0167,E2E,Shared (all apps),"every button, tab, disclosure and field answers",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/press.e2e.ts
+E2E-0168,E2E,Shared (all apps),pages carry the CSP with a fresh nonce and the static security headers,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0169,E2E,Shared (all apps),the BFF takes requests from the app's own pages only,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/security-headers.e2e.ts
+E2E-0170,E2E,Shared (all apps),"the shell names the signed-in user, not the demo persona",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0171,E2E,Shared (all apps),Page unavailable leads a signed-in user to their Overview and anyone else to sign in,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0172,E2E,Shared (all apps),"Sign out ends the session, at the identity provider too",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0173,E2E,Shared (all apps),a copy of the session cookie stops working at sign-out,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0174,E2E,Shared (all apps),signed out › a returned sign-in says why,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0175,E2E,Shared (all apps),signed out › a sign-in that finds another app's account asks for this app's password,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0176,E2E,Shared (all apps),signed out › a protected page keeps where it was going,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/session.e2e.ts
+E2E-0177,E2E,Shared (all apps),every sidebar link opens its page,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/sidebar.e2e.ts
+E2E-0178,E2E,Shared (all apps),signed out › /login leads straight to the identity provider's one page for the address and the password,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0179,E2E,Shared (all apps),signed out › a forgotten password is reset on the identity provider's pages: the e-mail reaches the inbox,Passed,2026-12-04,E2E #468 5030d0d4 (skipped in some apps),,,service/web/e2e/specs/shared/sign-in.e2e.ts
+E2E-0180,E2E,Shared (all apps),every linked page of the app renders,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0181,E2E,Shared (all apps),phone width › every linked page at phone width in Malay is accessible and fits the screen,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/shared/smoke.e2e.ts
+E2E-0182,E2E,Business scenarios,"the owner adds a property with a floor, a room and an aircon, then removes them",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/client-structure.e2e.ts
+E2E-0183,E2E,Business scenarios,"HQ revokes a contractor's technician, who then stays out: the contractor cannot bring them back",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/hq-revokes-technician.e2e.ts
+E2E-0184,E2E,Business scenarios,the owner asks for an installation and HQ declines it with a reason,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/installation-request.e2e.ts
+E2E-0185,E2E,Business scenarios,"HQ adds a contractor company and its first contractor, who signs in to the partner app",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/new-contractor-company.e2e.ts
+E2E-0186,E2E,Business scenarios,"a new HQ administrator sets a password and a one-time-code device, then signs in with both",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/new-hq-admin.e2e.ts
+E2E-0187,E2E,Business scenarios,a customer request reaches the partner's technician,Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/request-to-technician.e2e.ts
+E2E-0188,E2E,Business scenarios,"HQ signs a client user out everywhere, and the password signs them in again",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/sign-out-everywhere.e2e.ts
+E2E-0189,E2E,Business scenarios,"a finished job is accepted, rated and followed up",Passed,2026-12-04,E2E #468 5030d0d4,,,service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts

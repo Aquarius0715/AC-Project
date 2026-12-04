@@ -53,7 +53,7 @@ const planCols = `p.id, p.tenant_id, p.version, p.created_at, p.updated_at, p.un
 
 func scanPlan(row pgx.Row) (Plan, error) {
 	plan := Plan{
-		Timezone:             "UTC",
+		Timezone:             kualaLumpur.String(),
 		Recurrence:           Recurrence{Kind: "monthly", IntervalMonths: 0},
 		ID:                   uuid.UUID{},
 		TenantID:             uuid.UUID{},
@@ -150,9 +150,10 @@ func (m Plans) load(
 	return ps[0], err
 }
 
-// NextOccurrence adds months to t and moves to the anchor day (clamped to the month's last day) at the same UTC time.
+// NextOccurrence adds months to t and moves to the anchor day (clamped to the month's last day) at the same time in
+// Malaysia (IR988).
 func NextOccurrence(from time.Time, months, anchor int) time.Time {
-	from = from.UTC()
+	from = from.In(kualaLumpur)
 	first := time.Date(
 		from.Year(),
 		from.Month()+time.Month(months),
@@ -161,11 +162,11 @@ func NextOccurrence(from time.Time, months, anchor int) time.Time {
 		from.Minute(),
 		from.Second(),
 		from.Nanosecond(),
-		time.UTC,
+		kualaLumpur,
 	)
 	last := first.AddDate(0, 1, -1).Day()
 
-	return first.AddDate(0, 0, min(anchor, last)-1)
+	return first.AddDate(0, 0, min(anchor, last)-1).UTC()
 }
 
 // ---- plans.get / plans.list ----
@@ -486,7 +487,7 @@ func (m Plans) save(ctx context.Context, call *ops.Call, input *PlanSaveInput) (
 		err := call.Tx.QueryRow(ctx, `INSERT INTO maintenance.plans (tenant_id, unit_id, interval_months, anchor_day,
 			next_due_at, created_at, updated_at)
 			VALUES (current_setting('app.tenant_id')::uuid, $1, $2, $3, $4, $5, $5) RETURNING
-			id`, input.UnitID, input.Recurrence.IntervalMonths, next.Day(), next, call.Now).
+			id`, input.UnitID, input.Recurrence.IntervalMonths, next.In(kualaLumpur).Day(), next, call.Now).
 			Scan(&planID)
 		if err != nil {
 			return Plan{}, apperr.Wrap(err, "insert maintenance.plans")
@@ -534,7 +535,7 @@ func (m Plans) updatePlan(
 
 	anchor := plan.AnchorDay
 	if !plan.NextDueAt.Equal(next) {
-		anchor = next.Day()
+		anchor = next.In(kualaLumpur).Day()
 	}
 
 	_, execErr := call.Tx.Exec(

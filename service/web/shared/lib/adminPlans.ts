@@ -33,17 +33,22 @@ export function planRows(plans: ApiPlan[], units: Map<string, string>, customerO
   });
 }
 
-/** The occurrence after `iso` (D16): add the months to the UTC year and month, day = min(anchor day, days in that
-month), the same UTC time — 2027-01-31T10:00Z → 2027-02-28T10:00Z → 2027-03-31T10:00Z. */
+/** Malaysia is 8 hours ahead of UTC all year. */
+const MALAYSIA = 8 * 3_600_000;
+/** An instant whose UTC fields are the date and time in Malaysia. */
+const inMalaysia = (iso: string) => new Date(Date.parse(iso) + MALAYSIA);
+
+/** The occurrence after `iso` (D16): add the months to the year and month in Malaysia, day = min(anchor day, days in
+that month), the same time there (IR988) — 2027-01-31T10:00Z → 2027-02-28T10:00Z → 2027-03-31T10:00Z. */
 export function nextOccurrence(iso: string, months: number, anchorDay: number): string {
-  const t = new Date(iso);
+  const t = inMalaysia(iso);
   const first = Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + months, 1, t.getUTCHours(), t.getUTCMinutes(), t.getUTCSeconds(), t.getUTCMilliseconds());
   const f = new Date(first);
   const last = new Date(Date.UTC(f.getUTCFullYear(), f.getUTCMonth() + 1, 0)).getUTCDate();
-  return new Date(first + (Math.min(anchorDay, last) - 1) * 86_400_000).toISOString();
+  return new Date(first + (Math.min(anchorDay, last) - 1) * 86_400_000 - MALAYSIA).toISOString();
 }
-/** The anchor day a save stores: the UTC day of a changed next date, otherwise the plan's (IR130 item 1). */
-export const anchorOf = (p: Pick<ApiPlan, "anchorDay" | "nextDueAt"> | null, nextDueAt: string) => (p?.nextDueAt === nextDueAt ? p.anchorDay : new Date(nextDueAt).getUTCDate());
+/** The anchor day a save stores: the day in Malaysia of a changed next date, otherwise the plan's (IR130 item 1). */
+export const anchorOf = (p: Pick<ApiPlan, "anchorDay" | "nextDueAt"> | null, nextDueAt: string) => (p?.nextDueAt === nextDueAt ? p.anchorDay : inMalaysia(nextDueAt).getUTCDate());
 
 /** The plan form checks: every 1–12 months, the next date in the future (the unit only when creating). */
 export function planErrors(f: { unitId: string; every: number; nextDueAt: string | null }, now: number, t: T = en): Record<string, string> {
