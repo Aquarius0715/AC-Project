@@ -20,6 +20,7 @@ import { NeedsAccess } from "@ac/web/components/NeedsAccess";
 import { oneOf } from "@ac/web/lib/oneOf";
 import type { RestrictionRecoveryCase } from "@ac/web/lib/contracts.gen";
 import { commonRange, sharesNoSetpoint } from "@ac/web/lib/temperatureRange";
+import { codePoints } from "@ac/web/lib/text";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 
 interface ScheduleContract {
@@ -169,7 +170,7 @@ function ScheduleModal({ open, onClose, contracts, now, onDone }: Readonly<{ ope
     else if (!(sp >= range.min && sp <= range.max)) errors.setpoint = t("Within {min}–{max} °C for the chosen units", { min: range.min, max: range.max });
   }
   if (!at || Date.parse(at) < now.getTime() + 24 * 3600 * 1000) errors.executeAfter = t("At least 24 hours from now");
-  if (reason.trim().length === 0 || reason.length > 1000) errors.reason = t("1–1000 characters, shown to the customer");
+  if (reason.trim().length === 0 || codePoints(reason) > 1000) errors.reason = t("1–1000 characters, shown to the customer");
   const save = () => {
     setTried(true);
     if (!k || Object.keys(errors).length > 0) return;

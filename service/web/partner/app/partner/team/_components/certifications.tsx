@@ -12,6 +12,7 @@ import { certificateErrors, certificateRefusal, fileSize, FILE_TYPES, type CertF
 import { requestTraining, submitCertificate } from "../actions";
 import type { TeamLive } from "../_lib/load";
 import { keysOf } from "@ac/web/lib/keysOf";
+import { codePoints } from "@ac/web/lib/text";
 import { Icon } from "@ac/web/components/Icon";
 
 type Live = Extract<TeamLive, { notFound: false }>;
@@ -183,7 +184,7 @@ function TrainingModal({ row, onClose }: Readonly<{ row: CertRow; onClose: () =>
   const [tried, setTried] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const [noteRefused, setNoteRefused] = useState<string | undefined>();
-  const isBad = note.trim().length === 0 || note.trim().length > 1000;
+  const isBad = note.trim().length === 0 || codePoints(note.trim()) > 1000;
   const save = () => {
     setTried(true);
     const { cert } = row;

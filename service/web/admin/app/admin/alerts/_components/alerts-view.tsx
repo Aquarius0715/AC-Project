@@ -23,6 +23,7 @@ import { Icon } from "@ac/web/components/Icon";
 import { entryOf } from "@ac/web/lib/lookup";
 import { useRefreshThen } from "@ac/web/lib/useRefreshThen";
 import { reached } from "@ac/web/lib/unreachable";
+import { codePoints } from "@ac/web/lib/text";
 
 const ST: Record<AlertState, string> = { open: "Open", acknowledged: ACKNOWLEDGED, resolved: "Resolved" };
 const LIST: Record<AlertState, string> = { open: "Open alerts", acknowledged: "Acknowledged alerts", resolved: "Resolved alerts" };
@@ -155,7 +156,7 @@ export function AdminAlertsView({ live }: Readonly<{ live?: Live }>) {
   };
   const doResolve = () => {
     setTried(true);
-    if (!a || !reason.trim() || reason.length > 1000 || eventProblem) return;
+    if (!a || !reason.trim() || codePoints(reason) > 1000 || eventProblem) return;
     // a refused evidence ID re-reads the candidates (invalidate)
     if (live) { act(() => resolveAlert(a.id, a.version, reason.trim(), sendable), t("Alert resolved"), () => { setResolve(false); setReason(""); setPicked([]); setTried(false); }, invalidate); return; }
     demoState(a.id, "resolved");
@@ -167,7 +168,7 @@ export function AdminAlertsView({ live }: Readonly<{ live?: Live }>) {
   const scopeName = live?.scopeName ?? t("all customers");
 
   const evidenceError = tried ? eventProblem : null;
-  const reasonTooLong = tried && reason.length > 1000 ? t("At most 1000 characters") : undefined;
+  const reasonTooLong = tried && codePoints(reason) > 1000 ? t("At most 1000 characters") : undefined;
   return (
     <Page>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -246,7 +247,7 @@ export function AdminAlertsView({ live }: Readonly<{ live?: Live }>) {
             <EvidencePicker rows={eventRows} policyless={a.policyless} picked={sendable} onChange={setPicked} loading={evidence.loading} error={evidence.error ? t("The evidence could not be loaded — close the dialog and try again.") : evidenceError} />
           </>
         )}
-        <Field label={t("Resolution reason · required")} hint={`${String(reason.length)} / 1000`} error={tried && !reason.trim() ? t("A reason is required") : reasonTooLong}><Textarea value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field>
+        <Field label={t("Resolution reason · required")} hint={`${String(codePoints(reason))} / 1000`} error={tried && !reason.trim() ? t("A reason is required") : reasonTooLong}><Textarea value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field>
         <p className="text-[11px] text-muted-foreground">{t("Resolved alerts stay in history. If the condition returns, a new alert is created.")}</p>
       </Modal>
     </Page>

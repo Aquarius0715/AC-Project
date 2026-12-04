@@ -19,6 +19,7 @@ import { FilterCareTab, type CleaningBatch, type CleaningPrefill } from "./filte
 import { Icon } from "@ac/web/components/Icon";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
 import { oneOf } from "@ac/web/lib/oneOf";
+import { codePoints } from "@ac/web/lib/text";
 import { TimeSelect } from "@ac/web/components/TimeSelect";
 
 type Detail = NonNullable<MaintenanceLive["detail"]>;
@@ -327,7 +328,7 @@ function DeclineModal({ d, now, onClose, onFail }: ModalProps & { d: Detail; now
   const errorText = give ? preferredError(slots, now, 3, t) : null;
   const send = () => {
     setTried(true);
-    if (!proposal || errorText || comment.length > 1000) return;
+    if (!proposal || errorText || codePoints(comment) > 1000) return;
     run(() => respondProposal(j.id, j.version, proposal.id, { decision: "decline", declineReason: reason, slots: give ? slots : [], comment }), t("Declined"), () => { onClose(t(give ? "Declined — HQ looks at your 3 new times." : "Declined — HQ will look again."), "warn"); }, onFail);
   };
   return (
@@ -401,7 +402,7 @@ function ProblemModal({ d, now, onClose, onFail }: ModalProps & { d: Detail; now
     return null;
   };
   const fileError = photoError();
-  const detailError = details.trim().length < 10 || details.length > 2000 ? t("Describe the problem (10–2000 characters)") : null;
+  const detailError = codePoints(details.trim()) < 10 || codePoints(details) > 2000 ? t("Describe the problem (10–2000 characters)") : null;
   const visitError = visit ? preferredError([toSlot(visit, timeZone)], now, 1, t) : null;
   const send = () => {
     setTried(true);
@@ -430,7 +431,7 @@ function NoteModal({ d, onClose, onFail }: ModalProps & { d: Detail }) {
   const [pending, run] = useAction();
   const [text, setText] = useState("");
   const [tried, setTried] = useState(false);
-  const isBad = !text.trim() || text.length > 2000;
+  const isBad = !text.trim() || codePoints(text) > 2000;
   return (
     <Modal open onClose={() => { onClose(); }} title={t("Add a note for {job}", { job: j.id.slice(0, 8) })} footer={<><Btn onClick={() => { onClose(); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={() => { setTried(true); if (isBad) { return; } run(() => addNote(j.id, j.version, text), t("Note sent"), () => { onClose(t("Note sent — HQ, the service partner and the technician can read it.")); }, onFail); }}>{t("Send note")}</Btn></>}>
       <Field label={t("Note to the HQ coordinator (1–2000 characters)")} error={tried && isBad ? t("Write 1–2000 characters") : undefined} hint={`${String(text.length)} / 2000`}><Textarea value={text} maxLength={2000} onChange={(e) => { setText(e.target.value); }} placeholder={t("Please call 30 minutes before arriving — the gate code changed to 4821.")} /></Field>

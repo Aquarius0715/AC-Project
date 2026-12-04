@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR998 Text limits count characters as the API does, in every form — 2026-12-05
+
+The forms of the four web apps that still counted UTF-16 units (a reason, a note, a comment, a question, the texts of a baseline) count code points like the Core API: an emoji is one character, so a text the API takes is no longer refused by the page. New unit tests check the edges no test noticed: visits that overlap or only touch, the order of technicians and of HQ's alerts, a test reading at its threshold, and the limits of a baseline.
+
 ## IR997 The checklist after the fifth round of tests — 2026-12-05
 
 The checklist has the results of the fifth round (IR995, IR996). On a busy Mac runner, an accessibility audit of an iOS UI test that does not end in time is made again, up to twice more; an issue it finds still fails the test. The mutation tests leave out `lib/jobs.ts`, the demo data of the job screens.
