@@ -8,8 +8,10 @@ import { expect, test } from "../../fixtures/test";
 import { signIn } from "../../fixtures/auth";
 import { routes } from "../../fixtures/screens";
 
-/** The part of a picture that may differ: the minutes and the newest readings change from run to run. */
-const MAY_DIFFER = 0.01;
+/** The pixels that may differ: the minutes and a generated ID change from run to run (two runs of one version: up to 650). */
+const MAY_DIFFER = 1000;
+/** The screen that shows what the live devices measure just now. */
+const LIVE = "/customer/air-quality";
 
 test("the screens look as before", async ({ app, browser }, testInfo) => {
   test.setTimeout(15 * 60_000);
@@ -20,7 +22,7 @@ test("the screens look as before", async ({ app, browser }, testInfo) => {
   await signIn(page, app);
   mkdirSync(path.join(now, app.id), { recursive: true });
   const rows: string[][] = []; // app, test, result, what was seen: as the other results.tsv files
-  const screens = routes(app.id).map((r) => r.path).filter((p) => !p.includes("[") && (p.startsWith(app.home) || p.startsWith("/settings") || p.startsWith("/notifications")));
+  const screens = routes(app.id).map((r) => r.path).filter((p) => !p.includes("[") && p !== LIVE && (p.startsWith(app.home) || p.startsWith("/settings") || p.startsWith("/notifications")));
   expect(screens.length).toBeGreaterThan(3);
   for (const screen of screens) {
     await page.goto(screen);
@@ -35,10 +37,10 @@ test("the screens look as before", async ({ app, browser }, testInfo) => {
       continue;
     }
     try {
-      expect(picture).toMatchSnapshot([app.id, name], { maxDiffPixelRatio: MAY_DIFFER });
+      expect(picture).toMatchSnapshot([app.id, name], { maxDiffPixels: MAY_DIFFER });
       rows.push([app.id, looks, "Passed", ""]);
     } catch (error) {
-      rows.push([app.id, looks, "Failed", `looks different (${/ratio ([0-9.]+)/.exec(String(error))?.[1] ?? "another size"}): changed on purpose, or broken?`]);
+      rows.push([app.id, looks, "Failed", `looks different (${/\d+ pixels/.exec(String(error))?.[0] ?? "another size"}): changed on purpose, or broken?`]);
     }
   }
   await context.close();
