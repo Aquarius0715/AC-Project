@@ -2,6 +2,7 @@
 // detail — or, for a job whose delegation ended in the period, its history (IR614) — or shows the empty state when its
 // count is 0.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { must } from "../../fixtures/must";
 
 test("the status tabs keep the URL and open the jobs they list", async ({ page }) => {
@@ -20,7 +21,7 @@ test("the status tabs keep the URL and open the jobs they list", async ({ page }
     else if (count > 0) await expect(jobs.first()).toBeVisible();
   }
   const first = page.locator("main a[href^='/partner/jobs/']").first();
-  test.skip((await first.count()) === 0, "no jobs for this contractor");
+  test.skip(!(await appears(first)), "no jobs for this contractor");
   const href = must((await first.getAttribute("href")));
   await first.click();
   await page.waitForURL((u) => u.pathname === href.split("?", 1)[0]);

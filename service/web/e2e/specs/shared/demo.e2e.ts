@@ -2,6 +2,7 @@
 // disabled with their reason, a device fault and its recovery when the role has a device it can manage, and Expire
 // session. The clock is moved only with E2E_ADVANCE_CLOCK=1, because the demo clock never goes back.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { signIn } from "../../fixtures/auth";
 import { must } from "../../fixtures/must";
 
@@ -32,7 +33,7 @@ test("the clock moves forward by a minute", async ({ page }) => {
 test("a device loses its connection and gets it back", async ({ page }) => {
   await page.goto("/demo");
   const select = page.getByLabel("Device");
-  test.skip((await select.count()) === 0, "no device this role can manage now");
+  test.skip(!(await appears(select)), "no device this role can manage now");
   const options = await select.locator("option").allInnerTexts();
   // a seed device: the IoT demo's mock fleet ("Mock · …") reconnects with its next heartbeat
   const online = options.findIndex((o) => o.endsWith(' · online') && !o.startsWith("Mock · "));

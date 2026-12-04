@@ -4,6 +4,7 @@
 // fresh seed tech-internal-a has none, and the label part would be skipped (IR316).
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { signIn } from "../../fixtures/auth";
 import { expectAccessible } from "../../fixtures/a11y";
 
@@ -28,7 +29,7 @@ test("an unknown label is refused and a unit's label matches", async ({ browser,
   await expect(dialog.getByRole("status")).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Open unit" })).toHaveCount(0);
   const labels = dialog.getByText("Labels on the units of your open jobs:").getByRole("button"); // the one-tap labels only
-  test.skip((await labels.count()) === 0, "no open job for this technician now (the seed's work window has passed)");
+  test.skip(!(await appears(labels)), "no open job for this technician now (the seed's work window has passed)");
   await labels.first().click();
   await expect(dialog.getByText("Matched", { exact: true })).toBeVisible();
   await dialog.getByRole("link", { name: "Open unit" }).click();

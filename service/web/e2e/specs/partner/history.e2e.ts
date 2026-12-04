@@ -4,6 +4,7 @@
 // is checked. The list's tabs, sort and period live in the URL; a job's timeline filters its events, and the
 // communication form refuses an empty message and clears a typed one (IR933). Nothing is written: no note is saved.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 
 test("an empty 90-day history leads to the jobs under all time", async ({ page }) => {
   await page.goto("/partner/history");
@@ -48,7 +49,7 @@ test("the history's tabs, sort and period are URL state, and a job's timeline fi
 
   // the form: the role, channel and template choose; an empty message is refused, a typed one is cleared, nothing saved
   const save = main.getByRole("button", { name: /^(Save note & create preview|Create preview)$/ });
-  test.skip((await save.count()) === 0, "this job's delegation is closed: it takes no communication");
+  test.skip(!(await appears(save)), "this job's delegation is closed: it takes no communication");
   await main.getByRole("combobox", { name: "Template" }).selectOption("completion");
   await main.getByRole("combobox", { name: "Channel" }).selectOption({ index: 0 });
   const internal = main.getByRole("button", { name: "Internal (default)" });

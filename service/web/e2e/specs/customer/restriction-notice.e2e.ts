@@ -3,6 +3,7 @@
 // The seed's Lobby AC carries one; without it the notice is not shown and the test has nothing to check. The overview's
 // notice of the overdue invoice and its restriction (IR610) links the same detail.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 
 const LOBBY = "55ce3ac7-a38b-54f3-84d0-f2e9932adf81";
 
@@ -11,7 +12,7 @@ test("a restricted AC links to its restriction's detail", async ({ page }) => {
   const main = page.getByRole("main");
   await expect(main.getByRole("button", { name: "Lower the temperature" })).toBeVisible();
   const notice = main.getByText(/^Cooling restriction active — payment-related/);
-  test.skip((await notice.count()) === 0, "the seed's restriction is not active");
+  test.skip(!(await appears(notice)), "the seed's restriction is not active");
   await expect(notice).toContainText("are unavailable until the release is confirmed");
   const link = main.getByRole("link", { name: "View restriction details" });
   await expect(link).toHaveAttribute("href", /^\/customer\/payments\/[0-9a-f-]{36}\?tab=restriction&restrictionId=[0-9a-f-]{36}$/);
@@ -28,7 +29,7 @@ test("the overview names what is overdue and the restriction it caused", async (
   const main = page.getByRole("main");
   await expect(main.getByText("Running", { exact: true }).first()).toBeVisible();
   const due = main.getByText(/^(Invoice \S+ is overdue|\d+ invoices are overdue) — /);
-  test.skip((await due.count()) === 0, "nothing is overdue on this stack");
+  test.skip(!(await appears(due)), "nothing is overdue on this stack");
   await expect(main.getByRole("link", { name: /^(Pay now|View invoices)/ })).toHaveAttribute("href", /^\/customer\/payments(\/[0-9a-f-]{36}|\?status=overdue)$/);
   const details = main.getByRole("link", { name: "View restriction details" });
   if (!await details.count()) {

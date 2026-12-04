@@ -4,6 +4,7 @@
 // turns "Default settings" into "Set by the account owner" for good (a settings row cannot be removed), so only the
 // values are compared (IR316).
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 
 test("the Filter care tab lists every AC and goes back to My requests", async ({ page }) => {
   await page.goto("/customer/maintenance");
@@ -58,7 +59,7 @@ test("Request cleaning opens New request for that AC, prefilled", async ({ page 
   await page.goto("/customer/maintenance?tab=filter-care");
   await page.locator("main tr", { hasText: " AC" }).first().waitFor(); // count once the rows are there (IR316: it never ran)
   const request = page.locator("main tr").getByRole("button", { name: "Request cleaning" });
-  test.skip((await request.count()) === 0, "no AC is overdue for cleaning (the seed's Meeting room AC is, until someone marks it cleaned)");
+  test.skip(!(await appears(request)), "no AC is overdue for cleaning (the seed's Meeting room AC is, until someone marks it cleaned)");
   const row = page.locator("main tr", { has: page.getByRole("button", { name: "Request cleaning" }) }).first(); // the inner locator is relative to the row
   const cell = await row.locator("td").first().innerText();
   const unit = (cell.split("\n", 1)[0] ?? "").trim();

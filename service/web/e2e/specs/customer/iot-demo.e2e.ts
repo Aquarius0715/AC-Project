@@ -3,6 +3,7 @@
 // history. Skipped on a stack without the mock fleet (it is loaded only with SEED_MOCK_FLEET=1).
 import { createHash } from "node:crypto";
 import { test, expect, FAILED_PAGE } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { signIn } from "../../fixtures/auth";
 
 /** The API ID of a fixture-style name (seed.ID: UUIDv5 in the seed namespace). */
@@ -25,7 +26,7 @@ test("the mock fleet's readings make a month of energy and a week of CO2", async
   await signIn(page, app, "customer-a"); // the mock fleet is customer A's (DEC-92)
 
   await page.goto(`${app.url}/customer/energy?unitIds=${unit}&period=30d`);
-  test.skip(!(await page.getByText("Mock · cooling, on").first().isVisible().catch(() => false)), "no mock fleet on this stack (SEED_MOCK_FLEET)");
+  test.skip(!(await appears(page.getByText("Mock · cooling, on"))), "no mock fleet on this stack (SEED_MOCK_FLEET)");
   await expect(page.locator("body")).not.toContainText(FAILED_PAGE);
   await expect(page.getByText("30 days", { exact: false }).first()).toBeVisible();
   await expect(page.locator("body")).toContainText(/Actual energy\s*\d+(\.\d)?\s*kWh/); // the month's total, from the readings

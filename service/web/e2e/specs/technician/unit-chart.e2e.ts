@@ -3,6 +3,7 @@
 // job on the seed. Nothing is written.
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { signIn } from "../../fixtures/auth";
 
 let context: BrowserContext | null = null;
@@ -17,11 +18,11 @@ test("hovering the monitoring chart names the value, its unit and the time; a se
   await page.goto("/technician?tab=all");
   const main = page.getByRole("main");
   const job = main.locator("a[href^='/technician/jobs/']").first();
-  test.skip((await job.count()) === 0, "no assigned job on this seed");
+  test.skip(!(await appears(job)), "no assigned job on this seed");
   await job.click();
   await page.waitForURL(/\/technician\/jobs\/[^/?]+$/);
   const unit = main.getByRole("link", { name: "Unit", exact: true });
-  test.skip((await unit.count()) === 0, "the unit link shows inside the work window only");
+  test.skip(!(await appears(unit)), "the unit link shows inside the work window only");
   await unit.click();
   await page.waitForURL(/\/technician\/units\/[^/?]+\?jobId=/);
   await main.getByRole("tab", { name: "Monitoring", exact: true }).click();
