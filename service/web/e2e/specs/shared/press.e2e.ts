@@ -2,7 +2,7 @@
 // page error), and a dialog it opens has no critical or serious axe violation and closes with Escape. The fields of the
 // page and of its dialogs are then filled in, and the dialogs' buttons pressed (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at once shows what the app says when
 // the server cannot be reached (IR717). One page per screen and tab, each control once by its name.
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
 import { axeViolations } from "../../fixtures/a11y";
 import type { App } from "../../fixtures/apps";
@@ -72,8 +72,17 @@ async function press(controls: Locator, name: string, isAgain = false): Promise<
   }
 }
 
-/** A moment for what a press starts; the press may also open another page. */
-const settle = (page: Page) => page.evaluate(() => new Promise<void>((done) => { setTimeout(done, 150); })).catch(() => { /* another page */ });
+/** The pages and tabs being read: one that comes late would take the place of what the next press opened. */
+const reading = new Set<Request>();
+
+/** A moment for what a press starts, and until the page or tab it opens is there. */
+async function settle(page: Page) {
+  const moment = () => page.evaluate(() => new Promise<void>((done) => { setTimeout(done, 150); })).catch(() => { /* another page */ });
+  await moment();
+  if (reading.size === 0) return;
+  await expect.poll(() => reading.size, { timeout: 15_000 }).toBe(0);
+  await moment();
+}
 
 /** Fills in each field once, also those that appear meanwhile. */
 async function fillIn(page: Page, scope: Locator, say: (what: string) => void) {
@@ -154,7 +163,7 @@ async function pressAll(page: Page, path: string): Promise<string[]> {
       if (await page.locator(DIALOG).count() > 0) await useDialog(page, say);
       await open(page, start);
     }
-    if (new URL(page.url()).pathname === new URL(start).pathname) await page.keyboard.press("Escape"); // a menu or a list it opened
+    if (page.url() === start) await page.keyboard.press("Escape"); // a menu or a list it opened
     else await open(page, start);
   }
   await open(page, start);
@@ -171,6 +180,8 @@ test("every button, tab, disclosure and field answers", async ({ page, app }) =>
     const isWrite = route.request().method() !== "GET" && (headers["next-action"] !== undefined || headers["idempotency-key"] !== undefined);
     await (isWrite || route.request().url().includes("/bff/auth/logout") ? route.abort() : route.fallback());
   });
+  page.on("request", (r) => { if (r.url().includes("_rsc=")) reading.add(r); });
+  for (const end of ["requestfinished", "requestfailed"] as const) page.on(end, (r) => { reading.delete(r); });
   const wrong: string[] = [];
   const screens = await screensOf(page, app);
   for (const path of screens) wrong.push(...(await pressAll(page, path)));
