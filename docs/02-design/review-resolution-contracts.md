@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR972 iOS apps: a step is said to be done once the new state is read — 2026-12-04
+
+After a step (an assignment answered, an alert acknowledged, a device or a unit worked on, notifications marked as read) the app said it was done before it had read the new state. On a slow connection "Sent to your coordinator" stood beside "New assignment for …". The words now come after the read. The test checklist has the results of #817's E2E run, with the corrected control coverage.
+
 ## IR971 The E2E control coverage counts lists, dates and files — 2026-12-04
 
 The coverage of the controls (IR933) counted only events that the browser made itself. Playwright sets a list's choice, a date and a file directly, so 126 of the 129 lists were "Not operated" although the suite chooses in them. A change of a field now counts however it was made; a click still has to be the browser's own.
