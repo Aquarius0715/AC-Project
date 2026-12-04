@@ -70,10 +70,9 @@ final class CustomerUITests: XCTestCase {
         let app = openLivingRoom()
         XCTAssertEqual(app.staticTexts["temperature.value"].label, "26°C")
         XCTAssertFalse(app.staticTexts["pending"].exists, "nothing to send before a change")
-        try app.audit()
         keepScreenshot("unit-control", of: app)
-        app.buttons["temperature.lower"].tap()
-        app.buttons["temperature.lower"].tap()
+        // in one gesture: on a slow runner, two separate taps can be further apart than the wait before the send
+        app.buttons["temperature.lower"].tap(withNumberOfTaps: 2, numberOfTouches: 1)
         XCTAssertEqual(app.staticTexts["temperature.value"].label, "24°C")
         // the two taps go as one command, without a confirmation
         let outcome = app.staticTexts["outcome"]
@@ -84,6 +83,8 @@ final class CustomerUITests: XCTestCase {
         XCTAssertTrue(wait(for: app.staticTexts["outcome"], label: "Living room AC: Set temperature 26°C — acknowledged by device"))
         keepScreenshot("unit-sent", of: app)
         XCTAssertFalse(app.buttons["outcome.undo"].exists, "an undo offers no undo of its own")
+        // last: it switches the appearance, and a tap on a screen that is being drawn anew may be lost
+        try app.audit()
     }
 
     /// The largest text size: the screen grows instead of cutting its text (the audit checks it at each size).

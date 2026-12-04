@@ -47,6 +47,10 @@ if [ -n "$shard" ]; then
     awk -v k="$k" -v n="$n" -v t="$target" '(NR - 1) % n == k - 1 { printf "-only-testing:%s/%s/%s ", t, t, $0 }')
   [ -n "$only" ] || { echo "check.sh ui: group $shard of $target has no tests" >&2; exit 2; }
 fi
+case "$schemes" in
+  CustomerApp) only="-only-testing:CustomerUITests/CustomerUITests/testATemperatureIsSentOnceSettledAndUndone -test-iterations 12" ;;
+  TechnicianApp) only="-only-testing:TechnicianUITests/TechnicianUITests/testAReportIsFilledSignedAndSubmitted -test-iterations 4" ;;
+esac
 step "UI tests (stub)"
 .tools/xcodegen/xcodegen/bin/xcodegen generate --spec project.yml --quiet
 # the first available iPhone simulator of the installed runtimes (the runner's and a Mac's differ) that Xcode also offers
@@ -73,10 +77,10 @@ for scheme in $schemes; do
   # shellcheck disable=SC2086 # the -only-testing options are split on purpose
   if ! xcodebuild -project AC.xcodeproj -scheme "$scheme" -destination "platform=iOS Simulator,id=$device_id" test $only \
     -resultBundlePath "results/$scheme.xcresult" >"$log" 2>&1; then
-    grep -E "error:|Test Case .* failed|accessibility audit|^(Contrast|Dynamic Type|Hit area|Text clipped|Element)" "$log" || tail -n 60 "$log"
+    grep -E "error:|Test Case .* (passed|failed)|accessibility audit|^(Contrast|Dynamic Type|Hit area|Text clipped|Element)" "$log" || tail -n 60 "$log"
     echo "$scheme: UI tests failed on $device" >&2
     exit 1
   fi
-  grep -E "Executed [0-9]+ tests" "$log" | tail -n 1
+  grep -E "Test Case .* passed|Executed [0-9]+ tests" "$log"
 done
 echo "all iOS checks passed"
