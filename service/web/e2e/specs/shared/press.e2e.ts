@@ -1,7 +1,9 @@
 // Every button, tab and disclosure an app's pages show answers a press (IR958): the page stays (no error boundary, no
-// page error), and a dialog it opens has no critical or serious axe violation and closes with Escape. The fields of the
-// page and of its dialogs are then filled in, and the dialogs' buttons pressed, but not in a pull request's run (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at once shows what the app says when
-// the server cannot be reached (IR717). One page per screen and tab, each control once by its name.
+// page error), and a dialog it opens has no critical or serious axe violation and closes with Escape. The fields of
+// the page and of its dialogs are then filled in, and the dialogs' buttons pressed, but not in a pull request's run
+// (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at
+// once shows what the app says when the server cannot be reached (IR717). One page per screen and tab, each control
+// once by its name.
 import type { Locator, Page, Request } from "@playwright/test";
 import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
 import { axeViolations } from "../../fixtures/a11y";
