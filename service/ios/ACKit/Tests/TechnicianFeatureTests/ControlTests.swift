@@ -73,6 +73,8 @@ private func run(_ state: DiagnosticRunState, failure: CommandFailureCode? = nil
         unit.capabilities.modeControl = false
         unit.capabilities.fanControl = false
         #expect(ControlWords.options(unit.capabilities).map(\.id) == ["power:on", "power:off", "temp:24", "temp:25", "vent:high"])
+        unit.capabilities.temperature = CapabilityTemperature(min: 16, max: 16.6, step: 0.2)
+        #expect(ControlWords.options(unit.capabilities).map(\.id).contains("temp:16.6"), "a step of 0.2 leaves no rounding error")
         unit.capabilities.control = false
         unit.capabilities.ventilation = false
         #expect(ControlWords.options(unit.capabilities).isEmpty, "a model that only measures")

@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1000 Temperature settings in steps of 0.1 — 2026-12-05
+
+A model's temperature may be set in steps of 0.1 or 0.2 °C. Adding such steps leaves a rounding error, so the customer's unit page, the automations and the technician's control showed values like 16.200000000000003 °C and could miss the highest one. The web and iOS apps now round each setpoint. In the customer's web app, "Raise" from below a lowest temperature that a restriction just raised now goes to that lowest one, as in the iOS app.
+
 ## IR999 An emptied number of an automation policy is an error — 2026-12-05
 
 In HQ's automation policies, an emptied priority was saved as 0 without a word, and an emptied temperature was read as 0 °C when the chosen units have no common range. Both are now errors of their field, as in the other forms. New tests hold the conditions no test noticed: a token refresh that answers for another tenant or after a sign-out in another tab, a session store that hangs, the ends of the visits and delegations in the contractor's schedule, and the limits of the CO2 and PM2.5 advice.
