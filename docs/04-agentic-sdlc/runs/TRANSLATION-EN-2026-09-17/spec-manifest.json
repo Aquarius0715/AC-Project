@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "4861f9816a082be61abcac5acc0c5fe46e6e5d7cf793d3960ba9dc373c59510e",
+  "spec_baseline_id": "40bdfb4a5bd96b3aea3b62de09d34a5a152356e428755c20c2ee43ea0bd9f7cf",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -310,31 +310,31 @@
     },
     {
       "path": "06-test/coverage.csv",
-      "sha256": "cc25ed13ef7b6c1362dcdf5f56863612d498e1a7ceb9d46dc1c996b582e08451"
+      "sha256": "dfc440827637f93b2be0f249e7c9a4665da215b298602ff3aa8f3e36c903c09d"
     },
     {
       "path": "06-test/sheets/01-go-unit.csv",
-      "sha256": "4928b8a5b015aeb5f4c47dca3e1ffd03853d131a783398ed54aad5d81732357f"
+      "sha256": "3f8e878d6e20baca16fe1f2497490864bac5b3e1b1a89f0d21274361bac0ab79"
     },
     {
       "path": "06-test/sheets/02-go-integration.csv",
-      "sha256": "f2ca8a83f07a778310b7b2e29a43ecd4468fd00ffe158fec3a44e628e56ba6aa"
+      "sha256": "16fe236435543e53b94ffeedd48b22b38738d52c3cc8237dfea0942f406f41bb"
     },
     {
       "path": "06-test/sheets/03-go-cluster.csv",
-      "sha256": "6bd051714b19a7959bee7dd4d23a5f8c9823b716938eb8e6385f0ed050ef4582"
+      "sha256": "65db6a6bf96dc22fbad7cdcc28eaa923a33a12c2a13989b5ca124826887b9cc1"
     },
     {
       "path": "06-test/sheets/04-web-unit.csv",
-      "sha256": "bbeb08badf427361be0ca474f47e19a99e84e07384903af9f98fcc87d24f89c9"
+      "sha256": "70d2754cfdf18f3337ccada1c6d74305299678f32971428f2161ac0719aef9a3"
     },
     {
       "path": "06-test/sheets/05-e2e.csv",
-      "sha256": "149ed049a2627392f6b27460646d6738a7d24680d3a00169d8d943680db43702"
+      "sha256": "559b11be5d587853294f4781ed5727d34ef30644abfced0564c914b4148f1c80"
     },
     {
       "path": "06-test/sheets/06-ios-unit.csv",
-      "sha256": "640fa979c89f74ae846b4e1ce76a4a4dd1f7b1e1aca517f9865d308f5b68fae7"
+      "sha256": "eae961e15e0bc69dee60dece1290a837f8b9e80f9181590d6337e72775eab27a"
     },
     {
       "path": "06-test/sheets/07-ios-ui.csv",
@@ -346,15 +346,15 @@
     },
     {
       "path": "06-test/sheets/09-static.csv",
-      "sha256": "9a1f602d9c7a5cec061b0a20ec34787510964c94cb57a12597121e36a35fd7db"
+      "sha256": "8053833c66b2854e39935d1b4e8bf6e2f236b1cdc6ead889f153e14896e3e8b2"
     },
     {
       "path": "06-test/sheets/10-e2e-controls.csv",
-      "sha256": "95a911c8cac755602c3fdb1beb57ec0563e40f0286cbf95332145fe06d32f086"
+      "sha256": "24a76596718a39ac250f7f6ee3784f7ef454451d8ea7bbb46c42bb3e37242ea5"
     },
     {
       "path": "06-test/sheets/11-e2e-requirements.csv",
-      "sha256": "8fa6b24b263e84e8437146ec4c086710ff0d36dd4db3af02bc9a00073cd8f002"
+      "sha256": "b6b9c374912225f93a3f7bb3decf5f31d5dff6b99c58a75038c8eb3b80971dc6"
     },
     {
       "path": "06-test/sheets/12-security-codeql.csv",
@@ -362,19 +362,19 @@
     },
     {
       "path": "06-test/sheets/13-security-gosec.csv",
-      "sha256": "6565e709284336cd281c9484a0f05309bccf55a78c79eec5f1b854b08dc93c9f"
+      "sha256": "0dea6cd74757e1c28568ff7f1dc80f3099b2fc7e26dbc68da7d00c75f930428c"
     },
     {
       "path": "06-test/sheets/14-security-eslint.csv",
-      "sha256": "b589f55f53a4a038030811be345c73627a81dadec27c424fd2cfefcdbfad8bd4"
+      "sha256": "01a00bc6f11c144dee994df96ab8ff1433e6600f46142423263250bdd935449a"
     },
     {
       "path": "06-test/sheets/15-security-zizmor.csv",
-      "sha256": "d9abef446f026c48eb243d0430cd2ab86f30c6fa40fe00118918de2a27980f00"
+      "sha256": "84d202ea3f389a18d8a538fa7dccba7983827e6db2bb21eb8bf066babf090e29"
     },
     {
       "path": "06-test/sheets/16-security-hadolint.csv",
-      "sha256": "fee5fcef69c1b3458a9e08f966d2256459a26d3b14150a9d0d2bc4b6f7532399"
+      "sha256": "187df46e249e482165fe6d8cbea475b5dd3e505bd07807c9e0da6638c755d6f3"
     },
     {
       "path": "06-test/sheets/17-security-dependabot.csv",
@@ -402,19 +402,19 @@
     },
     {
       "path": "06-test/sheets/23-security-images.csv",
-      "sha256": "8fa7eb62e97fe7e919afbf62ce0e0c8a69c5c9196d5ace0aba566940085a4a19"
+      "sha256": "2b7b1a0d327d6d1872c9ff8b67bd0e60124a9a46d6e85bb14bf4f3fea44a509c"
     },
     {
       "path": "06-test/sheets/24-security-hostile-inputs.csv",
-      "sha256": "ee08a55006c411aad9b2f36876c6deb88cf9d0892dc92fdde55869ec3114264c"
+      "sha256": "87893cb31c672c8d1b8032dbd8479ebc9eb89b99911d7274c2389a2908d125d6"
     },
     {
       "path": "06-test/sheets/25-security-fuzz.csv",
-      "sha256": "f1d5282292114452dfc457cd283cc9913a1c3dcebf2ccae8318f0fa2cc348a56"
+      "sha256": "42aa29bb77ea8eee70a3f891c35de4d49ca956e4b4391bd5ac37afe8e741df46"
     },
     {
       "path": "06-test/sheets/26-security-mqtt.csv",
-      "sha256": "eb25f34c6175b3d5a4295e4b2fa5160557fe75b41c34d36e94958cfa1d4f0751"
+      "sha256": "a880479df4dc8a9a85ce6b8cb563b479d91cb342d74dedd888de2ca9653efc43"
     },
     {
       "path": "06-test/sheets/27-security-ios.csv",
@@ -422,23 +422,23 @@
     },
     {
       "path": "06-test/sheets/28-faults.csv",
-      "sha256": "bb77ec1041f504071badea0b4e1c5c3a312f87e18401d473e0672fcc2851e145"
+      "sha256": "69c7439802ac4d396b856fa607aebf68449070e5aacb8595674b0cd5e1f9adce"
     },
     {
       "path": "06-test/sheets/29-upgrade.csv",
-      "sha256": "08047df4996a6e73ac0ac798f7217a71fc9c6b59e4d49dd486d53e784a2d56b0"
+      "sha256": "fcefe91177a9c6808bfbc1b940fdb72b72605e97a33189b3b00881f44b5bea76"
     },
     {
       "path": "06-test/sheets/30-device.csv",
-      "sha256": "e9e8be7cc896c722dbe812322ae83acf86d2276cd4ddd6e78f93e378505d56bb"
+      "sha256": "da94ffe1f72df4f84bdeae96d418c9bf62964ae4701b0bbb86eea77788232cd4"
     },
     {
       "path": "06-test/sheets/31-look.csv",
-      "sha256": "cbfea8e71f88b7d8a7feccfe00c026fd257c0f9d37562344e2f1e78ea4f08cd3"
+      "sha256": "114cb65554688df81105570b5ffb8e55186ce7ebef6d7fd6778fa90b8ca586ba"
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "9703d1687979dc5f723e51f76460c4347cbb48e65211fcc4ad916de4f5389d14"
+      "sha256": "bfed89ae0064d84721a178df1365994b76949ba637a00acda5d5e0f0919f73ab"
     },
     {
       "path": "README.md",
