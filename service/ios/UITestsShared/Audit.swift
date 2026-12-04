@@ -107,6 +107,19 @@ extension XCTestCase {
         XCTAssertEqual(toggle.value as? String, value, "\(toggle) is switched")
     }
 
+    /// Signs in from the screen audited a moment ago. As with `flip`, the tap may be lost: the button is tapped again only
+    /// while it is still there to be tapped (a sign-in under way disables it).
+    @MainActor
+    func signInAfterAudit(_ app: XCUIApplication) {
+        let button = app.buttons["signIn.button"]
+        let isTaken = NSPredicate { _, _ in !button.exists || !button.isEnabled }
+        for _ in 0..<3 {
+            button.tap()
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: isTaken, object: nil)], timeout: 10) == .completed { return }
+        }
+        XCTFail("the sign-in button does nothing")
+    }
+
     /// Opens a tab once the tab bar shows it: right after signing in the tab bar may not be drawn yet, and a tap on a
     /// button not there yet fails ("No matches found", seen under load in check.sh).
     @MainActor

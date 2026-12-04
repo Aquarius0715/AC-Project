@@ -23,7 +23,7 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Technician"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("sign-in", of: app)
-        app.buttons["signIn.button"].tap()
+        signInAfterAudit(app)
         XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Not accepted"].exists)
         XCTAssertTrue(app.staticTexts["jobs.answer"].exists, "the new assignment is announced over the list")

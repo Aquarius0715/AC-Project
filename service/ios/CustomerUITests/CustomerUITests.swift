@@ -23,7 +23,7 @@ final class CustomerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Customer"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("sign-in", of: app)
-        app.buttons["signIn.button"].tap()
+        signInAfterAudit(app)
         XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Bedroom AC"].exists)
         XCTAssertTrue(app.staticTexts["On"].exists)
@@ -49,7 +49,7 @@ final class CustomerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["signIn.server"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.buttons["signIn.server"].label.contains("Tailscale"), app.buttons["signIn.server"].label)
         try app.audit()
-        app.buttons["signIn.button"].tap()
+        signInAfterAudit(app)
         XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
     }
 
