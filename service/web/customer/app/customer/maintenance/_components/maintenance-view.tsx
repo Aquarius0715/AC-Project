@@ -10,7 +10,7 @@ import { JobStatusBadge, OriginBadge } from "@ac/web/components/JobBits";
 import { useAction } from "@ac/web/lib/useAction";
 import { showTime, zonedInstant, zonedParts } from "@ac/web/lib/i18n";
 import { useDisplay, useT } from "@ac/web/components/I18n";
-import type { ActionFailure } from "@ac/web/lib/actionMessage";
+import { isPassing, type ActionFailure } from "@ac/web/lib/actionMessage";
 import { clientJobRefusal, contactError, followUpText, PROBLEMS, preferredError, RATING_TAGS, STATUS_TABS, symptomLength, type StatusTab } from "@ac/web/lib/customerMaintenance";
 import { filterRefusal } from "@ac/web/lib/customerFilterCare";
 import { addNote, cancelRequest, createCleaningRequests, createRequest, rateJob, reportProblem, requestReschedule, respondProposal } from "../actions";
@@ -50,7 +50,12 @@ export function MaintenanceView({ live }: Readonly<{ live: MaintenanceLive }>) {
   const shown = live.rows.filter((r) => (tab === "all" || r.tab === tab) && (origin === "all" || r.origin === origin));
   const replies = count("reply");
   const close = (text?: string, tone: "ok" | "warn" = "ok") => { setModal(null); if (text) setResult({ tone, text }); };
-  const fail = (f: ActionFailure) => { setModal(null); setResult({ tone: f.code === "CONFLICT" ? "warn" : "crit", text: clientJobRefusal(f, t) }); };
+  // without an answer the toast says so, and the form keeps what was typed, to be sent again (IR985)
+  const fail = (f: ActionFailure) => {
+    if (isPassing(f)) return;
+    setModal(null);
+    setResult({ tone: f.code === "CONFLICT" ? "warn" : "crit", text: clientJobRefusal(f, t) });
+  };
   const open = (jobId: string) => { router.push(`/customer/maintenance?jobId=${jobId}`); };
   const go = (v: "requests" | "filters") => {
     setTarget(v);

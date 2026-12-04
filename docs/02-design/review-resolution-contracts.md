@@ -11914,7 +11914,7 @@ The user asked for the security results to come with what was tested, not only w
 
 ## IR985 A write whose answer was lost is made once — 2026-12-04
 
-The Core API makes a write once per Idempotency-Key, but the web and iOS apps made a new key for each press. When the answer was lost and the user pressed again, a request, an invoice or an invitation could be made twice. The same write now keeps its key until it is answered. In the technician's report, a save without an answer is sent again unchanged, then the later edits are saved. Commands to an AC and reported positions are new each time.
+The Core API makes a write once per Idempotency-Key, but the web and iOS apps made a new key for each press. When the answer was lost and the user pressed again, a request, an invoice or an invitation could be made twice. The same write now keeps its key until it is answered. In the technician's report, a save without an answer is sent again unchanged, then the later edits are saved. Commands to an AC and reported positions are new each time. The forms of a maintenance request and of a contractor closed without an answer and lost what was typed: they stay open now.
 
 ## IR986 The first minute after midnight — 2026-12-04
 

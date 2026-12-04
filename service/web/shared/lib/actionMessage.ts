@@ -7,6 +7,9 @@ import { lookup } from "@ac/web/lib/lookup";
 
 export interface ActionFailure { code: string; messageKey: string; fieldErrors: Record<string, string>; retryAfterSeconds?: number | null }
 
+/** Whether the same call may succeed shortly: there was no answer, or there were too many calls. */
+export const isPassing = (f: Pick<ActionFailure, "code">): boolean => ["UNAVAILABLE", "TIMEOUT", "RATE_LIMITED"].includes(f.code);
+
 const fieldText: Record<string, string> = {
   "error.required": "{field} is required",
   "error.length": "{field} is too short or too long",

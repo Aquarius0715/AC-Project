@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "d521b10fe4a3b6210d787593a954f61fb9b344470dd2c093b2cd621f4e96468b",
+  "spec_baseline_id": "4861f9816a082be61abcac5acc0c5fe46e6e5d7cf793d3960ba9dc373c59510e",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "10c0e05370062d248c30ebcd311495a8ee984dc544607b0cca85120f474c625f"
+      "sha256": "f2500739d4d1a06da65427ddd58c38598271ff30040435e2ec6fb5b69205688e"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -326,7 +326,7 @@
     },
     {
       "path": "06-test/sheets/04-web-unit.csv",
-      "sha256": "ea11311507fc9fc2f52053678f31b8c07ebe490274a3a2e9f4b4e9edb7aa777a"
+      "sha256": "bbeb08badf427361be0ca474f47e19a99e84e07384903af9f98fcc87d24f89c9"
     },
     {
       "path": "06-test/sheets/05-e2e.csv",
@@ -438,7 +438,7 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "116cb7bdaef4d17d0935a8539de78f1e600ae580edb933266b5cbcb1cf7d7bb3"
+      "sha256": "9703d1687979dc5f723e51f76460c4347cbb48e65211fcc4ad916de4f5389d14"
     },
     {
       "path": "README.md",
