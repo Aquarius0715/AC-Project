@@ -135,7 +135,7 @@ describe("refreshing the access token", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal); // a hung provider must not hold every page request (proxy.ts refreshes there)
   });
 
-  it("gives nothing for another membership, a refused grant, a network failure or no refresh token", async () => {
+  it("gives nothing for another membership, a refused grant or no refresh token", async () => {
     vi.stubGlobal("fetch", answer(200, { access_token: token({ ...claims, membership_id: "m-2" }), expires_in: 300 }));
     expect(await refresh(session())).toBeNull();
     vi.stubGlobal("fetch", answer(400, { error: "invalid_grant" }));
@@ -144,12 +144,18 @@ describe("refreshing the access token", () => {
     expect(await refresh(session())).toBeNull();
     vi.stubGlobal("fetch", answer(200, { refresh_token: "r-2", expires_in: 300 })); // no access token
     expect(await refresh(session())).toBeNull();
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("fetch failed"))));
-    expect(await refresh(session())).toBeNull();
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     expect(await refresh(session({ refreshToken: null }))).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session when the identity provider does not answer (IR990)", async () => {
+    const s = session();
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("fetch failed"))));
+    expect(await refresh(s)).toBe(s);
+    vi.stubGlobal("fetch", answer(503, { error: "starting" }));
+    expect(await refresh(s)).toBe(s);
   });
 });
 
