@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR977 The E2E run has live devices — 2026-12-04
+
+The E2E stack starts the IoT bridge and the simulated devices (profile `iot`). Before, the seed's readings were older than two minutes when the tests ran, so every air conditioner was "Unknown" and the test of "Turn off running ACs" was skipped. The skipped tests that remain are for another role or another app. The test checklist has the results of that run.
+
 ## IR976 E2E tests no longer skip what the stack has — 2026-12-04
 
 Five E2E tests were skipped in every run. Two of them looked for their data before the page had loaded it and took it for missing: the tests now wait for it. The start proposals' test and the one that moves the demo clock needed a fixture and a setting: the E2E workflow has both, as its stack is thrown away. The fifth needs two running air conditioners, which the E2E stack does not have, and is still skipped.

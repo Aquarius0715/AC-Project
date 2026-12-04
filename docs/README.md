@@ -106,6 +106,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.789.0 (2026-12-04): IR977: the E2E run has live devices.
 0.788.0 (2026-12-04): IR976: E2E tests no longer skip what the stack has.
 0.787.0 (2026-12-04): IR975: all of zizmor's audits run on the workflows.
 0.786.0 (2026-12-04): IR974: the press test follows the pages' links.

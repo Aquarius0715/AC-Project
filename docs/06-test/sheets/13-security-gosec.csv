@@ -1,62 +1,62 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-GOSEC-0001,Security gosec,Go (service/api),G101: Look for hardcoded credentials,Passed,2026-12-04,"CI #1599 main 48062a07, 11 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0002,Security gosec,Go (service/api),G102: Bind to all interfaces,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0003,Security gosec,Go (service/api),G103: Audit the use of unsafe block,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0004,Security gosec,Go (service/api),G104: Audit errors not checked,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0005,Security gosec,Go (service/api),G106: Audit the use of ssh.InsecureIgnoreHostKey function,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0006,Security gosec,Go (service/api),G107: Url provided to HTTP request as taint input,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0007,Security gosec,Go (service/api),G108: Profiling endpoint is automatically exposed,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0008,Security gosec,Go (service/api),G109: Converting strconv.Atoi result to int32/int16,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0009,Security gosec,Go (service/api),G110: Detect io.Copy instead of io.CopyN when decompression,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0010,Security gosec,Go (service/api),G111: Detect http.Dir('/') as a potential risk,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0011,Security gosec,Go (service/api),G112: Detect ReadHeaderTimeout not configured as a potential risk,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0012,Security gosec,Go (service/api),G113: HTTP request smuggling via conflicting headers or bare LF in body parsing,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0013,Security gosec,Go (service/api),G114: Use of net/http serve function that has no support for setting timeouts,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0014,Security gosec,Go (service/api),G115: Type conversion which leads to integer overflow,Passed,2026-12-04,"CI #1599 main 48062a07, 2 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0015,Security gosec,Go (service/api),G116: Detect Trojan Source attacks using bidirectional Unicode characters,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0016,Security gosec,Go (service/api),G117: Potential exposure of secrets via JSON/YAML/XML/TOML marshaling,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0017,Security gosec,Go (service/api),G118: Context propagation failure leading to goroutine/resource leaks,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0018,Security gosec,Go (service/api),G119: Unsafe redirect policy may propagate sensitive headers,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0019,Security gosec,Go (service/api),G120: Unbounded form parsing in HTTP handlers can cause memory exhaustion,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0020,Security gosec,Go (service/api),G121: Unsafe CrossOriginProtection bypass patterns,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0021,Security gosec,Go (service/api),G122: Filesystem TOCTOU race risk in filepath.Walk/WalkDir callbacks,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0022,Security gosec,Go (service/api),G123: TLS resumption may bypass VerifyPeerCertificate when VerifyConnection is unset,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0023,Security gosec,Go (service/api),"G124: Insecure HTTP cookie configuration missing Secure, HttpOnly, or SameSite attributes",Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0024,Security gosec,Go (service/api),G201: SQL query construction using format string,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0025,Security gosec,Go (service/api),G202: SQL query construction using string concatenation,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0026,Security gosec,Go (service/api),G203: Use of unescaped data in HTML templates,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0027,Security gosec,Go (service/api),G204: Audit use of command execution,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0028,Security gosec,Go (service/api),G301: Poor file permissions used when creating a directory,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0029,Security gosec,Go (service/api),G302: Poor file permissions used when creation file or using chmod,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0030,Security gosec,Go (service/api),G303: Creating tempfile using a predictable path,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0031,Security gosec,Go (service/api),G304: File path provided as taint input,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0032,Security gosec,Go (service/api),G305: File path traversal when extracting zip archive,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0033,Security gosec,Go (service/api),G306: Poor file permissions used when writing to a file,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0034,Security gosec,Go (service/api),G307: Poor file permissions used when creating a file with os.Create,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0035,Security gosec,Go (service/api),G401: Detect the usage of MD5 or SHA1,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0036,Security gosec,Go (service/api),G402: Look for bad TLS connection settings,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0037,Security gosec,Go (service/api),G403: Ensure minimum RSA key length of 2048 bits,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0038,Security gosec,Go (service/api),G404: Insecure random number source (rand),Passed,2026-12-04,"CI #1599 main 48062a07, 1 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0039,Security gosec,Go (service/api),G405: Detect the usage of DES or RC4,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0040,Security gosec,Go (service/api),G406: Detect the usage of deprecated MD4 or RIPEMD160,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0041,Security gosec,Go (service/api),G407: Use of hardcoded IV/nonce for encryption,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0042,Security gosec,Go (service/api),G408: Stateful misuse of ssh.PublicKeyCallback leading to auth bypass,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0043,Security gosec,Go (service/api),G501: Import blocklist: crypto/md5,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0044,Security gosec,Go (service/api),G502: Import blocklist: crypto/des,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0045,Security gosec,Go (service/api),G503: Import blocklist: crypto/rc4,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0046,Security gosec,Go (service/api),G504: Import blocklist: net/http/cgi,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0047,Security gosec,Go (service/api),G505: Import blocklist: crypto/sha1,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0048,Security gosec,Go (service/api),G506: Import blocklist: golang.org/x/crypto/md4,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0049,Security gosec,Go (service/api),G507: Import blocklist: golang.org/x/crypto/ripemd160,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0050,Security gosec,Go (service/api),G601: Implicit memory aliasing in RangeStmt,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0051,Security gosec,Go (service/api),G602: Possible slice bounds out of range,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0052,Security gosec,Go (service/api),G701: SQL injection via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0053,Security gosec,Go (service/api),G702: Command injection via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0054,Security gosec,Go (service/api),G703: Path traversal via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0055,Security gosec,Go (service/api),G704: SSRF via taint analysis,Passed,2026-12-04,"CI #1599 main 48062a07, 1 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0056,Security gosec,Go (service/api),G705: XSS via taint analysis,Passed,2026-12-04,"CI #1599 main 48062a07, 1 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0057,Security gosec,Go (service/api),G706: Log injection via taint analysis,Passed,2026-12-04,"CI #1599 main 48062a07, 1 suppressed (with reasons)",,,service/api/.golangci.yml
-GOSEC-0058,Security gosec,Go (service/api),G707: SMTP command/header injection via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0059,Security gosec,Go (service/api),G708: Server-side template injection via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0060,Security gosec,Go (service/api),G709: Unsafe deserialization of untrusted data via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
-GOSEC-0061,Security gosec,Go (service/api),G710: Open redirect via taint analysis,Passed,2026-12-04,CI #1599 main 48062a07,,,service/api/.golangci.yml
+GOSEC-0001,Security gosec,Go (service/api),G101: Look for hardcoded credentials,Passed,2026-12-04,"CI #1606 main 2de75947, 11 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0002,Security gosec,Go (service/api),G102: Bind to all interfaces,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0003,Security gosec,Go (service/api),G103: Audit the use of unsafe block,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0004,Security gosec,Go (service/api),G104: Audit errors not checked,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0005,Security gosec,Go (service/api),G106: Audit the use of ssh.InsecureIgnoreHostKey function,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0006,Security gosec,Go (service/api),G107: Url provided to HTTP request as taint input,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0007,Security gosec,Go (service/api),G108: Profiling endpoint is automatically exposed,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0008,Security gosec,Go (service/api),G109: Converting strconv.Atoi result to int32/int16,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0009,Security gosec,Go (service/api),G110: Detect io.Copy instead of io.CopyN when decompression,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0010,Security gosec,Go (service/api),G111: Detect http.Dir('/') as a potential risk,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0011,Security gosec,Go (service/api),G112: Detect ReadHeaderTimeout not configured as a potential risk,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0012,Security gosec,Go (service/api),G113: HTTP request smuggling via conflicting headers or bare LF in body parsing,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0013,Security gosec,Go (service/api),G114: Use of net/http serve function that has no support for setting timeouts,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0014,Security gosec,Go (service/api),G115: Type conversion which leads to integer overflow,Passed,2026-12-04,"CI #1606 main 2de75947, 2 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0015,Security gosec,Go (service/api),G116: Detect Trojan Source attacks using bidirectional Unicode characters,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0016,Security gosec,Go (service/api),G117: Potential exposure of secrets via JSON/YAML/XML/TOML marshaling,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0017,Security gosec,Go (service/api),G118: Context propagation failure leading to goroutine/resource leaks,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0018,Security gosec,Go (service/api),G119: Unsafe redirect policy may propagate sensitive headers,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0019,Security gosec,Go (service/api),G120: Unbounded form parsing in HTTP handlers can cause memory exhaustion,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0020,Security gosec,Go (service/api),G121: Unsafe CrossOriginProtection bypass patterns,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0021,Security gosec,Go (service/api),G122: Filesystem TOCTOU race risk in filepath.Walk/WalkDir callbacks,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0022,Security gosec,Go (service/api),G123: TLS resumption may bypass VerifyPeerCertificate when VerifyConnection is unset,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0023,Security gosec,Go (service/api),"G124: Insecure HTTP cookie configuration missing Secure, HttpOnly, or SameSite attributes",Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0024,Security gosec,Go (service/api),G201: SQL query construction using format string,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0025,Security gosec,Go (service/api),G202: SQL query construction using string concatenation,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0026,Security gosec,Go (service/api),G203: Use of unescaped data in HTML templates,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0027,Security gosec,Go (service/api),G204: Audit use of command execution,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0028,Security gosec,Go (service/api),G301: Poor file permissions used when creating a directory,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0029,Security gosec,Go (service/api),G302: Poor file permissions used when creation file or using chmod,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0030,Security gosec,Go (service/api),G303: Creating tempfile using a predictable path,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0031,Security gosec,Go (service/api),G304: File path provided as taint input,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0032,Security gosec,Go (service/api),G305: File path traversal when extracting zip archive,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0033,Security gosec,Go (service/api),G306: Poor file permissions used when writing to a file,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0034,Security gosec,Go (service/api),G307: Poor file permissions used when creating a file with os.Create,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0035,Security gosec,Go (service/api),G401: Detect the usage of MD5 or SHA1,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0036,Security gosec,Go (service/api),G402: Look for bad TLS connection settings,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0037,Security gosec,Go (service/api),G403: Ensure minimum RSA key length of 2048 bits,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0038,Security gosec,Go (service/api),G404: Insecure random number source (rand),Passed,2026-12-04,"CI #1606 main 2de75947, 1 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0039,Security gosec,Go (service/api),G405: Detect the usage of DES or RC4,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0040,Security gosec,Go (service/api),G406: Detect the usage of deprecated MD4 or RIPEMD160,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0041,Security gosec,Go (service/api),G407: Use of hardcoded IV/nonce for encryption,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0042,Security gosec,Go (service/api),G408: Stateful misuse of ssh.PublicKeyCallback leading to auth bypass,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0043,Security gosec,Go (service/api),G501: Import blocklist: crypto/md5,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0044,Security gosec,Go (service/api),G502: Import blocklist: crypto/des,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0045,Security gosec,Go (service/api),G503: Import blocklist: crypto/rc4,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0046,Security gosec,Go (service/api),G504: Import blocklist: net/http/cgi,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0047,Security gosec,Go (service/api),G505: Import blocklist: crypto/sha1,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0048,Security gosec,Go (service/api),G506: Import blocklist: golang.org/x/crypto/md4,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0049,Security gosec,Go (service/api),G507: Import blocklist: golang.org/x/crypto/ripemd160,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0050,Security gosec,Go (service/api),G601: Implicit memory aliasing in RangeStmt,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0051,Security gosec,Go (service/api),G602: Possible slice bounds out of range,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0052,Security gosec,Go (service/api),G701: SQL injection via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0053,Security gosec,Go (service/api),G702: Command injection via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0054,Security gosec,Go (service/api),G703: Path traversal via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0055,Security gosec,Go (service/api),G704: SSRF via taint analysis,Passed,2026-12-04,"CI #1606 main 2de75947, 1 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0056,Security gosec,Go (service/api),G705: XSS via taint analysis,Passed,2026-12-04,"CI #1606 main 2de75947, 1 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0057,Security gosec,Go (service/api),G706: Log injection via taint analysis,Passed,2026-12-04,"CI #1606 main 2de75947, 1 suppressed (with reasons)",,,service/api/.golangci.yml
+GOSEC-0058,Security gosec,Go (service/api),G707: SMTP command/header injection via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0059,Security gosec,Go (service/api),G708: Server-side template injection via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0060,Security gosec,Go (service/api),G709: Unsafe deserialization of untrusted data via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml
+GOSEC-0061,Security gosec,Go (service/api),G710: Open redirect via taint analysis,Passed,2026-12-04,CI #1606 main 2de75947,,,service/api/.golangci.yml

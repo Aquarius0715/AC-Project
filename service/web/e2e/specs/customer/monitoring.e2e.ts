@@ -1,7 +1,7 @@
 // The customer's monitoring (FR-C01, FR-C08, FR-C10, FR-X03): the overview counts the ACs as Running, Stopped or
 // Unknown — offline counts as unknown, never as running — and Running opens the running ACs, from which an owner turns
-// several off at once: the review lists each AC before anything is sent. That part needs two running ACs, which the
-// seed does not have, so it skips there and is not counted for group control. The alerts keep the
+// several off at once: the review lists each AC before anything is sent. That part needs two ACs that report as
+// running, so it skips on a stack without the simulated devices (profile iot). The alerts keep the
 // unresolved warnings under Needs attention with their next step, and filter by severity in the URL. Contracts &
 // payments show the contract's units and invoices with a status filter in the URL. Nothing is sent, read or paid: the
 // review is cancelled and no alert is opened (opening one marks it read).
@@ -19,7 +19,7 @@ test("the overview's Running opens the running ACs, and turning several off is r
   await expect(main).toContainText("Power: Running");
 
   const turnOff = main.getByRole("button", { name: "Turn off running ACs…" });
-  test.skip(!(await appears(turnOff)), "fewer than two ACs of the seed are running");
+  test.skip(!(await appears(turnOff)), "fewer than two ACs report as running: the simulated devices (profile iot) are not up");
   await turnOff.click();
   await main.getByRole("button", { name: "Review & turn off" }).first().click();
   const dialog = page.getByRole("dialog");

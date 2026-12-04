@@ -137,6 +137,8 @@ jobs:
           done
       - name: 30 days of mock fleet history (the IoT demo spec's charts)
         run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot run --rm mock-history
+      - name: the simulated devices report and answer commands, as in the demo (IR977)
+        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot up -d iot-bridge device-sim
       - name: the fixture of the start proposals' spec (IR976)
         run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml exec -T postgres psql -q -U postgres -d ac -v ON_ERROR_STOP=1 <service/api/test/fixtures/start_proposals.sql
       - name: Microsoft Edge on top of Playwright's image, which has no Edge
@@ -160,7 +162,7 @@ jobs:
             bash -c 'npm ci && read -ra tests <<<"$TESTS" && npm run e2e -- --reporter=github,list --max-failures="$MAX_FAILURES" "${tests[@]}"'
       - name: the database comes back from a dump (a restore drill on the data the tests left)
         run: |
-          compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full "$@"; }
+          compose() { docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot "$@"; }
           # nothing writes while the copy is compared
           # shellcheck disable=SC2046 # the service names split into words
           compose stop --timeout 5 $(compose ps --services | grep -vx postgres)
@@ -174,7 +176,7 @@ jobs:
           retention-days: 30
       - name: stack logs on failure
         if: failure()
-        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full logs --no-color --tail 200 > compose-logs.txt
+        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot logs --no-color --tail 200 > compose-logs.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
