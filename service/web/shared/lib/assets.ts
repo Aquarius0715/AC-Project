@@ -12,7 +12,7 @@ import { metricLabel, metricName, metricUnit, opSymbol, type Operator, type Seve
 import { csvCell } from "@ac/web/lib/csv";
 import type { IconName } from "@ac/web/components/Icon";
 import { byText, isAfter, isBefore } from "@ac/web/lib/order";
-import { codePoints, isEmail, utf8Length, wrapped } from "@ac/web/lib/text";
+import { characters, codePoints, isEmail, utf8Length, wrapped } from "@ac/web/lib/text";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
 
 const TEXT_1_120_CHARACTERS = "1–120 characters";
@@ -557,14 +557,16 @@ interface Cost { kind: "estimate" | "actual"; amountMinor: number; currency: Cur
 export function claimCandidate(j: { id: string; version: number; type: string; completedAt: string | null; costs: Cost[] }, parts: Part[], unit: string, i: I18n = EN): ClaimCandidate {
   const label = parts.map((p) => `${p.name}${wrapped(p.catalogCode, " ")} ×${String(p.quantity)}`).join(", ");
   const actual = j.costs.filter((c) => c.kind === "actual");
+  // costs of several currencies are never added (IR707): HQ then enters the amount
+  const isOneCurrency = new Set(actual.map((c) => c.currency)).size === 1;
   return {
     jobId: j.id,
     version: j.version,
     type: j.type,
     completed: j.completedAt ? showDate(j.completedAt, i.display) : "—",
     parts: label || i.t("parts listed in the report"),
-    partLabel: label.slice(0, 120),
-    amountMinor: actual.length > 0 ? actual.reduce((n, c) => n + c.amountMinor, 0) : null,
+    partLabel: characters(label).slice(0, 120).join(""),
+    amountMinor: isOneCurrency ? actual.reduce((n, c) => n + c.amountMinor, 0) : null,
     currency: actual[0]?.currency ?? "MYR",
     unit,
   };

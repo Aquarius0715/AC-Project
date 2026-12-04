@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1001 A warranty claim never adds two currencies — 2026-12-05
+
+HQ's warranty claim was filled in with the sum of the job's actual costs, also when they were in MYR and USD. With costs in more than one currency the amount is now empty, and HQ enters it (IR707: amounts are never added across currencies).
+
 ## IR1000 Temperature settings in steps of 0.1 — 2026-12-05
 
 A model's temperature may be set in steps of 0.1 or 0.2 °C. Adding such steps leaves a rounding error, so the customer's unit page, the automations and the technician's control showed values like 16.200000000000003 °C and could miss the highest one. The web and iOS apps now round each setpoint. In the customer's web app, "Raise" from below a lowest temperature that a restriction just raised now goes to that lowest one, as in the iOS app.
