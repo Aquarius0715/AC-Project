@@ -24,6 +24,7 @@ import { JobsTabs, ScopeBar } from "./jobs-header";
 import { Icon } from "@ac/web/components/Icon";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
 import { isBefore } from "@ac/web/lib/order";
+import { codePoints } from "@ac/web/lib/text";
 import { DateTimeSelect, TimeSelect } from "@ac/web/components/TimeSelect";
 
 type Detail = NonNullable<JobsLive["detail"]>;
@@ -425,7 +426,7 @@ function ReasonModal({ d, live, what, onClose, onFail }: ModalProps & { what: "h
   const title = t({ hold: "Put on hold", resume: "Resume the job", cancel: "Cancel {id}", reassign: "Reassign {id}" }[what], { id: j.id.slice(0, 8) });
   const confirm = () => {
     setTried(true);
-    if (!r.trim() || r.length > 1000 || (what === "reassign" && !tech)) return;
+    if (!r.trim() || codePoints(r) > 1000 || (what === "reassign" && !tech)) return;
     const slot = j.assignment ? { startAt: j.assignment.scheduledStart, endAt: j.assignment.scheduledEnd } : j.scheduledSlot;
     if (what === "reassign" && !slot) return; // only a reassignment keeps the agreed time; holding or cancelling a job that is not booked yet needs none
     const done = t({ hold: "Job put on hold — scheduling and reports are blocked.", resume: "Job resumed.", cancel: "Job cancelled.", reassign: "Reassigned — the new technician must accept." }[what]);
@@ -508,7 +509,7 @@ function ReviewModal({ d, report, decision, onClose, onFail }: Omit<ModalProps, 
   const [r, setR] = useState("");
   const [tried, setTried] = useState(false);
   const reason = decision === "return" ? returnReason(items, r, t) : r.trim();
-  const tooLong = reason.length > 1000 ? t("{n} / 1000 characters with the ticked items", { n: reason.length }) : undefined;
+  const tooLong = codePoints(reason) > 1000 ? t("{n} / 1000 characters with the ticked items", { n: codePoints(reason) }) : undefined;
   const error = r.trim() ? tooLong : t(A_REASON_IS_REQUIRED);
   const confirm = () => {
     setTried(true);

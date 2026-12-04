@@ -18,6 +18,7 @@ import { paymentWay, previewText, type InquiryLine, type NoticeUnit, type Paymen
 import { demoOutcome, paymentInstructions, previewMessage, sendInquiry, startCheckout, startPayment } from "../actions";
 import { Icon, type IconName } from "@ac/web/components/Icon";
 import { textOf } from "@ac/web/lib/i18n";
+import { codePoints } from "@ac/web/lib/text";
 
 export interface InvoiceLive {
   tab: "payment" | "restriction" | "inquiry";
@@ -240,7 +241,7 @@ function InquiryCard({ title, lines, input, selected }: Readonly<{ title: string
   const [pending, run] = useAction();
   const [message, setMessage] = useState("");
   const [tried, setTried] = useState(false);
-  const e = message.trim().length === 0 || message.trim().length > 2000 ? t("1–2000 characters") : undefined;
+  const e = message.trim().length === 0 || codePoints(message.trim()) > 2000 ? t("1–2000 characters") : undefined;
   return (
     <Card title={title} sub={t("Inquiries are received in-app only — nothing is sent externally. HQ answers here and in your notifications.")}>
       {lines.length === 0 ? <EmptyState title={t("No inquiry yet")}>{t("Ask HQ about this payment or restriction below.")}</EmptyState> : (

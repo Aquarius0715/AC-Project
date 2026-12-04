@@ -11,6 +11,7 @@ import { cancelRestriction, deferRestriction, exemptRestriction, overrideRestric
 import { Icon } from "@ac/web/components/Icon";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 import { permissionLabel } from "@ac/web/lib/permissionLabels";
+import { codePoints } from "@ac/web/lib/text";
 
 interface Live {
   now: string; r: ApiRestriction; units: UnitRow[]; bypass: string[]; canWrite: boolean; canOverride: boolean; canAudit: boolean;
@@ -45,7 +46,7 @@ export function ExceptionView({ live }: Readonly<{ live: Live }>) {
   const untilAt = until ? zonedInstant(until.slice(0, 10), until.slice(11, 16), zone) : "";
   const untilMs = untilAt ? Date.parse(untilAt) : NaN;
   const dateError = isNeedsDate && !(untilMs > now.getTime() && untilMs <= now.getTime() + 90 * 24 * 3600 * 1000) ? t("A future date within 90 days") : undefined;
-  const reasonError = reason.trim().length === 0 || reason.length > 1000 ? t("A reason is required (1–1000 characters)") : undefined;
+  const reasonError = reason.trim().length === 0 || codePoints(reason) > 1000 ? t("A reason is required (1–1000 characters)") : undefined;
   const isRelease = r.projection === "release";
   const save = () => {
     setTried(true);
@@ -83,7 +84,7 @@ export function ExceptionView({ live }: Readonly<{ live: Live }>) {
               );
             })}</div>
             {isNeedsDate && <div className="mt-4 max-w-xs"><Field label={t("Until · future, at most 90 days")} error={tried ? dateError : undefined} hint={t("Expiry never reapplies the restriction — conditions are checked again · times in {zone}", { zone })}><DateTimeSelect value={until} onChange={(v) => { setUntil(v); }} /></Field></div>}
-            <div className="mt-3"><Field label={t("Reason · required")} error={tried ? reasonError : undefined} hint={`${String(reason.length)} / 1000`}><Textarea value={reason} maxLength={1000} onChange={(e) => { setReason(e.target.value); }} /></Field></div>
+            <div className="mt-3"><Field label={t("Reason · required")} error={tried ? reasonError : undefined} hint={`${String(codePoints(reason))} / 1000`}><Textarea value={reason} maxLength={1000} onChange={(e) => { setReason(e.target.value); }} /></Field></div>
             <div className="mt-3 flex justify-end"><Btn variant={act === "override" ? "danger" : "primary"} disabled={pending || !outcome.allowed || !allowedFor(act)} onClick={save}>{button[act]}</Btn></div>
           </Card>
           <Card title={t("What happens")}><ul className="list-disc pl-5 text-[13px]"><li>{outcome.result}</li><li>{t("A release still needs per-unit evidence (released or not required)")}</li><li>{t("Cause invoices stay unpaid — no action here settles billing")}</li><li>{t("Before/after, expiry, reason and your name are recorded in the audit log")}</li></ul></Card>

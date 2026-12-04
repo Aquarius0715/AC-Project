@@ -163,7 +163,7 @@ export function memberErrors(d: MemberDraft, ctx: { selfUserId: string; current?
   if (!d.validFrom) e.validFrom = t("Required");
   if (d.validUntil && d.validFrom && !isAfter(d.validUntil, d.validFrom)) e.validUntil = t("Must be after valid from");
   if (d.role === TECHNICIAN && d.employment === "external" && !d.validUntil) e.validUntil = t("External technicians need an end date");
-  if (codePoints(d.reason.trim()) === 0 || d.reason.length > 1000) e.reason = t("A change reason is required (1–1000 characters)");
+  if (codePoints(d.reason.trim()) === 0 || codePoints(d.reason) > 1000) e.reason = t("A change reason is required (1–1000 characters)");
   return e;
 }
 

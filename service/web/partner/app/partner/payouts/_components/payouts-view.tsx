@@ -9,6 +9,7 @@ import { textOf, type T } from "@ac/web/lib/i18n";
 import { payoutPdf, type ApiPayoutQuestion, type ApiPayoutStatement, type Kpi as KpiRow, type LineRow, type StatementRow } from "@ac/web/lib/partnerPayouts";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
 import { oneOf } from "@ac/web/lib/oneOf";
+import { codePoints } from "@ac/web/lib/text";
 import { askHq } from "../actions";
 
 export interface PayoutsLive {
@@ -46,7 +47,7 @@ export function PayoutsView({ live }: Readonly<{ live: PayoutsLive }>) {
   const send = () => {
     if (!sel || !ask) return;
     const m = notice.trim();
-    if (m.length === 0 || m.length > 2000) { setError(questionError); return; }
+    if (m.length === 0 || codePoints(m) > 2000) { setError(questionError); return; }
     setError(null);
     run(() => askHq(sel.statement.id, sel.statement.version, ask.lineId, topic, m), t("Question sent — HQ answers on the statement"), () => { setAsk(null); setNotice(""); setRefused(null); },
       (f) => { setRefused(refusal(f, t)); if (f.fieldErrors.message) setError(questionError); });

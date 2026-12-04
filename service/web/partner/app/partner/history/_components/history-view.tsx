@@ -11,6 +11,7 @@ import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { CHANNELS, channelText, communicationRefusal, ROLES, TEMPLATES, type TimelineItem } from "@ac/web/lib/partnerHistory";
 import { communicate } from "../actions";
 import { oneOf } from "@ac/web/lib/oneOf";
+import { codePoints } from "@ac/web/lib/text";
 import type { HistoryLive } from "../_lib/load";
 import { Icon, type IconName } from "@ac/web/components/Icon";
 
@@ -145,7 +146,7 @@ function Compose({ detail, onPreview }: Readonly<{ detail: Extract<DetailRows, {
   const [tried, setTried] = useState(false);
   const [result, setResult] = useState<{ tone: "ok" | "crit" | "warn"; text: string } | null>(null);
   const channels = CHANNELS.filter((c) => !chosen || chosen.allowedChannels.includes(c.id));
-  const isTooLong = message.trim().length > 2000;
+  const isTooLong = codePoints(message.trim()) > 2000;
   const lengthError = isTooLong ? t("At most 2000 characters") : undefined;
   const isClosed = mode.kind === "closed";
   // a closed delegation takes no communication: say so, without a form whose every field is disabled

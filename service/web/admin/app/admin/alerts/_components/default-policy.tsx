@@ -13,6 +13,7 @@ import { Icon } from "@ac/web/components/Icon";
 import { byCount, textOf } from "@ac/web/lib/i18n";
 import { useRefreshThen } from "@ac/web/lib/useRefreshThen";
 import { reached } from "@ac/web/lib/unreachable";
+import { codePoints } from "@ac/web/lib/text";
 
 const CATEGORY: Record<string, string> = { air_quality: "Air quality", fault: "Fault", maintenance: "Maintenance", connection: "Connection" };
 const SHOWN = 20; // the customers listed before the search-select (DD-A05 item 9, Figma 268:2)
@@ -81,7 +82,7 @@ export function DefaultPolicyEditor({ p, customers, units, canWrite, copyFor, on
     });
   };
   const confirmSwitch = () => {
-    if (!switching || reason.length > 500) return;
+    if (!switching || codePoints(reason) > 500) return;
     const { customer, on } = switching;
     const done = () => { toast(t(on ? "{rule} switched on for {name}" : "{rule} switched off for {name}", { rule: rule.name, name: customer.name })); setSwitching(null); setReason(""); };
     if (demo) { done(); return; }
@@ -167,9 +168,9 @@ export function DefaultPolicyEditor({ p, customers, units, canWrite, copyFor, on
       </div>
       {switching && (
         <Modal open onClose={() => { setSwitching(null); }} title={t(switching.on ? "Switch “{rule}” on for {name}" : "Switch “{rule}” off for {name}", { rule: rule.name, name: switching.customer.name })}
-          footer={<><Btn onClick={() => { setSwitching(null); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending || reason.length > 500} onClick={confirmSwitch}>{t(switching.on ? "Switch on" : "Switch off")}</Btn></>}>
+          footer={<><Btn onClick={() => { setSwitching(null); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending || codePoints(reason) > 500} onClick={confirmSwitch}>{t(switching.on ? "Switch on" : "Switch off")}</Btn></>}>
           <p className="text-[13px] text-muted-foreground">{t(switching.on ? "The rule runs again on every unit of {name}." : "The rule stops on every unit of {name}; its limit stays the HQ template for everyone else.", { name: switching.customer.name })}</p>
-          <Field label={t("Reason · optional")} hint={`${String(reason.length)} / 500`} error={reason.length > 500 ? t("At most 500 characters") : undefined}><Textarea value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field>
+          <Field label={t("Reason · optional")} hint={`${String(codePoints(reason))} / 500`} error={codePoints(reason) > 500 ? t("At most 500 characters") : undefined}><Textarea value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field>
         </Modal>
       )}
     </Card>
