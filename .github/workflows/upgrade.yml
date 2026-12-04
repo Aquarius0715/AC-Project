@@ -1,0 +1,50 @@
+# The upgrade test (deploy/test/upgrade-test.sh, IR981): the newest deployed version, with data, is upgraded to this commit
+# by the shared test environment's own deployment script, while people use the apps. Nobody may be refused and no row may be
+# lost. It runs on a machine of its own that is thrown away after the run, every Sunday night, by hand and in a pull request
+# that changes the deployment or the database, never on the lab server.
+name: Upgrade test
+
+on:
+  schedule:
+    - cron: "23 19 * * 0"
+  pull_request:
+    paths: ["deploy/test/**", "service/api/internal/migrations/**", "service/web/e2e/specs/upgrade/**", compose.yaml, .github/workflows/upgrade.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upgrade-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  upgrade:
+    name: Upgrade
+    if: github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no later step pushes or fetches with the job's token
+          fetch-depth: 0 # the newest deployed version's tag
+      - name: upgrade while people use the apps
+        run: |
+          df -h /
+          bash deploy/test/upgrade-test.sh "$RUNNER_TEMP/upgrade"
+      - name: stack logs on failure
+        if: failure()
+        run: |
+          df -h /
+          for c in $(docker ps -a --filter label=com.docker.compose.project=ac-test --format '{{.Names}}'); do echo "---- $c"; docker logs --tail 200 "$c" 2>&1; done >"$RUNNER_TEMP/upgrade/compose-logs.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: upgrade
+          path: |
+            ${{ runner.temp }}/upgrade/*.txt
+            ${{ runner.temp }}/upgrade/people.log
+          retention-days: 30
