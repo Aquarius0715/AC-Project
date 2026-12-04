@@ -1,115 +1,115 @@
 ﻿ID,Role,Priority,Requirement,Result,Tests,Test files,Evidence,Assignee,Notes
-FR-C01,Customer,P0,Monitoring dashboard,Passed,3,customer/monitoring.e2e.ts,E2E #455 273e71b9,,
-FR-C02,Customer,P0,Location hierarchy (owner-managed),Passed,1,scenarios/client-structure.e2e.ts,E2E #455 273e71b9,,
+FR-C01,Customer,P0,Monitoring dashboard,Passed,3,customer/monitoring.e2e.ts,E2E #460 8beae0ba,,
+FR-C02,Customer,P0,Location hierarchy (owner-managed),Passed,1,scenarios/client-structure.e2e.ts,E2E #460 8beae0ba,,
 FR-C03,Customer,P0,Remote control,Passed,3,"customer/command-history.e2e.ts
 customer/remote-control.e2e.ts
-customer/unit-rename.e2e.ts",E2E #455 273e71b9,,
-FR-C04,Customer,P1,Schedules/pre-arrival cooling,Passed,1,customer/automations.e2e.ts,E2E #455 273e71b9,,
-FR-C05,Customer,P1,Automation with consent,Passed,1,customer/automations.e2e.ts,E2E #455 273e71b9,,
-FR-C06,Customer,P1,Power/cost comparison,Passed,2,customer/energy.e2e.ts,E2E #455 273e71b9,,
+customer/unit-rename.e2e.ts",E2E #460 8beae0ba,,
+FR-C04,Customer,P1,Schedules/pre-arrival cooling,Passed,1,customer/automations.e2e.ts,E2E #460 8beae0ba,,
+FR-C05,Customer,P1,Automation with consent,Passed,1,customer/automations.e2e.ts,E2E #460 8beae0ba,,
+FR-C06,Customer,P1,Power/cost comparison,Passed,2,customer/energy.e2e.ts,E2E #460 8beae0ba,,
 FR-C07,Customer,P1,Air quality,Passed,2,"customer/air-chart.e2e.ts
-customer/air-quality.e2e.ts",E2E #455 273e71b9,,
-FR-C08,Customer,P0,Fault/inspection notifications,Passed,3,customer/monitoring.e2e.ts,E2E #455 273e71b9,,
+customer/air-quality.e2e.ts",E2E #460 8beae0ba,,
+FR-C08,Customer,P0,Fault/inspection notifications,Passed,3,customer/monitoring.e2e.ts,E2E #460 8beae0ba,,
 FR-C09,Customer,P0,Maintenance requests/bookings/history,Passed,2,"customer/maintenance-request.e2e.ts
-scenarios/request-to-technician.e2e.ts",E2E #455 273e71b9,,
-FR-C10,Customer,P0,Contracts/invoices,Passed,3,customer/monitoring.e2e.ts,E2E #455 273e71b9,,
-FR-C11,Customer,P0,Payment guidance/demo,Passed,1,customer/invoice-reminders.e2e.ts,E2E #455 273e71b9,,
+scenarios/request-to-technician.e2e.ts",E2E #460 8beae0ba,,
+FR-C10,Customer,P0,Contracts/invoices,Passed,3,customer/monitoring.e2e.ts,E2E #460 8beae0ba,,
+FR-C11,Customer,P0,Payment guidance/demo,Passed,1,customer/invoice-reminders.e2e.ts,E2E #460 8beae0ba,,
 FR-C12,Customer,P0,Restriction explanation,Passed,3,"customer/inquiry.e2e.ts
-customer/restriction-notice.e2e.ts",E2E #455 273e71b9,,
-FR-C13,Customer,P1,Emissions/offset access,Passed,2,customer/energy.e2e.ts,E2E #455 273e71b9,,
-FR-C14,Customer,P1,Group control,Passed,1,customer/group-control.e2e.ts,E2E #455 273e71b9,,
-FR-C15,Customer,P0,Customer alert policies,Passed,2,customer/alert-policies.e2e.ts,E2E #455 273e71b9,,
-FR-C16,Customer,P1,Monthly energy report export,Passed,2,customer/energy.e2e.ts,E2E #455 273e71b9,,
-FR-C17,Customer,P1,"Confirm, rate, and report a problem",Passed,1,scenarios/work-completed-and-rated.e2e.ts,E2E #455 273e71b9,,
-FR-C18,Customer,P1,Filter care,Passed,3,customer/filter-care.e2e.ts,E2E #455 273e71b9,,
-FR-C19,Customer,P1,Customer users (owner),Passed,3,customer/users.e2e.ts,E2E #455 273e71b9,,
+customer/restriction-notice.e2e.ts",E2E #460 8beae0ba,,
+FR-C13,Customer,P1,Emissions/offset access,Passed,2,customer/energy.e2e.ts,E2E #460 8beae0ba,,
+FR-C14,Customer,P1,Group control,Passed,1,customer/group-control.e2e.ts,E2E #460 8beae0ba,,
+FR-C15,Customer,P0,Customer alert policies,Passed,2,customer/alert-policies.e2e.ts,E2E #460 8beae0ba,,
+FR-C16,Customer,P1,Monthly energy report export,Passed,2,customer/energy.e2e.ts,E2E #460 8beae0ba,,
+FR-C17,Customer,P1,"Confirm, rate, and report a problem",Passed,1,scenarios/work-completed-and-rated.e2e.ts,E2E #460 8beae0ba,,
+FR-C18,Customer,P1,Filter care,Passed,3,customer/filter-care.e2e.ts,E2E #460 8beae0ba,,
+FR-C19,Customer,P1,Customer users (owner),Passed,3,customer/users.e2e.ts,E2E #460 8beae0ba,,
 FR-C20,Customer,P1,Installation request,Passed,2,"customer/installation-cancel.e2e.ts
-scenarios/installation-request.e2e.ts",E2E #455 273e71b9,,
-FR-P01,Partner,P0,Accepted-work dashboard and job list,Passed,1,partner/language.e2e.ts,E2E #455 273e71b9,,
+scenarios/installation-request.e2e.ts",E2E #460 8beae0ba,,
+FR-P01,Partner,P0,Accepted-work dashboard and job list,Passed,1,partner/language.e2e.ts,E2E #460 8beae0ba,,
 FR-P02,Partner,P0,Accept/decline jobs,Passed,2,"partner/jobs.e2e.ts
-scenarios/request-to-technician.e2e.ts",E2E #455 273e71b9,,
-FR-P03,Partner,P0,Schedules and own technician assignments,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #455 273e71b9,,
-FR-P04,Partner,P0,View target units and alert evidence,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #455 273e71b9,,
+scenarios/request-to-technician.e2e.ts",E2E #460 8beae0ba,,
+FR-P03,Partner,P0,Schedules and own technician assignments,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #460 8beae0ba,,
+FR-P04,Partner,P0,View target units and alert evidence,Passed,1,scenarios/request-to-technician.e2e.ts,E2E #460 8beae0ba,,
 FR-P05,Partner,P0,Report quality review/rework,Passed,2,"partner/review.e2e.ts
-scenarios/work-completed-and-rated.e2e.ts",E2E #455 273e71b9,,
-FR-P06,Partner,P1,View own workers and availability,Passed,6,partner/team.e2e.ts,E2E #455 273e71b9,,
+scenarios/work-completed-and-rated.e2e.ts",E2E #460 8beae0ba,,
+FR-P06,Partner,P1,View own workers and availability,Passed,6,partner/team.e2e.ts,E2E #460 8beae0ba,,
 FR-P07,Partner,P1,Job communication/history,Passed,3,"partner/history.e2e.ts
-partner/language.e2e.ts",E2E #455 273e71b9,,
-FR-P08,Partner,P0,Delegation/work-period boundaries,Passed,2,partner/history.e2e.ts,E2E #455 273e71b9,,
+partner/language.e2e.ts",E2E #460 8beae0ba,,
+FR-P08,Partner,P0,Delegation/work-period boundaries,Passed,2,partner/history.e2e.ts,E2E #460 8beae0ba,,
 FR-P09,Partner,P1,Certificate expiry and renewals,Passed,8,"partner/certificates.e2e.ts
 partner/language.e2e.ts
-partner/team.e2e.ts",E2E #455 273e71b9,,
+partner/team.e2e.ts",E2E #460 8beae0ba,,
 FR-P10,Partner,P1,Payout statements,Passed,2,"partner/language.e2e.ts
-partner/payouts.e2e.ts",E2E #455 273e71b9,,
+partner/payouts.e2e.ts",E2E #460 8beae0ba,,
 FR-P11,Partner,P1,Company users (contractor),Passed,9,"partner/team.e2e.ts
-partner/users.e2e.ts",E2E #455 273e71b9,,
+partner/users.e2e.ts",E2E #460 8beae0ba,,
 FR-T01,Technician,P0,Assigned-work dashboard,Passed,2,"scenarios/request-to-technician.e2e.ts
-technician/language.e2e.ts",E2E #455 273e71b9,,
-FR-T02,Technician,P0,Unit register,Passed,1,technician/language.e2e.ts,E2E #455 273e71b9,,
+technician/language.e2e.ts",E2E #460 8beae0ba,,
+FR-T02,Technician,P0,Unit register,Passed,1,technician/language.e2e.ts,E2E #460 8beae0ba,,
 FR-T03,Technician,P0,Time-series monitoring,Passed,2,"technician/language.e2e.ts
-technician/unit-chart.e2e.ts",E2E #455 273e71b9,,
+technician/unit-chart.e2e.ts",E2E #460 8beae0ba,,
 FR-T04,Technician,P0,Indoor inspection,Passed,2,"scenarios/work-completed-and-rated.e2e.ts
-technician/language.e2e.ts",E2E #455 273e71b9,,
-FR-T05,Technician,P0,Outdoor inspection,Passed,1,technician/report-checks.e2e.ts,E2E #455 273e71b9,,
-FR-T06,Technician,P0,Electrical/control inspection,Passed,1,technician/report-checks.e2e.ts,E2E #455 273e71b9,,
-FR-T07,Technician,P0,Alert evidence,Passed,1,technician/language.e2e.ts,E2E #455 273e71b9,,
+technician/language.e2e.ts",E2E #460 8beae0ba,,
+FR-T05,Technician,P0,Outdoor inspection,Passed,1,technician/report-checks.e2e.ts,E2E #460 8beae0ba,,
+FR-T06,Technician,P0,Electrical/control inspection,Passed,1,technician/report-checks.e2e.ts,E2E #460 8beae0ba,,
+FR-T07,Technician,P0,Alert evidence,Passed,1,technician/language.e2e.ts,E2E #460 8beae0ba,,
 FR-T08,Technician,P0,Scheduled/reactive/preventive maintenance,Passed,2,"scenarios/request-to-technician.e2e.ts
-scenarios/work-completed-and-rated.e2e.ts",E2E #455 273e71b9,,
+scenarios/work-completed-and-rated.e2e.ts",E2E #460 8beae0ba,,
 FR-T09,Technician,P0,Work reports,Passed,2,"scenarios/work-completed-and-rated.e2e.ts
-technician/report-checks.e2e.ts",E2E #455 273e71b9,,
+technician/report-checks.e2e.ts",E2E #460 8beae0ba,,
 FR-T10,Technician,P0,Remote diagnostics/test runs,Passed,2,"technician/diagnostics.e2e.ts
-technician/language.e2e.ts",E2E #455 273e71b9,,
-FR-T11,Technician,P1,IoT device lifecycle,Passed,1,technician/language.e2e.ts,E2E #455 273e71b9,,
-FR-T12,Technician,P1,IoT faults,Passed,1,technician/language.e2e.ts,E2E #455 273e71b9,,
+technician/language.e2e.ts",E2E #460 8beae0ba,,
+FR-T11,Technician,P1,IoT device lifecycle,Passed,1,technician/language.e2e.ts,E2E #460 8beae0ba,,
+FR-T12,Technician,P1,IoT faults,Passed,1,technician/language.e2e.ts,E2E #460 8beae0ba,,
 FR-T13,Technician,P1,QR scan and site check-in,Passed,2,"technician/language.e2e.ts
-technician/qr-scan.e2e.ts",E2E #455 273e71b9,,
-FR-T14,Technician,P1,"Parts, refrigerant, and time on site",Passed,1,technician/report-checks.e2e.ts,E2E #455 273e71b9,,
-FR-T15,Technician,P1,Customer sign-off,Passed,1,technician/report-checks.e2e.ts,E2E #455 273e71b9,,
-FR-T16,Technician,P1,New aircon installation,Passed,1,admin/installation.e2e.ts,E2E #455 273e71b9,,
+technician/qr-scan.e2e.ts",E2E #460 8beae0ba,,
+FR-T14,Technician,P1,"Parts, refrigerant, and time on site",Passed,1,technician/report-checks.e2e.ts,E2E #460 8beae0ba,,
+FR-T15,Technician,P1,Customer sign-off,Passed,1,technician/report-checks.e2e.ts,E2E #460 8beae0ba,,
+FR-T16,Technician,P1,New aircon installation,Passed,1,admin/installation.e2e.ts,E2E #460 8beae0ba,,
 FR-A01,Admin (HQ),P0,Overall dashboard,Passed,4,"admin/language.e2e.ts
-admin/overview.e2e.ts",E2E #455 273e71b9,,
+admin/overview.e2e.ts",E2E #460 8beae0ba,,
 FR-A02,Admin (HQ),P0,Customers & units,Passed,4,"admin/customers.e2e.ts
 admin/installation.e2e.ts
 admin/unit-edit.e2e.ts
-admin/units-delete.e2e.ts",E2E #455 273e71b9,,
+admin/units-delete.e2e.ts",E2E #460 8beae0ba,,
 FR-A03,Admin (HQ),P0,"Access & roles (HQ, contractor, technician)",Passed,4,"admin/access.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
-FR-A04,Admin (HQ),P1,Model/IoT capabilities,Passed,9,admin/devices.e2e.ts,E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
+FR-A04,Admin (HQ),P1,Model/IoT capabilities,Passed,9,admin/devices.e2e.ts,E2E #460 8beae0ba,,
 FR-A05,Admin (HQ),P0,Alerts and alert policies,Passed,8,"admin/alert-policies.e2e.ts
-admin/alerts.e2e.ts",E2E #455 273e71b9,,
+admin/alerts.e2e.ts",E2E #460 8beae0ba,,
 FR-A06,Admin (HQ),P0,Maintenance plans/quality/costs,Passed,4,"admin/installation.e2e.ts
 admin/language.e2e.ts
 scenarios/installation-request.e2e.ts
-scenarios/request-to-technician.e2e.ts",E2E #455 273e71b9,,
+scenarios/request-to-technician.e2e.ts",E2E #460 8beae0ba,,
 FR-A07,Admin (HQ),P0,Contract plans,Passed,3,"admin/contracts.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
 FR-A08,Admin (HQ),P0,Invoices/receipts/reminders,Passed,4,"admin/billing.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
 FR-A09,Admin (HQ),P0,Notice/restriction/release after payment,Passed,3,"admin/restrictions-language.e2e.ts
-admin/restrictions.e2e.ts",E2E #455 273e71b9,,
+admin/restrictions.e2e.ts",E2E #460 8beae0ba,,
 FR-A10,Admin (HQ),P0,Grace/exceptions/manual release/audit,Passed,3,"admin/restrictions-language.e2e.ts
-admin/restrictions.e2e.ts",E2E #455 273e71b9,,
+admin/restrictions.e2e.ts",E2E #460 8beae0ba,,
 FR-A11,Admin (HQ),P1,Automation policies,Passed,2,"admin/automation.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
-FR-A12,Admin (HQ),P1,Air-quality limits (merged into alert policies),Passed,6,admin/alert-policies.e2e.ts,E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
+FR-A12,Admin (HQ),P1,Air-quality limits (merged into alert policies),Passed,6,admin/alert-policies.e2e.ts,E2E #460 8beae0ba,,
 FR-A13,Admin (HQ),P1,Energy-saving analysis,Passed,2,"admin/energy.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
 FR-A14,Admin (HQ),P1,Digital MRV demo,Passed,3,"admin/language.e2e.ts
-admin/mrv.e2e.ts",E2E #455 273e71b9,,
+admin/mrv.e2e.ts",E2E #460 8beae0ba,,
 FR-A15,Admin (HQ),P1,Offset demo,Passed,2,"admin/language.e2e.ts
-admin/offsets.e2e.ts",E2E #455 273e71b9,,
+admin/offsets.e2e.ts",E2E #460 8beae0ba,,
 FR-A16,Admin (HQ),P0,Unusual actions/audit,Passed,3,"admin/audit.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
 FR-A17,Admin (HQ),P0,Client user accounts,Passed,2,"admin/client-users.e2e.ts
-scenarios/sign-out-everywhere.e2e.ts",E2E #455 273e71b9,,
-FR-A18,Admin (HQ),P1,CSV unit import,Passed,2,admin/units-import.e2e.ts,E2E #455 273e71b9,,
-FR-A19,Admin (HQ),P1,Warranty and coverage,Passed,2,admin/units-import.e2e.ts,E2E #455 273e71b9,,
-FR-A20,Admin (HQ),P1,Firmware campaigns,Passed,9,admin/devices.e2e.ts,E2E #455 273e71b9,,
-FR-A21,Admin (HQ),P1,Contractor register,Passed,2,admin/contractors.e2e.ts,E2E #455 273e71b9,,
+scenarios/sign-out-everywhere.e2e.ts",E2E #460 8beae0ba,,
+FR-A18,Admin (HQ),P1,CSV unit import,Passed,2,admin/units-import.e2e.ts,E2E #460 8beae0ba,,
+FR-A19,Admin (HQ),P1,Warranty and coverage,Passed,2,admin/units-import.e2e.ts,E2E #460 8beae0ba,,
+FR-A20,Admin (HQ),P1,Firmware campaigns,Passed,9,admin/devices.e2e.ts,E2E #460 8beae0ba,,
+FR-A21,Admin (HQ),P1,Contractor register,Passed,2,admin/contractors.e2e.ts,E2E #460 8beae0ba,,
 FR-A22,Admin (HQ),P1,SLA scorecard,Passed,2,"admin/language.e2e.ts
-admin/sla.e2e.ts",E2E #455 273e71b9,,
+admin/sla.e2e.ts",E2E #460 8beae0ba,,
 FR-A23,Admin (HQ),P1,Contractor payouts,Passed,4,"admin/billing.e2e.ts
-admin/language.e2e.ts",E2E #455 273e71b9,,
+admin/language.e2e.ts",E2E #460 8beae0ba,,
 FR-X01,Shared (all apps),P0,"Sign in/out, reset passwords, select demo role and display language",Passed,21,"admin/language.e2e.ts
 admin/restrictions-language.e2e.ts
 customer/unit-language.e2e.ts
@@ -117,12 +117,12 @@ partner/language.e2e.ts
 shared/preferences.e2e.ts
 shared/session.e2e.ts
 shared/sign-in.e2e.ts
-technician/language.e2e.ts",E2E #455 273e71b9,,
+technician/language.e2e.ts",E2E #460 8beae0ba,,
 FR-X02,Shared (all apps),—,Withdrawn (DEC-101): the voice and text assistant was removed,Excluded,0,,,,
 FR-X03,Shared (all apps),P0,"Distinguish severity, measured/estimated/inspection results, data quality, and units",Passed,5,"admin/alerts.e2e.ts
-customer/monitoring.e2e.ts",E2E #455 273e71b9,,
-FR-X04,Shared (all apps),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",Passed,2,admin/contracts.e2e.ts,E2E #455 273e71b9,,
-FR-X05,Shared (all apps),P0,"Clarify shared demo data, reset, and differences from real processing",Passed,5,shared/demo.e2e.ts,E2E #455 273e71b9,,
-FR-X06,Shared (all apps),P0,Distinguish supported features and non-RTO treatment,Passed,2,admin/contracts.e2e.ts,E2E #455 273e71b9,,
-FR-X07,Shared (all apps),P0,"Provide notifications, history, and audit",Passed,1,shared/notifications.e2e.ts,E2E #455 273e71b9,,
-FR-X08,Shared (all apps),P1,Two-step verification (demo),Passed,7,shared/preferences.e2e.ts,E2E #455 273e71b9,,
+customer/monitoring.e2e.ts",E2E #460 8beae0ba,,
+FR-X04,Shared (all apps),P0,"Limit viewing/actions by tenant, role, assigned scope, period, and capability",Passed,2,admin/contracts.e2e.ts,E2E #460 8beae0ba,,
+FR-X05,Shared (all apps),P0,"Clarify shared demo data, reset, and differences from real processing",Passed,5,shared/demo.e2e.ts,E2E #460 8beae0ba,,
+FR-X06,Shared (all apps),P0,Distinguish supported features and non-RTO treatment,Passed,2,admin/contracts.e2e.ts,E2E #460 8beae0ba,,
+FR-X07,Shared (all apps),P0,"Provide notifications, history, and audit",Passed,1,shared/notifications.e2e.ts,E2E #460 8beae0ba,,
+FR-X08,Shared (all apps),P1,Two-step verification (demo),Passed,7,shared/preferences.e2e.ts,E2E #460 8beae0ba,,
