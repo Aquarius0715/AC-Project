@@ -97,8 +97,10 @@ public final class UnitControlModel {
 
     // MARK: - reading
 
-    /// Reads the AC and its last commands; a new report of the AC starts the controls from its confirmed setting.
+    /// Reads the AC and its last commands; a new report of the AC starts the controls from its confirmed setting, but
+    /// not over a change the customer made while it was being read: that one is on its way to the AC (IR989).
     public func load() async {
+        let editsBefore = editCount
         unit = await unit.after { () async throws(CoreError) in
             try await client.call(Ops.UnitsGet.self, UnitsGetInput(id: unitId)).data
         }
@@ -107,7 +109,7 @@ public final class UnitControlModel {
         }
         guard let detail = unit.value else { return }
         let report = "\(detail.id)|\(detail.observedState.observedAt ?? "")"
-        if report != seenReport {
+        if report != seenReport, editCount == editsBefore {
             seenReport = report
             edited = []
             if let celsius = detail.observedState.celsius { setpoint = celsius }

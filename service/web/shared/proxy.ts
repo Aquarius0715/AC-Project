@@ -7,8 +7,7 @@ import { clearedCookieOptions, cookieOptions, dropSession, loadSession, needsRef
 import { contentSecurityPolicy, HSTS, makeNonce as makeNonce, originOf } from "@ac/web/lib/securityHeaders";
 import { entryOf } from "@ac/web/lib/lookup";
 import { mapOrigins } from "@ac/web/lib/mapConfig";
-
-const sharedAreas = ["/notifications", "/settings"]; // shared pages that need a session but no particular role
+import { isWithin, SHARED_AREAS } from "@ac/web/lib/areas";
 
 /** The optimistic check of one role's app: signed-out users go to sign-in, sessions of another role are ignored. Every
 page response also carries the Content-Security-Policy with this request's nonce, which Next.js reads from the request
@@ -21,6 +20,7 @@ export async function authProxy(req: NextRequest, appRole: Session["role"]) {
   const headers = new Headers(req.headers);
   headers.set("x-nonce", nonce);
   headers.set("x-pathname", req.nextUrl.pathname); // the root layout names the page in the document title (IR490)
+  headers.set("x-search", req.nextUrl.search); // with the path: where a sign-in that ended returns to
   headers.set("Content-Security-Policy", csp);
   const secure = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
@@ -52,9 +52,7 @@ export async function authProxy(req: NextRequest, appRole: Session["role"]) {
   };
   const path = req.nextUrl.pathname;
   const home = entryOf(roleHome, appRole);
-  const isArea = path === home || path.startsWith(home + "/");
-  const isShared = sharedAreas.some((p) => path === p || path.startsWith(p + "/"));
-  if (!isArea && !isShared) return pass();
+  if ([home, ...SHARED_AREAS].every((area) => !isWithin(path, area))) return pass();
   if (!session) {
     const login = new URL("/login", req.nextUrl);
     login.searchParams.set("returnTo", path + req.nextUrl.search);

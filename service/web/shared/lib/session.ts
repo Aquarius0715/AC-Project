@@ -199,6 +199,11 @@ export function needsRefresh(s: Session): boolean {
   return s.expiresAt - REFRESH_LEEWAY_SECONDS <= Date.now() / 1000;
 }
 
+/** True when the access token is no longer accepted. */
+export function isExpired(s: Session): boolean {
+  return s.expiresAt <= Date.now() / 1000;
+}
+
 // ---- the server-side session store (backend architecture §6, OPEN-CT-03, IR382) ----
 // A record per sign-in under the SHA-256 of a random 256-bit session ID, so the keys reveal no cookie. The value is
 // sealed with the cookie key, so the store never holds a token in clear. Each read extends the idle lifetime; the

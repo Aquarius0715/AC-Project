@@ -72,8 +72,8 @@ final class CustomerUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["pending"].exists, "nothing to send before a change")
         try app.audit()
         keepScreenshot("unit-control", of: app)
-        app.buttons["temperature.lower"].tap()
-        app.buttons["temperature.lower"].tap()
+        // in one gesture: on a slow runner, two separate taps can be further apart than the wait before the send
+        app.buttons["temperature.lower"].tap(withNumberOfTaps: 2, numberOfTouches: 1)
         XCTAssertEqual(app.staticTexts["temperature.value"].label, "24°C")
         // the two taps go as one command, without a confirmation
         let outcome = app.staticTexts["outcome"]

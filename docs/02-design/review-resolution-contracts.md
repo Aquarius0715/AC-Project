@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR989 A session near its end and a temperature chosen during a read are kept — 2026-12-04
+
+The first test run in Microsoft Edge signed users out too early. The proxy renews an access token 30 seconds before it expires, and the page checked the same limit again a moment later: a token that became due in between ended the session, and the action was lost. The page now refuses only an expired token. A sign-in that did end returns to the page it left, with its filters, also from Settings and Notifications; it used to open the role's first page.
+
+The iPhone customer app reads the AC again now and then. A change the customer made while such a read was under way was put back to the AC's confirmed setting when the read brought a new report, and was never sent. The change now stays and goes to the AC. The UI test lowers the temperature in one gesture, and the E2E tests no longer type a one-time code in the last seconds of its 30 s window.
+
 ## IR988 Maintenance plans recur by the day in Malaysia — 2026-12-04
 
 The user decided the open question of IR326 item 5: the recurrence and the anchor day use Malaysia time, not UTC. Visits before 08:00 no longer fall a day early in some months. Migration 000016 moves the saved plans whose two days differ to the local day of their next visit. `MaintenancePlan.timezone` is `Asia/Kuala_Lumpur`.

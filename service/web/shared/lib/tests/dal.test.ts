@@ -7,8 +7,9 @@ import { z } from "zod";
 
 // the Data Access Layer (Next.js authentication guide) runs on the server: the cookie jar and redirect come from Next
 const jar = vi.hoisted(() => ({ get: vi.fn() }));
+const asked = vi.hoisted(() => new Headers());
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar) }));
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar), headers: () => Promise.resolve(asked) }));
 vi.mock("next/navigation", () => ({ redirect: (to: string) => { throw new Error(`NEXT_REDIRECT ${to}`); } }));
 
 const NOW = Date.parse("2026-09-15T01:00:00Z");
@@ -93,14 +94,24 @@ describe("calling the Core API as the signed-in membership (IR222)", () => {
     expect([e.status, e.error.messageKey, f.mock.calls.length]).toStrictEqual([404, "error.unknownOperation", 0]);
   });
 
-  it("sends a visitor without a valid session to sign-in", async () => {
+  it("sends a visitor without a valid session to sign-in and back to the page", async () => {
     const f = reply([200, { data: {} }]);
     jar.get.mockReturnValue(undefined);
-    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow("NEXT_REDIRECT /login");
-    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 + 10 }) }); // expiring: the proxy's refresh failed
+    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow(/^NEXT_REDIRECT \/login\?returnTo=$/);
+    asked.set("x-pathname", "/customer/alerts");
+    asked.set("x-search", "?tab=policies");
+    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow(/^NEXT_REDIRECT \/login\?returnTo=%2Fcustomer%2Falerts%3Ftab%3Dpolicies$/);
+    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 }) }); // the proxy's refresh failed
     expect(await getSession()).toBeNull();
     await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow("NEXT_REDIRECT /login");
     expect(f.mock.calls).toHaveLength(0);
+  });
+});
+
+describe("a session about to end", () => {
+  it("is still good when its token only became due for a refresh after the proxy looked at it (IR989)", async () => {
+    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 + 1 }) });
+    expect(await getSession()).toMatchObject({ accessToken: "access-1" });
   });
 });
 

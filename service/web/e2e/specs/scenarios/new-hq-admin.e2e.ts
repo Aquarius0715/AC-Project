@@ -6,7 +6,7 @@
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { test, expect, FAILED_PAGE } from "../../fixtures/test";
 import { APPS } from "../../fixtures/apps";
-import { startSignIn, totpBase32 } from "../../fixtures/auth";
+import { codeWindow, startSignIn, totpBase32 } from "../../fixtures/auth";
 import { inboxAvailable, setupLink } from "../../fixtures/mailpit";
 import { must } from "../../fixtures/must";
 import { pickDateTime } from "../../fixtures/time";
@@ -79,6 +79,7 @@ test("a new HQ administrator sets a password and a one-time-code device, then si
           const secret = await me.locator("#kc-totp-secret-key").innerText();
           key = secret.trim();
           expect(key).toMatch(/^[A-Z2-7 ]{16,}$/);
+          await codeWindow();
           await me.locator("#totp").fill(totpBase32(key));
           await me.locator("#userLabel").fill("E2E phone");
           await me.locator("#saveTOTPBtn").click();

@@ -3,9 +3,9 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers as requestHeaders } from "next/headers";
 import { redirect } from "next/navigation";
-import { dropSession, loadSession, needsRefresh, SESSION_COOKIE, type Session } from "@ac/web/lib/session";
+import { dropSession, isExpired, loadSession, SESSION_COOKIE, type Session } from "@ac/web/lib/session";
 import { domainError, type DomainError } from "@ac/web/lib/domainError";
 import { coreRequest } from "@ac/web/lib/rest";
 import { DEFAULT_DISPLAY, isLocale, type Display } from "@ac/web/lib/i18n";
@@ -17,18 +17,22 @@ import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 import { ATTEMPT_COOKIE } from "@ac/web/lib/attempt";
 
 /** The session of the cookie (sealed, or stored under the sealed ID it holds, IR382), or null. proxy.ts refreshes tokens
-before pages render (Server Components cannot write cookies), so an expired token here means the refresh failed.
+before pages render (Server Components cannot write cookies), so an expired token here means the refresh failed. A token
+that is only due for a refresh is still good: it may have become due since the proxy looked at it (IR989).
 Memoized per render pass. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const jar = await cookies();
   const s = await loadSession(jar.get(SESSION_COOKIE)?.value);
-  return s && !needsRefresh(s) ? s : null;
+  return s && !isExpired(s) ? s : null;
 });
 
-/** The session, or a redirect to sign-in. */
+/** The session, or a redirect to sign-in and back to the page. */
 export const verifySession = cache(async (): Promise<Session> => {
   const s = await getSession();
-  if (!s) redirect("/login");
+  if (!s) {
+    const asked = await requestHeaders();
+    redirect(`/login?returnTo=${encodeURIComponent((asked.get("x-pathname") ?? "") + (asked.get("x-search") ?? ""))}`);
+  }
   return s;
 });
 
