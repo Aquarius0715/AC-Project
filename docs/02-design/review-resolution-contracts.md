@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR991 The one-time codes next to the current one are accepted — 2026-12-04
+
+The identity provider accepted only the code of the current 30 seconds, so a code typed just before it changed was refused. It now also accepts the code before and the code after (`otpPolicyLookAheadWindow` 1, decided by the user). A new realm gets the setting from `realm-ac.json`, an existing one from `configure.sh` at the next start.
+
 ## IR990 A silent identity provider ends no session — 2026-12-04
 
 When the identity provider did not answer the renewal of an access token (a restart, a short network failure), the web apps took it for a refusal and signed the user out. The session now stays, and the next request asks again. Only a refusal ends it.

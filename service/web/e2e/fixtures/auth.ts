@@ -55,7 +55,7 @@ export function totpBase32(key: string, at = Date.now()): string {
   return String((h.readUInt32BE(o) & 0x7F_FF_FF_FF) % 1_000_000).padStart(6, "0");
 }
 
-/** Waits for the next 30 s window when this one is nearly over: the identity provider refuses the code of a past window. */
+/** Waits for the next 30 s window when this one is nearly over: a slow page could send the code too late. */
 export async function codeWindow(): Promise<void> {
   const left = 30_000 - (Date.now() % 30_000);
   if (left < 5000) await new Promise((resolve) => { setTimeout(resolve, left + 200); });

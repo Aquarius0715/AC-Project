@@ -19,6 +19,7 @@ SERVER=${KEYCLOAK_INTERNAL_URL:-http://keycloak:8080}
   -s defaultLocale=en \
   -s resetPasswordAllowed=true \
   -s loginWithEmailAllowed=true \
+  -s otpPolicyLookAheadWindow=1 \
   -s 'smtpServer.fromDisplayName=AC Project'
 
 # One client per app (IR790), so the one sign-in page names the service: a realm imported before has only ac-web.
