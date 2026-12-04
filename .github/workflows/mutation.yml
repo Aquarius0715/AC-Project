@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [platform, ops, iotbridge, devicesim, modules]
+        part: [platform, ops, iotbridge, devicesim] # the modules are tested with the database (test/integration)
     runs-on: ubuntu-latest
     container: { image: "golang:1.26-trixie" }
     timeout-minutes: 350
