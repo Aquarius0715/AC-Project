@@ -1,71 +1,71 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-HADO-0001,Security hadolint,Dockerfiles (all),DL1001: Please refrain from using inline ignore pragmas `# hadolint ignore=DLxxxx`. (Ignore),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0002,Security hadolint,Dockerfiles (all),DL3000: Use absolute WORKDIR. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0003,Security hadolint,Dockerfiles (all),"DL3001: For some bash commands it makes no sense running them in a Docker container like ssh, vim, shutdown, service, ps, free, top, kill, mount, ifconfig. (Info)",Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0004,Security hadolint,Dockerfiles (all),DL3002: Last user should not be root. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0005,Security hadolint,Dockerfiles (all),DL3003: Use WORKDIR to switch to a directory. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0006,Security hadolint,Dockerfiles (all),DL3004: Do not use sudo as it leads to unpredictable behavior. Use a tool like gosu to enforce root. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0007,Security hadolint,Dockerfiles (all),DL3006: Always tag the version of an image explicitly. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0008,Security hadolint,Dockerfiles (all),DL3007: Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0009,Security hadolint,Dockerfiles (all),DL3008: Pin versions in `apt-get install`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0010,Security hadolint,Dockerfiles (all),DL3009: Delete the apt-get lists after installing something. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0011,Security hadolint,Dockerfiles (all),DL3010: Use ADD for extracting archives into an image. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0012,Security hadolint,Dockerfiles (all),DL3011: Valid UNIX ports range from 0 to 65535. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0013,Security hadolint,Dockerfiles (all),DL3012: Multiple `HEALTHCHECK` instructions. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0014,Security hadolint,Dockerfiles (all),DL3013: Pin versions in pip. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0015,Security hadolint,Dockerfiles (all),DL3014: Use the `-y` switch. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0016,Security hadolint,Dockerfiles (all),DL3015: Avoid additional packages by specifying `--no-install-recommends`. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0017,Security hadolint,Dockerfiles (all),DL3016: Pin versions in `npm`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0018,Security hadolint,Dockerfiles (all),DL3018: Pin versions in `apk add`. Instead of `apk add <package>` use `apk add <package>=<version>`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0019,Security hadolint,Dockerfiles (all),DL3019: Use the `--no-cache` switch to avoid the need to use `--update` and remove `/var/cache/apk/*` when done installing packages. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0020,Security hadolint,Dockerfiles (all),DL3020: Use `COPY` instead of `ADD` for files and folders. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0021,Security hadolint,Dockerfiles (all),DL3021: `COPY` with more than 2 arguments requires the last argument to end with `/` (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0022,Security hadolint,Dockerfiles (all),DL3022: `COPY --from` should reference a previously defined `FROM` alias (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0023,Security hadolint,Dockerfiles (all),DL3023: `COPY --from` cannot reference its own `FROM` alias (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0024,Security hadolint,Dockerfiles (all),DL3024: `FROM` aliases (stage names) must be unique (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0025,Security hadolint,Dockerfiles (all),DL3025: Use arguments JSON notation for CMD and ENTRYPOINT arguments (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0026,Security hadolint,Dockerfiles (all),DL3026: Use only an allowed registry in the `FROM image` (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0027,Security hadolint,Dockerfiles (all),"DL3027: Do not use `apt` as it is meant to be an end-user tool, use `apt-get` or `apt-cache` instead (Warning)",Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0028,Security hadolint,Dockerfiles (all),DL3028: Pin versions in gem install. Instead of `gem install <gem>` use `gem install <gem>:<version>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0029,Security hadolint,Dockerfiles (all),DL3029: Do not use --platform flag with FROM. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0030,Security hadolint,Dockerfiles (all),DL3030: Use the `-y` switch to avoid manual input `yum install -y <package>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0031,Security hadolint,Dockerfiles (all),DL3032: `yum clean all` missing after yum command. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0032,Security hadolint,Dockerfiles (all),DL3033: Specify version with `yum install -y <package>-<version>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0033,Security hadolint,Dockerfiles (all),DL3034: Non-interactive switch missing from `zypper` command: `zypper install -y` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0034,Security hadolint,Dockerfiles (all),DL3035: Do not use `zypper dist-upgrade`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0035,Security hadolint,Dockerfiles (all),DL3036: `zypper clean` missing after zypper use. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0036,Security hadolint,Dockerfiles (all),DL3037: Specify version with `zypper install -y <package>[=]<version>`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0037,Security hadolint,Dockerfiles (all),DL3038: Use the `-y` switch to avoid manual input `dnf install -y <package>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0038,Security hadolint,Dockerfiles (all),DL3040: `dnf clean all` missing after dnf command. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0039,Security hadolint,Dockerfiles (all),DL3041: Specify version with `dnf install -y <package>-<version>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0040,Security hadolint,Dockerfiles (all),DL3042: Avoid cache directory with `pip install --no-cache-dir <package>`. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0041,Security hadolint,Dockerfiles (all),"DL3043: `ONBUILD`, `FROM` or `MAINTAINER` triggered from within `ONBUILD` instruction. (Error)",Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0042,Security hadolint,Dockerfiles (all),DL3044: Do not refer to an environment variable within the same `ENV` statement where it is defined. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0043,Security hadolint,Dockerfiles (all),DL3045: `COPY` to a relative destination without `WORKDIR` set. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0044,Security hadolint,Dockerfiles (all),DL3046: `useradd` without flag `-l` and high UID will result in excessively large Image. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0045,Security hadolint,Dockerfiles (all),DL3047: `wget` without flag `--progress` will result in excessively bloated build logs when downloading larger files. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0046,Security hadolint,Dockerfiles (all),DL3048: Invalid Label Key (Style),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0047,Security hadolint,Dockerfiles (all),DL3049: Label `<label>` is missing. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0048,Security hadolint,Dockerfiles (all),DL3050: Superfluous label(s) present. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0049,Security hadolint,Dockerfiles (all),DL3051: Label `<label>` is empty. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0050,Security hadolint,Dockerfiles (all),DL3052: Label `<label>` is not a valid URL. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0051,Security hadolint,Dockerfiles (all),DL3053: Label `<label>` is not a valid time format - must conform to RFC3339. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0052,Security hadolint,Dockerfiles (all),DL3054: Label `<label>` is not a valid SPDX license identifier. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0053,Security hadolint,Dockerfiles (all),DL3055: Label `<label>` is not a valid git hash. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0054,Security hadolint,Dockerfiles (all),DL3056: Label `<label>` does not conform to semantic versioning. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0055,Security hadolint,Dockerfiles (all),DL3057: `HEALTHCHECK` instruction missing. (Ignore),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0056,Security hadolint,Dockerfiles (all),DL3058: Label `<label>` is not a valid email format - must conform to RFC5322. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0057,Security hadolint,Dockerfiles (all),DL3059: Multiple consecutive `RUN` instructions. Consider consolidation. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0058,Security hadolint,Dockerfiles (all),DL3060: `yarn cache clean` missing after `yarn install` was run. (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0059,Security hadolint,Dockerfiles (all),"DL3061: Invalid instruction order. Dockerfile must begin with `FROM`, `ARG` or comment. (Error)",Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0060,Security hadolint,Dockerfiles (all),DL3062: Pin versions in go install. Instead of `go install <package>` use `go install <package>@<version>` (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0061,Security hadolint,Dockerfiles (all),DL3063: Stage name should not be a reserved word (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0062,Security hadolint,Dockerfiles (all),DL3064: Potentially sensitive data should not be used in the `ARG` or `ENV` commands (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0063,Security hadolint,Dockerfiles (all),DL3066: Non-numeric user-id may not be resolvable by host system (Info),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0064,Security hadolint,Dockerfiles (all),DL3067: Do not copy an entire filesystem from another stage (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0065,Security hadolint,Dockerfiles (all),DL4000: `MAINTAINER` is deprecated. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0066,Security hadolint,Dockerfiles (all),DL4001: Either use Wget or Curl but not both. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0067,Security hadolint,Dockerfiles (all),DL4003: Multiple `CMD` instructions found. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0068,Security hadolint,Dockerfiles (all),DL4004: Multiple `ENTRYPOINT` instructions found. (Error),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0069,Security hadolint,Dockerfiles (all),DL4005: Use `SHELL` to change the default shell. (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
-HADO-0070,Security hadolint,Dockerfiles (all),DL4006: Set the `SHELL` option -o pipefail before `RUN` with a pipe in it (Warning),Passed,2026-12-04,CI #1591 main 1d497d88,,,Dockerfile
+HADO-0001,Security hadolint,Dockerfiles (all),DL1001: Please refrain from using inline ignore pragmas `# hadolint ignore=DLxxxx`. (Ignore),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0002,Security hadolint,Dockerfiles (all),DL3000: Use absolute WORKDIR. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0003,Security hadolint,Dockerfiles (all),"DL3001: For some bash commands it makes no sense running them in a Docker container like ssh, vim, shutdown, service, ps, free, top, kill, mount, ifconfig. (Info)",Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0004,Security hadolint,Dockerfiles (all),DL3002: Last user should not be root. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0005,Security hadolint,Dockerfiles (all),DL3003: Use WORKDIR to switch to a directory. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0006,Security hadolint,Dockerfiles (all),DL3004: Do not use sudo as it leads to unpredictable behavior. Use a tool like gosu to enforce root. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0007,Security hadolint,Dockerfiles (all),DL3006: Always tag the version of an image explicitly. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0008,Security hadolint,Dockerfiles (all),DL3007: Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0009,Security hadolint,Dockerfiles (all),DL3008: Pin versions in `apt-get install`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0010,Security hadolint,Dockerfiles (all),DL3009: Delete the apt-get lists after installing something. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0011,Security hadolint,Dockerfiles (all),DL3010: Use ADD for extracting archives into an image. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0012,Security hadolint,Dockerfiles (all),DL3011: Valid UNIX ports range from 0 to 65535. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0013,Security hadolint,Dockerfiles (all),DL3012: Multiple `HEALTHCHECK` instructions. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0014,Security hadolint,Dockerfiles (all),DL3013: Pin versions in pip. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0015,Security hadolint,Dockerfiles (all),DL3014: Use the `-y` switch. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0016,Security hadolint,Dockerfiles (all),DL3015: Avoid additional packages by specifying `--no-install-recommends`. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0017,Security hadolint,Dockerfiles (all),DL3016: Pin versions in `npm`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0018,Security hadolint,Dockerfiles (all),DL3018: Pin versions in `apk add`. Instead of `apk add <package>` use `apk add <package>=<version>`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0019,Security hadolint,Dockerfiles (all),DL3019: Use the `--no-cache` switch to avoid the need to use `--update` and remove `/var/cache/apk/*` when done installing packages. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0020,Security hadolint,Dockerfiles (all),DL3020: Use `COPY` instead of `ADD` for files and folders. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0021,Security hadolint,Dockerfiles (all),DL3021: `COPY` with more than 2 arguments requires the last argument to end with `/` (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0022,Security hadolint,Dockerfiles (all),DL3022: `COPY --from` should reference a previously defined `FROM` alias (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0023,Security hadolint,Dockerfiles (all),DL3023: `COPY --from` cannot reference its own `FROM` alias (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0024,Security hadolint,Dockerfiles (all),DL3024: `FROM` aliases (stage names) must be unique (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0025,Security hadolint,Dockerfiles (all),DL3025: Use arguments JSON notation for CMD and ENTRYPOINT arguments (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0026,Security hadolint,Dockerfiles (all),DL3026: Use only an allowed registry in the `FROM image` (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0027,Security hadolint,Dockerfiles (all),"DL3027: Do not use `apt` as it is meant to be an end-user tool, use `apt-get` or `apt-cache` instead (Warning)",Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0028,Security hadolint,Dockerfiles (all),DL3028: Pin versions in gem install. Instead of `gem install <gem>` use `gem install <gem>:<version>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0029,Security hadolint,Dockerfiles (all),DL3029: Do not use --platform flag with FROM. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0030,Security hadolint,Dockerfiles (all),DL3030: Use the `-y` switch to avoid manual input `yum install -y <package>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0031,Security hadolint,Dockerfiles (all),DL3032: `yum clean all` missing after yum command. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0032,Security hadolint,Dockerfiles (all),DL3033: Specify version with `yum install -y <package>-<version>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0033,Security hadolint,Dockerfiles (all),DL3034: Non-interactive switch missing from `zypper` command: `zypper install -y` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0034,Security hadolint,Dockerfiles (all),DL3035: Do not use `zypper dist-upgrade`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0035,Security hadolint,Dockerfiles (all),DL3036: `zypper clean` missing after zypper use. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0036,Security hadolint,Dockerfiles (all),DL3037: Specify version with `zypper install -y <package>[=]<version>`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0037,Security hadolint,Dockerfiles (all),DL3038: Use the `-y` switch to avoid manual input `dnf install -y <package>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0038,Security hadolint,Dockerfiles (all),DL3040: `dnf clean all` missing after dnf command. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0039,Security hadolint,Dockerfiles (all),DL3041: Specify version with `dnf install -y <package>-<version>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0040,Security hadolint,Dockerfiles (all),DL3042: Avoid cache directory with `pip install --no-cache-dir <package>`. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0041,Security hadolint,Dockerfiles (all),"DL3043: `ONBUILD`, `FROM` or `MAINTAINER` triggered from within `ONBUILD` instruction. (Error)",Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0042,Security hadolint,Dockerfiles (all),DL3044: Do not refer to an environment variable within the same `ENV` statement where it is defined. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0043,Security hadolint,Dockerfiles (all),DL3045: `COPY` to a relative destination without `WORKDIR` set. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0044,Security hadolint,Dockerfiles (all),DL3046: `useradd` without flag `-l` and high UID will result in excessively large Image. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0045,Security hadolint,Dockerfiles (all),DL3047: `wget` without flag `--progress` will result in excessively bloated build logs when downloading larger files. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0046,Security hadolint,Dockerfiles (all),DL3048: Invalid Label Key (Style),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0047,Security hadolint,Dockerfiles (all),DL3049: Label `<label>` is missing. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0048,Security hadolint,Dockerfiles (all),DL3050: Superfluous label(s) present. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0049,Security hadolint,Dockerfiles (all),DL3051: Label `<label>` is empty. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0050,Security hadolint,Dockerfiles (all),DL3052: Label `<label>` is not a valid URL. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0051,Security hadolint,Dockerfiles (all),DL3053: Label `<label>` is not a valid time format - must conform to RFC3339. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0052,Security hadolint,Dockerfiles (all),DL3054: Label `<label>` is not a valid SPDX license identifier. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0053,Security hadolint,Dockerfiles (all),DL3055: Label `<label>` is not a valid git hash. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0054,Security hadolint,Dockerfiles (all),DL3056: Label `<label>` does not conform to semantic versioning. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0055,Security hadolint,Dockerfiles (all),DL3057: `HEALTHCHECK` instruction missing. (Ignore),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0056,Security hadolint,Dockerfiles (all),DL3058: Label `<label>` is not a valid email format - must conform to RFC5322. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0057,Security hadolint,Dockerfiles (all),DL3059: Multiple consecutive `RUN` instructions. Consider consolidation. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0058,Security hadolint,Dockerfiles (all),DL3060: `yarn cache clean` missing after `yarn install` was run. (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0059,Security hadolint,Dockerfiles (all),"DL3061: Invalid instruction order. Dockerfile must begin with `FROM`, `ARG` or comment. (Error)",Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0060,Security hadolint,Dockerfiles (all),DL3062: Pin versions in go install. Instead of `go install <package>` use `go install <package>@<version>` (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0061,Security hadolint,Dockerfiles (all),DL3063: Stage name should not be a reserved word (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0062,Security hadolint,Dockerfiles (all),DL3064: Potentially sensitive data should not be used in the `ARG` or `ENV` commands (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0063,Security hadolint,Dockerfiles (all),DL3066: Non-numeric user-id may not be resolvable by host system (Info),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0064,Security hadolint,Dockerfiles (all),DL3067: Do not copy an entire filesystem from another stage (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0065,Security hadolint,Dockerfiles (all),DL4000: `MAINTAINER` is deprecated. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0066,Security hadolint,Dockerfiles (all),DL4001: Either use Wget or Curl but not both. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0067,Security hadolint,Dockerfiles (all),DL4003: Multiple `CMD` instructions found. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0068,Security hadolint,Dockerfiles (all),DL4004: Multiple `ENTRYPOINT` instructions found. (Error),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0069,Security hadolint,Dockerfiles (all),DL4005: Use `SHELL` to change the default shell. (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile
+HADO-0070,Security hadolint,Dockerfiles (all),DL4006: Set the `SHELL` option -o pipefail before `RUN` with a pipe in it (Warning),Passed,2026-12-04,CI #1594 main c2a45686,,,Dockerfile

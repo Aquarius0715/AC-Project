@@ -71,7 +71,9 @@ function reportControls(binding: string) {
   };
   const operated = (e: Event) => {
     const el = e.target instanceof Element ? e.target.closest(SELECTOR) : null;
-    if (el && e.isTrusted) send("used", [item(el)]);
+    // Playwright sets a list's choice, a date and a file itself, and its events for them are not the browser's own; a
+    // click that is not may be the app's code
+    if (el && (e.isTrusted || e.type !== "click")) send("used", [item(el)]);
   };
   for (const type of ["click", "input", "change"]) document.addEventListener(type, operated, { capture: true });
   const start = () => {

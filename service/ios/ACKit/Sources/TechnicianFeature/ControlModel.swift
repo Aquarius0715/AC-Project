@@ -216,8 +216,9 @@ public final class ControlModel {
         note = nil
         refusal = nil
         fieldErrors = [:]
+        var done: String?
         do {
-            note = try await send(unit, job)
+            done = try await send(unit, job)
         } catch {
             refusal = ControlWords.refusal(error.error)
             var errors: [String: String] = [:]
@@ -225,6 +226,7 @@ public final class ControlModel {
             fieldErrors = errors
         }
         await load()
+        note = done
         await follow()
     }
 
