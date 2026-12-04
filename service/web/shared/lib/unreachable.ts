@@ -4,19 +4,39 @@
 // (IR717, IR718). Next's own control flow (a redirect, not found) goes on.
 import { unstable_rethrow } from "next/navigation";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
+import { endAttempt, startAttempt } from "@ac/web/lib/attempt";
 
 type Failed = { ok: false } & ActionFailure;
 
 /** The failure of a Server Action call that got no answer. */
 export const unreachableFailure = (): Failed => ({ ok: false, code: "UNAVAILABLE", messageKey: "error.unavailable", fieldErrors: {} });
 
+/** Whether an answer says that the Core API gave none: the write may have been made, as without any answer. */
+const isUnavailable = (answer: unknown): boolean => typeof answer === "object" && answer !== null && "code" in answer && answer.code === "UNAVAILABLE";
+
+/** Whether it is Next's own control flow (a redirect, not found). */
+function isControlFlow(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /** The action's answer, or `fallback` of the unavailable failure when the call got none: for an action whose answer is
 not `{ ok }`-shaped (a failure or null, counts with a failure). */
 export async function orUnreachable<R>(call: () => Promise<R>, fallback: (failure: Failed) => R): Promise<R> {
+  startAttempt(); // a call sent again after a lost answer is the same write (IR985)
   try {
-    return await call();
+    const answer = await call();
+    if (!isUnavailable(answer)) endAttempt();
+    return answer;
   } catch (error) {
-    unstable_rethrow(error);
+    if (isControlFlow(error)) {
+      endAttempt(); // a redirect is an answer
+      throw error;
+    }
     return fallback(unreachableFailure());
   }
 }

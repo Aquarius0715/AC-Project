@@ -7,8 +7,9 @@ import { z } from "zod";
 
 // the Data Access Layer (Next.js authentication guide) runs on the server: the cookie jar and redirect come from Next
 const jar = vi.hoisted(() => ({ get: vi.fn() }));
+const asked = vi.hoisted(() => new Headers());
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar) }));
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar), headers: () => Promise.resolve(asked) }));
 vi.mock("next/navigation", () => ({ redirect: (to: string) => { throw new Error(`NEXT_REDIRECT ${to}`); } }));
 
 const NOW = Date.parse("2026-09-15T01:00:00Z");
@@ -53,6 +54,19 @@ describe("calling the Core API as the signed-in membership (IR222)", () => {
     expect(init.headers).toStrictEqual({ Authorization: "Bearer access-1", "X-Tenant-Id": "t-1", "X-Membership-Id": "m-1" }); // no body, no write: no other header
   });
 
+  it("gives the same write of one attempt the same key, so that one whose answer was lost is made once (IR985)", async () => {
+    const f = reply([200, { data: { id: "j1" } }]);
+    const keys = async (attempt: string | undefined, name: string) => {
+      jar.get.mockImplementation((cookie: string) => (cookie === SESSION_COOKIE ? { value: seal(session) } : attempt && { value: attempt }));
+      await coreOp("organizations.save", { name, kind: "customer", status: "active" }, { write: true });
+      return f.mock.lastCall?.[1].headers["Idempotency-Key"];
+    };
+    const first = await keys("a-1", "One");
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(await keys("a-1", "One")).toBe(first);
+    expect(new Set([first, await keys("a-1", "Two"), await keys("a-2", "One"), await keys(undefined, "One"), await keys(undefined, "One")]).size).toBe(5);
+  });
+
   it("marks a write with an idempotency key and the expected version", async () => {
     const f = reply([200, { data: { id: "c1" } }]);
     await coreOp("commands.create", { unitId: "u1", action: { kind: "set_power", power: true }, expectedUnitVersion: 3 }, { write: true, idempotencyKey: "key-1", expectedVersion: 7 });
@@ -80,14 +94,24 @@ describe("calling the Core API as the signed-in membership (IR222)", () => {
     expect([e.status, e.error.messageKey, f.mock.calls.length]).toStrictEqual([404, "error.unknownOperation", 0]);
   });
 
-  it("sends a visitor without a valid session to sign-in", async () => {
+  it("sends a visitor without a valid session to sign-in and back to the page", async () => {
     const f = reply([200, { data: {} }]);
     jar.get.mockReturnValue(undefined);
-    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow("NEXT_REDIRECT /login");
-    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 + 10 }) }); // expiring: the proxy's refresh failed
+    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow(/^NEXT_REDIRECT \/login\?returnTo=$/);
+    asked.set("x-pathname", "/customer/alerts");
+    asked.set("x-search", "?tab=policies");
+    await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow(/^NEXT_REDIRECT \/login\?returnTo=%2Fcustomer%2Falerts%3Ftab%3Dpolicies$/);
+    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 }) }); // the proxy's refresh failed
     expect(await getSession()).toBeNull();
     await expect(coreOp("units.get", { id: "u1" })).rejects.toThrow("NEXT_REDIRECT /login");
     expect(f.mock.calls).toHaveLength(0);
+  });
+});
+
+describe("a session about to end", () => {
+  it("is still good when its token only became due for a refresh after the proxy looked at it (IR989)", async () => {
+    jar.get.mockReturnValue({ value: seal({ ...session, expiresAt: NOW / 1000 + 1 }) });
+    expect(await getSession()).toMatchObject({ accessToken: "access-1" });
   });
 });
 

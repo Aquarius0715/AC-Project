@@ -1,7 +1,7 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SESSION_COOKIE, cookieKey, cookieOptions, endIdpSession, jwtClaims, needsRefresh, oidcConfig, readSession, refresh, roleHome, safeReturnTo, seal, sessionFromTokens, unseal, unsealAs, type Session } from "@ac/web/lib/session";
+import { SESSION_COOKIE, cookieKey, cookieOptions, endIdpSession, jwtClaims, loginHintCookieOptions, loginHintFor, loginHintOf, needsRefresh, oidcCookieOptions, oidcConfig, readSession, refresh, roleHome, safeReturnTo, seal, sessionFromTokens, unseal, unsealAs, type Session } from "@ac/web/lib/session";
 import { z } from "zod";
 import { must } from "./must";
 import { bodyText, sentCall } from "./http";
@@ -135,7 +135,7 @@ describe("refreshing the access token", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal); // a hung provider must not hold every page request (proxy.ts refreshes there)
   });
 
-  it("gives nothing for another membership, a refused grant, a network failure or no refresh token", async () => {
+  it("gives nothing for another membership, a refused grant or no refresh token", async () => {
     vi.stubGlobal("fetch", answer(200, { access_token: token({ ...claims, membership_id: "m-2" }), expires_in: 300 }));
     expect(await refresh(session())).toBeNull();
     vi.stubGlobal("fetch", answer(400, { error: "invalid_grant" }));
@@ -144,12 +144,18 @@ describe("refreshing the access token", () => {
     expect(await refresh(session())).toBeNull();
     vi.stubGlobal("fetch", answer(200, { refresh_token: "r-2", expires_in: 300 })); // no access token
     expect(await refresh(session())).toBeNull();
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("fetch failed"))));
-    expect(await refresh(session())).toBeNull();
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     expect(await refresh(session({ refreshToken: null }))).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session when the identity provider does not answer (IR990)", async () => {
+    const s = session();
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("fetch failed"))));
+    expect(await refresh(s)).toBe(s);
+    vi.stubGlobal("fetch", answer(503, { error: "starting" }));
+    expect(await refresh(s)).toBe(s);
   });
 });
 
@@ -237,4 +243,20 @@ describe("the identity provider's settings", () => {
     vi.stubEnv("OIDC_APP_CLIENT_ID", "ac-admin-web");
     expect(oidcConfig()).toMatchObject({ issuer: HTTPS_ID_EXAMPLE_REALMS_AC, internalIssuer: HTTPS_ID_EXAMPLE_REALMS_AC, clientId: "ac-admin-web" });
   });
+});
+
+describe("the cookies of a sign-in under way", () => {
+  it("are out of reach of scripts, on the sign-in's path only, for 10 minutes and 30 days", () => {
+    expect([oidcCookieOptions(), loginHintCookieOptions()]).toStrictEqual([600, 2_592_000].map((maxAge) => { return { httpOnly: true, sameSite: "lax", secure: false, path: "/bff/auth", maxAge }; }));
+  });
+
+  it("the hint gives back the token's e-mail address, and nothing from another sealed value", () => {
+    expect(loginHintOf(loginHintFor(token({ ...claims, email: "a@example.com" })) ?? undefined)).toBe("a@example.com");
+    expect([loginHintOf(seal({ email: "no address" })), loginHintOf(undefined), loginHintFor(token(claims))]).toStrictEqual([null, null, null]);
+  });
+});
+
+it("refuses a token with an empty tenant or membership", () => {
+  const sessions = [{ tenant_id: "" }, { membership_id: "" }].map((over) => sessionFromTokens({ access_token: token({ ...claims, ...over }), expires_in: 300 }));
+  expect(sessions).toStrictEqual([null, null]);
 });

@@ -7,6 +7,12 @@ describe("Sign-in page (FR-X01, SCR-X-login, IR251)", () => {
       .toStrictEqual(["/customer/units/u1", "/customer", "/customer", "/customer", "/customer", "/admin"]);
   });
 
+  it("returns to a page with its query, and to the pages every role shares (IR989)", () => {
+    const kept = ["/customer?tab=x", "/customer/alerts?tab=policies", "/settings/preferences", "/notifications?tab=unread"];
+    expect(kept.map((path) => safeReturnTo("client", path))).toStrictEqual(kept);
+    expect(["/settingsx", "/?returnTo=/customer", "//evil.example/settings"].map((path) => safeReturnTo("client", path))).toStrictEqual(["/customer", "/customer", "/customer"]);
+  });
+
   it("opens the role home in the browser demo, which has no identity service", () => {
     expect([demoHref("contractor"), demoHref("admin")]).toStrictEqual(["/partner", "/admin"]);
   });

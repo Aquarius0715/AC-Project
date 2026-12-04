@@ -22,6 +22,7 @@ export async function savePreferences(page: Page) {
 /** The saved display time zone. */
 export async function displayZone(page: Page): Promise<string> {
   await page.goto("/settings/preferences");
+  await expect(page).toHaveURL(/\/settings\/preferences/); // another page's first list would be taken for the time zone
   return page.locator("main select").first().inputValue();
 }
 

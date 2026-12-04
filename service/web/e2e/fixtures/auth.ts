@@ -55,6 +55,12 @@ export function totpBase32(key: string, at = Date.now()): string {
   return String((h.readUInt32BE(o) & 0x7F_FF_FF_FF) % 1_000_000).padStart(6, "0");
 }
 
+/** Waits for the next 30 s window when this one is nearly over: a slow page could send the code too late. */
+export async function codeWindow(): Promise<void> {
+  const left = 30_000 - (Date.now() % 30_000);
+  if (left < 5000) await new Promise((resolve) => { setTimeout(resolve, left + 200); });
+}
+
 /** `ok` when the wait ends in time, `timedOut` when it fails (a Playwright wait rejects on its timeout). */
 export async function settles<T>(wait: Promise<unknown>, ok: T, timedOut: T): Promise<T> {
   try {
@@ -97,6 +103,7 @@ export async function signIn(page: Page, app: App, as = app.user): Promise<void>
     const refused = page.locator("#input-error-otp, #input-error-otp-code, #input-error-totp").or(page.getByText(/invalid authenticator code/i)).first();
     const atHome = home(app);
     for (let attempt = 0; attempt < 2; attempt++) {
+      await codeWindow();
       await page.locator("#otp").fill(totp(otpSecretOf(as)));
       await page.locator("#kc-login").click();
       const outcome = await Promise.race([
@@ -108,4 +115,17 @@ export async function signIn(page: Page, app: App, as = app.user): Promise<void>
     }
   }
   await page.waitForURL(home(app));
+}
+
+/** Signs in and keeps the browser state for the app's specs. */
+export async function saveSignIn(page: Page, app: App): Promise<void> {
+  await signIn(page, app);
+  // The session cookie expires 30 minutes after its last renewal, and only the context that refreshes the token gets
+  // the renewed one. Every test's context starts from this file, so a test started near 30 minutes after this sign-in
+  // lost its session halfway (the admin crawl, the last project, on 2026-11-19). The browser keeps the cookie for the
+  // whole run instead; the server's idle lifetime of the stored session still decides.
+  const context = page.context();
+  const cookies = await context.cookies();
+  await context.addCookies(cookies.map((c) => ({ ...c, expires: -1 }))); // -1: a session cookie
+  await context.storageState({ path: app.state });
 }

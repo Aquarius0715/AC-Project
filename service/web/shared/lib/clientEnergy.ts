@@ -35,9 +35,12 @@ export function periodRange(kind: PeriodKind, now: Date, custom: { from?: string
     from = urlInstant(custom.from) ?? klInstant(`${addDays(today, -6)}T00:00`);
     to = urlInstant(custom.to) ?? minute;
   } else {
-    const days = SPAN_DAYS.get(kind) ?? 30;
-    from = klInstant(`${addDays(klLocal(now.toISOString()).slice(0, 10), -(days - 1))}T00:00`);
-    to = minute;
+    const days = SPAN_DAYS.get(kind) ?? 30, today = klLocal(now.toISOString()).slice(0, 10);
+    from = klInstant(`${addDays(today, -(days - 1))}T00:00`);
+    // the first minute of a day counts from its start: without it “today” was empty, which the Core API refuses, and the
+    // last 7 or 30 days were without today (IR986)
+    const firstMinute = Date.parse(klInstant(`${today}T00:00`)) + 60_000;
+    to = new Date(Math.max(Date.parse(minute), firstMinute)).toISOString();
   }
   const span = Date.parse(to) - Date.parse(from);
   const days = Math.max(1, Math.ceil(span / dayMs));

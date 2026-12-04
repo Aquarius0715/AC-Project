@@ -67,7 +67,7 @@ export async function testEvent(unitId: string, facts: Omit<OpInput<"automations
 export async function reportPresence(fix: unknown): Promise<ActionResult<PresenceResult | null>> {
   const input = z.object({ latitude: z.number(), longitude: z.number(), accuracyMeters: z.number() }).safeParse(fix);
   return input.success
-    ? run(async () => parsePresenceResult(await coreOp<unknown>("presence.report", input.data, { write: true })), false)
+    ? run(async () => parsePresenceResult(await coreOp<unknown>("presence.report", input.data, { write: true, idempotencyKey: crypto.randomUUID() })), false)
     : { ok: false, code: "VALIDATION", messageKey: "error.validation", fieldErrors: { latitude: "error.invalid" } };
 }
 

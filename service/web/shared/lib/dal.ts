@@ -1,10 +1,11 @@
 // Data Access Layer (Next.js authentication guide): the only server-side way to read the session and call the Core
 // API. Server Components and Server Actions use it; Client Components never import it.
 import "server-only";
+import { createHash } from "node:crypto";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers as requestHeaders } from "next/headers";
 import { redirect } from "next/navigation";
-import { dropSession, loadSession, needsRefresh, SESSION_COOKIE, type Session } from "@ac/web/lib/session";
+import { dropSession, isExpired, loadSession, SESSION_COOKIE, type Session } from "@ac/web/lib/session";
 import { domainError, type DomainError } from "@ac/web/lib/domainError";
 import { coreRequest } from "@ac/web/lib/rest";
 import { DEFAULT_DISPLAY, isLocale, type Display } from "@ac/web/lib/i18n";
@@ -13,20 +14,25 @@ import { orNull } from "@ac/web/lib/promises";
 import { answerOf } from "@ac/web/lib/answer";
 import { filled } from "@ac/web/lib/filled";
 import { coreApiUrl } from "@ac/web/lib/serviceUrl";
+import { ATTEMPT_COOKIE } from "@ac/web/lib/attempt";
 
 /** The session of the cookie (sealed, or stored under the sealed ID it holds, IR382), or null. proxy.ts refreshes tokens
-before pages render (Server Components cannot write cookies), so an expired token here means the refresh failed.
+before pages render (Server Components cannot write cookies), so an expired token here means the refresh failed. A token
+that is only due for a refresh is still good: it may have become due since the proxy looked at it (IR989).
 Memoized per render pass. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const jar = await cookies();
   const s = await loadSession(jar.get(SESSION_COOKIE)?.value);
-  return s && !needsRefresh(s) ? s : null;
+  return s && !isExpired(s) ? s : null;
 });
 
-/** The session, or a redirect to sign-in. */
+/** The session, or a redirect to sign-in and back to the page. */
 export const verifySession = cache(async (): Promise<Session> => {
   const s = await getSession();
-  if (!s) redirect("/login");
+  if (!s) {
+    const asked = await requestHeaders();
+    redirect(`/login?returnTo=${encodeURIComponent((asked.get("x-pathname") ?? "") + (asked.get("x-search") ?? ""))}`);
+  }
   return s;
 });
 
@@ -41,6 +47,7 @@ export class CoreError extends Error {
   }
 }
 
+/** `idempotencyKey`: an action that makes the same write more than once on purpose gives each its own key. */
 export interface CoreOptions { write?: boolean; expectedVersion?: number; idempotencyKey?: string }
 
 /** Calls one Core API operation as the signed-in membership at its REST route (IR222) and returns `data`
@@ -157,6 +164,14 @@ export const corePermissions = cache(async (): Promise<Set<string>> => {
   return new Set(data.permissions);
 });
 
+/** The key of a write: the same for the same write of one attempt, so that one whose answer was lost is not made twice
+when the user sends it again (lib/attempt.ts, IR985); a new one outside an attempt. */
+async function writeKey(...write: [operation: string, input: unknown, expectedVersion: number | undefined]): Promise<string> {
+  const jar = await cookies();
+  const attempt = filled(jar.get(ATTEMPT_COOKIE)?.value);
+  return attempt === undefined ? crypto.randomUUID() : createHash("sha256").update(JSON.stringify([attempt, ...write])).digest("hex");
+}
+
 async function coreCall<T>(operation: string, input: unknown, options: CoreOptions): Promise<{ data: T; meta?: { snapshotAt?: string } }> {
   const s = await verifySession();
   const req = coreRequest(operation, input);
@@ -167,7 +182,7 @@ async function coreCall<T>(operation: string, input: unknown, options: CoreOptio
     "X-Membership-Id": s.membershipId,
   };
   if (req.body !== undefined) headers["Content-Type"] = "application/json";
-  if (options.write) headers["Idempotency-Key"] = options.idempotencyKey ?? crypto.randomUUID();
+  if (options.write) headers["Idempotency-Key"] = options.idempotencyKey ?? await writeKey(operation, input, options.expectedVersion);
   if (options.expectedVersion !== undefined) headers["X-Expected-Version"] = String(options.expectedVersion);
   const res = await fetch(`${coreApiUrl()}${req.path}`, { method: req.method, body: req.body, cache: "no-store", headers });
   const body: unknown = await orNull<unknown>(res.json());

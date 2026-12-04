@@ -154,7 +154,8 @@ export function sessionFromTokens(t: TokenResponse, previousRefresh: string | nu
   };
 }
 
-/** Exchanges the refresh token for a new access token (same tenant and membership), or null. */
+/** Exchanges the refresh token for a new access token (same tenant and membership), or null when the identity provider
+refuses. A provider that does not answer ends no session: it stays as it is, and the next request asks again (IR990). */
 export async function refresh(s: Session): Promise<Session | null> {
   if (!s.refreshToken) return null;
   const roleConfig = oidcConfig();
@@ -165,6 +166,7 @@ export async function refresh(s: Session): Promise<Session | null> {
       body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: s.refreshToken, client_id: roleConfig.clientId, client_secret: roleConfig.clientSecret }),
       signal: AbortSignal.timeout(3000), // the proxy refreshes on page requests: a hung provider must not hold them
     });
+    if (r.status >= 500) return s;
     if (!r.ok) return null;
     const tokens = tokenResponse.safeParse(await r.json());
     if (!tokens.success) return null;
@@ -172,7 +174,7 @@ export async function refresh(s: Session): Promise<Session | null> {
     // a refreshed token must keep the selected tenant and membership
     return next?.tenantId === s.tenantId && next.membershipId === s.membershipId ? next : null;
   } catch {
-    return null;
+    return s;
   }
 }
 
@@ -197,6 +199,11 @@ export async function endIdpSession(refreshToken: string): Promise<boolean> {
 /** True when the access token expires within the refresh leeway. */
 export function needsRefresh(s: Session): boolean {
   return s.expiresAt - REFRESH_LEEWAY_SECONDS <= Date.now() / 1000;
+}
+
+/** True when the access token is no longer accepted. */
+export function isExpired(s: Session): boolean {
+  return s.expiresAt <= Date.now() / 1000;
 }
 
 // ---- the server-side session store (backend architecture §6, OPEN-CT-03, IR382) ----

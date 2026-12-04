@@ -120,7 +120,7 @@ const failure = (e: unknown): Failure => {
 };
 
 /** plans.save: a new plan for a unit, or the plan's recurrence and next date (monthly, every 1–12 months, the next date in
-the future, stored in UTC with its UTC day as the anchor day). Returns the plan id. */
+the future, stored in UTC with its day in Malaysia as the anchor day). Returns the plan id. */
 export async function savePlan(input: { id: string | null; version: number | null; unitId: string; intervalMonths: number; nextDueAt: string }): Promise<Failure | { ok: true; value: { id: string } }> {
   try {
     const p = await coreOp<{ id: string }>("plans.save", { ...(input.id && { id: input.id }), unitId: input.unitId, recurrence: { kind: "monthly", intervalMonths: input.intervalMonths }, nextDueAt: input.nextDueAt },
@@ -239,7 +239,7 @@ async function makeInstallationJob(input: InstallationInput, name: string): Prom
   const unit = await coreOp<{ id: string }>("units.save", {
     customerOrgId: input.customerOrgId, propertyId: input.propertyId, spaceId: input.spaceId, displayName: name.trim(), modelId: input.modelId,
     type: "split", installState: "planned", installedAt: null, serviceScope: ["indoor", "outdoor"],
-  }, { write: true });
+  }, { write: true, idempotencyKey: crypto.randomUUID() }); // two units of a request may have the same name
   await installationJob(input, unit.id);
 }
 

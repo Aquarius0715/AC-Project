@@ -73,6 +73,13 @@ public struct CoreError: Error, Sendable, Equatable {
     }
 }
 
+extension CoreError {
+    /// Whether the call got no answer of the Core API: a write may have been made.
+    public var isUnanswered: Bool {
+        status == 0 || error.code == .unavailable || error.code == .timeout
+    }
+}
+
 /// The `meta` of an answer, the part the apps read.
 public struct AnswerMeta: Decodable, Sendable, Equatable {
     public let correlationId: String
@@ -95,6 +102,7 @@ public struct CoreClient: Sendable {
     let baseURL: URL
     let transport: any HTTPTransport
     let source: any CredentialSource
+    private let unanswered = UnansweredWrites()
 
     public init(baseURL: URL, transport: any HTTPTransport = URLSessionTransport(), credentials: any CredentialSource) {
         self.baseURL = baseURL
@@ -102,13 +110,14 @@ public struct CoreClient: Sendable {
         source = credentials
     }
 
-    /// Calls the operation. A write sends `idempotencyKey` (a retry of the same write passes the same key, D04);
+    /// Calls the operation. A write sends an `Idempotency-Key` (D04): the one it was sent with when that got no answer, so
+    /// that it is made once, or `idempotencyKey` for a write that is a new one each time (a command to an AC);
     /// `expectedVersion` is the version the caller saw (`X-Expected-Version`, a CONFLICT when it changed).
     public func call<Operation: CoreOperation>(
         _ operation: Operation.Type,
         _ input: Operation.Input,
         expectedVersion: Int? = nil,
-        idempotencyKey: UUID = UUID()
+        idempotencyKey: UUID? = nil
     ) async throws(CoreError) -> CoreAnswer<Operation.Result> {
         let built: RestRequest?
         do {
@@ -120,6 +129,10 @@ public struct CoreClient: Sendable {
             throw CoreError.local(.notFound, "error.unknownOperation", status: 404)
         }
         let credentials = try await source.credentials()
+        let write = [
+            credentials.membershipId, rest.method.rawValue, rest.path, expectedVersion.map(String.init) ?? "",
+            rest.body?.base64EncodedString() ?? "",
+        ].joined(separator: "\n")
         var request = URLRequest(url: url)
         request.httpMethod = rest.method.rawValue
         request.httpBody = rest.body
@@ -128,9 +141,26 @@ public struct CoreClient: Sendable {
         request.setValue(credentials.membershipId, forHTTPHeaderField: "X-Membership-Id")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if rest.body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-        if Operation.isWrite { request.setValue(idempotencyKey.uuidString.lowercased(), forHTTPHeaderField: "Idempotency-Key") }
+        if Operation.isWrite {
+            let key = idempotencyKey ?? unanswered.key(of: write)
+            request.setValue(key.uuidString.lowercased(), forHTTPHeaderField: "Idempotency-Key")
+        }
         if let expectedVersion { request.setValue(String(expectedVersion), forHTTPHeaderField: "X-Expected-Version") }
 
+        do throws(CoreError) {
+            let answer = try await answer(of: request, as: Operation.Result.self)
+            unanswered.answered(write)
+            return answer
+        } catch {
+            if !error.isUnanswered { unanswered.answered(write) }
+            throw error
+        }
+    }
+
+    private func answer<Result: Decodable & Sendable>(
+        of request: URLRequest,
+        as _: Result.Type
+    ) async throws(CoreError) -> CoreAnswer<Result> {
         let data: Data
         let response: HTTPURLResponse
         do {
@@ -144,7 +174,7 @@ public struct CoreClient: Sendable {
             throw CoreError(status: response.statusCode, error: refusal ?? CoreError.local(.unavailable, "error.unavailable").error)
         }
         do {
-            let envelope = try JSONDecoder().decode(Envelope<Operation.Result>.self, from: data)
+            let envelope = try JSONDecoder().decode(Envelope<Result>.self, from: data)
             return CoreAnswer(data: envelope.data, meta: envelope.meta)
         } catch {
             // a success that is no answer of the contract reads as unavailable, as in the web apps

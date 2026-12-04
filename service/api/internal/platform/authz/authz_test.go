@@ -94,6 +94,21 @@ func TestParseErrors(t *testing.T) {
 	}
 }
 
+// A role alone is a whole alternative: no permission and no predicate.
+func TestParseRoleAlone(t *testing.T) {
+	t.Parallel()
+
+	expr, err := authz.Parse("technician")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(expr.Alternatives) != 1 || expr.Alternatives[0].Role != "technician" ||
+		expr.Alternatives[0].Permission != "" || len(expr.Alternatives[0].Predicates) != 0 {
+		t.Errorf("%+v", expr)
+	}
+}
+
 func TestCandidatesAndAllowed(t *testing.T) {
 	t.Parallel()
 

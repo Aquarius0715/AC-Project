@@ -58,7 +58,7 @@ import { PlansView } from "../app/admin/jobs/_components/plans-view";
 import { SlaView } from "../app/admin/jobs/_components/sla-view";
 
 const plan = (over: Record<string, unknown> = {}) => ({
-  id: "plan-12345678", version: 3, unitId: "u-1", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "UTC", anchorDay: 8, nextDueAt: "2026-12-08T02:00:00Z",
+  id: "plan-12345678", version: 3, unitId: "u-1", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "Asia/Kuala_Lumpur", anchorDay: 8, nextDueAt: "2026-12-08T02:00:00Z",
   generatedOccurrences: [{ occurrenceAt: "2026-09-08T02:00:00Z", jobId: "job-c02-0000" }], createdAt: "2026-05-01T00:00:00Z", updatedAt: "2026-09-08T00:00:00Z", ...over,
 });
 const metrics = { responseWithinTarget: 94, arrivalInWindow: 96, firstTimeFix: 86, averageRating: 4.5, ratingCount: 27, openOverdue: 1 };

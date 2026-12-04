@@ -106,6 +106,15 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
+0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
+0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.799.0 (2026-12-04): IR993: the iPhone report saves itself, and a sign-off waits for the save.
+0.798.0 (2026-12-04): IR992: the E2E tests renew an old sign-in.
+0.797.0 (2026-12-04): IR991: the one-time codes next to the current one are accepted.
+0.796.0 (2026-12-04): IR990: an identity provider that does not answer ends no session.
+0.795.0 (2026-12-04): IR989: a session near its end is kept and signing in again returns to the page; the iPhone app keeps a temperature chosen while the AC is being read.
+0.794.0 (2026-12-04): IR988: maintenance plans recur by the day in Malaysia.
 0.790.0 (2026-12-04): IR978–IR984: five new kinds of tests (faults, upgrade, the ESP32 program, the look of the screens, mutations), and the two faults they found.
 0.789.0 (2026-12-04): IR977: the E2E run has live devices.
 0.788.0 (2026-12-04): IR976: E2E tests no longer skip what the stack has.

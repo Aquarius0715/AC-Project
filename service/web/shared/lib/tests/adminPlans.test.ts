@@ -10,7 +10,7 @@ const MS = i18nOf({ locale: "ms", timeZone: "Asia/Tokyo" });
 const NOW = Date.parse("2026-09-15T00:30:00Z"); // Tue 08:30 KL
 const plan = (over: Partial<ApiPlan>): ApiPlan => {
   return {
-    id: "plan-living-a-0001", version: 3, unitId: "u-living", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "UTC", anchorDay: 8, nextDueAt: TEXT_2026_12_08T02_00_00Z,
+    id: "plan-living-a-0001", version: 3, unitId: "u-living", recurrence: { kind: "monthly", intervalMonths: 3 }, timezone: "Asia/Kuala_Lumpur", anchorDay: 8, nextDueAt: TEXT_2026_12_08T02_00_00Z,
     generatedOccurrences: [{ occurrenceAt: "2026-06-08T02:00:00Z", jobId: "job-a06-0000" }, { occurrenceAt: "2026-09-08T02:00:00Z", jobId: "job-c02-0000" }], createdAt: "2026-05-01T00:00:00Z", updatedAt: "2026-09-08T00:00:00Z", ...over,
   };
 };
@@ -32,7 +32,9 @@ describe("HQ maintenance plans", () => {
     expect(nextOccurrence("2026-11-30T02:00:00Z", 3, 30)).toBe("2027-02-28T02:00:00.000Z");
     expect(anchorOf(plan({}), TEXT_2026_12_08T02_00_00Z)).toBe(8);
     expect(anchorOf(plan({}), "2026-12-15T02:00:00.000Z")).toBe(15);
-    expect(anchorOf(null, "2026-12-07T23:00:00.000Z")).toBe(7); // 2026-12-08 07:00 KL is the 7th in UTC
+    expect(anchorOf(null, "2026-12-07T23:00:00.000Z")).toBe(8); // 07:00 on the 8th in Malaysia, still the 7th in UTC (IR988)
+    expect(nextOccurrence("2027-01-31T23:00:00Z", 1, 1)).toBe("2027-02-28T23:00:00.000Z");
+    expect(nextOccurrence("2027-01-30T23:00:00Z", 1, 31)).toBe("2027-02-27T23:00:00.000Z");
   });
 
   it("checks the plan form and the next-occurrence box", () => {

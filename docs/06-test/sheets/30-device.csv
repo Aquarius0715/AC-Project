@@ -1,34 +1,34 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-ESP-0001,ESP32 program,ESP32 program,DEV-20 a heartbeat at the connection,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0002,ESP32 program,ESP32 program,DEV-11 the settings at the first boot,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0003,ESP32 program,ESP32 program,DEV-01 power on is sent,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0004,ESP32 program,ESP32 program,DEV-01 one infrared frame goes out,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0005,ESP32 program,ESP32 program,DEV-05 the result names the command,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0006,ESP32 program,ESP32 program,DEV-10 the new settings are published,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0007,ESP32 program,ESP32 program,DEV-04 the temperature alone changes,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0008,ESP32 program,ESP32 program,DEV-03 the mode and the fan level change,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0009,ESP32 program,ESP32 program,"DEV-05 {""temp"":15} is invalid",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0010,ESP32 program,ESP32 program,"DEV-05 {""temp"":15} sends no infrared",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0011,ESP32 program,ESP32 program,"DEV-05 {""temp"":31} is invalid",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0012,ESP32 program,ESP32 program,"DEV-05 {""temp"":31} sends no infrared",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0013,ESP32 program,ESP32 program,"DEV-05 {""mode"":""heat""} is invalid",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0014,ESP32 program,ESP32 program,"DEV-05 {""mode"":""heat""} sends no infrared",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0015,ESP32 program,ESP32 program,"DEV-05 {""fan"":""max""} is invalid",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0016,ESP32 program,ESP32 program,"DEV-05 {""fan"":""max""} sends no infrared",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0017,ESP32 program,ESP32 program,"DEV-05 {""power"":""on""} is invalid",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0018,ESP32 program,ESP32 program,"DEV-05 {""power"":""on""} sends no infrared",Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0019,ESP32 program,ESP32 program,DEV-10 an invalid command changes no setting,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0020,ESP32 program,ESP32 program,DEV-06 a second command within a second is invalid,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0021,ESP32 program,ESP32 program,DEV-06 a second command within a second sends no infrared,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0022,ESP32 program,ESP32 program,DEV-10 a command that came too soon changes no setting,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0023,ESP32 program,ESP32 program,DEV-04 the plain text ' off ' works,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0024,ESP32 program,ESP32 program,DEV-04 the plain text ' off ' switches off,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0025,ESP32 program,ESP32 program,DEV-04 the plain text COOL24 works,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0026,ESP32 program,ESP32 program,DEV-05 an unknown text is unsupported,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0027,ESP32 program,ESP32 program,DEV-05 broken JSON is unsupported,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0028,ESP32 program,ESP32 program,DEV-05 a JSON list is unsupported,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0029,ESP32 program,ESP32 program,DEV-05 an empty command is unsupported,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0030,ESP32 program,ESP32 program,DEV-43 60 readings while the broker is away: 50 are kept,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0031,ESP32 program,ESP32 program,DEV-41 the kept readings and the new one are sent after the connection,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0032,ESP32 program,ESP32 program,DEV-30 a reading has the temperature,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
-ESP-0033,ESP32 program,ESP32 program,DEV-31 a sensor that is absent is left out,Passed,2026-12-04,ESP32 program #5 60f4ce0e,,,service/device/test/commands_test.cpp
+ESP-0001,ESP32 program,ESP32 program,DEV-20 a heartbeat at the connection,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0002,ESP32 program,ESP32 program,DEV-11 the settings at the first boot,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0003,ESP32 program,ESP32 program,DEV-01 power on is sent,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0004,ESP32 program,ESP32 program,DEV-01 one infrared frame goes out,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0005,ESP32 program,ESP32 program,DEV-05 the result names the command,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0006,ESP32 program,ESP32 program,DEV-10 the new settings are published,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0007,ESP32 program,ESP32 program,DEV-04 the temperature alone changes,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0008,ESP32 program,ESP32 program,DEV-03 the mode and the fan level change,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0009,ESP32 program,ESP32 program,"DEV-05 {""temp"":15} is invalid",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0010,ESP32 program,ESP32 program,"DEV-05 {""temp"":15} sends no infrared",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0011,ESP32 program,ESP32 program,"DEV-05 {""temp"":31} is invalid",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0012,ESP32 program,ESP32 program,"DEV-05 {""temp"":31} sends no infrared",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0013,ESP32 program,ESP32 program,"DEV-05 {""mode"":""heat""} is invalid",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0014,ESP32 program,ESP32 program,"DEV-05 {""mode"":""heat""} sends no infrared",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0015,ESP32 program,ESP32 program,"DEV-05 {""fan"":""max""} is invalid",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0016,ESP32 program,ESP32 program,"DEV-05 {""fan"":""max""} sends no infrared",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0017,ESP32 program,ESP32 program,"DEV-05 {""power"":""on""} is invalid",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0018,ESP32 program,ESP32 program,"DEV-05 {""power"":""on""} sends no infrared",Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0019,ESP32 program,ESP32 program,DEV-10 an invalid command changes no setting,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0020,ESP32 program,ESP32 program,DEV-06 a second command within a second is invalid,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0021,ESP32 program,ESP32 program,DEV-06 a second command within a second sends no infrared,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0022,ESP32 program,ESP32 program,DEV-10 a command that came too soon changes no setting,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0023,ESP32 program,ESP32 program,DEV-04 the plain text ' off ' works,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0024,ESP32 program,ESP32 program,DEV-04 the plain text ' off ' switches off,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0025,ESP32 program,ESP32 program,DEV-04 the plain text COOL24 works,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0026,ESP32 program,ESP32 program,DEV-05 an unknown text is unsupported,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0027,ESP32 program,ESP32 program,DEV-05 broken JSON is unsupported,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0028,ESP32 program,ESP32 program,DEV-05 a JSON list is unsupported,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0029,ESP32 program,ESP32 program,DEV-05 an empty command is unsupported,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0030,ESP32 program,ESP32 program,DEV-43 60 readings while the broker is away: 50 are kept,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0031,ESP32 program,ESP32 program,DEV-41 the kept readings and the new one are sent after the connection,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0032,ESP32 program,ESP32 program,DEV-30 a reading has the temperature,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp
+ESP-0033,ESP32 program,ESP32 program,DEV-31 a sensor that is absent is left out,Passed,2026-12-04,ESP32 program #7 8692bb60,,,service/device/test/commands_test.cpp

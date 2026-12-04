@@ -62,9 +62,11 @@ import Testing
         job: JobDetail? = nil,
         unit: UnitDetail? = nil,
         canWork: Bool = true,
-        reloads: Reloads = Reloads()
+        reloads: Reloads = Reloads(),
+        delay: Duration = .zero,
+        gate: Gate? = nil
     ) throws -> (ReportModel, StubTransport) {
-        let transport = StubTransport(answers)
+        let transport = StubTransport(answers, delay: delay, gate: gate)
         let base = URL(string: "http://core.test") ?? URL(filePath: "/")
         let client = CoreClient(baseURL: base, transport: transport, credentials: FixedCredentials())
         let model = ReportModel(
@@ -232,6 +234,32 @@ import Testing
         #expect(model.report?.version == 2)
     }
 
+    /// IR993: the autosave cancelled its own task, and a cancelled task's request fails.
+    @Test func theAutosaveIsNotCancelledByItself() async throws {
+        let (model, transport) = try model([try reportAnswer, try partsAnswer, try saved()], delay: .milliseconds(20))
+        await model.load()
+        model.edit { $0.workText = "Cleaned the filter." }
+        for _ in 0..<100 where model.isDirty || model.isSending { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!model.isDirty && model.refusal == nil)
+        #expect(await transport.requests.count == 3, "saved at once")
+    }
+
+    /// IR993: a sign-off tapped while the draft saves itself was dropped without a word.
+    @Test func aSignOffWaitsForTheRunningAutosave() async throws {
+        let gate = Gate(after: 2)
+        let (model, transport) = try model([try reportAnswer, try partsAnswer, try saved(), try saved()], gate: gate)
+        await model.load()
+        model.edit { $0.workText = "Cleaned the filter." }
+        await gate.until()
+        #expect(!model.isSending, "the buttons stay enabled")
+        let signing = Task { await model.signOff(signer: "Ms Tan", signature: Data([1]), absentReason: nil, sitePhoto: nil) }
+        for _ in 0..<100 { await Task.yield() }
+        await gate.open()
+        #expect(await signing.value)
+        #expect(model.note == "Sign-off saved for this report version")
+        #expect(await transport.requests.count == 4, "one save, then the sign-off")
+    }
+
     @Test func aSaveByHandTakesThePendingAutosave() async throws {
         // the autosave's wait ends only when the test lets it: the save by hand comes first
         let gate = AsyncStream<Void>.makeStream()
@@ -266,6 +294,24 @@ import Testing
         #expect(await model.save() == false)
         #expect(model.isDirty && model.draft.workText == "Cleaned.")
         #expect(model.refusal == "Someone changed this in the meantime — the screen now shows the latest version — The draft is kept.")
+    }
+
+    /// IR985: the lost save is sent again by itself, as the same write, and what was edited since is saved after it.
+    @Test func aSaveWithoutAnAnswerIsSentAgainBeforeTheLaterEdits() async throws {
+        let lost = StubTransport.Answer.failure(URLError(.networkConnectionLost))
+        let (model, transport) = try await loaded(then: [lost, try saved(), try saved { $0.version += 2 }])
+        model.edit { $0.workText = "Cleaned the filter." }
+        #expect(await model.save() == false)
+        model.edit { $0.workText = "Cleaned the filter and the coil." }
+        for _ in 0..<100 where model.isDirty || model.isSending { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!model.isDirty && model.refusal == nil && model.report?.version == 3)
+        let saves = Array(await transport.requests.dropFirst(2))
+        try #require(saves.count == 3)
+        let keys = saves.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
+        #expect(keys[0] == keys[1] && keys[1] != keys[2])
+        #expect(saves[0].httpBody == saves[1].httpBody)
+        #expect(saves.map { $0.value(forHTTPHeaderField: "X-Expected-Version") } == ["1", "1", "2"])
+        #expect(try body(StubDraftBody.self, saves[2]).workText == "Cleaned the filter and the coil.")
     }
 
     @Test func theFirstSaveCreatesTheDraft() async throws {

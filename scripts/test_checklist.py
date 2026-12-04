@@ -1345,7 +1345,7 @@ def summary_rows(details: dict[str, list[dict[str, str]]], coverage: list[dict[s
             targets.setdefault(group, []).append(r)
         for i, (target, rs) in enumerate(targets.items(), 1):
             n = {s: sum(r["Result"] == s for r in rs) for s in (PASS, FAIL, SKIP, NOT_RUN)}
-            status = FAIL if n[FAIL] else NOT_RUN if n[NOT_RUN] == len(rs) else PARTIAL if n[NOT_RUN] else PASS
+            status = FAIL if n[FAIL] else NOT_RUN if n[NOT_RUN] == len(rs) else SKIP if n[SKIP] == len(rs) else PARTIAL if n[NOT_RUN] else PASS
             dates = sorted({r["Run date"] for r in rs if r["Run date"]})
             # the run alone (its findings stand on the kind's own sheet): "DAST #6 e3223bf6: High 0, …" → "DAST #6 e3223bf6"
             sources = sorted({re.split(r" \(skipped in some|: |, \d+ suppressed", r["Evidence"])[0] for r in rs if r["Evidence"]})

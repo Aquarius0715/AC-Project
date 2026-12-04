@@ -77,6 +77,25 @@ import Testing
         return model
     }
 
+    @Test func aReportReadDuringAChangeKeepsTheChange() async throws {
+        let detail = try unit()
+        let newer = try unit { $0.observedState.observedAt = "2026-11-20T01:00:00Z" }
+        let gate = Gate(after: 2)
+        let transport = StubTransport([try answer(detail), try noCommands, try answer(newer), try noCommands], gate: gate)
+        let base = URL(string: "http://core.test") ?? URL(filePath: "/")
+        let client = CoreClient(baseURL: base, transport: transport, credentials: FixedCredentials())
+        let model = UnitControlModel(unitId: "u1", client: client, me: "m1", pause: Self.noWait)
+        await model.load()
+        let confirmed = model.setpoint
+        let reading = Task { await model.load() }
+        await gate.until()
+        model.lower()
+        await gate.open()
+        await reading.value
+        #expect(model.setpoint == confirmed - model.step)
+        #expect(model.changes.count == 1, "the change still goes to the AC")
+    }
+
     @Test func refusedSendSaysWhyAndKeepsTheSetting() async throws {
         let busy = #"{"code":"CONFLICT","messageKey":"errors.unit_busy","fieldErrors":{},"correlationId":"c","retryAfterSeconds":null}"#
         let detail = try unit()

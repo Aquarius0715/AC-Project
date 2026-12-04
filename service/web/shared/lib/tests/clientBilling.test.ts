@@ -57,6 +57,14 @@ describe("customer contracts & payments in the display language (FR-C10–C12, I
     expect(clientInvoiceRows([invoice, paid], NOW, MS_TOKYO).map((r) => r.due)).toStrictEqual(["Tarikh akhir 10 Sep 2026", "Tarikh akhir 10 Ogo 2026 · dibayar 10 Ogo 2026"]);
   });
 
+  it("a contract is active from its first instant up to its end, and current contracts come first", () => {
+    const statusAt = (at: string) => contractCards([contract], unit, new Date(at))[0]?.status;
+    const [start, end] = [contract.startAt, contract.endAt].map((iso) => Date.parse(iso));
+    expect([must(start) - 1, start, must(end) - 1, end].map((ms) => statusAt(new Date(must(ms)).toISOString()))).toStrictEqual(["Upcoming", "Active", "Active", "Expired"]);
+    const upcoming = { ...contract, id: "k3", startAt: "2027-01-01T00:00:00Z", endAt: "2028-01-01T00:00:00Z" }, ended = { ...contract, id: "k4", startAt: "2025-01-01T00:00:00Z", endAt: "2026-01-01T00:00:00Z" };
+    expect(contractCards([ended, upcoming, contract], unit, NOW).map((c) => c.status)).toStrictEqual(["Active", "Upcoming", "Expired"]);
+  });
+
   it("times payments, restriction events and inquiries in the display time zone", () => {
     const p: ClientPayment = {
       id: "p1aaaaaaaa", version: 2, amountMinor: 12_000, currency: "MYR", invoiceId: "i1", method: "demo_credit_card", channel: "demo", status: "confirmed", paymentReference: "DEMO-PAY-1",

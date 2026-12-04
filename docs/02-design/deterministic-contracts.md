@@ -215,13 +215,13 @@ query-catalog.filter_mapping/sort_mapping is authoritative for aliases/compariso
 
 plans.list/get lets HQ with job.write fetch existing plans within managed scope. Use it for /admin/jobs plan list and planId selection, so ID/version/nextDueAt can be refetched after losing post-save UI state.
 
-Monthly calculations in phase 1A use UTC. Saved nextDueAt must be future; recurrence.intervalMonths is an integer from 1–12. At creation or saving a changed next date, store anchorDay as nextDueAt's UTC day. UI converts display-zone input to UTC and shows “Recurrence uses UTC.” Reject nonexistent local times under D09.
+Monthly calculations use Malaysia time (IR988). Saved nextDueAt must be future; recurrence.intervalMonths is an integer from 1–12. At creation or saving a changed next date, store anchorDay as the day of nextDueAt in Malaysia. UI converts display-zone input to UTC and shows “Recurrence uses Malaysia time.” Reject nonexistent local times under D09.
 
 plans.generateNext explicitly generates using id, occurrenceDate=saved nextDueAt, and plan expectedVersion. occurrenceDate<=now at creation returns CONFLICT requiring next-date correction. No automatic generation or bulk catch-up. One Job per planId/occurrenceAt. Same-key retry returns existing result; another key for an already generated occurrence returns CONFLICT.
 
 Generated Job saves planId, occurrenceAt, unitId; type=periodic/status=requested; symptom="Scheduled periodic maintenance"; requestedSlot=[occurrenceDate,occurrenceDate+1 hour); dueAt=slot end; contactWindow/startedAt/completedAt/contractorOrgId/assignmentId/draftReportRef=null; alertIds/reportRefs/costs=[]. These are requested times, not Assignment. Normal jobs.create uses planId/occurrenceAt=null.
 
-In the same memory transition, append {occurrenceAt,jobId} to generatedOccurrences and increment plan.version by 1. Add intervalMonths to the original year/month for nextDueAt; day=min(anchorDay,days in destination month). Keep UTC hours/minutes/seconds/milliseconds. Example: 2027-01-31T10:00Z→2027-02-28T10:00Z→2027-03-31T10:00Z. Do not reduce anchorDay to February 28. Updating plans does not change generated Jobs. After receiving Job, refetch plans.get to show the next date.
+In the same memory transition, append {occurrenceAt,jobId} to generatedOccurrences and increment plan.version by 1. Add intervalMonths to the original year/month for nextDueAt; day=min(anchorDay,days in destination month). Keep the local hours/minutes/seconds/milliseconds. Example: 2027-01-31T10:00Z→2027-02-28T10:00Z→2027-03-31T10:00Z. Do not reduce anchorDay to February 28. Updating plans does not change generated Jobs. After receiving Job, refetch plans.get to show the next date.
 
 0.9.0 correction contracts: Read the [Strict Review Correction Contracts](strict-review-contracts.md) and [Per-Operation Version Contract](write-version-catalog.csv) together.
 

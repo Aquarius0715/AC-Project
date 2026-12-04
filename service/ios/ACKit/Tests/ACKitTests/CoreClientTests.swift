@@ -51,6 +51,23 @@ import Testing
         #expect(request.httpBody == Data(#"{"method":"manual","position":null,"qrUnitId":null,"reason":"no signal"}"#.utf8))
     }
 
+    /// IR985: a write that got no answer may have been made, so it is sent again with its key; an answered one is new.
+    @Test func aWriteWithoutAnAnswerKeepsItsKey() async throws {
+        let transport = StubTransport([
+            .failure(URLError(.timedOut)), .http(503, refusal.replacingOccurrences(of: "FORBIDDEN", with: "UNAVAILABLE")),
+            .http(403, refusal), .http(403, refusal),
+        ])
+        let client = client(transport)
+        let input = JobsCheckInInput(jobId: "j1", method: .manual, position: nil, qrUnitId: nil, reason: "no signal")
+        for _ in 0..<4 {
+            await #expect(throws: CoreError.self) { try await client.call(Ops.JobsCheckIn.self, input, expectedVersion: 7) }
+        }
+        let keys = await transport.requests.compactMap { $0.value(forHTTPHeaderField: "Idempotency-Key") }
+        try #require(keys.count == 4)
+        #expect(keys[0] == keys[1] && keys[1] == keys[2], "the same write until it is answered")
+        #expect(keys[3] != keys[0], "the same write on purpose")
+    }
+
     @Test func refusalKeepsTheCoreAPIsDomainError() async throws {
         let transport = StubTransport([.http(403, refusal)])
         let credentials = FixedCredentials()

@@ -2,11 +2,14 @@
 // why it came back (the BFF callback's ?error=, or an expired session).
 import { roleConfig, type Role } from "@ac/web/lib/nav";
 import { lookup } from "@ac/web/lib/lookup";
+import { isWithin, SHARED_AREAS } from "@ac/web/lib/areas";
 
-/** returnTo kept only inside this role's area (the BFF validates it again); otherwise the role home. */
+/** returnTo, with its query, kept only inside this role's area and the pages every role shares (the BFF validates it
+again); otherwise the role home. */
 export function safeReturnTo(role: Role, asked: string | undefined): string {
-  const base = roleConfig(role).base;
-  return asked && (asked === base || asked.startsWith(base + "/")) && !asked.startsWith("//") ? asked : base;
+  const { base } = roleConfig(role);
+  const path = asked?.split("?", 1)[0] ?? "";
+  return asked && [base, ...SHARED_AREAS].some((area) => isWithin(path, area)) ? asked : base;
 }
 
 /** The browser demo (no identity service in that build) opens the role home; API mode signs in through the BFF form. */

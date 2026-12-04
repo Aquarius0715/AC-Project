@@ -296,9 +296,23 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
     return r ? `/technician/jobs/${job.id}/photos/${a.id}?reportId=${r.id}&reportVersion=${String(r.version)}` : "";
   };
 
+  // the save whose answer was lost: it may have been made, and then the draft has a version this page does not know
+  const unanswered = useRef<Parameters<typeof saveDraft> | null>(null);
   const save = (after?: (r: Rep, at: number) => void) => {
     const at = edits.current;
-    run(() => saveDraft(draftInput(job.id, rep?.id ?? null, draft, live.unit?.modelId ?? null), rep?.version ?? null), t("Draft saved"), (r) => {
+    run(async () => {
+      const send = async (...draftSave: Parameters<typeof saveDraft>) => {
+        unanswered.current = draftSave;
+        const answer = await saveDraft(...draftSave);
+        if (answer.ok || answer.code !== "UNAVAILABLE") unanswered.current = null;
+        return answer;
+      };
+      const before = unanswered.current ? await send(...unanswered.current) : null; // the same save again, made once (IR985), then the edits since
+      if (before && !before.ok) return before;
+      if (before) setRep(before.value);
+      const known = before?.value ?? rep;
+      return send(draftInput(job.id, known?.id ?? null, draft, live.unit?.modelId ?? null), known?.version ?? null);
+    }, t("Draft saved"), (r) => {
       setRep(r); savedUpTo(at); setSavedAt(new Date(now).toISOString()); setRefused(null); after?.(r, at);
     }, failed);
   };
@@ -309,6 +323,12 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
     const timer = dirty && isEditable && !pending ? setTimeout(() => { autosave(); }, 20_000) : null;
     return () => { if (timer) clearTimeout(timer); };
   }, [draft, dirty, isEditable, pending]);
+  // closing or reloading the page asks first while edits are not saved, as when there is no connection (IR985)
+  useEffect(() => {
+    const ask = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    if (dirty) addEventListener("beforeunload", ask);
+    return () => { removeEventListener("beforeunload", ask); };
+  }, [dirty]);
   // `at`: the edits the saved draft holds, so an upload that follows clears "Unsaved changes" only up to them
   const withSaved = (fn: (r: Rep, at: number) => void) => { if (dirty || !rep) save(fn); else fn(rep, edits.current); };
   // the upload changed the saved draft's photos only: the photo list follows it without counting as an edit

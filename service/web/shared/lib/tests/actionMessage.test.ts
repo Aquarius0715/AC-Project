@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionMessage, fieldErrorTexts } from "@ac/web/lib/actionMessage";
+import { actionMessage, fieldErrorTexts, isPassing } from "@ac/web/lib/actionMessage";
 import { translator } from "@ac/web/lib/i18n";
 
 const ERROR_LENGTH = "error.length";
@@ -124,4 +124,8 @@ describe("fieldErrorTexts", () => {
     const ms = fieldErrorTexts(failure({ fieldErrors: { reason: ERROR_LENGTH } }), { reason: "reason" }, translator("ms"));
     expect(ms.reason).not.toBe("Reason is too short or too long");
   });
+});
+
+it("knows the failures after which the same call may succeed shortly (IR985)", () => {
+  expect(["UNAVAILABLE", "TIMEOUT", "RATE_LIMITED", "CONFLICT", "VALIDATION"].map((code) => isPassing({ code }))).toStrictEqual([true, true, true, false, false]);
 });

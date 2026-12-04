@@ -1,8 +1,10 @@
 package ops
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -41,5 +43,28 @@ func TestWithQueryDepth(t *testing.T) {
 		if err != nil || QueryDepth(ctx) != want {
 			t.Errorf("depth %q: %v, want %d", header, err, want)
 		}
+	}
+}
+
+// A query asked while another is served names one level more, so a ring of services ends at the longest chain.
+func TestQueryRequestNamesItsDepth(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.WithValue(t.Context(), queryDepthKey{}, 1)
+	call := new(Call)
+	call.Principal = new(Principal)
+
+	base, err := url.Parse("http://owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	req, err := newQueryRequest(ctx, call, base, "q", nil, "token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := req.Header.Get(QueryDepthHeader); got != "2" {
+		t.Errorf("depth %q, want 2", got)
 	}
 }

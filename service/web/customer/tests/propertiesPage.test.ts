@@ -135,7 +135,7 @@ describe("sendCommand", () => {
     const command = { id: "c-1", status: "pending" };
     dal.coreOp.mockResolvedValueOnce(detailOf(unit("u-bed1", "Bedroom AC", "s-bed"))).mockResolvedValueOnce(command);
     await expect(sendCommand("u-bed1", { kind: "set_power", power: false })).resolves.toStrictEqual({ ok: true, value: command });
-    expect(dal.coreOp.mock.calls).toStrictEqual([["units.get", { id: "u-bed1" }], ["commands.create", { unitId: "u-bed1", action: { kind: "set_power", power: false }, expectedUnitVersion: 4 }, { write: true }]]);
+    expect(dal.coreOp.mock.calls).toMatchObject([["units.get", { id: "u-bed1" }], ["commands.create", { unitId: "u-bed1", action: { kind: "set_power", power: false }, expectedUnitVersion: 4 }, { write: true }]]);
     dal.coreOp.mockClear();
     dal.coreOp.mockRejectedValueOnce(refusal("NOT_FOUND", "error.notFound"));
     await expect(sendCommand("u-gone", { kind: "set_power", power: true })).resolves.toMatchObject({ ok: false, code: "NOT_FOUND" });

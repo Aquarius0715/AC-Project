@@ -148,7 +148,7 @@ describe("customer unit page", () => {
 describe("customer unit actions", () => {
   it("createCommand sends the current unit version; a refusal comes back with its code", async () => {
     await expect(createCommand("u-1", { kind: "set_power", power: true })).resolves.toStrictEqual({ ok: true, value: { id: "cmd-1" } });
-    expect(dal.coreOp.mock.lastCall).toStrictEqual(["commands.create", { unitId: "u-1", action: { kind: "set_power", power: true }, expectedUnitVersion: 7 }, { write: true }]);
+    expect(dal.coreOp.mock.lastCall).toMatchObject(["commands.create", { unitId: "u-1", action: { kind: "set_power", power: true }, expectedUnitVersion: 7 }, { write: true }]);
     dal.coreOp.mockRejectedValueOnce(failure("NOT_FOUND"));
     await expect(createCommand("u-1", { kind: "set_power", power: false })).resolves.toMatchObject({ ok: false, code: "NOT_FOUND" });
     expect(calls("commands.create")).toHaveLength(1);

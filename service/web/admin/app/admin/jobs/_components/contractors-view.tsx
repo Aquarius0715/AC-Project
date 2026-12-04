@@ -10,7 +10,7 @@ import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { businessDay, KL } from "@ac/web/lib/clientBilling";
 import { klDate, klStart } from "@ac/web/lib/partnerTeam";
 import { areasOf, contractorRefusal, nextMonthStart, profileErrors, rateCardErrors, WORK_TYPES } from "@ac/web/lib/adminContractors";
-import type { ActionFailure } from "@ac/web/lib/actionMessage";
+import { isPassing, type ActionFailure } from "@ac/web/lib/actionMessage";
 import { createContractorOrganization, deleteContractor, deleteRateCard, saveContractor, saveRateCard, setOfferStatus, verifyCertificate } from "../actions";
 import type { ContractorsLive } from "../_lib/load";
 import { JobsTabs } from "./jobs-header";
@@ -36,7 +36,12 @@ export function ContractorsView({ live }: Readonly<{ live: ContractorsLive }>) {
   const [result, setResult] = useState<{ tone: "ok" | "crit" | "warn"; text: string } | null>(null);
   const d = live.detail;
   const close = (text?: string) => { setModal(null); if (text) setResult({ tone: "ok", text }); };
-  const fail = (f: ActionFailure) => { setModal(null); setResult({ tone: f.code === "CONFLICT" ? "warn" : "crit", text: contractorRefusal(f, t) }); };
+  // without an answer the toast says so, and the form keeps what was typed, to be sent again (IR985)
+  const fail = (f: ActionFailure) => {
+    if (isPassing(f)) return;
+    setModal(null);
+    setResult({ tone: f.code === "CONFLICT" ? "warn" : "crit", text: contractorRefusal(f, t) });
+  };
   return (
     <Page className="max-w-[1440px]">
       <JobsTabs tab="contractors" counts={live.counts} q={{}} action={<Btn variant="primary" size="sm" onClick={() => { setModal({ kind: "job" }); }}><Icon name="add" /> {t("New job")}</Btn>} />

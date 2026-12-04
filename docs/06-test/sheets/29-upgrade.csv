@@ -1,4 +1,4 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-UPG-0001,Upgrade test,Deployment,Deployment: the new version is deployed on the data of the one before,Passed,2026-12-04,Upgrade test #5 841da9af: test1.0.1r14 to 841da9af,,,deploy/test/upgrade-test.sh
-UPG-0002,Upgrade test,Deployment,"Deployment: people keep working during the upgrade, and stay signed in",Passed,2026-12-04,"Upgrade test #5 841da9af: 1182 answers, 0 wrong",,,deploy/test/upgrade-test.sh
-UPG-0003,Upgrade test,Deployment,Deployment: no table loses a row,Passed,2026-12-04,"Upgrade test #5 841da9af: 375 rows in 136 tables before the upgrade, none lost",,,deploy/test/upgrade-test.sh
+UPG-0001,Upgrade test,Deployment,Deployment: the new version is deployed on the data of the one before,Passed,2026-12-04,Upgrade test #8 21af5d98: test1.0.1r14 to c49e919d,,,deploy/test/upgrade-test.sh
+UPG-0002,Upgrade test,Deployment,"Deployment: people keep working during the upgrade, and stay signed in",Passed,2026-12-04,"Upgrade test #8 21af5d98: 1254 answers, 0 wrong",,,deploy/test/upgrade-test.sh
+UPG-0003,Upgrade test,Deployment,Deployment: no table loses a row,Passed,2026-12-04,"Upgrade test #8 21af5d98: 375 rows in 136 tables before the upgrade, none lost",,,deploy/test/upgrade-test.sh
