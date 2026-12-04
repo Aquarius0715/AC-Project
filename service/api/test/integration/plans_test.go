@@ -60,7 +60,8 @@ func TestPlans(t *testing.T) {
 	}
 
 	code, resp := write(srv, hq(), "plans.save", body(""), 0)
-	if code != 200 || asNum(t, data(resp)["anchorDay"]) != 24 || data(resp)["timezone"] != "Asia/Kuala_Lumpur" ||
+	if code != 200 || asNum(t, data(resp)["anchorDay"]) != 24 ||
+		data(resp)["timezone"] != "Asia/Kuala_Lumpur" ||
 		len(asArr(t, data(resp)["generatedOccurrences"])) != 0 {
 		t.Fatalf("create: %d %v", code, resp)
 	}
