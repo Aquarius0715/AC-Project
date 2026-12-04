@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR996 The apps on the oldest iOS, and limits counted like the API's — 2026-12-05
+
+1. **iOS 17.5.** The apps run from iOS 17.4. Both apps' UI tests pass on iOS 17.5, the oldest simulator near it. The workflow iOS UI tests now runs them there once a week and in a run by hand (job "both apps on iOS 17.5"): GitHub's Macs have no iOS 17, so the job downloads it first. `IOS_UI_DEVICE` names the simulator for `service/ios/scripts/check.sh ui`.
+2. **Text limits.** Four short fields counted an emoji as two characters, and the API counts one: the name of an alert rule (HQ's and the customer's), the contact window and the description of a cost line. They count as the API does now. Fields of 500 characters and more are left as they are.
+3. **Tests.** The mutation tests (IR983) listed conditions and words of the customer's automations and of HQ's jobs that no test noticed; 29 tests now do.
+
 ## IR995 Three years of use: what got slow — 2026-12-05
 
 The load scenario `years` (`deploy/load/run.sh years`, or Actions > Load test) fills the throwaway load stack with three years of use at the launch size (`deploy/load/years.sql`) and makes the calls that read the history, one at a time. Found and fixed:

@@ -219,7 +219,7 @@ export function symptomLength(v: string): number {
 
 export function contactError(v: string, tr: T = en): string | null {
   const t = v.trim();
-  if (t.length > 200) return tr("Up to 200 characters.");
+  if (codePoints(t) > 200) return tr("Up to 200 characters.");
   // NFKC reads full-width digits, hyphens, parentheses, plus and "＠" as the ASCII ones, and \p{Nd} is a digit of any script (IR640)
   const folded = t.normalize("NFKC");
   const hasContact = folded.includes("@") || /\p{Nd}{7,}/u.test(folded.replaceAll(/[\s\-()+]/g, ""));

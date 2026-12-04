@@ -10,7 +10,7 @@ import type { OpInput } from "@ac/web/lib/opTypes";
 import { metrics } from "@ac/web/lib/devices";
 import { oneOfOrThrow } from "@ac/web/lib/oneOf";
 import { byNumber } from "@ac/web/lib/order";
-import { wrapped } from "@ac/web/lib/text";
+import { codePoints, wrapped } from "@ac/web/lib/text";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
 
 const AIR_QUALITY = "Air quality";
@@ -155,7 +155,7 @@ export const policyFieldId = (k: (typeof POLICY_FIELDS)[number]) => `policy-${k}
 export function policyErrors(f: PolicyForm, tr: T = en): Partial<Record<"name" | "threshold" | "recovery" | "duration" | "window", string>> {
   const e: Partial<Record<"name" | "threshold" | "recovery" | "duration" | "window", string>> = {};
   const name = f.name.trim();
-  if (!name || name.length > 120) e.name = tr("Name is 1–120 characters.");
+  if (!name || codePoints(name) > 120) e.name = tr("Name is 1–120 characters.");
   const t = toNumber(f.threshold), r = toNumber(f.recovery), s = seconds(f);
   if (t === null) e.threshold = tr("Enter a number.");
   if (r === null) e.recovery = tr("Enter a number.");
