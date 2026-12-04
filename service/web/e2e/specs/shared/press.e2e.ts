@@ -47,12 +47,16 @@ const namesOf = (controls: Locator) => controls.evaluateAll((els) => els.map((el
   return `${el.getAttribute("role") ?? el.tagName.toLowerCase()} ${name.replaceAll(/\d+/g, "#").slice(0, 60)}`;
 }));
 
+/** The pages and tabs being read: one that comes late would take the place of what the next press opened. */
+const reading = new Set<Request>();
+
 /** Opens a page. WebKit stops the opening when the link pressed before it is only now followed: it is then opened again. */
 async function open(page: Page, url: string) {
   await page.goto(url).catch(async (error: unknown) => {
     if (!String(error).includes("interrupted by another navigation")) throw error;
     await page.goto(url);
   });
+  reading.clear();
 }
 
 /** What lies over a control that did not take a press. */
@@ -71,9 +75,6 @@ async function press(controls: Locator, name: string, isAgain = false): Promise<
     return isAgain ? whyNot(error) ?? "cannot be pressed" : press(controls, name, true);
   }
 }
-
-/** The pages and tabs being read: one that comes late would take the place of what the next press opened. */
-const reading = new Set<Request>();
 
 /** A moment for what a press starts, and until the page or tab it opens is there. */
 async function settle(page: Page) {
@@ -181,7 +182,8 @@ test("every button, tab, disclosure and field answers", async ({ page, app }) =>
     await (isWrite || route.request().url().includes("/bff/auth/logout") ? route.abort() : route.fallback());
   });
   page.on("request", (r) => { if (r.url().includes("_rsc=")) reading.add(r); });
-  for (const end of ["requestfinished", "requestfailed"] as const) page.on(end, (r) => { reading.delete(r); });
+  page.on("requestfinished", (r) => { reading.delete(r); });
+  page.on("requestfailed", (r) => { reading.delete(r); });
   const wrong: string[] = [];
   const screens = await screensOf(page, app);
   for (const path of screens) wrong.push(...(await pressAll(page, path)));
