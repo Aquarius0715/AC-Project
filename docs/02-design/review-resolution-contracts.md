@@ -11912,6 +11912,10 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR970 The test of an undo presses it at once — 2026-12-04
+
+In the Customer app, the line of a sent command and its undo go after 10 seconds. The UI test took a screenshot and looked for the button's place first, and on a slow runner the undo was gone. It now presses the undo as soon as the line is there.
+
 ## IR969 A page that cannot reach the server once does not show the demo's values — 2026-12-04
 
 The browser asks once per page load which data source the server has. When that request failed (offline for a moment, a deployment), the page took itself for the demo: lists read in the browser showed the demo's values, and the owner's menu had no Users, until the page was reloaded. It now asks again, after 1 second and then at growing intervals of up to 30 seconds.
