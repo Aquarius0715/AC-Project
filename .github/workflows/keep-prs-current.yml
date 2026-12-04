@@ -25,11 +25,10 @@ jobs:
     if: github.repository == 'Aquarius0715/AC-Project' # only in this repository, never a fork's (IR732)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
+    permissions: # no container: an image whose tag can move must not get a token that writes (IR975)
       actions: write # start CI (workflow_dispatch) on main or on an updated branch
       contents: write # update a pull request's branch with main
       pull-requests: write # the same update, through the pull request
-    container: { image: "python:3.13-bookworm" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

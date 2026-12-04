@@ -1,7 +1,8 @@
 # The security tests that are too long for each pull request (IR965), every night at 05:00 WIB (22:00 UTC) and by hand: known
-# vulnerabilities in the container images, hostile inputs to every operation of the Core API, the Go fuzz tests, and the
-# logins, topics and encryption of the MQTT broker. A pull request that changes what one of them covers runs them too. DAST
-# has a workflow of its own (dast.yml). Everything runs on the runner, against databases and containers of its own.
+# vulnerabilities in the container images and in the workflows' actions, hostile inputs to every operation of the Core API,
+# the Go fuzz tests, and the logins, topics and encryption of the MQTT broker. A pull request that changes what one of them
+# covers runs them too. DAST has a workflow of its own (dast.yml). Everything runs on the runner, against databases and
+# containers of its own.
 name: Security tests
 
 on:
@@ -104,3 +105,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
       - run: sh docker/mosquitto/broker.test.sh
+
+  workflows:
+    name: Workflows online (zizmor)
+    if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false } # no later step pushes or fetches with the job's token
+      - run: pipx install "$(grep -o 'zizmor==[0-9.]*' .github/workflows/ci.yml)" # the version CI uses
+      - name: the audits that ask GitHub about the actions (IR975), such as known vulnerabilities
+        env: { GH_TOKEN: "${{ github.token }}" } # reads public repositories
+        run: zizmor --persona auditor --config .github/zizmor-auditor.yml .github/workflows

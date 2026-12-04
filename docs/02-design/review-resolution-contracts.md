@@ -11912,6 +11912,16 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR975 All of zizmor's audits run on the workflows — 2026-12-04
+
+CI ran zizmor offline and with its regular persona, so 4 audits that ask GitHub never ran, such as the one for actions with known vulnerabilities, and the findings of the pedantic and auditor personas were not shown. The test checklist nevertheless called some of those audits passed. CI now runs the auditor persona too, and `security.yml` runs all audits online every night.
+
+The run had 23 findings. Two workflows with a token that can write to the repository (`auto-merge.yml`, `keep-prs-current.yml`) ran in a container image whose tag can move: they now run without a container. Five smaller findings are fixed as well. The findings that stay are in `.github/zizmor-auditor.yml`, each with its reason: the official images of jobs that only read the repository, and the lab server's runner.
+
+## IR974 The press test follows the pages' links — 2026-12-04
+
+At night and in runs by hand the press test now also follows each link in the content of each page: the page it leads to must open. Of the links to one kind of record, such as a table's rows, it follows three per page. The skip link is part of the app's frame, so the control coverage counts it once per app and no longer once per screen. The test checklist has the results of #819.
+
 ## IR973 The press test fills in fields and dialogs — 2026-12-04
 
 The press test opened each dialog and closed it again, so most controls of the dialogs were never operated. At night and in runs by hand it now also fills in the fields of each page, uses each dialog once, and presses the dialog's buttons; nothing is saved. A pull request's run presses the pages' buttons as before. All four apps passed. The test checklist has the results of #818.

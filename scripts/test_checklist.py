@@ -485,7 +485,7 @@ SECURITY_SHEETS = [
     ("Security CodeQL", "12-security-codeql.csv", "CQL", "GitHub code scanning (CodeQL default setup)", "each push and PR (GitHub)"),
     ("Security gosec", "13-security-gosec.csv", "GOSEC", "make lint (service/api, part of golangci-lint)", "each PR (CI), before a commit"),
     ("Security ESLint security", "14-security-eslint.csv", "ESEC", "npm run lint (service/web, eslint.base.mjs)", "each PR (CI), before a commit"),
-    ("Security zizmor", "15-security-zizmor.csv", "ZIZ", "zizmor --offline .github/workflows", "each PR (CI), before a commit"),
+    ("Security zizmor", "15-security-zizmor.csv", "ZIZ", "zizmor --offline --persona auditor --config .github/zizmor-auditor.yml .github/workflows", f"each PR (CI); the audits that need the network {NIGHTLY}"),
     ("Security hadolint", "16-security-hadolint.csv", "HADO", "hadolint (all Dockerfiles)", "each PR (CI), before a commit"),
     ("Security Dependabot", "17-security-dependabot.csv", "DEPB", "python3 scripts/test_checklist.py fetch", "alerts at any time (GitHub)"),
     ("Security govulncheck", "18-security-govulncheck.csv", "GOVC", "python3 scripts/test_checklist.py run --only security",
@@ -568,11 +568,11 @@ def nightly_result(what: str, run: dict | None) -> Result | None:
     if conclusion == "success":
         return Result(PASS, *src)
     failures = [line for line in read(CI / "nightly.log").splitlines() if line.startswith(job + "\t")
-                and re.search(r"hostile_test\.go:\d+: |--- FAIL|FAIL |vulnerabilities with a fix:|Grype failed:", line)]
+                and re.search(r"hostile_test\.go:\d+: |--- FAIL|FAIL |vulnerabilities with a fix:|Grype failed:|\w\[[a-z-]+\]: ", line)]
     if any(mark in line for line in failures):
         return Result(FAIL, *src)
     marks = [m for *_, m in nightly_rows() if m.startswith(f"nightly:{job}|")]
-    named = any(m.partition("|")[2] in line for m in marks for line in failures)
+    named = any(m.partition("|")[2] in line for m in marks for line in failures) or "zizmor" in job and bool(failures)
     return Result(PASS, *src) if named else None  # it failed before it checked anything
 
 
@@ -597,7 +597,7 @@ def security_item_rows() -> list[tuple[str, str, str, str, str]]:
         rows += [("Security ESLint security", "Web (all workspaces)", f"{rule}: {text}" if text else rule, "service/web/eslint.base.mjs",
                   f"rule:Web lint|eslint:{rule}") for rule, text in local["eslint"]["rules"]]
         rows += [("Security zizmor", "Workflows (.github/workflows)", f"{audit}: {text}", ".github/workflows",
-                  f"rule:{OTHER_LINT}|zizmor:{audit}" if offline else "online-only:") for audit, text, offline in local["zizmor"]["audits"]]
+                  f"rule:{OTHER_LINT}|zizmor:{audit}" if offline else f"nightly:Workflows online (zizmor)|[{audit}]: ") for audit, text, offline in local["zizmor"]["audits"]]
         rows += [("Security hadolint", "Dockerfiles (all)", f"{rule}: {text}", "Dockerfile", f"rule:{OTHER_LINT}|hadolint:{rule}")
                  for rule, text in local["hadolint"]["rules"]]
         direct = {"npm": [(n, f"{n}@{v}") for n, v, _ in local["npm"]],
@@ -912,8 +912,6 @@ def item_result(kind: str, what: str, ev: Evidence, items: dict, remote: dict,
         n = items.get("suppressions", {}).get(tool, {}).get(name, 0)
         date, source = ev.ci_source()
         return Result(PASS, date, source + (f", {n} suppressed (with reasons)" if n else ""))
-    if kind == "online-only":
-        return Result(SKIP, *(ev.ci_source()[0], "CI runs with --offline (this audit needs the network)")) if ev.ci else None
     if kind == "codeql-rule":
         lang, _, rule = what.partition(":")
         data = remote.get("codeql", {}).get(lang, {})
@@ -978,7 +976,7 @@ def apply_security(cases: list[Case], ev: Evidence) -> None:
     nightly = json.loads(read(CI / "nightly.json")) if (CI / "nightly.json").exists() else None
     for c in cases:
         kind, _, what = c.match.partition(":")
-        if kind in ("rule", "online-only", "codeql-rule", "depb", "depb-other", "govuln", "npm", "npm-other", "zap"):
+        if kind in ("rule", "codeql-rule", "depb", "depb-other", "govuln", "npm", "npm-other", "zap"):
             c.result = item_result(kind, what, ev, items, remote_items, (dast_run, alerts))
         elif kind == "ci":
             jobs = [v for k, v in ev.jobs.items() if k == what or k.startswith(what + " (")]

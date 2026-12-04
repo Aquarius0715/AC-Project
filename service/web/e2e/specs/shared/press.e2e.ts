@@ -1,9 +1,9 @@
 // Every button, tab and disclosure an app's pages show answers a press (IR958): the page stays (no error boundary, no
 // page error), and a dialog it opens has no critical or serious axe violation and closes with Escape. The fields of
-// the page and of its dialogs are then filled in, and the dialogs' buttons pressed, but not in a pull request's run
-// (IR973). Nothing is saved: the run answers no Server Action and no write of the relay, so a button that saves at
-// once shows what the app says when the server cannot be reached (IR717). One page per screen and tab, each control
-// once by its name.
+// the page and of its dialogs are then filled in, the dialogs' buttons pressed and the page's links followed, but not in
+// a pull request's run (IR973, IR974). Nothing is saved: the run answers no Server Action and no write of the relay, so a button
+// that saves at once shows what the app says when the server cannot be reached (IR717). One page per screen and tab,
+// each control once by its name.
 import type { Locator, Page, Request } from "@playwright/test";
 import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
 import { axeViolations } from "../../fixtures/a11y";
@@ -12,6 +12,7 @@ import { routes } from "../../fixtures/screens";
 import { must } from "../../fixtures/must";
 
 const CONTROLS = 'main button:visible:enabled, main [role="tab"]:visible, main summary:visible';
+const LINKS = 'main a[href^="/"]:visible:not([target], [download])';
 const DIALOG = '[role="dialog"]:visible, [role="alertdialog"]:visible';
 const FIELDS = ["input:not([type=hidden], [type=file], [readonly])", "select", "textarea", 'button[role="checkbox"]', 'button[role="switch"]', 'button[role="radio"]']
   .map((field) => `${field}:visible:enabled:not([aria-hidden="true"])`).join(", ");
@@ -21,7 +22,9 @@ const TOGGLES = new Set(["checkbox", "radio", "switch"]);
 /** A dialog's buttons that only leave it: they are pressed last. */
 const LEAVES = /^button (?:Close|Cancel|Back|Keep|Not now|Done)/;
 const PER_PAGE = 40;
-/** The fields and the dialogs' buttons take 13 minutes more: a pull request's run leaves them to the night's. */
+/** Of the links to one kind of record (a table's rows), so many are followed on a page. */
+const PER_RECORD = 3;
+/** The fields, the links and the dialogs' buttons take long: a pull request's run leaves them to the night's. */
 const IS_FULL = process.env.GITHUB_EVENT_NAME !== "pull_request";
 
 /** The screens the app links to, one URL per route and tab. */
@@ -134,8 +137,39 @@ async function useDialog(page: Page, say: (what: string) => void) {
   }
 }
 
+/** Follows each link of the page once: the page it leads to opens. */
+async function followLinks(page: Page, app: App, start: string, say: (what: string) => void) {
+  const all = routes(app.id);
+  const links = page.locator(LINKS);
+  const followed = new Set<string>();
+  const records = new Map<string, number>();
+  await open(page, start);
+  await settle(page);
+  while (followed.size < PER_PAGE) {
+    const names = await namesOf(links);
+    const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? ""));
+    const found = names.map((name, at) => {
+      const url = new URL(hrefs.at(at) ?? "", start);
+      return { name, url: url.href, route: all.find((r) => r.pattern.test(url.pathname))?.path ?? "" };
+    });
+    const next = found.find((l) => !followed.has(l.name) && (!l.route.includes("[") || (records.get(l.route) ?? 0) < PER_RECORD));
+    if (!next) return;
+    followed.add(next.name);
+    records.set(next.route, (records.get(next.route) ?? 0) + 1);
+    const why = await press(links, next.name);
+    if (why) say(`${next.name}: ${why}`);
+    else if (next.url !== start) {
+      await page.waitForURL((url) => url.href !== start, { waitUntil: "commit", timeout: 15_000 })
+        .catch(() => { say(`${next.name}: does not open ${next.url}`); });
+    }
+    await settle(page);
+    if (FAILED_PAGE.test(await page.locator("body").innerText())) say(`${next.name}: ${next.url} failed`);
+    await open(page, start);
+  }
+}
+
 /** Presses each control of one page once, fills in its fields and returns what went wrong. */
-async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise<string[]> {
+async function pressAll(page: Page, app: App, path: string, dialogs: Set<string>): Promise<string[]> {
   const wrong: string[] = [];
   const pressed = new Set<string>();
   const controls = page.locator(CONTROLS);
@@ -180,11 +214,12 @@ async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise
   if (!IS_FULL) return wrong;
   await open(page, start);
   await fillIn(page, page.locator("main"), (what) => { wrong.push(`${path}: ${what}`); });
+  await followLinks(page, app, start, (what) => { wrong.push(`${path}: ${what}`); });
   return wrong;
 }
 
 test("every button, tab, disclosure and field answers", async ({ page, app }) => {
-  test.setTimeout(1_500_000);
+  test.setTimeout(2_400_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => { if (!CANCELLED_LOAD.test(e.message)) errors.push(`${page.url()}: ${e.message}`); });
   await page.route("**/*", async (route) => {
@@ -198,7 +233,7 @@ test("every button, tab, disclosure and field answers", async ({ page, app }) =>
   const wrong: string[] = [];
   const screens = await screensOf(page, app);
   const dialogs = new Set<string>();
-  for (const path of screens) wrong.push(...(await pressAll(page, path, dialogs)));
+  for (const path of screens) wrong.push(...(await pressAll(page, app, path, dialogs)));
   expect.soft(wrong, "controls that did not answer a press").toEqual([]);
   expect(errors, "page errors").toEqual([]);
   expect(screens.length).toBeGreaterThan(3);

@@ -134,6 +134,10 @@ def suppressions() -> dict[str, dict[str, int]]:
         for rules in re.findall(r"hadolint ignore=([A-Z0-9,]+)", text):
             for rule in rules.split(","):
                 add("hadolint", rule)
+    config = (ROOT / ".github/zizmor-auditor.yml").read_text(encoding="utf-8")
+    for rule, files in re.findall(r"^  ([\w-]+):\n    ignore:\n((?: {6}.*\n)+)", config, re.M):
+        for _ in re.findall(r"^ +- ", files, re.M):
+            add("zizmor", rule)
     return found
 
 

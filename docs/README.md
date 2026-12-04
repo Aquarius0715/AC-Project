@@ -106,6 +106,8 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.654.0 (2026-11-16): IR811: from Turn off running ACs, one link opens an after-hours rule with the same ACs.
 0.657.0 (2026-11-16): IR814: a customer pins ACs to the Overview from their pages (this browser only).
 0.658.0 (2026-11-16): IR815: Energy & cost opens on the AC that used the most in the period.
+0.787.0 (2026-12-04): IR975: all of zizmor's audits run on the workflows.
+0.786.0 (2026-12-04): IR974: the press test follows the pages' links.
 0.785.0 (2026-12-04): IR973: the press test fills in fields and dialogs.
 0.784.0 (2026-12-04): IR972: the iOS apps say a step is done once the new state is read.
 0.783.0 (2026-12-04): IR971: the E2E control coverage counts lists, dates and files.

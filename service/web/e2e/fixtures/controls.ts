@@ -1,7 +1,7 @@
 // The controls a run shows and operates (E2E control coverage, IR933): a script in every page of the suite's browser
 // contexts reports the controls on the screen (buttons, links, form fields, tabs, menu items, switches) after each
 // change of the page, and each control a spec clicks, types into or changes. The global teardown (./screens.ts) groups
-// them per app and screen; a control of the app frame (sidebar, header) counts once for the whole app.
+// them per app and screen; a control of the app frame (skip link, sidebar, header) counts once for the whole app.
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -58,7 +58,7 @@ function reportControls(binding: string) {
     if (el instanceof HTMLInputElement) return ({ checkbox: "checkbox", radio: "radio", submit: "button", button: "button", reset: "button", file: "file" } as Record<string, string>)[el.type] ?? "textbox";
     return el.tagName === "SUMMARY" ? "summary" : "button";
   };
-  const item = (el: Element) => ({ role: roleOf(el), name: nameOf(el), frame: el.closest('aside, header, [role="banner"]') !== null });
+  const item = (el: Element) => ({ role: roleOf(el), name: nameOf(el), frame: el.closest('aside, header, [role="banner"], a[href="#main"]') !== null }); // the skip link stands before them
   // eslint-disable-next-line unicorn/consistent-function-scoping -- addInitScript sends this function as text: its helpers live inside it
   const shown = (el: Element) => {
     const r = el.getBoundingClientRect();
