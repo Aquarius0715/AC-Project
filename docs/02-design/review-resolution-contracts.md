@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR999 An emptied number of an automation policy is an error — 2026-12-05
+
+In HQ's automation policies, an emptied priority was saved as 0 without a word, and an emptied temperature was read as 0 °C when the chosen units have no common range. Both are now errors of their field, as in the other forms. New tests hold the conditions no test noticed: a token refresh that answers for another tenant or after a sign-out in another tab, a session store that hangs, the ends of the visits and delegations in the contractor's schedule, and the limits of the CO2 and PM2.5 advice.
+
 ## IR998 Text limits count characters as the API does, in every form — 2026-12-05
 
 The forms of the four web apps that still counted UTF-16 units (a reason, a note, a comment, a question, the texts of a baseline) count code points like the Core API: an emoji is one character, so a text the API takes is no longer refused by the page. New unit tests check the edges no test noticed: visits that overlap or only touch, the order of technicians and of HQ's alerts, a test reading at its threshold, and the limits of a baseline.

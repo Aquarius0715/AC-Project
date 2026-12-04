@@ -124,16 +124,18 @@ export function autoDraft(p?: ApiAutoPolicy, timezone = "Asia/Kuala_Lumpur"): Au
     mode: a?.kind === "set_mode" ? a.mode : "cool", level: actionLevel(a),
   };
 }
+/** A typed number; an empty field is none, not 0 (Number("") is 0). */
+const typedNumber = (v: string) => (v.trim() === "" ? NaN : Number(v));
 export function autoErrors(d: AutoDraft, temperatureRange: { min: number; max: number } | null, t: T = en): Record<string, string> {
   const e: Record<string, string> = {};
   if (codePoints(d.name.trim()) === 0 || codePoints(d.name.trim()) > 120) e.name = t("1–120 characters");
-  const pr = Number(d.priority);
+  const pr = typedNumber(d.priority);
   if (!(Number.isSafeInteger(pr) && pr >= 0 && pr <= 100)) e.priority = t("An integer 0–100");
   if (!d.timezone.trim()) e.timezone = t("Required");
   if (d.unitIds.length === 0) e.unitIds = t("Choose at least one unit");
-  if ((d.type === "tariff" || d.type === "solar" || d.type === "battery") && (d.value.trim() === "" || Number.isNaN(Number(d.value)) || Number(d.value) < 0)) e.value = t("A value ≥ 0");
+  if ((d.type === "tariff" || d.type === "solar" || d.type === "battery") && !(typedNumber(d.value) >= 0 && Number.isFinite(Number(d.value)))) e.value = t("A value ≥ 0");
   if (d.actionKind === SET_TEMPERATURE) {
-    const c = Number(d.celsius);
+    const c = typedNumber(d.celsius);
     const celsiusProblem = celsiusError(c, temperatureRange, t);
     if (celsiusProblem) e.celsius = celsiusProblem;
   }
