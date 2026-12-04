@@ -6,6 +6,7 @@ rules:
       # These jobs only read the repository, and have no secrets. Their official images (golang, node, python, postgres) stay
       # at a tag, which brings the security updates: Dependabot does not update an image of a workflow by its digest.
       - ci.yml
+      - mutation.yml
       - security.yml
   self-hosted-runner:
     ignore:
