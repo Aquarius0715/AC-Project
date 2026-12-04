@@ -47,7 +47,7 @@ jobs:
     # the night runs in this repository only, not in a fork that keeps the workflow
     if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.browser || 'chromium') == 'chromium' && 90 || 120 }}
+    timeout-minutes: 120 # the full suite takes 70 to 100 minutes, as fast as the runner is
     env:
       IMAGE_TAG: e2e
       BROWSER: ${{ inputs.browser || 'chromium' }}
