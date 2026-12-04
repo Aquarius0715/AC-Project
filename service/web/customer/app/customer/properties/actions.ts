@@ -71,7 +71,7 @@ the browser follows the command with commands.get through the BFF. */
 export async function sendCommand(unitId: string, action: UnitAction): Promise<ActionResult<ApiCommand>> {
   try {
     const unit = await coreOp<ApiUnitDetail>("units.get", { id: unitId });
-    return { ok: true, value: await coreOp<ApiCommand>("commands.create", { unitId, action, expectedUnitVersion: unit.version }, { write: true }) };
+    return { ok: true, value: await coreOp<ApiCommand>("commands.create", { unitId, action, expectedUnitVersion: unit.version }, { write: true, idempotencyKey: crypto.randomUUID() }) };
   } catch (error) {
     return failure(error);
   }

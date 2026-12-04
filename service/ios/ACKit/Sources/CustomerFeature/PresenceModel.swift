@@ -253,7 +253,7 @@ public final class PresenceModel {
         }
         let input = PresenceReportInput(latitude: fix.latitude, longitude: fix.longitude, accuracyMeters: fix.accuracyMeters)
         do {
-            let result = try await client.call(Ops.PresenceReport.self, input).data
+            let result = try await client.call(Ops.PresenceReport.self, input, idempotencyKey: UUID()).data
             return Self.text(result, names: names) ?? tr("Location sent · nothing changed.")
         } catch  where error.error.messageKey == "errors.consent_required" {
             return tr(

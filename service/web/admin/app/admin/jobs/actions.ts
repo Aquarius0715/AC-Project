@@ -239,7 +239,7 @@ async function makeInstallationJob(input: InstallationInput, name: string): Prom
   const unit = await coreOp<{ id: string }>("units.save", {
     customerOrgId: input.customerOrgId, propertyId: input.propertyId, spaceId: input.spaceId, displayName: name.trim(), modelId: input.modelId,
     type: "split", installState: "planned", installedAt: null, serviceScope: ["indoor", "outdoor"],
-  }, { write: true });
+  }, { write: true, idempotencyKey: crypto.randomUUID() }); // two units of a request may have the same name
   await installationJob(input, unit.id);
 }
 

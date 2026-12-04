@@ -52,6 +52,8 @@ public final class ReportModel {
     let pause: @Sendable (Duration) async -> Void
     private var edits = 0
     private var autosave: Task<Void, Never>?
+    /// The save that got no answer: it may have been made, and then the draft has a version the phone does not know (IR985).
+    private var unanswered: (input: WorkReportDraft, version: Int?)?
 
     /// The most photos a report takes, and the largest one (the Core API's limits).
     static let maxPhotos = 10
@@ -141,54 +143,6 @@ public final class ReportModel {
         return isEditable ? tr("draft v{version}", ["version": String(Int(report.version))]) : "v\(Int(report.version))"
     }
 
-    /// One saved version as the versions card shows it.
-    public struct VersionRow: Equatable, Sendable {
-        public let title: String
-        public let sub: String
-        public let badge: String
-    }
-
-    /// The open draft (its results and photos) and every submitted version, newest first, with its review (the web
-    /// workspace's versions card, techJob.ts versionRows).
-    public var versionRows: [VersionRow] {
-        var rows: [VersionRow] = []
-        if isEditable, let report {
-            let version = String(Int(report.version))
-            let results = draft.items.filter { $0.result != nil }.count
-            let photos = photos.filter { $0.status == .ready }.count
-            let counts = [
-                results == 1 ? tr("1 result") : tr("{n} results", ["n": String(results)]),
-                photos == 1 ? tr("1 photo") : tr("{n} photos", ["n": String(photos)]),
-            ]
-            rows.append(
-                VersionRow(
-                    title: tr("Draft v{version} · saved {time}", ["version": version, "time": Format.dateTime(report.updatedAt)]),
-                    sub: counts.joined(separator: " · "),
-                    badge: tr("Draft")
-                )
-            )
-        }
-        for ref in job.reportRefs.reversed() {
-            let version = String(Int(ref.reportVersion))
-            guard let review = reviews.last(where: { $0.reportVersion == ref.reportVersion }) else {
-                let title = tr("v{version} · {state}", ["version": version, "state": tr("submitted")])
-                rows.append(VersionRow(title: title, sub: tr("awaiting quality review"), badge: tr("Submitted")))
-                continue
-            }
-            let isAccepted = review.decision == .accept
-            let state = isAccepted ? tr("accepted") : tr("returned")
-            let reason = review.reason.map { " — \($0)" } ?? ""
-            rows.append(
-                VersionRow(
-                    title: tr("v{version} · {state}", ["version": version, "state": state]),
-                    sub: Format.dateTime(review.occurredAt) + reason,
-                    badge: isAccepted ? tr("Accepted") : tr("Returned")
-                )
-            )
-        }
-        return rows
-    }
-
     /// The bytes of a report photo (attachments.getContent of the shown version), or nil with the reason in
     /// `photoError`; `isImage` tells whether the bytes show as an image.
     public func photoData(_ id: String, isImage: (Data) -> Bool = { !$0.isEmpty }) async -> Data? {
@@ -223,6 +177,10 @@ public final class ReportModel {
         draft = next
         isDirty = true
         edits += 1
+        saveLater()
+    }
+
+    private func saveLater() {
         autosave?.cancel()
         autosave = Task { [weak self, pause] in
             await pause(Self.autosaveAfter)
@@ -246,17 +204,30 @@ public final class ReportModel {
     /// The save itself, while a step is sending.
     private func saved() async -> Bool {
         let at = edits
-        let input = draft.input(jobId: job.id, reportId: report?.id, modelId: unit?.modelId)
         do throws(CoreError) {
-            let version = report.map { Int($0.version) }
-            report = try await client.call(Ops.JobsSaveDraft.self, input, expectedVersion: version).data
+            if let unanswered { report = try await send(unanswered.input, version: unanswered.version) }  // again, then the edits since
+            let input = draft.input(jobId: job.id, reportId: report?.id, modelId: unit?.modelId)
+            report = try await send(input, version: report.map { Int($0.version) })
             isDirty = edits != at  // an edit while saving is still unsaved
             refusal = nil
             note = tr("Draft saved")
             return true
         } catch {
             refusal = Self.refused(error)
+            if error.isUnanswered { saveLater() }  // tried again by itself until the phone has a connection
             return false
+        }
+    }
+
+    private func send(_ input: WorkReportDraft, version: Int?) async throws(CoreError) -> WorkReport {
+        unanswered = (input, version)
+        do throws(CoreError) {
+            let saved = try await client.call(Ops.JobsSaveDraft.self, input, expectedVersion: version).data
+            unanswered = nil
+            return saved
+        } catch {
+            if !error.isUnanswered { unanswered = nil }
+            throw error
         }
     }
 
@@ -387,5 +358,57 @@ public final class ReportModel {
             isEditable = false
             await jobChanged()
         }
+    }
+}
+
+// MARK: - The versions card
+
+extension ReportModel {
+    /// One saved version as the versions card shows it.
+    public struct VersionRow: Equatable, Sendable {
+        public let title: String
+        public let sub: String
+        public let badge: String
+    }
+
+    /// The open draft (its results and photos) and every submitted version, newest first, with its review (the web
+    /// workspace's versions card, techJob.ts versionRows).
+    public var versionRows: [VersionRow] {
+        var rows: [VersionRow] = []
+        if isEditable, let report {
+            let version = String(Int(report.version))
+            let results = draft.items.filter { $0.result != nil }.count
+            let photos = photos.filter { $0.status == .ready }.count
+            let counts = [
+                results == 1 ? tr("1 result") : tr("{n} results", ["n": String(results)]),
+                photos == 1 ? tr("1 photo") : tr("{n} photos", ["n": String(photos)]),
+            ]
+            rows.append(
+                VersionRow(
+                    title: tr("Draft v{version} · saved {time}", ["version": version, "time": Format.dateTime(report.updatedAt)]),
+                    sub: counts.joined(separator: " · "),
+                    badge: tr("Draft")
+                )
+            )
+        }
+        for ref in job.reportRefs.reversed() {
+            let version = String(Int(ref.reportVersion))
+            guard let review = reviews.last(where: { $0.reportVersion == ref.reportVersion }) else {
+                let title = tr("v{version} · {state}", ["version": version, "state": tr("submitted")])
+                rows.append(VersionRow(title: title, sub: tr("awaiting quality review"), badge: tr("Submitted")))
+                continue
+            }
+            let isAccepted = review.decision == .accept
+            let state = isAccepted ? tr("accepted") : tr("returned")
+            let reason = review.reason.map { " — \($0)" } ?? ""
+            rows.append(
+                VersionRow(
+                    title: tr("v{version} · {state}", ["version": version, "state": state]),
+                    sub: Format.dateTime(review.occurredAt) + reason,
+                    badge: isAccepted ? tr("Accepted") : tr("Returned")
+                )
+            )
+        }
+        return rows
     }
 }

@@ -89,7 +89,7 @@ describe("automations actions", () => {
     const fix = { latitude: 3.1, longitude: 101.7, accuracyMeters: 12 };
     dal.coreOp.mockResolvedValueOnce({ transitions: [] });
     await expect(reportPresence(fix)).resolves.toStrictEqual({ ok: true, value: { transitions: [] } });
-    expect(dal.coreOp.mock.lastCall).toStrictEqual(["presence.report", fix, { write: true }]);
+    expect(dal.coreOp.mock.lastCall).toMatchObject(["presence.report", fix, { write: true }]);
     dal.coreOp.mockResolvedValueOnce({ unexpected: true });
     await expect(reportPresence(fix)).resolves.toStrictEqual({ ok: true, value: null });
     await expect(reportPresence({ ...fix, latitude: "3.1" })).resolves.toStrictEqual({ ...VALIDATION, fieldErrors: { latitude: "error.invalid" } });

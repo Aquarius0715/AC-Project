@@ -44,6 +44,19 @@ describe("an inbox action that gets no answer", () => {
 });
 
 describe("reached and orUnreachable", () => {
+  it("keep the attempt until an answer comes, so that the same write sent again is made once (IR985)", async () => {
+    const attempts: string[] = [];
+    const call = (answer: () => Promise<{ ok: boolean; code?: string }>) => reached(() => { attempts.push(document.cookie); return answer(); });
+    await call(() => Promise.reject(new TypeError("Failed to fetch")));
+    await call(() => Promise.resolve({ ok: false, code: "UNAVAILABLE" }));
+    await call(() => Promise.resolve({ ok: true }));
+    expect(document.cookie).not.toContain("ac_attempt=");
+    await call(() => Promise.resolve({ ok: false, code: "VALIDATION" }));
+    expect(document.cookie).not.toContain("ac_attempt=");
+    expect(attempts[0]).toMatch(/ac_attempt=[0-9a-f-]{36}/);
+    expect(attempts.map((a) => a === attempts[0])).toStrictEqual([true, true, true, false]);
+  });
+
   it("pass an answer through and read a call without one as the unavailable failure", async () => {
     const unavailable = { ok: false, code: "UNAVAILABLE", messageKey: "error.unavailable", fieldErrors: {} };
     expect(await reached(() => Promise.resolve({ ok: true, value: 1 }))).toStrictEqual({ ok: true, value: 1 });

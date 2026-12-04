@@ -53,6 +53,19 @@ describe("calling the Core API as the signed-in membership (IR222)", () => {
     expect(init.headers).toStrictEqual({ Authorization: "Bearer access-1", "X-Tenant-Id": "t-1", "X-Membership-Id": "m-1" }); // no body, no write: no other header
   });
 
+  it("gives the same write of one attempt the same key, so that one whose answer was lost is made once (IR985)", async () => {
+    const f = reply([200, { data: { id: "j1" } }]);
+    const keys = async (attempt: string | undefined, name: string) => {
+      jar.get.mockImplementation((cookie: string) => (cookie === SESSION_COOKIE ? { value: seal(session) } : attempt && { value: attempt }));
+      await coreOp("organizations.save", { name, kind: "customer", status: "active" }, { write: true });
+      return f.mock.lastCall?.[1].headers["Idempotency-Key"];
+    };
+    const first = await keys("a-1", "One");
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(await keys("a-1", "One")).toBe(first);
+    expect(new Set([first, await keys("a-1", "Two"), await keys("a-2", "One"), await keys(undefined, "One"), await keys(undefined, "One")]).size).toBe(5);
+  });
+
   it("marks a write with an idempotency key and the expected version", async () => {
     const f = reply([200, { data: { id: "c1" } }]);
     await coreOp("commands.create", { unitId: "u1", action: { kind: "set_power", power: true }, expectedUnitVersion: 3 }, { write: true, idempotencyKey: "key-1", expectedVersion: 7 });

@@ -268,6 +268,24 @@ import Testing
         #expect(model.refusal == "Someone changed this in the meantime — the screen now shows the latest version — The draft is kept.")
     }
 
+    /// IR985: the lost save is sent again by itself, as the same write, and what was edited since is saved after it.
+    @Test func aSaveWithoutAnAnswerIsSentAgainBeforeTheLaterEdits() async throws {
+        let lost = StubTransport.Answer.failure(URLError(.networkConnectionLost))
+        let (model, transport) = try await loaded(then: [lost, try saved(), try saved { $0.version += 2 }])
+        model.edit { $0.workText = "Cleaned the filter." }
+        #expect(await model.save() == false)
+        model.edit { $0.workText = "Cleaned the filter and the coil." }
+        for _ in 0..<100 where model.isDirty || model.isSending { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(!model.isDirty && model.refusal == nil && model.report?.version == 3)
+        let saves = Array(await transport.requests.dropFirst(2))
+        try #require(saves.count == 3)
+        let keys = saves.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
+        #expect(keys[0] == keys[1] && keys[1] != keys[2])
+        #expect(saves[0].httpBody == saves[1].httpBody)
+        #expect(saves.map { $0.value(forHTTPHeaderField: "X-Expected-Version") } == ["1", "1", "2"])
+        #expect(try body(StubDraftBody.self, saves[2]).workText == "Cleaned the filter and the coil.")
+    }
+
     @Test func theFirstSaveCreatesTheDraft() async throws {
         let (model, transport) = try model([try partsAnswer, try saved()], job: try job { $0.draftReportRef = nil })
         await model.load()

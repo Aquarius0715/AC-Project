@@ -13,7 +13,7 @@ export type ActionResult<T> = { ok: true; value: T } | { ok: false; messageKey: 
 export async function createCommand(unitId: string, action: UnitAction): Promise<ActionResult<ApiCommand>> {
   try {
     const unit = await coreOp<ApiUnitDetail>("units.get", { id: unitId });
-    const command = await coreOp<ApiCommand>("commands.create", { unitId, action, expectedUnitVersion: unit.version }, { write: true });
+    const command = await coreOp<ApiCommand>("commands.create", { unitId, action, expectedUnitVersion: unit.version }, { write: true, idempotencyKey: crypto.randomUUID() });
     return { ok: true, value: command };
   } catch (error) {
     return actionFailure(error);

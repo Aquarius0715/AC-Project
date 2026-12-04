@@ -172,7 +172,7 @@ public final class ControlModel {
                 reason: reason,
                 expectedUnitVersion: unit.version
             )
-            let command = try await client.call(Ops.CommandsCreate.self, input).data
+            let command = try await client.call(Ops.CommandsCreate.self, input, idempotencyKey: UUID()).data
             return tr("{id} sent — waiting for the device", ["id": String(command.id.prefix(8))])
         }
         if refusal == nil, fieldErrors.isEmpty { self.reason = "" }

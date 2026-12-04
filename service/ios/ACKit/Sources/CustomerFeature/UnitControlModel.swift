@@ -305,7 +305,7 @@ public final class UnitControlModel {
         do {
             let version = try await client.call(Ops.UnitsGet.self, UnitsGetInput(id: unitId)).data.version
             let input = CommandsCreateInput(unitId: unitId, action: action, expectedUnitVersion: version)
-            created = try await client.call(Ops.CommandsCreate.self, input).data
+            created = try await client.call(Ops.CommandsCreate.self, input, idempotencyKey: UUID()).data
         } catch {
             outcome = Outcome(text: tr("Not sent: {reason}", ["reason": Words.refusal(error)]), isOk: false, undo: [])
             return false
