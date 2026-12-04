@@ -50,14 +50,14 @@ iOS (hand-written code),ACKit,100.00%,,100.00%,-,,,,521 / 521 lines,2026-12-02,l
 iOS (hand-written code),ACShared,100.00%,,100.00%,-,,,,866 / 866 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
 iOS (hand-written code),CustomerFeature,100.00%,,100.00%,-,,,,539 / 539 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
 iOS (hand-written code),TechnicianFeature,100.00%,,100.00%,-,,,,4124 / 4124 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
-E2E (screens),Customer,,,,,100%,,,20 / 20 screens,2026-12-04,E2E #448 ca2d1ff8: opened URLs against each app's page.tsx
-E2E (screens),Partner,,,,,100%,,,17 / 17 screens,2026-12-04,E2E #448 ca2d1ff8: opened URLs against each app's page.tsx
-E2E (screens),Technician,,,,,100%,,,15 / 15 screens,2026-12-04,E2E #448 ca2d1ff8: opened URLs against each app's page.tsx
-E2E (screens),Admin (HQ),,,,,100%,,,22 / 22 screens,2026-12-04,E2E #448 ca2d1ff8: opened URLs against each app's page.tsx
-E2E (controls),Customer,,,,,,49.4%,,199 / 403 controls,2026-12-04,"E2E #448 ca2d1ff8: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Partner,,,,,,53.6%,,81 / 151 controls,2026-12-04,"E2E #448 ca2d1ff8: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Technician,,,,,,57.9%,,62 / 107 controls,2026-12-04,"E2E #448 ca2d1ff8: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Admin (HQ),,,,,,47.5%,,310 / 653 controls,2026-12-04,"E2E #448 ca2d1ff8: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (screens),Customer,,,,,100%,,,20 / 20 screens,2026-12-04,E2E #454 870a2d77: opened URLs against each app's page.tsx
+E2E (screens),Partner,,,,,100%,,,17 / 17 screens,2026-12-04,E2E #454 870a2d77: opened URLs against each app's page.tsx
+E2E (screens),Technician,,,,,100%,,,15 / 15 screens,2026-12-04,E2E #454 870a2d77: opened URLs against each app's page.tsx
+E2E (screens),Admin (HQ),,,,,100%,,,22 / 22 screens,2026-12-04,E2E #454 870a2d77: opened URLs against each app's page.tsx
+E2E (controls),Customer,,,,,,53.0%,,214 / 404 controls,2026-12-04,"E2E #454 870a2d77: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Partner,,,,,,64.3%,,101 / 157 controls,2026-12-04,"E2E #454 870a2d77: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Technician,,,,,,60.6%,,66 / 109 controls,2026-12-04,"E2E #454 870a2d77: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Admin (HQ),,,,,,54.7%,,350 / 640 controls,2026-12-04,"E2E #454 870a2d77: the shown buttons, links and fields that a test operated (E2E controls page)"
 E2E (requirements),Customer,,,,,,,100.0%,20 / 20 requirements (20 passed),2026-12-04,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
 E2E (requirements),Partner,,,,,,,100.0%,11 / 11 requirements (11 passed),2026-12-04,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
 E2E (requirements),Technician,,,,,,,100.0%,16 / 16 requirements (16 passed),2026-12-04,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
