@@ -46,6 +46,9 @@ function fixture(): PartnerJob[] {
 
 const day = (id: string, assignedMinutes: number): ApiCapacity => ({ membershipId: id, date: TEXT_2026_09_21, availableSlots: [], assignedSlots: assignedMinutes ? [slot("2026-09-21T06:00:00Z", "2026-09-21T08:00:00Z")] : [], availableMinutes: 480, unavailability: id === "m-f" ? "annual_leave" : null, assignedMinutes });
 
+const ends = (id: string, offerExpiresAt: string): PartnerJob => ({ ...partnerJob(offer(id, "offered"), new Map()), offerExpiresAt });
+const visit = (id: string, from: string, to: string) => partnerJob(summary(id, "assigned", { assignmentId: `as-${id}`, technicianMembershipId: "m-a", scheduledSlot: slot(from, to) }), new Map());
+
 describe("partner overview", () => {
   it("defaults to the KL week and accepts a URL period up to 366 days", () => {
     expect(weekOf(NOW)).toStrictEqual({ from: TEXT_2026_09_21, to: TEXT_2026_09_27 });
@@ -89,6 +92,16 @@ describe("partner overview", () => {
     const empty = kpis({ offerCount: 0, activeCount: 0, reviewCount: 0, overdueCount: 0 }, [], now, names);
     expect(empty.map((t) => t.sub)).toStrictEqual(["No open offers", "No jobs waiting for a technician", "No jobs in progress or scheduled", "No reports to review", "No overdue jobs"]);
     expect(empty.every((t) => !t.tone)).toBe(true);
+  });
+
+  it("names the offer that ends first and the visit that comes next", () => {
+    const jobs = [
+      ends("late", "2026-09-23T01:30:00Z"), ends("soon", "2026-09-21T04:30:00Z"),
+      visit("v2", "2026-09-21T06:00:00Z", "2026-09-21T08:00:00Z"), visit("v1", TEXT_2026_09_21T02_00_00Z, TEXT_2026_09_21T04_00_00Z), visit("v0", "2026-09-20T01:00:00Z", NOW),
+    ];
+    const tiles = kpis({ offerCount: 2, activeCount: 3, reviewCount: 0, overdueCount: 0 }, jobs, now, names);
+    expect([tiles[0]?.sub, tiles[2]?.sub]).toStrictEqual(["soon · expires in 3 h", "tech-external-a starts today 10:00 am MYT"]); // v0 has just ended
+    expect(actions(jobs, now, names).filter((a) => a.kind === "offer").map((a) => a.href)).toStrictEqual(["/partner/jobs/soon", "/partner/jobs/late"]);
   });
 
   it("lists what needs the company's action in order", () => {

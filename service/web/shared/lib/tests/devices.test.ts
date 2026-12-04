@@ -36,6 +36,14 @@ describe("HQ device registry", () => {
     expect(capabilityErrors({ ...capabilityDraft(cap), control: false, changeReason: "" }, true)).toStrictEqual({ control: "Mode, fan or temperature control needs power control", changeReason: "A reason is required (1–1000 characters)" });
   });
 
+  it("counts for a model only its own units in use and the devices on them", () => {
+    const more = [...units, { id: "u3", displayName: "Hall AC", modelId: "m2", iotModelId: "m2", customerOrgId: "org-a", archived: false }, { id: "u4", displayName: "Study AC", modelId: "m1", iotModelId: "m1", customerOrgId: "org-a", archived: false }];
+    const devices = [row({}), row({ id: "d2", unitId: "u3", iotModelId: "m2" }), row({ id: "d3", unitId: null, iotModelId: "m2" })];
+    expect(modelRows([cap, { ...cap, id: "m2" }, { ...cap, id: "m3" }], more, devices).map((m) => [m.used, m.inUse])).toStrictEqual([["2 units · 1 device", true], ["1 unit · 1 device", true], ["0 units · 0 devices", false]]);
+    expect(iotModelRows([iot, { ...iot, id: "m2" }, { ...iot, id: "m3" }], more, devices).map((m) => [m.used, m.inUse])).toStrictEqual([["2 units · 1 device", true], ["1 unit · 2 devices", true], ["0 units · 0 devices", false]]);
+    expect(iotModelRows([iot], [], [row({})])[0]?.inUse).toBe(true); // a device alone holds the model
+  });
+
   it("checks a campaign: waves, the start in the display time zone and the device window", () => {
     expect(parseWaves("10, 50, 100")?.map((w) => w.percent)).toStrictEqual([10, 50, 100]);
     expect([parseWaves("50, 10, 100"), parseWaves("10, 50"), parseWaves("0, 100")]).toStrictEqual([null, null, null]);
