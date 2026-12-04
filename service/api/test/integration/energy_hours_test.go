@@ -21,6 +21,11 @@ func TestEnergyHours(t *testing.T) {
 	sensor := uuid.NewString()
 	start := time.Date(2026, 9, 13, 10, 0, 0, 0, time.UTC)
 
+	// they are samples without a measurement, which TestReplicas would miss
+	t.Cleanup(
+		func() { owner(t, `DELETE FROM energy.ref_power_samples WHERE sensor_id = $1`, sensor) },
+	)
+
 	sample := func(minute, sequence int, kilowatts float64) {
 		owner(
 			t,
