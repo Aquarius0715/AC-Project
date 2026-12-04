@@ -16,7 +16,7 @@
 
 #include "config.h" 
 
-#define FIRMWARE_VERSION "0.4.0" // Versi firmware untuk heartbeat
+#define FIRMWARE_VERSION "0.4.1" // Versi firmware untuk heartbeat
 
 const uint16_t IR_PIN = 4;
 #define PZEM_RX 16

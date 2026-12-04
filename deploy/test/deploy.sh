@@ -292,7 +292,14 @@ deploy() {
 keycloak_data() {
   local tag=$1
   [ "$KEYCLOAK_UID" != 1000 ] || return 0
-  compose "$tag" run --rm --no-deps --user 0 --entrypoint chown keycloak -R "$KEYCLOAK_UID:0" /opt/keycloak/data
+  # but for import, where the realm file is mounted read-only (IR981); the image has no find
+  # shellcheck disable=SC2016 # the container's shell expands it
+  compose "$tag" run --rm --no-deps --user 0 --entrypoint sh keycloak -c '
+    chown "$1:0" /opt/keycloak/data || exit 1
+    for entry in /opt/keycloak/data/*; do
+      case $entry in */import | */"*") continue ;; esac
+      chown -R "$1:0" "$entry" || exit 1
+    done' sh "$KEYCLOAK_UID"
 }
 
 # starts the tag $1 from its checkout: the whole stack at once, or, when $2 is 1, the services that are not replaced
