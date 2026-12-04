@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR994 The checklist after the fourth round of tests — 2026-12-05
+
+The test checklist shows the results of main after IR985 to IR993. The script that brings the shared Sheet up to date takes pages that are new and rows added at a page's end. Four web unit tests check the counts and orders that the mutation tests found unchecked: the units and devices of a model, a technician's qualifications, the scheduled rate cards, and a contractor's offers and visits.
+
 ## IR993 The technician's report saves itself, and a sign-off waits for it (iPhone) — 2026-12-04
 
 The report's draft is saved 20 seconds after an edit. That save cancelled the task it ran in, and a cancelled task's request fails, so only a save by a step (the sign-off, the submit, leaving the screen) reached the Core API. The save now runs in a task of its own. A sign-off or a submit tapped while it ran was dropped without a word; it now waits for the save. Both came to light through a UI test that failed once.
@@ -11944,7 +11948,7 @@ When the identity provider did not answer the renewal of an access token (a rest
 
 The first test run in Microsoft Edge signed users out too early. The proxy renews an access token 30 seconds before it expires, and the page checked the same limit again a moment later: a token that became due in between ended the session, and the action was lost. The page now refuses only an expired token. A sign-in that did end returns to the page it left, with its filters, also from Settings and Notifications; it used to open the role's first page.
 
-The iPhone customer app reads the AC again now and then. A change the customer made while such a read was under way was put back to the AC's confirmed setting when the read brought a new report, and was never sent. The change now stays and goes to the AC. The UI test lowers the temperature in one gesture, and the E2E tests no longer type a one-time code in the last seconds of its 30 s window.
+The iPhone customer app reads the AC again now and then. A change the customer made while such a read was under way was put back to the AC's confirmed setting when the read brought a new report, and was never sent. The change now stays and goes to the AC. The UI test lowers the temperature with one tap, and the E2E tests no longer type a one-time code in the last seconds of its 30 s window.
 
 ## IR988 Maintenance plans recur by the day in Malaysia — 2026-12-04
 

@@ -1,92 +1,92 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-DEPB-0001,Security Dependabot,npm (service/web),@base-ui/react@1.9.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0002,Security Dependabot,npm (service/web),@eslint-community/eslint-plugin-eslint-comments@4.8.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0003,Security Dependabot,npm (service/web),@eslint/js@10.0.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0004,Security Dependabot,npm (service/web),@playwright/test@1.65.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0005,Security Dependabot,npm (service/web),@redis/client@6.4.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0006,Security Dependabot,npm (service/web),@tailwindcss/postcss@4.3.5: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0007,Security Dependabot,npm (service/web),@tanstack/react-table@9.3.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0008,Security Dependabot,npm (service/web),@testing-library/dom@10.4.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0009,Security Dependabot,npm (service/web),@testing-library/react@16.3.3: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0010,Security Dependabot,npm (service/web),@types/k6@2.4.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0011,Security Dependabot,npm (service/web),@types/node@26.6.11: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0012,Security Dependabot,npm (service/web),@types/react@19.3.3: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0013,Security Dependabot,npm (service/web),@types/react-dom@19.3.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0014,Security Dependabot,npm (service/web),@vitejs/plugin-react@6.3.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0015,Security Dependabot,npm (service/web),@vitest/coverage-v8@5.1.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0016,Security Dependabot,npm (service/web),@vitest/eslint-plugin@1.6.28: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0017,Security Dependabot,npm (service/web),axe-core@4.14.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0018,Security Dependabot,npm (service/web),class-variance-authority@0.7.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0019,Security Dependabot,npm (service/web),cn@0.5.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0020,Security Dependabot,npm (service/web),eslint@10.16.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0021,Security Dependabot,npm (service/web),eslint-config-next@16.4.6: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0022,Security Dependabot,npm (service/web),eslint-plugin-playwright@2.12.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0023,Security Dependabot,npm (service/web),eslint-plugin-security@4.2.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0024,Security Dependabot,npm (service/web),eslint-plugin-sonarjs@4.2.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0025,Security Dependabot,npm (service/web),eslint-plugin-unicorn@80.0.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0026,Security Dependabot,npm (service/web),globals@17.14.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0027,Security Dependabot,npm (service/web),jsdom@31.0.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0028,Security Dependabot,npm (service/web),jsqr@1.4.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0029,Security Dependabot,npm (service/web),knip@6.49.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0030,Security Dependabot,npm (service/web),lucide-react@1.82.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0031,Security Dependabot,npm (service/web),maplibre-gl@6.20.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0032,Security Dependabot,npm (service/web),next@16.4.6: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0033,Security Dependabot,npm (service/web),react@19.3.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0034,Security Dependabot,npm (service/web),react-dom@19.3.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0035,Security Dependabot,npm (service/web),recharts@3.11.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0036,Security Dependabot,npm (service/web),server-only@0.0.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0037,Security Dependabot,npm (service/web),shadcn@4.23.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0038,Security Dependabot,npm (service/web),sonner@2.0.8: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0039,Security Dependabot,npm (service/web),tailwindcss@4.3.5: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0040,Security Dependabot,npm (service/web),tw-animate-css@1.4.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0041,Security Dependabot,npm (service/web),typescript@6.0.3: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0042,Security Dependabot,npm (service/web),typescript-eslint@8.74.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0043,Security Dependabot,npm (service/web),uqr@0.1.3: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0044,Security Dependabot,npm (service/web),vitest@5.1.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0045,Security Dependabot,npm (service/web),zod@4.6.7: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0046,Security Dependabot,npm (service/web),all others (indirect dependencies): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/web/package-lock.json
-DEPB-0047,Security Dependabot,Go modules (service/api),github.com/MicahParks/keyfunc/v3@v3.9.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0048,Security Dependabot,Go modules (service/api),github.com/alicebob/miniredis/v2@v2.41.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0049,Security Dependabot,Go modules (service/api),github.com/eclipse/paho.mqtt.golang@v1.5.2: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0050,Security Dependabot,Go modules (service/api),github.com/golang-jwt/jwt/v5@v5.3.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0051,Security Dependabot,Go modules (service/api),github.com/google/uuid@v1.6.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0052,Security Dependabot,Go modules (service/api),github.com/jackc/pgx/v5@v5.13.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0053,Security Dependabot,Go modules (service/api),github.com/labstack/echo/v5@v5.4.7: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0054,Security Dependabot,Go modules (service/api),github.com/redis/go-redis/v9@v9.24.1: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0055,Security Dependabot,Go modules (service/api),github.com/stripe/stripe-go/v85@v85.2.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0056,Security Dependabot,Go modules (service/api),golang.org/x/time@v0.16.0: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0057,Security Dependabot,Go modules (service/api),github.com/KyleBanks/depth@v1.2.1 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0058,Security Dependabot,Go modules (service/api),github.com/MicahParks/jwkset@v0.11.4 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0059,Security Dependabot,Go modules (service/api),github.com/PuerkitoBio/purell@v1.1.1 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0060,Security Dependabot,Go modules (service/api),github.com/PuerkitoBio/urlesc@v0.0.0-20170810143723-de5bf2ad4578 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0061,Security Dependabot,Go modules (service/api),github.com/cespare/xxhash/v2@v2.3.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0062,Security Dependabot,Go modules (service/api),github.com/cpuguy83/go-md2man/v2@v2.0.0-20190314233015-f79a8a8ca69d (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0063,Security Dependabot,Go modules (service/api),github.com/go-openapi/jsonpointer@v0.19.5 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0064,Security Dependabot,Go modules (service/api),github.com/go-openapi/jsonreference@v0.19.6 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0065,Security Dependabot,Go modules (service/api),github.com/go-openapi/spec@v0.20.4 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0066,Security Dependabot,Go modules (service/api),github.com/go-openapi/swag@v0.19.15 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0067,Security Dependabot,Go modules (service/api),github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0068,Security Dependabot,Go modules (service/api),github.com/jackc/pgpassfile@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0069,Security Dependabot,Go modules (service/api),github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0070,Security Dependabot,Go modules (service/api),github.com/jackc/puddle/v2@v2.2.3 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0071,Security Dependabot,Go modules (service/api),github.com/josharian/intern@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0072,Security Dependabot,Go modules (service/api),github.com/mailru/easyjson@v0.7.6 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0073,Security Dependabot,Go modules (service/api),github.com/rogpeppe/go-internal@v1.16.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0074,Security Dependabot,Go modules (service/api),github.com/russross/blackfriday/v2@v2.0.1 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0075,Security Dependabot,Go modules (service/api),github.com/shurcooL/sanitized_anchor_name@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0076,Security Dependabot,Go modules (service/api),github.com/swaggo/swag@v1.16.6 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0077,Security Dependabot,Go modules (service/api),github.com/urfave/cli/v2@v2.3.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0078,Security Dependabot,Go modules (service/api),github.com/yuin/gopher-lua@v1.1.1 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0079,Security Dependabot,Go modules (service/api),go.uber.org/atomic@v1.12.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0080,Security Dependabot,Go modules (service/api),golang.org/x/mod@v0.41.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0081,Security Dependabot,Go modules (service/api),golang.org/x/net@v0.62.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0082,Security Dependabot,Go modules (service/api),golang.org/x/sync@v0.24.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0083,Security Dependabot,Go modules (service/api),golang.org/x/sys@v0.50.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0084,Security Dependabot,Go modules (service/api),golang.org/x/text@v0.43.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0085,Security Dependabot,Go modules (service/api),golang.org/x/tools@v0.51.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0086,Security Dependabot,Go modules (service/api),gopkg.in/yaml.v2@v2.4.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0087,Security Dependabot,Go modules (service/api),sigs.k8s.io/yaml@v1.3.0 (indirect): 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,service/api/go.mod
-DEPB-0088,Security Dependabot,GitHub Actions,actions/cache: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,.github/workflows
-DEPB-0089,Security Dependabot,GitHub Actions,actions/checkout: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,.github/workflows
-DEPB-0090,Security Dependabot,GitHub Actions,actions/setup-node: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,.github/workflows
-DEPB-0091,Security Dependabot,GitHub Actions,actions/upload-artifact: 0 open alerts,Passed,2026-12-04,GitHub API: 0 open,,,.github/workflows
+DEPB-0001,Security Dependabot,npm (service/web),@base-ui/react@1.9.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0002,Security Dependabot,npm (service/web),@eslint-community/eslint-plugin-eslint-comments@4.8.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0003,Security Dependabot,npm (service/web),@eslint/js@10.0.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0004,Security Dependabot,npm (service/web),@playwright/test@1.65.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0005,Security Dependabot,npm (service/web),@redis/client@6.4.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0006,Security Dependabot,npm (service/web),@tailwindcss/postcss@4.3.5: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0007,Security Dependabot,npm (service/web),@tanstack/react-table@9.3.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0008,Security Dependabot,npm (service/web),@testing-library/dom@10.4.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0009,Security Dependabot,npm (service/web),@testing-library/react@16.3.3: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0010,Security Dependabot,npm (service/web),@types/k6@2.4.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0011,Security Dependabot,npm (service/web),@types/node@26.6.11: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0012,Security Dependabot,npm (service/web),@types/react@19.3.3: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0013,Security Dependabot,npm (service/web),@types/react-dom@19.3.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0014,Security Dependabot,npm (service/web),@vitejs/plugin-react@6.3.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0015,Security Dependabot,npm (service/web),@vitest/coverage-v8@5.1.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0016,Security Dependabot,npm (service/web),@vitest/eslint-plugin@1.6.28: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0017,Security Dependabot,npm (service/web),axe-core@4.14.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0018,Security Dependabot,npm (service/web),class-variance-authority@0.7.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0019,Security Dependabot,npm (service/web),cn@0.5.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0020,Security Dependabot,npm (service/web),eslint@10.16.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0021,Security Dependabot,npm (service/web),eslint-config-next@16.4.6: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0022,Security Dependabot,npm (service/web),eslint-plugin-playwright@2.12.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0023,Security Dependabot,npm (service/web),eslint-plugin-security@4.2.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0024,Security Dependabot,npm (service/web),eslint-plugin-sonarjs@4.2.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0025,Security Dependabot,npm (service/web),eslint-plugin-unicorn@80.0.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0026,Security Dependabot,npm (service/web),globals@17.14.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0027,Security Dependabot,npm (service/web),jsdom@31.0.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0028,Security Dependabot,npm (service/web),jsqr@1.4.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0029,Security Dependabot,npm (service/web),knip@6.49.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0030,Security Dependabot,npm (service/web),lucide-react@1.82.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0031,Security Dependabot,npm (service/web),maplibre-gl@6.20.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0032,Security Dependabot,npm (service/web),next@16.4.6: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0033,Security Dependabot,npm (service/web),react@19.3.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0034,Security Dependabot,npm (service/web),react-dom@19.3.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0035,Security Dependabot,npm (service/web),recharts@3.11.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0036,Security Dependabot,npm (service/web),server-only@0.0.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0037,Security Dependabot,npm (service/web),shadcn@4.23.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0038,Security Dependabot,npm (service/web),sonner@2.0.8: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0039,Security Dependabot,npm (service/web),tailwindcss@4.3.5: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0040,Security Dependabot,npm (service/web),tw-animate-css@1.4.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0041,Security Dependabot,npm (service/web),typescript@6.0.3: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0042,Security Dependabot,npm (service/web),typescript-eslint@8.74.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0043,Security Dependabot,npm (service/web),uqr@0.1.3: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0044,Security Dependabot,npm (service/web),vitest@5.1.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0045,Security Dependabot,npm (service/web),zod@4.6.7: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0046,Security Dependabot,npm (service/web),all others (indirect dependencies): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/web/package-lock.json
+DEPB-0047,Security Dependabot,Go modules (service/api),github.com/MicahParks/keyfunc/v3@v3.9.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0048,Security Dependabot,Go modules (service/api),github.com/alicebob/miniredis/v2@v2.41.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0049,Security Dependabot,Go modules (service/api),github.com/eclipse/paho.mqtt.golang@v1.5.2: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0050,Security Dependabot,Go modules (service/api),github.com/golang-jwt/jwt/v5@v5.3.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0051,Security Dependabot,Go modules (service/api),github.com/google/uuid@v1.6.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0052,Security Dependabot,Go modules (service/api),github.com/jackc/pgx/v5@v5.13.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0053,Security Dependabot,Go modules (service/api),github.com/labstack/echo/v5@v5.4.7: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0054,Security Dependabot,Go modules (service/api),github.com/redis/go-redis/v9@v9.24.1: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0055,Security Dependabot,Go modules (service/api),github.com/stripe/stripe-go/v85@v85.2.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0056,Security Dependabot,Go modules (service/api),golang.org/x/time@v0.16.0: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0057,Security Dependabot,Go modules (service/api),github.com/KyleBanks/depth@v1.2.1 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0058,Security Dependabot,Go modules (service/api),github.com/MicahParks/jwkset@v0.11.4 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0059,Security Dependabot,Go modules (service/api),github.com/PuerkitoBio/purell@v1.1.1 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0060,Security Dependabot,Go modules (service/api),github.com/PuerkitoBio/urlesc@v0.0.0-20170810143723-de5bf2ad4578 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0061,Security Dependabot,Go modules (service/api),github.com/cespare/xxhash/v2@v2.3.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0062,Security Dependabot,Go modules (service/api),github.com/cpuguy83/go-md2man/v2@v2.0.0-20190314233015-f79a8a8ca69d (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0063,Security Dependabot,Go modules (service/api),github.com/go-openapi/jsonpointer@v0.19.5 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0064,Security Dependabot,Go modules (service/api),github.com/go-openapi/jsonreference@v0.19.6 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0065,Security Dependabot,Go modules (service/api),github.com/go-openapi/spec@v0.20.4 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0066,Security Dependabot,Go modules (service/api),github.com/go-openapi/swag@v0.19.15 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0067,Security Dependabot,Go modules (service/api),github.com/gorilla/websocket@v1.5.4-0.20240701034025-d67f41855da4 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0068,Security Dependabot,Go modules (service/api),github.com/jackc/pgpassfile@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0069,Security Dependabot,Go modules (service/api),github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0070,Security Dependabot,Go modules (service/api),github.com/jackc/puddle/v2@v2.2.3 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0071,Security Dependabot,Go modules (service/api),github.com/josharian/intern@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0072,Security Dependabot,Go modules (service/api),github.com/mailru/easyjson@v0.7.6 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0073,Security Dependabot,Go modules (service/api),github.com/rogpeppe/go-internal@v1.16.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0074,Security Dependabot,Go modules (service/api),github.com/russross/blackfriday/v2@v2.0.1 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0075,Security Dependabot,Go modules (service/api),github.com/shurcooL/sanitized_anchor_name@v1.0.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0076,Security Dependabot,Go modules (service/api),github.com/swaggo/swag@v1.16.6 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0077,Security Dependabot,Go modules (service/api),github.com/urfave/cli/v2@v2.3.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0078,Security Dependabot,Go modules (service/api),github.com/yuin/gopher-lua@v1.1.1 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0079,Security Dependabot,Go modules (service/api),go.uber.org/atomic@v1.12.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0080,Security Dependabot,Go modules (service/api),golang.org/x/mod@v0.41.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0081,Security Dependabot,Go modules (service/api),golang.org/x/net@v0.62.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0082,Security Dependabot,Go modules (service/api),golang.org/x/sync@v0.24.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0083,Security Dependabot,Go modules (service/api),golang.org/x/sys@v0.50.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0084,Security Dependabot,Go modules (service/api),golang.org/x/text@v0.43.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0085,Security Dependabot,Go modules (service/api),golang.org/x/tools@v0.51.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0086,Security Dependabot,Go modules (service/api),gopkg.in/yaml.v2@v2.4.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0087,Security Dependabot,Go modules (service/api),sigs.k8s.io/yaml@v1.3.0 (indirect): 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,service/api/go.mod
+DEPB-0088,Security Dependabot,GitHub Actions,actions/cache: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,.github/workflows
+DEPB-0089,Security Dependabot,GitHub Actions,actions/checkout: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,.github/workflows
+DEPB-0090,Security Dependabot,GitHub Actions,actions/setup-node: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,.github/workflows
+DEPB-0091,Security Dependabot,GitHub Actions,actions/upload-artifact: 0 open alerts,Passed,2026-12-05,GitHub API: 0 open,,,.github/workflows

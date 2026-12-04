@@ -31,6 +31,11 @@ const cert = (over: Partial<ApiCertificate>): ApiCertificate => {
     issuedAt: "2025-10-15T00:00:00Z", expiresAt: "2026-10-15T00:00:00Z", fileName: "cert.pdf", status: "expiring", renewalOf: null, createdAt: TEXT_2026_09_01T00_00_00Z, ...over };
 };
 
+const qual = (validUntil: string, revokedAt: string | null = null) => ({ code: DEMO_INDOOR, validFrom: "2025-01-01T00:00:00Z", validUntil, revokedAt });
+const badge = (...qualifications: ApiTechnician["qualifications"]) => technicianRows([tech({ qualifications })], [], NOW)[0]?.badge;
+const card = (version: number, effectiveFrom: string): ApiRateCard => ({ version, effectiveFrom, id: `rc-${String(version)}`, contractorOrgId: "org-a", currency: "MYR", lines: [] });
+const upload = (id: string, createdAt: string) => cert({ id, createdAt, status: "pending_verification" });
+
 describe("HQ contractor register", () => {
   it("lists every contractor organization, with or without a profile", () => {
     const rows = contractorRows([{ id: "org-b", name: "Demo Contractor B" }, { id: "org-a", name: DEMO_CONTRACTOR_A }], [profile({}), profile({ id: "p-c", organizationId: "org-c", name: "C", status: "suspended" })], [tech({}), tech({ id: "m-a2" })]);
@@ -78,6 +83,20 @@ describe("HQ contractor register", () => {
       ["tech-c", "Indoor", "expiring · 1 Oct"], ["tech-d", "Indoor", "1 awaiting verification"], ["tech-external-b", "membership ended 1 Sept", "Expired"], // ended last
     ]);
     expect(pendingCertificates([cert({}), cert({ id: "c2", status: "pending_verification" })]).map((c) => c.id)).toStrictEqual(["c2"]);
+  });
+
+  it("takes the qualification that ends first, whatever their order, and says when none holds", () => {
+    expect(badge(qual("2027-09-01T00:00:00Z"), qual(TEXT_2026_10_01T00_00_00Z))).toStrictEqual({ label: "expiring · 1 Oct", tone: "warn" });
+    expect(badge(qual(TEXT_2026_09_01T00_00_00Z))).toStrictEqual({ label: "Expired", tone: "crit" });
+    expect(badge(qual("2027-09-01T00:00:00Z", TEXT_2026_09_01T00_00_00Z))).toStrictEqual({ label: "None", tone: "muted" }); // revoked
+    expect(badge(qual("2026-10-14T01:00:00Z"))?.tone).toBe("warn"); // 30 days to the minute
+    expect(badge(qual("2026-10-14T01:01:00Z"))).toStrictEqual({ label: "Valid", tone: "ok" });
+  });
+
+  it("sorts the scheduled rate cards by their start and the uploads to verify by their age", () => {
+    const view = rateCardView([card(6, "2026-12-01T00:00:00Z"), card(5, TEXT_2026_10_01T00_00_00Z), card(4, new Date(NOW).toISOString())], null, NOW);
+    expect(view.scheduled.map((s) => s.id)).toStrictEqual(["rc-5", "rc-6"]); // the one that starts now is in effect
+    expect(pendingCertificates([upload("new", "2026-09-12T00:00:00Z"), upload("old", "2026-09-02T00:00:00Z")]).map((c) => c.id)).toStrictEqual(["old", "new"]);
   });
 
   it("checks the profile and rate card forms", () => {
