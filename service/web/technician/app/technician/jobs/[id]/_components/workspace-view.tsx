@@ -309,6 +309,7 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
       };
       const before = unanswered.current ? await send(...unanswered.current) : null; // the same save again, made once (IR985), then the edits since
       if (before && !before.ok) return before;
+      if (before) setRep(before.value);
       const known = before?.value ?? rep;
       return send(draftInput(job.id, known?.id ?? null, draft, live.unit?.modelId ?? null), known?.version ?? null);
     }, t("Draft saved"), (r) => {

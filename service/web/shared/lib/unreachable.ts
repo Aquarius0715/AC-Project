@@ -14,6 +14,16 @@ export const unreachableFailure = (): Failed => ({ ok: false, code: "UNAVAILABLE
 /** Whether an answer says that the Core API gave none: the write may have been made, as without any answer. */
 const isUnavailable = (answer: unknown): boolean => typeof answer === "object" && answer !== null && "code" in answer && answer.code === "UNAVAILABLE";
 
+/** Whether it is Next's own control flow (a redirect, not found). */
+function isControlFlow(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /** The action's answer, or `fallback` of the unavailable failure when the call got none: for an action whose answer is
 not `{ ok }`-shaped (a failure or null, counts with a failure). */
 export async function orUnreachable<R>(call: () => Promise<R>, fallback: (failure: Failed) => R): Promise<R> {
@@ -23,11 +33,9 @@ export async function orUnreachable<R>(call: () => Promise<R>, fallback: (failur
     if (!isUnavailable(answer)) endAttempt();
     return answer;
   } catch (error) {
-    try {
-      unstable_rethrow(error);
-    } catch (error_) {
+    if (isControlFlow(error)) {
       endAttempt(); // a redirect is an answer
-      throw error_;
+      throw error;
     }
     return fallback(unreachableFailure());
   }
