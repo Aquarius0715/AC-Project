@@ -1,0 +1,35 @@
+# The ESP32 program (service/device, IR980): builds it for the ESP32, and tests on the runner what it does with commands
+# and while the broker is away. No device is touched and nothing is published.
+name: Device program
+
+on:
+  pull_request:
+    paths: ["service/device/**", .github/workflows/device.yml]
+  push:
+    branches: [main]
+    paths: ["service/device/**", .github/workflows/device.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: device-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  device:
+    name: ESP32 program
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: build for the ESP32
+        run: |
+          pipx install platformio==6.1.18
+          pio run -d service/device
+      - name: test on this machine
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq g++-multilib
+          sh service/device/test/run.sh "$RUNNER_TEMP/device"
