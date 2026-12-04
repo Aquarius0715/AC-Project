@@ -525,6 +525,9 @@ func FreezeEnded(ctx context.Context, txn pgx.Tx, now time.Time) (int, error) {
 				WHERE e.job_id = j.id AND e.action IN ('offer.accepted','offer.declined')), '{}')
 		FROM maintenance.offers o JOIN maintenance.jobs j ON j.id = o.job_id
 		WHERE o.decision = 'accept' AND o.access_valid_until <= $1
+			-- only those without one: this runs every second, over every offer ever accepted (IR995)
+			AND NOT EXISTS (SELECT 1 FROM maintenance.job_history_snapshots h WHERE h.job_id = o.job_id AND
+			h.owner_kind = 'organization' AND h.owner_id = o.contractor_org_id)
 		ON CONFLICT (job_id, owner_kind, owner_id) DO NOTHING`,
 		now,
 	)
@@ -565,7 +568,10 @@ func freezeTechnicians(
 			-- not while the same technician still holds an open window on the job (an extension or a new assignment, IR459)
 			AND NOT EXISTS (SELECT 1 FROM maintenance.assignments b WHERE b.job_id = a.job_id AND b.technician_membership_id =
 			a.technician_membership_id
-				AND b.status = 'active' AND upper(b.scheduled) > $1)`
+				AND b.status = 'active' AND upper(b.scheduled) > $1)
+			-- only those without one, as for the contractors (IR995)
+			AND NOT EXISTS (SELECT 1 FROM maintenance.job_history_snapshots h WHERE h.job_id = a.job_id AND
+			h.owner_kind = 'membership' AND h.owner_id = a.technician_membership_id)`
 	args := []any{now}
 
 	if job != nil {

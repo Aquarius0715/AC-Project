@@ -10,7 +10,7 @@ import type { User } from "./manifest.ts";
 interface Token { accessToken: string; refreshToken: string; expiresAtMs: number }
 
 const REFRESH_BEFORE_MS = 30_000;
-let held: Token | null = null;
+const tokens = new Map<string, Token>();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -41,12 +41,15 @@ function request(form: Record<string, string>, name: string): Token | null {
 
 /** A valid access token of the user; null when the identity provider refuses (counted as an error). */
 export function accessTokenOf(user: User): string | null {
+  const held = tokens.get(user.username);
   if (held && held.expiresAtMs - Date.now() > REFRESH_BEFORE_MS) return held.accessToken;
   const hq = user.group === "hq";
   const client = hq
     ? { client_id: env.adminClientId, client_secret: env.adminClientSecret }
     : { client_id: env.clientId, client_secret: env.clientSecret };
   const refreshed = held ? request({ grant_type: "refresh_token", refresh_token: held.refreshToken, ...client }, "token refresh") : null;
-  held = refreshed ?? request({ grant_type: "password", username: user.username, password: user.password, ...client }, "token password");
-  return held?.accessToken ?? null;
+  const token = refreshed ?? request({ grant_type: "password", username: user.username, password: user.password, ...client }, "token password");
+  if (token) tokens.set(user.username, token);
+  else tokens.delete(user.username);
+  return token?.accessToken ?? null;
 }

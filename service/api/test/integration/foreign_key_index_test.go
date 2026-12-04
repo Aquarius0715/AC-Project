@@ -13,17 +13,16 @@ import (
 func unindexedForeignKeys() []string {
 	return []string{
 		"assets.spaces FOREIGN KEY (tenant_id, parent_space_id) REFERENCES assets.spaces(tenant_id, id)",
+		"assets.spaces FOREIGN KEY (tenant_id, property_id) REFERENCES assets.properties(tenant_id, id)",
+		"assets.units FOREIGN KEY (tenant_id, property_id) REFERENCES assets.properties(tenant_id, id)",
 		"assets.units FOREIGN KEY (tenant_id, space_id) REFERENCES assets.spaces(tenant_id, id)",
-		"billing.inquiries FOREIGN KEY (invoice_id) REFERENCES billing.invoices(id)",
 		"billing.invoices FOREIGN KEY (contract_id, contract_version) REFERENCES billing.contracts(id, version)",
-		"billing.payout_lines FOREIGN KEY (statement_id) REFERENCES billing.payout_statements(id) ON DELETE CASCADE",
 		"billing.payout_queries FOREIGN KEY (line_id) REFERENCES billing.payout_lines(id)",
-		"billing.payout_queries FOREIGN KEY (statement_id) REFERENCES billing.payout_statements(id)",
 		"billing.stripe_events FOREIGN KEY (payment_id) REFERENCES billing.payments(id)",
-		"control.automation_runs FOREIGN KEY (command_id) REFERENCES control.commands(id)",
 		"control.diagnostic_runs FOREIGN KEY (end_command_id) REFERENCES control.commands(id)",
 		"control.diagnostic_runs FOREIGN KEY (start_command_id) REFERENCES control.commands(id)",
 		"devices.calibration_records FOREIGN KEY (sensor_id) REFERENCES devices.sensors(id)",
+		"devices.device_bindings FOREIGN KEY (tenant_id, device_id) REFERENCES devices.devices(tenant_id, id)",
 		"devices.device_event_notes FOREIGN KEY (event_id) REFERENCES devices.device_events(id)",
 		"devices.firmware_campaign_devices FOREIGN KEY (device_id) REFERENCES devices.devices(id)",
 		"devices.firmware_campaign_devices FOREIGN KEY (operation_id) REFERENCES devices.device_operations(id)",
@@ -31,13 +30,7 @@ func unindexedForeignKeys() []string {
 		"energy.offset_attempts FOREIGN KEY (record_id) REFERENCES energy.offset_records(id)",
 		"energy.offset_records FOREIGN KEY (quote_id) REFERENCES energy.offset_quotes(id)",
 		"identity.membership_permissions FOREIGN KEY (permission) REFERENCES identity.permissions(code)",
-		"maintenance.attachments FOREIGN KEY (tenant_id, job_id) REFERENCES maintenance.jobs(tenant_id, id)",
 		"maintenance.certificates FOREIGN KEY (renewal_of) REFERENCES maintenance.certificates(id)",
-		"maintenance.job_events FOREIGN KEY (note_id) REFERENCES maintenance.job_notes(id)",
-		"maintenance.job_notes FOREIGN KEY (tenant_id, job_id) REFERENCES maintenance.jobs(tenant_id, id)",
-		"maintenance.jobs FOREIGN KEY (follow_up_of_job_id) REFERENCES maintenance.jobs(id)",
-		"maintenance.partner_slot_proposals FOREIGN KEY (offer_id) REFERENCES maintenance.offers(id)",
-		"monitoring.alerts FOREIGN KEY (previous_alert_id) REFERENCES monitoring.alerts(id)",
 	}
 }
 
@@ -60,13 +53,16 @@ func TestForeignKeysHaveIndexes(t *testing.T) {
 		ctx,
 		`SELECT c.conrelid::regclass::text || ' ' || pg_get_constraintdef(c.oid)
 		FROM pg_constraint c
+			LEFT JOIN pg_attribute tenant ON tenant.attrelid = c.conrelid AND tenant.attname = 'tenant_id'
+			CROSS JOIN LATERAL (SELECT coalesce(array_agg(key), '{}') AS cols
+				FROM unnest(c.conkey) key WHERE key IS DISTINCT FROM tenant.attnum) k
 		WHERE c.contype = 'f' AND c.connamespace NOT IN ('pg_catalog'::regnamespace, 'information_schema'::regnamespace)
 			AND NOT EXISTS (
 				SELECT 1 FROM pg_index i
 				WHERE i.indrelid = c.conrelid
-					AND (i.indkey::int2[])[0:cardinality(c.conkey) - 1] @> ARRAY(
-						SELECT k FROM unnest(c.conkey) k
-						WHERE k <> ALL (SELECT attnum FROM pg_attribute WHERE attrelid = c.conrelid AND attname = 'tenant_id')))
+					-- an index over some rows only (of the open ones, say) does not find the others (IR995)
+					AND (i.indpred IS NULL OR pg_get_expr(i.indpred, i.indrelid) ~ '^\([a-z_]+ IS NOT NULL\)$')
+					AND (i.indkey::int2[])[0:cardinality(k.cols) - 1 + coalesce(i.indkey[0] = tenant.attnum, false)::int] @> k.cols)
 		ORDER BY 1`,
 	)
 	if err != nil {

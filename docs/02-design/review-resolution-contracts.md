@@ -11924,6 +11924,17 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR995 Three years of use: what got slow — 2026-12-05
+
+The load scenario `years` (`deploy/load/run.sh years`, or Actions > Load test) fills the throwaway load stack with three years of use at the launch size (`deploy/load/years.sql`) and makes the calls that read the history, one at a time. Found and fixed:
+
+1. **The job histories (every second).** The maintenance scheduler made the history of every offer and assignment there had ever been, each second, and dropped those it already had: 37 seconds on average, 89 at most. It now takes only those without a history (0.03 seconds).
+2. **HQ's list of jobs.** It ended in a timeout. The offers and the assignments of a job were searched without an index, because the only indexes on the job were those of the open ones. Migration 000017 adds these and 11 others. `TestForeignKeysHaveIndexes` took an index over some rows only for one over all; it no longer does, and 10 of the 26 keys left for B-52 have their index. The list then asked for the alerts of each job's unit rather than of each unit, more than an internal query takes (1 MB, now 8 MB).
+3. **Energy figures.** `energy.summary` read every minute of its period: 4.6 seconds for a year of five units, and HQ's dashboard over a year took 15 seconds. `energy.power_hours` holds the sum of each unit's hour, kept by triggers on `energy.ref_power_samples` in the same transaction, so a late, corrected or deleted reading changes it. A period's whole hours come from it and the rest from the samples (0.015 and 0.16 seconds). The rule of D07 is unchanged; it is now in the database function `energy.power_slot_sums`.
+4. **Notifications.** For each notification the whole table of its target was read: under row-level security PostgreSQL uses no index for a condition with a cast. The cast is now kept apart from the search (`inboxFrom`).
+
+Left as it is: nothing deletes the power samples. At the launch size of 3,000 units with a reading a minute, they grow by about 1.6 billion rows a year. How long to keep them is open (database design §6 has a retention for the raw measurements only).
+
 ## IR994 The checklist after the fourth round of tests — 2026-12-05
 
 The test checklist shows the results of main after IR985 to IR993. The script that brings the shared Sheet up to date takes pages that are new and rows added at a page's end. Four web unit tests check the counts and orders that the mutation tests found unchecked: the units and devices of a model, a technician's qualifications, the scheduled rate cards, and a contractor's offers and visits.

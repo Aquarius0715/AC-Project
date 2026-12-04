@@ -98,3 +98,19 @@ export function report(data: unknown, scales: boolean): string {
   );
   return lines.join("\n");
 }
+
+/** The report of the scenario years: each call with its time, the slowest first. */
+export function slowest(data: unknown, names: string[]): string {
+  const rows = names.map((name) => {
+    const metric = `ac_read_duration{name:${name}}`;
+    return { name, median: metricValue(data, metric, "med"), p95: metricValue(data, metric, "p(95)") };
+  });
+  rows.sort((a, b) => (b.p95 ?? 0) - (a.p95 ?? 0));
+  return [
+    "",
+    `${"call".padEnd(28)}   p50 ms   p95 ms`,
+    ...rows.map((r) => `${r.name.padEnd(28)} ${show(r.median).padStart(8)} ${show(r.p95).padStart(8)}`),
+    `errors: ${show((metricValue(data, "ac_errors", "rate") ?? 0) * 100, 2)}%`,
+    "",
+  ].join("\n");
+}

@@ -12,7 +12,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 
 ## Running it
 
-- By hand on a machine with Docker: `sh deploy/load/run.sh smoke` (also `load`, `stress`, and the web scenarios `web-smoke`, `web`, `spike`, `soak`, and the IoT scenarios `iot-smoke`, `iot`, `iot-design`). It builds the Go images tagged `load`, starts the compose project `ac-load`, fills it, runs k6 inside its network and removes everything. The results are in `load-out/`: `summary.json`, `k6.log`, `postgres.csv` (connections and CPU every 10 seconds), `compose-logs.txt` after a failure. `KEEP_STACK=1` leaves the stack up and `REUSE_STACK=1` runs only k6 against it, to try a scenario again.
+- By hand on a machine with Docker: `sh deploy/load/run.sh smoke` (also `load`, `stress`, `years`, and the web scenarios `web-smoke`, `web`, `spike`, `soak`, and the IoT scenarios `iot-smoke`, `iot`, `iot-design`). It builds the Go images tagged `load`, starts the compose project `ac-load`, fills it, runs k6 inside its network and removes everything. The results are in `load-out/`: `summary.json`, `k6.log`, `postgres.csv` (connections and CPU every 10 seconds), `compose-logs.txt` after a failure. `KEEP_STACK=1` leaves the stack up and `REUSE_STACK=1` runs only k6 against it, to try a scenario again.
 - On GitHub: Actions > Load test > Run workflow (`.github/workflows/load.yml`, manual only, never on a schedule). The runner `github` (default, IR951) is a machine of its own for each run, so nobody else notices and several scenarios can run side by side; its four cores are shared by k6 and the whole stack. The runner `lab` is the shared lab server: it has the concurrency group `e2e-lab-server`, so one stack runs there at a time, and the shared test environment (`ac-test`) and the server's own services share its CPU and memory. Run it when they are idle.
 - k6 exits with status 99 when a threshold is breached, and the script exits with it.
 - `TIME_SCALE` and `VU_SCALE` (for example `TIME_SCALE=0.05 VU_SCALE=0.2`) shorten or shrink a scenario to try the script. The report then says "SHORTENED RUN ... not a measurement"; a real run leaves both at 1. Every scenario honours them except `smoke` and `web-smoke`, whose fixed minute with 3–4 users is already the smallest check (their report never says SHORTENED); the IoT scenarios scale their virtual users and the generator's time (IR837).
@@ -26,6 +26,7 @@ The load test measures the Core API, and the web apps in front of it, against th
    - `smoke`: 4 virtual users for 1 minute, one account of each kind; no error at all is allowed.
    - `load`: 300 virtual users for 15 minutes (ramp 2 minutes), one account each; the §13 thresholds.
    - `stress`: 100 up to 1,500 virtual users in steps; it only records. It reads only, because accounts would be shared between virtual users and one membership's write limit could not be told from a slowdown.
+   - `years` (IR995): the calls that read the history, one at a time, 10 times each, on three years of use (`deploy/load/years.sql`: visits with their offers, reports, photos and payouts, invoices, alerts, commands, notices, audit records, and the minute power samples of two customers). Every call has to answer within 1 second (p95) with no error. `statements.txt` has the database statements that took the most time, the workers' among them.
 5. **Web scenarios** (285 virtual users, one account each: the 300 accounts less HQ's 15, because HQ's sign-in needs a one-time code and the admin app is not part of the load stack):
    - `web-smoke`: 3 virtual users (a customer, a partner, a technician) for 1 minute; no error at all is allowed.
    - `web`: 285 virtual users for 15 minutes (ramp 2 minutes).
@@ -75,6 +76,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 | `iot`, 3,000 devices a minute (IR951) | GitHub's runner | Passes: 0 errors, command round trip p95 2.0 s, probe readings p95 27 ms |
 | `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored; commands had 0 errors, round trip p95 4.2 s |
 | `iot-design` (IR951) | the lab server | Passes: all 65,299 readings and 619 probes stored, probes p95 29 ms; commands 0 errors, round trip p95 2.0 s |
+| `years` (IR995, 2026-12-05) | a developer's Mac, Docker Desktop | Passes: 0 errors, every call p95 under 0.25 s. Before the fixes of IR995: HQ's list of jobs ended in a timeout, HQ's dashboard over a year took 15 s, a year of energy figures 4.6 s, and the maintenance scheduler's round 37 s |
 | every other scenario | the lab server | not run yet |
 
 §13 stays PROPOSED until `load` has been run on the lab server and its numbers have been read.

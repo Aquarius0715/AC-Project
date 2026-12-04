@@ -1715,7 +1715,8 @@ func (m Jobs) collect(ctx context.Context, call *ops.Call, fp *listFilters) ([]l
 		return nil, err
 	}
 
-	sev, err := m.Severity.UnitSeverities(ctx, call, units)
+	// each unit once: HQ's list holds every job there has ever been, about twelve of each unit after three years (IR995)
+	sev, err := m.Severity.UnitSeverities(ctx, call, uniqueIDs(units))
 	if err != nil {
 		return nil, apperr.Wrap(err, "maintenance.UnitSeverity.UnitSeverities")
 	}
