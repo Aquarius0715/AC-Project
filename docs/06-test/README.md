@@ -52,7 +52,8 @@ To carry over what people wrote in the Sheet:
 
 1. Download each page of the Sheet as CSV.
 2. Run `python3 scripts/test_checklist.py build --merge <CSV> <CSV> …`.
-3. Run `python3 scripts/checklist_xlsx.py checklist.xlsx`: one file with a page per CSV, its colours and column widths.
-   Import it into the Sheet and delete the old pages (Claude can do it).
+3. Run `python3 scripts/checklist_sheet_edits.py <commit>`, where the Sheet shows that commit's checklist: it prints the edits that
+   bring the Sheet up to date in place (Claude can send them). A Sheet holds 200 pages, deleted ones counted, so its pages are not
+   imported anew. `scripts/checklist_xlsx.py` writes one file for a new Sheet.
 
 Rows are matched by Category, File and Test (the summary's by Category and Target). A renamed test does not keep what was written on its row.

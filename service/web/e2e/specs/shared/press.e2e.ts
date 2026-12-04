@@ -14,6 +14,7 @@ import { must } from "../../fixtures/must";
 
 const CONTROLS = 'main button:visible:enabled, main [role="tab"]:visible, main summary:visible';
 const LINKS = 'main a[href^="/"]:visible:not([target], [download])';
+const LOADING = '[role="status"][aria-busy="true"]:visible';
 const DIALOG = '[role="dialog"]:visible, [role="alertdialog"]:visible';
 const FIELDS = ["input:not([type=hidden], [type=file], [readonly])", "select", "textarea", 'button[role="checkbox"]', 'button[role="switch"]', 'button[role="radio"]']
   .map((field) => `${field}:visible:enabled:not([aria-hidden="true"])`).join(", ");
@@ -42,7 +43,7 @@ async function screensOf(page: Page, app: App): Promise<string[]> {
     const key = `${route?.path ?? url.pathname}?${url.searchParams.get("tab") ?? ""}`;
     if (!route || found.has(key) || read.has(path)) continue;
     read.add(path);
-    await page.goto(path);
+    await open(page, path);
     found.set(key, path);
     const links = await page.locator("a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     queue.push(...links.filter((href) => href.startsWith(app.home)));
@@ -59,12 +60,14 @@ const namesOf = (controls: Locator) => controls.evaluateAll((els) => els.map((el
 /** The pages and tabs being read: one that comes late would take the place of what the next press opened. */
 const reading = new Set<Request>();
 
-/** Opens a page. WebKit stops the opening when the link pressed before it is only now followed: it is then opened again. */
+/** Opens a page and waits until its content has taken the skeleton's place, which can be after the page's load (IR978).
+WebKit stops the opening when the link pressed before it is only now followed: it is then opened again. */
 async function open(page: Page, url: string) {
   await page.goto(url).catch(async (error: unknown) => {
     if (!String(error).includes("interrupted by another navigation")) throw error;
     await page.goto(url);
   });
+  await expect(page.locator(LOADING)).toHaveCount(0, { timeout: 15_000 });
   reading.clear();
 }
 
@@ -212,6 +215,7 @@ async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise
     if (page.url() === start) await page.keyboard.press("Escape"); // a menu or a list it opened
     else await open(page, start);
   }
+  if (pressed.size === 0 && await page.locator(LINKS).count() === 0) wrong.push(`${path}: shows no control`);
   if (!IS_FULL) return wrong;
   await open(page, start);
   await fillIn(page, page.locator("main"), (what) => { wrong.push(`${path}: ${what}`); });
