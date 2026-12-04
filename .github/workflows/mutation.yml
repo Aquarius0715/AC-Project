@@ -1,0 +1,78 @@
+# Mutation tests (IR983): the code is changed on purpose in thousands of small ways (a < becomes <=, a condition is turned
+# round), and for each change the unit tests run. A change that no test notices shows a gap in the tests. The report lists
+# them; the run does not fail on them. It takes hours, so it runs every Saturday night and by hand, and in a pull request
+# that changes this file.
+name: Mutation tests
+
+on:
+  schedule:
+    - cron: "37 20 * * 6"
+  pull_request:
+    paths: [.github/workflows/mutation.yml, service/web/shared/stryker.config.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web:
+    name: Web apps' shared logic
+    if: github.repository == 'Aquarius0715/AC-Project'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 26 }
+      - run: npm ci
+        working-directory: service/web
+      - working-directory: service/web
+        run: npm install --no-save @stryker-mutator/core@10.1.1 @stryker-mutator/vitest-runner@10.1.1 # zizmor: ignore[adhoc-packages] for this report only, exact versions
+      - name: change the code and run the tests
+        working-directory: service/web/shared
+        run: npx stryker run | tee stryker.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-web
+          path: |
+            service/web/shared/reports/mutation
+            service/web/shared/stryker.txt
+          retention-days: 30
+
+  api:
+    name: Core API (${{ matrix.part }})
+    if: github.repository == 'Aquarius0715/AC-Project'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [platform, ops, iotbridge, devicesim, modules]
+    runs-on: ubuntu-latest
+    container: { image: "golang:1.26-trixie" }
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: change the code and run the tests
+        working-directory: service/api
+        env: { PART: "${{ matrix.part }}", GOFLAGS: -buildvcs=false }
+        run: |
+          mkdir -p mutation
+          # the packages with unit tests that need no database
+          for package in $(go list -f '{{if or .TestGoFiles .XTestGoFiles}}{{.Dir}}{{end}}' "./internal/$PART/..."); do
+            if grep -qE "DATABASE_URL|localhost:5432|ac_test" "$package"/*_test.go; then continue; fi
+            path=${package#"$PWD"/} name=$(basename "$package")
+            echo "== $path"
+            go run github.com/go-gremlins/gremlins/cmd/gremlins@v0.7.0 unleash --output "mutation/$name.json" "./$path" 2>&1 | tee "mutation/$name.txt"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-${{ matrix.part }}
+          path: service/api/mutation
+          retention-days: 30
