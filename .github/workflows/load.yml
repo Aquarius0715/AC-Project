@@ -18,9 +18,9 @@ on:
   workflow_dispatch:
     inputs:
       scenario:
-        description: "API: smoke (1 min, must have no error), load (15 min, 300 users, §13 thresholds), stress (to 1,500 users, records only). Web apps: web-smoke (1 min, no error), web (15 min, 285 users), spike (11 min, a sign-in rush), soak (2 hours). IoT path: iot-smoke (1.5 min, no error), iot (10 min, 3,000 devices a minute), iot-design (10 min, 333 batches a second)"
+        description: "API: smoke (1 min, must have no error), load (15 min, 300 users, §13 thresholds), stress (to 1,500 users, records only), years (the reads over three years of use, one at a time). Web apps: web-smoke (1 min, no error), web (15 min, 285 users), spike (11 min, a sign-in rush), soak (2 hours). IoT path: iot-smoke (1.5 min, no error), iot (10 min, 3,000 devices a minute), iot-design (10 min, 333 batches a second)"
         type: choice
-        options: [smoke, load, stress, web-smoke, web, spike, soak, iot-smoke, iot, iot-design]
+        options: [smoke, load, stress, years, web-smoke, web, spike, soak, iot-smoke, iot, iot-design]
         default: smoke
       runner:
         description: "Where it runs: github (a machine of its own) or lab (the shared lab server; ask first)"
@@ -67,6 +67,7 @@ jobs:
             ${{ env.LOAD_OUT }}/summary.json
             ${{ env.LOAD_OUT }}/k6.log
             ${{ env.LOAD_OUT }}/postgres.csv
+            ${{ env.LOAD_OUT }}/statements.txt
             ${{ env.LOAD_OUT }}/iotload.json
             ${{ env.LOAD_OUT }}/iotload.log
             ${{ env.LOAD_OUT }}/compose-logs.txt

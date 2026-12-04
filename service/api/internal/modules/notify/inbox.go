@@ -331,13 +331,23 @@ func openTargets(ctx context.Context, call *ops.Call, items []Notification) erro
 // Inbox is the notification read / preview operation set (IR142).
 type Inbox struct{}
 
+// inboxFrom is the notifications n with their target: its kind and id (g) and its names (t). OFFSET 0 keeps the cast of
+// the id apart from the search for it: under row-level security PostgreSQL uses no index for a condition that holds a
+// function that could fail on a row, such as a cast, and reads the whole table for each notification instead (IR995).
 func inboxFrom() string {
-	return "notify.notifications n CROSS JOIN " + fmt.Sprintf(
+	return "notify.notifications n CROSS JOIN LATERAL (SELECT n.target->>'kind' AS kind, (n.target->>'id')::uuid AS id " +
+		"OFFSET 0) g CROSS JOIN " + fmt.Sprintf(
 		targetLateral,
-		"(n.target->>'kind')",
-		"(n.target->>'id')::uuid",
+		inboxKind,
+		inboxID,
 	)
 }
+
+// The kind and the id of a notification's target in inboxFrom.
+const (
+	inboxKind = "g.kind"
+	inboxID   = "g.id"
+)
 
 // severityLevels are the severities of a notification, and notificationTypes its types.
 func severityLevels() []string { return []string{"critical", "warning", severityNormal} }
@@ -409,8 +419,8 @@ func (filter inboxFilter) where(call *ops.Call) (string, []any) {
 		readableSQL(
 			call.Principal,
 			call.Now,
-			"(n.target->>'kind')",
-			"(n.target->>'id')::uuid",
+			inboxKind,
+			inboxID,
 			&args,
 		),
 	}
@@ -601,8 +611,8 @@ func (Inbox) markRead(
 		readableSQL(
 			call.Principal,
 			call.Now,
-			"(n.target->>'kind')",
-			"(n.target->>'id')::uuid",
+			inboxKind,
+			inboxID,
 			&args,
 		) + " FOR UPDATE OF n"
 
@@ -723,8 +733,8 @@ func (Inbox) markAllRead(
 		readableSQL(
 			call.Principal,
 			call.Now,
-			"(n.target->>'kind')",
-			"(n.target->>'id')::uuid",
+			inboxKind,
+			inboxID,
 			&args,
 		) + ") r WHERE x.id = r.id RETURNING x.id"
 

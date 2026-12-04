@@ -254,7 +254,7 @@ export function agreedSlots(j: Pick<ApiHqJob, "preferredSlots" | "planId" | "occ
 
 export interface PreferredRow { rank: number; slot: Slot; text: string; hq: string; fits: boolean; people: { id: string; displayName: string }[]; plan: boolean }
 /** The agreed times with the HQ technicians free and qualified for each (members.eligible). */
-export function preferredRows(j: ApiHqJob, eligible: { id: string; displayName: string }[][], now: number, i: I18n = EN): PreferredRow[] {
+export function preferredRows(j: Parameters<typeof agreedSlots>[0], eligible: { id: string; displayName: string }[][], now: number, i: I18n = EN): PreferredRow[] {
   const { t } = i;
   const isPlan = j.preferredSlots.length === 0;
   return agreedSlots(j).map((s, k) => {
@@ -356,7 +356,7 @@ export function costTotals(lines: CostLine[]): { estimate: string; actual: strin
 /** A cost line as entered: description 1–200, a non-negative amount with two decimals at most. */
 export function costLineOf(f: { kind: string; description: string; visibility: string; amount: string; currency: string }, t: T = en): { line: CostLine | null; error: string | null } {
   const d = f.description.trim();
-  if (!d || d.length > 200) return { line: null, error: t("A description of 1–200 characters is required.") };
+  if (!d || codePoints(d) > 200) return { line: null, error: t("A description of 1–200 characters is required.") };
   if (!/^\d+(\.\d{1,2})?$/.test(f.amount.trim())) return { line: null, error: t("Enter a non-negative amount with at most two decimals.") };
   return { line: { kind: f.kind === "actual" ? "actual" : "estimate", description: d, visibility: f.visibility === "customer" ? "customer" : "internal", amountMinor: Math.round(Number(f.amount) * 100), currency: f.currency === "USD" ? "USD" : "MYR" }, error: null };
 }

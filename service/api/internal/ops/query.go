@@ -48,7 +48,7 @@ const BusinessNowHeader = "X-Business-Now"
 const (
 	queryTimeout   = 20 * time.Second
 	maxQueryResult = 8 << 20
-	maxQueryInput  = 1 << 20
+	maxQueryInput  = 8 << 20
 )
 
 var (

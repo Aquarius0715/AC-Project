@@ -10,7 +10,7 @@ import type { Metric as ContractMetric } from "@ac/web/lib/contracts.gen";
 import { oneOfOrThrow } from "@ac/web/lib/oneOf";
 import { byNumber, byText } from "@ac/web/lib/order";
 import { filled } from "@ac/web/lib/filled";
-import { wrapped } from "@ac/web/lib/text";
+import { codePoints, wrapped } from "@ac/web/lib/text";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
 import { metricName } from "@ac/web/lib/metricLabels";
 
@@ -258,7 +258,7 @@ cooldown and escalation 1–1440 min, the recovery on the safe side of the thres
 at least one day and two different HH:mm times. */
 export function policyErrors(p: Pick<AdminPolicy, "name" | "priority" | "duration" | "cooldown" | "escalate" | "operator" | "threshold" | "recovery" | "recipients" | "activeWindow">, t: T = en): Record<string, string> {
   const e: Record<string, string> = conditionErrors(p, t);
-  if (!p.name.trim() || p.name.length > 120) e.name = t("1–120 characters");
+  if (!p.name.trim() || codePoints(p.name) > 120) e.name = t("1–120 characters");
   if (!(Number.isSafeInteger(p.priority) && p.priority >= 0 && p.priority <= 100)) e.priority = t("A whole number 0–100");
   const cooldown = minutesError(p.cooldown, t), escalate = minutesError(p.escalate, t);
   if (cooldown) e.cooldown = cooldown;

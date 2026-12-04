@@ -55,6 +55,8 @@ offered=$(xcodebuild -project AC.xcodeproj -scheme CustomerApp -showdestinations
 destination=$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone [^(]*[^ (]\) *(\([0-9A-F-]*\)).*/\2|\1/p' | while IFS='|' read -r id name; do
   if printf '%s\n' "$offered" | grep -qx "$id"; then echo "$id|$name"; break; fi
 done)
+# or the one IOS_UI_DEVICE names by its id, for another iOS version than the first (IR996)
+[ -z "${IOS_UI_DEVICE:-}" ] || destination="$IOS_UI_DEVICE|simulator $IOS_UI_DEVICE"
 [ -n "$destination" ] || { echo "no iPhone simulator is installed" >&2; exit 1; }
 device_id=${destination%%|*}
 device=${destination#*|}

@@ -8,6 +8,7 @@ services:
   postgres:
     ports: !reset []
     environment: { POSTGRES_DB: ac_load }
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_preload_libraries=pg_stat_statements"]   # which statements a run spends its time on (IR995)
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d ac_load"] }
   valkey: { ports: !reset [] }
   localstack: { ports: !reset [] }

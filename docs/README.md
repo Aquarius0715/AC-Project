@@ -109,6 +109,8 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.802.0 (2026-12-05): IR996: both apps' UI tests on iOS 17.5 every week; four text limits count characters as the API does; 42 tests for what the mutation tests found.
+0.801.0 (2026-12-05): IR995: three years of data in the load test; indexes, hourly power sums (migration 000017) and quicker job histories, energy figures and notifications.
 0.800.0 (2026-12-05): IR994: the checklist after the fourth round of tests.
 0.799.0 (2026-12-04): IR993: the iPhone report saves itself, and a sign-off waits for the save.
 0.798.0 (2026-12-04): IR992: the E2E tests renew an old sign-in.

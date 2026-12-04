@@ -2,7 +2,7 @@
 # One load run (docs/02-design/backend-go-design.md, load tests): builds the Go images, starts the throwaway compose
 # project ac-load (deploy/load/compose.load.yaml: no published port, its own database ac_load, Keycloak, broker and
 # Valkey), fills it with the launch-size data, runs one k6 scenario inside its network, and removes it.
-#   sh deploy/load/run.sh smoke|load|stress|web-smoke|web|spike|soak|iot-smoke|iot|iot-design     (the GitHub workflow load.yml runs the same script)
+#   sh deploy/load/run.sh smoke|load|stress|years|web-smoke|web|spike|soak|iot-smoke|iot|iot-design     (the GitHub workflow load.yml runs the same script)
 # smoke, load and stress call the Core API through the gateway (phase 1). The web scenarios (phase 2) also start the
 # customer, partner and technician web apps (images built here, one at a time) and sign in through them and the identity
 # provider; HQ has no web scenario because its sign-in needs a one-time code. TIME_SCALE and VU_SCALE shorten or shrink a
@@ -22,12 +22,12 @@ cd "$(dirname "$0")/../.."
 
 scenario=${1:-smoke}
 case $scenario in
-  smoke | load | stress | fault) web=0 iot=0 ;;
+  smoke | load | stress | fault | years) web=0 iot=0 ;;
   web-smoke | web | spike | soak) web=1 iot=0 ;;
   iot-smoke) web=0 iot=1 iot_seconds=90 iot_interval=60s ;;
   iot) web=0 iot=1 iot_seconds=600 iot_interval=60s ;;
   iot-design) web=0 iot=1 iot_seconds=600 iot_interval=9s ;;
-  *) echo "usage: sh deploy/load/run.sh smoke|load|stress|web-smoke|web|spike|soak|iot-smoke|iot|iot-design" >&2; exit 2 ;;
+  *) echo "usage: sh deploy/load/run.sh smoke|load|stress|years|web-smoke|web|spike|soak|iot-smoke|iot|iot-design" >&2; exit 2 ;;
 esac
 k6_script=$scenario
 if [ "$iot" = 1 ]; then
@@ -146,6 +146,17 @@ real=$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" | xargs
 
 echo "== fill the database ac_load with the launch-size data"
 compose --profile load run --rm --no-deps -T loadseed
+if [ "$scenario" = years ]; then
+  echo "== add three years of use (deploy/load/years.sql)"
+  compose exec -T postgres psql -U postgres -d ac_load -q -v years=3 -f - <deploy/load/years.sql
+  compose exec -T postgres psql -U postgres -d ac_load -qc "CREATE EXTENSION IF NOT EXISTS pg_stat_statements"
+fi
+fi
+if [ "$scenario" = years ]; then
+  compose exec -T postgres psql -U postgres -d ac_load -qAtc "SELECT pg_stat_statements_reset()" >/dev/null
+  # their connections hold plans made for the nearly empty database, which a database that grows over years does not see;
+  # and worker-outbox makes its hourly clean-up when it starts, here over three years of notifications
+  compose restart worker-scheduler-equipment worker-scheduler-maintenance worker-scheduler-billing worker-notification worker-outbox >/dev/null 2>&1
 fi
 
 echo "== sample connections and CPU while k6 runs"
@@ -175,10 +186,18 @@ if [ "$iot" = 1 ]; then
 fi
 
 echo "== k6 $scenario"
+[ "$scenario" != years ] || sleep 60   # the workers' own rounds over the history, with nobody at the pages, are in statements.txt too
 k6_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # k6's exit status goes through a file, because the pipe to tee would hide it: non-zero when a threshold is breached
 { status=0; compose --profile k6 run --rm --no-deps -T k6 run "/load/scenarios/$k6_script.ts" 2>&1 || status=$?; echo "$status" >"$LOAD_OUT/k6.status"; } | tee "$LOAD_OUT/k6.log"
 rc=$(cat "$LOAD_OUT/k6.status")
+if [ "$scenario" = years ]; then
+  # the statements that took the most time, the workers' among them: what to look at when a call is slow
+  compose exec -T postgres psql -U postgres -d ac_load -P pager=off -c "SELECT calls, round(mean_exec_time) AS mean_ms, round(max_exec_time) AS max_ms,
+    round(total_exec_time) AS total_ms, rows, rolname AS login, regexp_replace(left(query, 1500), '\s+', ' ', 'g') AS statement
+    FROM pg_stat_statements JOIN pg_roles ON pg_roles.oid = userid ORDER BY total_exec_time DESC LIMIT 60" >"$LOAD_OUT/statements.txt"
+  cut -c1-230 "$LOAD_OUT/statements.txt" | head -30
+fi
 if [ "$iot" = 1 ]; then
   wait "$generator" || echo "iotload exited with an error; see iotload.log" >&2
   generator=

@@ -28,13 +28,13 @@ The source of truth for fields and states is [service-contracts.ts](service-cont
 | maintenance | Maintenance | plans, jobs, job_alerts, slot_proposals, offers, partner_slot_proposals, assignments, work_reports (versioned), report_reviews, attachments, job_notes, job_events, job_history_snapshots, contractors, rate_cards, certificates, certificate_reminders (the BR-P09 expiry reminders sent, IR336), unavailability, sla_targets, filter_care_settings, filter_cleanings, filter_reminders, filter_reminder_watermarks, parts_catalog, installation_requests (the clients' installation requests, DEC-107, migration 000006), ref_memberships reference copy (IR192) |
 | billing | Billing | contracts (versioned), contract_units, invoices, payments, stripe_events, inquiries, payout_statements, payout_lines, payout_queries, payout_runs (the scheduler's monthly draft runs, IR341), ref_customers and ref_units reference copies (IR194, IR199) |
 | restrictions | Restrictions | restrictions, restriction_invoices, restriction_units, restriction_commands (billing's record of the commands it requested, IR194) |
-| energy | Energy & carbon | baselines (versioned), emission_factors (versioned), mrv_reports (versioned), mrv_reviews, offset_quotes, offset_records, offset_attempts, reference copies (IR189): ref_units, ref_customers, ref_properties, ref_organizations, ref_jobs, ref_alerts, ref_attachments, ref_power_samples (minute-slot power samples) |
+| energy | Energy & carbon | baselines (versioned), emission_factors (versioned), mrv_reports (versioned), mrv_reviews, offset_quotes, offset_records, offset_attempts, reference copies (IR189): ref_units, ref_customers, ref_properties, ref_organizations, ref_jobs, ref_alerts, ref_attachments, ref_power_samples (minute-slot power samples), and power_hours (their sums per unit and hour, IR995) |
 | notify | Notifications | notifications, deliveries, templates, reference copies of other domains' rows kept from RowChanged events (IR188): ref_units, ref_customers, ref_properties, ref_jobs, ref_offers, ref_assignments, ref_invoices, ref_inquiries, ref_restrictions, ref_restriction_units, ref_devices, ref_certificates, ref_job_histories (IR601) |
 | audit | Audit | audit_log (append-only, partitioned) |
 
 As built (IR335), five tables are created but not used yet (`billing.stripe_events` is used since IR827: the billing service stores each Stripe delivery there):
 
-- `monitoring.measurements_15m` and `monitoring.measurements_1h`: the rollup worker is not built. `telemetry.series` reads the raw measurements, and the energy figures integrate the minute power samples copied to `energy.ref_power_samples`;
+- `monitoring.measurements_15m` and `monitoring.measurements_1h`: the rollup worker is not built. `telemetry.series` reads the raw measurements, and the energy figures integrate the minute power samples copied to `energy.ref_power_samples` through their hourly sums (`energy.power_hours`, IR995);
 - `notify.templates`: the notification texts come from the code. `notify.deliveries` is used since IR418: the notification worker records each e-mail delivery there;
 - `platform.scheduled_items`: the schedulers update the domain tables directly (backend architecture §10);
 - `platform.stream_checkpoints`: no stream consumer yet.
@@ -185,9 +185,9 @@ At the design capacity (20,000 units, about 120,000 measurements per minute) the
 | Unit control (`commands.create`, `commands.get`) | pending command per unit, latest commands | `commands_one_pending_per_unit`, `commands_unit` |
 | 24-hour chart (`telemetry.series`) | unit + metric + time range | `measurements_unit_metric` (hot) or `measurements_15m` (as built: the hot index only, IR335) |
 | Duplicate check of a received reading (`demo.trigger`) | event ID | `measurements_event` (IR694: without it every reading scans the table) |
-| Energy analysis / MRV | unit set + period | `measurements_1h` primary key (as built: `energy.ref_power_samples` by unit and time, IR335) |
+| Energy analysis / MRV | unit set + period | `measurements_1h` primary key (as built: `energy.power_hours` by unit and hour, and `energy.ref_power_samples` for the rest of the period, IR995) |
 | Alerts inbox (`alerts.list`) | open alerts by customer and severity | `alerts_open` |
-| Jobs lists (HQ / partner / technician) | by status, contractor, assigned technician | `jobs_status`, `jobs_contractor`, `assignments_technician` |
+| Jobs lists (HQ / partner / technician) | by status, contractor, assigned technician | `jobs_status`, `jobs_contractor`, `assignments_technician`; the offers and assignments of a job: `offers_job`, `assignments_job` (IR995) |
 | Follow-ups to classify (IR114) | `follow_up_class = 'pending'` | `jobs_follow_up_pending` |
 | Installation requests (`installationRequests.list`, installation `jobs.create`) | the jobs of a request | `jobs_installation_request` (IR839, migration 000011) |
 | Invoices & payments | by customer and due date, overdue | `invoices_customer`, `invoices_overdue`, `payments_invoice` |

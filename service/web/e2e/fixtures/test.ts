@@ -1,6 +1,6 @@
 // The test object of the suite: every project passes its app (fixtures/apps.ts) as the `app` option.
 import { statSync } from "node:fs";
-import { test as base } from "@playwright/test";
+import { test as base, type Response } from "@playwright/test";
 import { APPS, type App } from "./apps";
 import { saveSignIn } from "./auth";
 import { must } from "./must";
@@ -20,18 +20,20 @@ export const test = base.extend<object, { app: App }>({
     await use(storageState);
   },
   context: async ({ context }, use) => { await watchContext(context); await use(context); },
-  // page.goto waits until the app's page has hydrated (UIProviders sets <html data-hydrated>): a click or a keystroke
-  // before that is lost, which made specs flaky on a busy CI runner. Only the app's own HTML pages carry the mark.
+  // page.goto and page.reload wait until the app's page has hydrated (UIProviders sets <html data-hydrated>): a click or a
+  // keystroke before that is lost, which made specs flaky on a busy CI runner. Only the app's own HTML pages carry the mark.
   page: async ({ page, baseURL }, use) => {
     const goto = page.goto.bind(page);
-    page.goto = async (url, options) => {
-      const response = await goto(url, options);
+    const reload = page.reload.bind(page);
+    const hydrated = async (response: Response | null) => {
       const isOwn = !baseURL || new URL(page.url()).origin === new URL(baseURL).origin; // not the identity provider's pages
       if (isOwn && response?.headers()["content-type"]?.includes("text/html")) {
         await page.waitForFunction(() => document.documentElement.dataset.hydrated === "1", null, { timeout: 15_000 }).catch(() => { /* a page that never hydrates fails in its own assertions */ });
       }
       return response;
     };
+    page.goto = async (url, options) => hydrated(await goto(url, options));
+    page.reload = async (options) => hydrated(await reload(options));
     await use(page);
   },
 });
