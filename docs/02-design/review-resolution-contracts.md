@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR994 The checklist after the fourth round of tests — 2026-12-05
+
+The test checklist shows the results of main after IR985 to IR993. The script that brings the shared Sheet up to date takes pages that are new and rows added at a page's end. Four web unit tests check the counts and orders that the mutation tests found unchecked: the units and devices of a model, a technician's qualifications, the scheduled rate cards, and a contractor's offers and visits.
+
 ## IR993 The technician's report saves itself, and a sign-off waits for it (iPhone) — 2026-12-04
 
 The report's draft is saved 20 seconds after an edit. That save cancelled the task it ran in, and a cancelled task's request fails, so only a save by a step (the sign-off, the submit, leaving the screen) reached the Core API. The save now runs in a task of its own. A sign-off or a submit tapped while it ran was dropped without a word; it now waits for the save. Both came to light through a UI test that failed once.

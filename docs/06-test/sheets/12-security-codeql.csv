@@ -1,335 +1,335 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-CQL-0001,Security CodeQL,GitHub Actions,actions/artifact-poisoning/critical: Artifact poisoning (severity 9),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0002,Security CodeQL,GitHub Actions,actions/artifact-poisoning/medium: Artifact poisoning (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0003,Security CodeQL,GitHub Actions,actions/cache-poisoning/code-injection: Cache Poisoning via code injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0004,Security CodeQL,GitHub Actions,actions/cache-poisoning/direct-cache: Cache Poisoning via caching of untrusted files (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0005,Security CodeQL,GitHub Actions,actions/cache-poisoning/poisonable-step: Cache Poisoning via execution of untrusted code (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0006,Security CodeQL,GitHub Actions,actions/code-injection/critical: Code injection (severity 9),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0007,Security CodeQL,GitHub Actions,actions/code-injection/medium: Code injection (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0008,Security CodeQL,GitHub Actions,actions/envpath-injection/critical: PATH environment variable built from user-controlled sources (severity 9),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0009,Security CodeQL,GitHub Actions,actions/envpath-injection/medium: PATH environment variable built from user-controlled sources (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0010,Security CodeQL,GitHub Actions,actions/envvar-injection/critical: Environment variable built from user-controlled sources (severity 9),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0011,Security CodeQL,GitHub Actions,actions/envvar-injection/medium: Environment variable built from user-controlled sources (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0012,Security CodeQL,GitHub Actions,actions/excessive-secrets-exposure: Excessive Secrets Exposure (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0013,Security CodeQL,GitHub Actions,actions/improper-access-control: Improper Access Control (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0014,Security CodeQL,GitHub Actions,actions/missing-workflow-permissions: Workflow does not contain permissions (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0015,Security CodeQL,GitHub Actions,actions/secrets-in-artifacts: Storage of sensitive information in GitHub Actions artifact (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0016,Security CodeQL,GitHub Actions,actions/unmasked-secret-exposure: Unmasked Secret Exposure (severity 9),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0017,Security CodeQL,GitHub Actions,actions/unpinned-tag: Unpinned tag for a non-immutable Action or reusable workflow (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0018,Security CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/critical: Untrusted Checkout TOCTOU (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0019,Security CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/high: Untrusted Checkout TOCTOU (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0020,Security CodeQL,GitHub Actions,actions/untrusted-checkout/critical: Checkout of untrusted code in a privileged context (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0021,Security CodeQL,GitHub Actions,actions/untrusted-checkout/high: Checkout of untrusted code in a privileged context (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0022,Security CodeQL,GitHub Actions,actions/untrusted-checkout/medium: Checkout of untrusted code in a non-privileged context (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0023,Security CodeQL,GitHub Actions,actions/vulnerable-action: Use of a known vulnerable action (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL actions
-CQL-0024,Security CodeQL,C/C++ (firmware),cpp/alloca-in-loop: Call to alloca in a loop (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0025,Security CodeQL,C/C++ (firmware),cpp/allocation-too-small: Not enough memory allocated for pointer type (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0026,Security CodeQL,C/C++ (firmware),cpp/bad-addition-overflow-check: Bad check for overflow of integer addition (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0027,Security CodeQL,C/C++ (firmware),cpp/bad-strncpy-size: Possibly wrong buffer size in string copy (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0028,Security CodeQL,C/C++ (firmware),cpp/badly-bounded-write: Badly bounded write (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0029,Security CodeQL,C/C++ (firmware),cpp/boost/tls-settings-misconfiguration: boost::asio TLS settings misconfiguration (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0030,Security CodeQL,C/C++ (firmware),cpp/boost/use-of-deprecated-hardcoded-security-protocol: boost::asio use of deprecated hardcoded protocol (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0031,Security CodeQL,C/C++ (firmware),cpp/certificate-not-checked: Certificate not checked (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0032,Security CodeQL,C/C++ (firmware),cpp/certificate-result-conflation: Certificate result conflation (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0033,Security CodeQL,C/C++ (firmware),cpp/cgi-xss: CGI script vulnerable to cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0034,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-buffer: Cleartext storage of sensitive information in buffer (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0035,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-database: Cleartext storage of sensitive information in an SQLite database (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0036,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-file: Cleartext storage of sensitive information in file (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0037,Security CodeQL,C/C++ (firmware),cpp/cleartext-transmission: Cleartext transmission of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0038,Security CodeQL,C/C++ (firmware),cpp/comma-before-misleading-indentation: Comma before misleading indentation (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0039,Security CodeQL,C/C++ (firmware),cpp/command-line-injection: Uncontrolled data used in OS command (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0040,Security CodeQL,C/C++ (firmware),cpp/comparison-with-wider-type: Comparison of narrow type with wide type in loop condition (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0041,Security CodeQL,C/C++ (firmware),cpp/dangerous-cin: Dangerous use of 'cin' (severity 10),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0042,Security CodeQL,C/C++ (firmware),cpp/dangerous-function-overflow: Use of dangerous function (severity 10),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0043,Security CodeQL,C/C++ (firmware),cpp/double-free: Potential double free (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0044,Security CodeQL,C/C++ (firmware),cpp/external-entity-expansion: XML external entity expansion (severity 9.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0045,Security CodeQL,C/C++ (firmware),cpp/hresult-boolean-conversion: Cast between HRESULT and a Boolean type (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0046,Security CodeQL,C/C++ (firmware),cpp/incorrect-allocation-error-handling: Incorrect allocation-error handling (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0047,Security CodeQL,C/C++ (firmware),cpp/incorrect-not-operator-usage: Incorrect 'not' operator usage (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0048,Security CodeQL,C/C++ (firmware),cpp/incorrect-string-type-conversion: Cast from char* to wchar_t* (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0049,Security CodeQL,C/C++ (firmware),cpp/incorrectly-checked-scanf: Incorrect return-value check for a 'scanf'-like function (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0050,Security CodeQL,C/C++ (firmware),cpp/insufficient-key-size: Use of a cryptographic algorithm with insufficient key size (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0051,Security CodeQL,C/C++ (firmware),cpp/integer-multiplication-cast-to-long: Multiplication result converted to larger type (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0052,Security CodeQL,C/C++ (firmware),cpp/invalid-pointer-deref: Invalid pointer dereference (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0053,Security CodeQL,C/C++ (firmware),cpp/iterator-to-expired-container: Iterator to expired container (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0054,Security CodeQL,C/C++ (firmware),cpp/memset-may-be-deleted: Call to `memset` may be deleted (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0055,Security CodeQL,C/C++ (firmware),cpp/missing-check-scanf: Missing return-value check for a 'scanf'-like function (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0056,Security CodeQL,C/C++ (firmware),cpp/new-free-mismatch: Mismatching new/free or malloc/delete (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0057,Security CodeQL,C/C++ (firmware),cpp/no-space-for-terminator: No space for zero terminator (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0058,Security CodeQL,C/C++ (firmware),cpp/non-constant-format: Non-constant format string (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0059,Security CodeQL,C/C++ (firmware),cpp/non-https-url: Failure to use HTTPS URLs (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0060,Security CodeQL,C/C++ (firmware),cpp/offset-use-before-range-check: Array offset used before range check (severity 8.2),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0061,Security CodeQL,C/C++ (firmware),cpp/open-call-with-mode-argument: File opened with O_CREAT flag but without mode argument (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0062,Security CodeQL,C/C++ (firmware),cpp/openssl-heartbleed: Use of a version of OpenSSL with Heartbleed (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0063,Security CodeQL,C/C++ (firmware),cpp/overflow-buffer: Call to memory access function may overflow buffer (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0064,Security CodeQL,C/C++ (firmware),cpp/overflowing-snprintf: Potentially overflowing call to snprintf (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0065,Security CodeQL,C/C++ (firmware),cpp/overrun-write: Overrunning write (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0066,Security CodeQL,C/C++ (firmware),cpp/overrunning-write: Potentially overrunning write (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0067,Security CodeQL,C/C++ (firmware),cpp/overrunning-write-with-float: Potentially overrunning write with float to string conversion (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0068,Security CodeQL,C/C++ (firmware),cpp/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0069,Security CodeQL,C/C++ (firmware),cpp/pointer-overflow-check: Pointer overflow check (severity 2.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0070,Security CodeQL,C/C++ (firmware),cpp/potential-system-data-exposure: Potential exposure of sensitive system data to an unauthorized control sphere (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0071,Security CodeQL,C/C++ (firmware),cpp/potentially-dangerous-function: Use of potentially dangerous function (severity 10),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0072,Security CodeQL,C/C++ (firmware),cpp/redundant-null-check-simple: Redundant null check due to previous dereference (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0073,Security CodeQL,C/C++ (firmware),cpp/return-stack-allocated-memory: Returning stack-allocated memory (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0074,Security CodeQL,C/C++ (firmware),cpp/signed-overflow-check: Signed overflow check (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0075,Security CodeQL,C/C++ (firmware),cpp/sql-injection: Uncontrolled data in SQL query (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0076,Security CodeQL,C/C++ (firmware),cpp/static-buffer-overflow: Static array access may cause overflow (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0077,Security CodeQL,C/C++ (firmware),cpp/summary/lines-of-code: Total lines of C/C++ code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0078,Security CodeQL,C/C++ (firmware),cpp/summary/lines-of-user-code: Total lines of user written C/C++ code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0079,Security CodeQL,C/C++ (firmware),cpp/suspicious-add-sizeof: Suspicious add with sizeof (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0080,Security CodeQL,C/C++ (firmware),cpp/suspicious-allocation-size: Not enough memory allocated for array of pointer type (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0081,Security CodeQL,C/C++ (firmware),cpp/suspicious-pointer-scaling: Suspicious pointer scaling (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0082,Security CodeQL,C/C++ (firmware),cpp/suspicious-pointer-scaling-void: Suspicious pointer scaling to void (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0083,Security CodeQL,C/C++ (firmware),cpp/suspicious-sizeof: Suspicious 'sizeof' use (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0084,Security CodeQL,C/C++ (firmware),cpp/system-data-exposure: Exposure of system data to an unauthorized control sphere (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0085,Security CodeQL,C/C++ (firmware),cpp/tainted-format-string: Uncontrolled format string (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0086,Security CodeQL,C/C++ (firmware),cpp/tainted-permissions-check: Untrusted input for a condition (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0087,Security CodeQL,C/C++ (firmware),cpp/telemetry/compiler-errors: Compiler errors,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0088,Security CodeQL,C/C++ (firmware),cpp/telemetry/database-quality: Database quality,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0089,Security CodeQL,C/C++ (firmware),cpp/telemetry/extraction-information: C/C++ extraction information,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0090,Security CodeQL,C/C++ (firmware),cpp/telemetry/extraction-metrics: Extraction metrics,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0091,Security CodeQL,C/C++ (firmware),cpp/telemetry/failed-includes: Failed to include header file,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0092,Security CodeQL,C/C++ (firmware),cpp/telemetry/succeeded-includes: Successfully included header files,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0093,Security CodeQL,C/C++ (firmware),cpp/toctou-race-condition: Time-of-check time-of-use filesystem race condition (severity 7.7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0094,Security CodeQL,C/C++ (firmware),cpp/too-few-arguments: Call to function with fewer arguments than declared parameters (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0095,Security CodeQL,C/C++ (firmware),cpp/type-confusion: Type confusion (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0096,Security CodeQL,C/C++ (firmware),cpp/unbounded-write: Unbounded write (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0097,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-allocation-size: Uncontrolled allocation size (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0098,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-arithmetic: Uncontrolled data in arithmetic expression (severity 8.6),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0099,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-process-operation: Uncontrolled process operation (severity 8.2),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0100,Security CodeQL,C/C++ (firmware),cpp/uninitialized-local: Potentially uninitialized local variable (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0101,Security CodeQL,C/C++ (firmware),cpp/unsafe-create-process-call: NULL application name with an unquoted path in call to CreateProcess (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0102,Security CodeQL,C/C++ (firmware),cpp/unsafe-dacl-security-descriptor: Setting a DACL to NULL in a SECURITY_DESCRIPTOR (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0103,Security CodeQL,C/C++ (firmware),cpp/unsafe-strcat: Potentially unsafe use of strcat (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0104,Security CodeQL,C/C++ (firmware),cpp/unsafe-strncat: Potentially unsafe call to strncat (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0105,Security CodeQL,C/C++ (firmware),cpp/unsafe-use-of-this: Unsafe use of this in constructor (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0106,Security CodeQL,C/C++ (firmware),cpp/unsigned-difference-expression-compared-zero: Unsigned difference expression compared to zero (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0107,Security CodeQL,C/C++ (firmware),cpp/unterminated-variadic-call: Unterminated variadic call (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0108,Security CodeQL,C/C++ (firmware),cpp/upcast-array-pointer-arithmetic: Upcast array used in pointer arithmetic (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0109,Security CodeQL,C/C++ (firmware),cpp/use-after-free: Potential use after free (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0110,Security CodeQL,C/C++ (firmware),cpp/use-of-string-after-lifetime-ends: Use of string after lifetime ends (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0111,Security CodeQL,C/C++ (firmware),cpp/use-of-unique-pointer-after-lifetime-ends: Use of unique pointer after lifetime ends (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0112,Security CodeQL,C/C++ (firmware),cpp/user-controlled-bypass: Authentication bypass by spoofing (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0113,Security CodeQL,C/C++ (firmware),cpp/using-expired-stack-address: Use of expired stack-address (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0114,Security CodeQL,C/C++ (firmware),cpp/very-likely-overrunning-write: Likely overrunning write (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0115,Security CodeQL,C/C++ (firmware),cpp/weak-cryptographic-algorithm: Use of a broken or risky cryptographic algorithm (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0116,Security CodeQL,C/C++ (firmware),cpp/world-writable-file-creation: File created without restricting permissions (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0117,Security CodeQL,C/C++ (firmware),cpp/wrong-number-format-arguments: Too few arguments to formatting function (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0118,Security CodeQL,C/C++ (firmware),cpp/wrong-type-format-argument: Wrong type of arguments to formatting function (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL c-cpp
-CQL-0119,Security CodeQL,Go,go/allocation-size-overflow: Size computation for allocation may overflow (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0120,Security CodeQL,Go,go/bad-redirect-check: Bad redirect check (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0121,Security CodeQL,Go,go/clear-text-logging: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0122,Security CodeQL,Go,go/command-injection: Command built from user-controlled sources (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0123,Security CodeQL,Go,go/constant-oauth2-state: Use of constant `state` value in OAuth 2.0 URL (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0124,Security CodeQL,Go,go/cookie-httponly-not-set: Cookie 'HttpOnly' attribute is not set to true (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0125,Security CodeQL,Go,go/cookie-secure-not-set: Cookie 'Secure' attribute is not set to true (severity 4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0126,Security CodeQL,Go,go/disabled-certificate-check: Disabled TLS certificate check (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0127,Security CodeQL,Go,go/email-injection: Email content injection (severity 9.8),Passed,2026-12-04,"GitHub API: 0 open, dismissed 1",,,CodeQL go
-CQL-0128,Security CodeQL,Go,go/html-template-escaping-bypass-xss: Cross-site scripting via HTML template escaping bypass (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0129,Security CodeQL,Go,go/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0130,Security CodeQL,Go,go/incomplete-url-scheme-check: Incomplete URL scheme check (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0131,Security CodeQL,Go,go/incorrect-integer-conversion: Incorrect conversion between integer types (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0132,Security CodeQL,Go,go/insecure-hostkeycallback: Use of insecure HostKeyCallback implementation (severity 8.2),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0133,Security CodeQL,Go,go/insecure-randomness: Use of insufficient randomness as the key of a cryptographic algorithm (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0134,Security CodeQL,Go,go/insecure-tls: Insecure TLS configuration (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0135,Security CodeQL,Go,go/log-injection: Log entries created from user input (severity 6.1),Passed,2026-12-04,"GitHub API: 0 open, fixed 17",,,CodeQL go
-CQL-0136,Security CodeQL,Go,go/missing-jwt-signature-check: Missing JWT signature check (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0137,Security CodeQL,Go,go/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-04,"GitHub API: 0 open, fixed 2",,,CodeQL go
-CQL-0138,Security CodeQL,Go,go/reflected-xss: Reflected cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0139,Security CodeQL,Go,go/regex/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0140,Security CodeQL,Go,go/request-forgery: Uncontrolled data used in network request (severity 9.1),Passed,2026-12-04,"GitHub API: 0 open, fixed 1",,,CodeQL go
-CQL-0141,Security CodeQL,Go,go/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0142,Security CodeQL,Go,go/stack-trace-exposure: Information exposure through a stack trace (severity 5.4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0143,Security CodeQL,Go,go/summary/lines-of-code: Total lines of Go code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0144,Security CodeQL,Go,go/suspicious-character-in-regex: Suspicious characters in a regular expression (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0145,Security CodeQL,Go,go/uncontrolled-allocation-size: Slice memory allocation with excessive size value (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0146,Security CodeQL,Go,go/unsafe-quoting: Potentially unsafe quoting (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0147,Security CodeQL,Go,go/unsafe-unzip-symlink: Arbitrary file write extracting an archive containing symbolic links (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0148,Security CodeQL,Go,go/unvalidated-url-redirection: Open URL redirect (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0149,Security CodeQL,Go,go/weak-crypto-key: Use of a weak cryptographic key (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0150,Security CodeQL,Go,go/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0151,Security CodeQL,Go,go/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0152,Security CodeQL,Go,go/xml/xpath-injection: XPath injection (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0153,Security CodeQL,Go,"go/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (severity 7.5)",Passed,2026-12-04,GitHub API: 0 open,,,CodeQL go
-CQL-0154,Security CodeQL,JavaScript/TypeScript,js/angular/disabling-sce: Disabling SCE (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0155,Security CodeQL,JavaScript/TypeScript,js/angular/double-compilation: Double compilation (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0156,Security CodeQL,JavaScript/TypeScript,js/angular/insecure-url-whitelist: Insecure URL whitelist (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0157,Security CodeQL,JavaScript/TypeScript,js/bad-code-sanitization: Improper code sanitization (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0158,Security CodeQL,JavaScript/TypeScript,js/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0159,Security CodeQL,JavaScript/TypeScript,js/biased-cryptographic-random: Creating biased random numbers from a cryptographically secure source (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0160,Security CodeQL,JavaScript/TypeScript,js/build-artifact-leak: Storage of sensitive information in build artifact (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0161,Security CodeQL,JavaScript/TypeScript,js/case-sensitive-middleware-path: Case-sensitive middleware path (severity 7.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0162,Security CodeQL,JavaScript/TypeScript,js/clear-text-cookie: Clear text transmission of sensitive cookie (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0163,Security CodeQL,JavaScript/TypeScript,js/clear-text-logging: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0164,Security CodeQL,JavaScript/TypeScript,js/clear-text-storage-of-sensitive-data: Clear text storage of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0165,Security CodeQL,JavaScript/TypeScript,js/client-exposed-cookie: Sensitive server cookie exposed to the client (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0166,Security CodeQL,JavaScript/TypeScript,js/client-side-request-forgery: Client-side request forgery (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0167,Security CodeQL,JavaScript/TypeScript,js/client-side-unvalidated-url-redirection: Client-side URL redirect (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0168,Security CodeQL,JavaScript/TypeScript,js/code-injection: Code injection (severity 9.3),Passed,2026-12-04,"GitHub API: 0 open, fixed 1",,,CodeQL javascript-typescript
-CQL-0169,Security CodeQL,JavaScript/TypeScript,js/command-line-injection: Uncontrolled command line (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0170,Security CodeQL,JavaScript/TypeScript,js/cors-misconfiguration-for-credentials: CORS misconfiguration for credentials transfer (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0171,Security CodeQL,JavaScript/TypeScript,js/cors-permissive-configuration: Permissive CORS configuration (severity 6),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0172,Security CodeQL,JavaScript/TypeScript,js/cross-window-information-leak: Cross-window communication with unrestricted target origin (severity 4.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0173,Security CodeQL,JavaScript/TypeScript,js/disabling-certificate-validation: Disabling certificate validation (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0174,Security CodeQL,JavaScript/TypeScript,js/disabling-electron-websecurity: Disabling Electron webSecurity (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0175,Security CodeQL,JavaScript/TypeScript,js/double-escaping: Double escaping or unescaping (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0176,Security CodeQL,JavaScript/TypeScript,js/empty-password-in-configuration-file: Empty password in configuration file (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0177,Security CodeQL,JavaScript/TypeScript,js/enabling-electron-insecure-content: Enabling Electron allowRunningInsecureContent (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0178,Security CodeQL,JavaScript/TypeScript,js/exposure-of-private-files: Exposure of private files (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0179,Security CodeQL,JavaScript/TypeScript,js/file-access-to-http: File data in outbound network request (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0180,Security CodeQL,JavaScript/TypeScript,js/file-system-race: Potential file system race condition (severity 7.7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0181,Security CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-domain: Untrusted domain used in script or other content (severity 7.2),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0182,Security CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-source: Inclusion of functionality from an untrusted source (severity 6),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0183,Security CodeQL,JavaScript/TypeScript,js/hardcoded-data-interpreted-as-code: Hard-coded data interpreted as code (severity 9.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0184,Security CodeQL,JavaScript/TypeScript,js/host-header-forgery-in-email-generation: Host header poisoning in email generation (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0185,Security CodeQL,JavaScript/TypeScript,js/html-constructed-from-input: Unsafe HTML constructed from library input (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0186,Security CodeQL,JavaScript/TypeScript,js/http-to-file-access: Network data written to file (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0187,Security CodeQL,JavaScript/TypeScript,js/identity-replacement: Replacement of a substring with itself (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0188,Security CodeQL,JavaScript/TypeScript,js/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0189,Security CodeQL,JavaScript/TypeScript,js/incomplete-html-attribute-sanitization: Incomplete HTML attribute sanitization (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0190,Security CodeQL,JavaScript/TypeScript,js/incomplete-multi-character-sanitization: Incomplete multi-character sanitization (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0191,Security CodeQL,JavaScript/TypeScript,js/incomplete-sanitization: Incomplete string escaping or encoding (severity 7.8),Passed,2026-12-04,"GitHub API: 0 open, fixed 1",,,CodeQL javascript-typescript
-CQL-0192,Security CodeQL,JavaScript/TypeScript,js/incomplete-url-scheme-check: Incomplete URL scheme check (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0193,Security CodeQL,JavaScript/TypeScript,js/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0194,Security CodeQL,JavaScript/TypeScript,js/incorrect-suffix-check: Incorrect suffix check (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0195,Security CodeQL,JavaScript/TypeScript,js/indirect-command-line-injection: Indirect uncontrolled command line (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0196,Security CodeQL,JavaScript/TypeScript,js/insecure-dependency: Dependency download using unencrypted communication channel (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0197,Security CodeQL,JavaScript/TypeScript,js/insecure-download: Download of sensitive file through insecure connection (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0198,Security CodeQL,JavaScript/TypeScript,js/insecure-helmet-configuration: Insecure configuration of Helmet security middleware (severity 7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0199,Security CodeQL,JavaScript/TypeScript,js/insecure-randomness: Insecure randomness (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0200,Security CodeQL,JavaScript/TypeScript,js/insecure-temporary-file: Insecure temporary file (severity 7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0201,Security CodeQL,JavaScript/TypeScript,js/insufficient-key-size: Use of a weak cryptographic key (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0202,Security CodeQL,JavaScript/TypeScript,js/insufficient-password-hash: Use of password hash with insufficient computational effort (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0203,Security CodeQL,JavaScript/TypeScript,js/jwt-missing-verification: JWT missing secret or public key verification (severity 7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0204,Security CodeQL,JavaScript/TypeScript,js/log-injection: Log injection (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0205,Security CodeQL,JavaScript/TypeScript,js/loop-bound-injection: Loop bound injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0206,Security CodeQL,JavaScript/TypeScript,js/missing-origin-check: Missing origin verification in `postMessage` handler (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0207,Security CodeQL,JavaScript/TypeScript,js/missing-rate-limiting: Missing rate limiting (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0208,Security CodeQL,JavaScript/TypeScript,js/missing-token-validation: Missing CSRF middleware (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0209,Security CodeQL,JavaScript/TypeScript,js/overly-large-range: Overly permissive regular expression range (severity 4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0210,Security CodeQL,JavaScript/TypeScript,js/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0211,Security CodeQL,JavaScript/TypeScript,js/polynomial-redos: Polynomial regular expression used on uncontrolled data (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0212,Security CodeQL,JavaScript/TypeScript,js/prototype-polluting-assignment: Prototype-polluting assignment (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0213,Security CodeQL,JavaScript/TypeScript,js/prototype-pollution: Prototype-polluting merge call (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0214,Security CodeQL,JavaScript/TypeScript,js/prototype-pollution-utility: Prototype-polluting function (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0215,Security CodeQL,JavaScript/TypeScript,js/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0216,Security CodeQL,JavaScript/TypeScript,js/reflected-xss: Reflected cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0217,Security CodeQL,JavaScript/TypeScript,js/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0218,Security CodeQL,JavaScript/TypeScript,js/regex/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0219,Security CodeQL,JavaScript/TypeScript,js/remote-property-injection: Remote property injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0220,Security CodeQL,JavaScript/TypeScript,js/request-forgery: Server-side request forgery (severity 9.1),Passed,2026-12-04,"GitHub API: 0 open, fixed 8",,,CodeQL javascript-typescript
-CQL-0221,Security CodeQL,JavaScript/TypeScript,js/resource-exhaustion: Resource exhaustion (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0222,Security CodeQL,JavaScript/TypeScript,js/resource-exhaustion-from-deep-object-traversal: Resources exhaustion from deep object traversal (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0223,Security CodeQL,JavaScript/TypeScript,js/samesite-none-cookie: Sensitive cookie without SameSite restrictions (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0224,Security CodeQL,JavaScript/TypeScript,js/second-order-command-line-injection: Second order command injection (severity 7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0225,Security CodeQL,JavaScript/TypeScript,js/sensitive-get-query: Sensitive data read from GET request (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0226,Security CodeQL,JavaScript/TypeScript,js/server-crash: Server crash (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0227,Security CodeQL,JavaScript/TypeScript,js/server-side-unvalidated-url-redirection: Server-side URL redirect (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0228,Security CodeQL,JavaScript/TypeScript,js/session-fixation: Failure to abandon session (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0229,Security CodeQL,JavaScript/TypeScript,js/shell-command-constructed-from-input: Unsafe shell command constructed from library input (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0230,Security CodeQL,JavaScript/TypeScript,js/shell-command-injection-from-environment: Shell command built from environment values (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0231,Security CodeQL,JavaScript/TypeScript,js/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0232,Security CodeQL,JavaScript/TypeScript,js/stack-trace-exposure: Information exposure through a stack trace (severity 5.4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0233,Security CodeQL,JavaScript/TypeScript,js/stored-xss: Stored cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0234,Security CodeQL,JavaScript/TypeScript,js/summary/lines-of-code: Total lines of JavaScript and TypeScript code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0235,Security CodeQL,JavaScript/TypeScript,js/summary/lines-of-user-code: Total lines of user written JavaScript and TypeScript code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0236,Security CodeQL,JavaScript/TypeScript,js/system-prompt-injection: System prompt injection (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0237,Security CodeQL,JavaScript/TypeScript,js/tainted-format-string: Use of externally-controlled format string (severity 7.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0238,Security CodeQL,JavaScript/TypeScript,js/template-object-injection: Template Object Injection (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0239,Security CodeQL,JavaScript/TypeScript,js/type-confusion-through-parameter-tampering: Type confusion through parameter tampering (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0240,Security CodeQL,JavaScript/TypeScript,js/unnecessary-use-of-cat: Unnecessary use of `cat` process (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0241,Security CodeQL,JavaScript/TypeScript,js/unsafe-code-construction: Unsafe code constructed from library input (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0242,Security CodeQL,JavaScript/TypeScript,js/unsafe-deserialization: Deserialization of user-controlled data (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0243,Security CodeQL,JavaScript/TypeScript,js/unsafe-dynamic-method-access: Unsafe dynamic method access (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0244,Security CodeQL,JavaScript/TypeScript,js/unsafe-html-expansion: Unsafe expansion of self-closing HTML tag (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0245,Security CodeQL,JavaScript/TypeScript,js/unsafe-jquery-plugin: Unsafe jQuery plugin (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0246,Security CodeQL,JavaScript/TypeScript,js/unvalidated-dynamic-method-call: Unvalidated dynamic method call (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0247,Security CodeQL,JavaScript/TypeScript,js/useless-regexp-character-escape: Useless regular-expression character escape (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0248,Security CodeQL,JavaScript/TypeScript,js/user-controlled-bypass: User-controlled bypass of security check (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0249,Security CodeQL,JavaScript/TypeScript,js/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0250,Security CodeQL,JavaScript/TypeScript,js/xml-bomb: XML internal entity expansion (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0251,Security CodeQL,JavaScript/TypeScript,js/xpath-injection: XPath injection (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0252,Security CodeQL,JavaScript/TypeScript,js/xss: Client-side cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0253,Security CodeQL,JavaScript/TypeScript,js/xss-through-dom: DOM text reinterpreted as HTML (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0254,Security CodeQL,JavaScript/TypeScript,js/xss-through-exception: Exception text reinterpreted as HTML (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0255,Security CodeQL,JavaScript/TypeScript,js/xxe: XML external entity expansion (severity 9.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0256,Security CodeQL,JavaScript/TypeScript,"js/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (severity 7.5)",Passed,2026-12-04,GitHub API: 0 open,,,CodeQL javascript-typescript
-CQL-0257,Security CodeQL,Python,py/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0258,Security CodeQL,Python,py/bind-socket-all-network-interfaces: Binding a socket to all network interfaces (severity 6.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0259,Security CodeQL,Python,py/clear-text-logging-sensitive-data: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0260,Security CodeQL,Python,py/clear-text-storage-sensitive-data: Clear-text storage of sensitive information (severity 7.5),Passed,2026-12-04,"GitHub API: 0 open, fixed 2",,,CodeQL python
-CQL-0261,Security CodeQL,Python,py/client-exposed-cookie: Sensitive cookie missing `HttpOnly` attribute (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0262,Security CodeQL,Python,py/code-injection: Code injection (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0263,Security CodeQL,Python,py/command-line-injection: Uncontrolled command line (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0264,Security CodeQL,Python,py/cookie-injection: Construction of a cookie using user-supplied input (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0265,Security CodeQL,Python,py/csrf-protection-disabled: CSRF protection weakened or disabled (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0266,Security CodeQL,Python,py/flask-debug: Flask app is run in debug mode (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0267,Security CodeQL,Python,py/full-ssrf: Full server-side request forgery (severity 9.1),Passed,2026-12-04,"GitHub API: 0 open, fixed 2",,,CodeQL python
-CQL-0268,Security CodeQL,Python,py/http-response-splitting: HTTP Response Splitting (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0269,Security CodeQL,Python,py/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0270,Security CodeQL,Python,py/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0271,Security CodeQL,Python,py/insecure-cookie: Failure to use secure cookies (severity 5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0272,Security CodeQL,Python,py/insecure-default-protocol: Default version of SSL/TLS may be insecure (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0273,Security CodeQL,Python,py/insecure-protocol: Use of insecure SSL/TLS version (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0274,Security CodeQL,Python,py/insecure-temporary-file: Insecure temporary file (severity 7),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0275,Security CodeQL,Python,py/jinja2/autoescape-false: Jinja2 templating with autoescape=False (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0276,Security CodeQL,Python,py/ldap-injection: LDAP query built from user-controlled sources (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0277,Security CodeQL,Python,py/log-injection: Log Injection (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0278,Security CodeQL,Python,py/nosql-injection: NoSQL Injection (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0279,Security CodeQL,Python,py/overly-large-range: Overly permissive regular expression range (severity 4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0280,Security CodeQL,Python,py/overly-permissive-file: Overly permissive file permissions (severity 7.8),Passed,2026-12-04,"GitHub API: 0 open, fixed 2",,,CodeQL python
-CQL-0281,Security CodeQL,Python,py/pam-auth-bypass: PAM authorization bypass due to incorrect usage (severity 8.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0282,Security CodeQL,Python,py/paramiko-missing-host-key-validation: Accepting unknown SSH host keys when using Paramiko (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0283,Security CodeQL,Python,py/partial-ssrf: Partial server-side request forgery (severity 9.1),Passed,2026-12-04,"GitHub API: 0 open, fixed 2",,,CodeQL python
-CQL-0284,Security CodeQL,Python,py/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-04,"GitHub API: 0 open, fixed 23",,,CodeQL python
-CQL-0285,Security CodeQL,Python,py/polynomial-redos: Polynomial regular expression used on uncontrolled data (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0286,Security CodeQL,Python,py/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-04,"GitHub API: 0 open, fixed 5",,,CodeQL python
-CQL-0287,Security CodeQL,Python,py/reflective-xss: Reflected server-side cross-site scripting (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0288,Security CodeQL,Python,py/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0289,Security CodeQL,Python,py/request-without-cert-validation: Request without certificate validation (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0290,Security CodeQL,Python,py/samesite-none-cookie: Sensitive cookie with `SameSite` attribute set to `None` (severity 4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0291,Security CodeQL,Python,py/shell-command-constructed-from-input: Unsafe shell command constructed from library input (severity 6.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0292,Security CodeQL,Python,py/sql-injection: SQL query built from user-controlled sources (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0293,Security CodeQL,Python,py/stack-trace-exposure: Information exposure through an exception (severity 5.4),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0294,Security CodeQL,Python,py/summary/lines-of-code: Total lines of Python code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0295,Security CodeQL,Python,py/summary/lines-of-user-code: Total lines of user written Python code in the database,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0296,Security CodeQL,Python,py/tarslip: Arbitrary file write during tarfile extraction (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0297,Security CodeQL,Python,py/template-injection: Server Side Template Injection (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0298,Security CodeQL,Python,py/unsafe-deserialization: Deserialization of user-controlled data (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0299,Security CodeQL,Python,py/url-redirection: URL redirection from remote source (severity 6.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0300,Security CodeQL,Python,py/use-of-input: 'input' function used in Python 2 (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0301,Security CodeQL,Python,py/weak-crypto-key: Use of weak cryptographic key (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0302,Security CodeQL,Python,py/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0303,Security CodeQL,Python,py/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0304,Security CodeQL,Python,py/xml-bomb: XML internal entity expansion (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0305,Security CodeQL,Python,py/xpath-injection: XPath query built from user-controlled sources (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0306,Security CodeQL,Python,py/xxe: XML external entity expansion (severity 9.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL python
-CQL-0307,Security CodeQL,Swift,swift/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0308,Security CodeQL,Swift,swift/cleartext-logging: Cleartext logging of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0309,Security CodeQL,Swift,swift/cleartext-storage-database: Cleartext storage of sensitive information in a local database (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0310,Security CodeQL,Swift,swift/cleartext-storage-preferences: Cleartext storage of sensitive information in an application preference store (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0311,Security CodeQL,Swift,swift/cleartext-transmission: Cleartext transmission of sensitive information (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0312,Security CodeQL,Swift,swift/command-line-injection: System command built from user-controlled sources (severity 9.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0313,Security CodeQL,Swift,swift/constant-salt: Use of constant salts (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0314,Security CodeQL,Swift,swift/diagnostics/ast-nodes: Number of extracted AST nodes,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0315,Security CodeQL,Swift,swift/diagnostics/successfully-extracted-lines: Successfully extracted lines,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0316,Security CodeQL,Swift,swift/diagnostics/unresolved-ast-nodes: Number of unresolved AST nodes,Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0317,Security CodeQL,Swift,swift/ecb-encryption: Encryption using ECB (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0318,Security CodeQL,Swift,swift/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0319,Security CodeQL,Swift,swift/insecure-tls: Insecure TLS configuration (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0320,Security CodeQL,Swift,swift/insufficient-hash-iterations: Insufficient hash iterations (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0321,Security CodeQL,Swift,swift/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0322,Security CodeQL,Swift,swift/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0323,Security CodeQL,Swift,swift/predicate-injection: Predicate built from user-controlled sources (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0324,Security CodeQL,Swift,swift/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0325,Security CodeQL,Swift,swift/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0326,Security CodeQL,Swift,swift/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0327,Security CodeQL,Swift,swift/static-initialization-vector: Static initialization vector for encryption (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0328,Security CodeQL,Swift,swift/string-length-conflation: String length conflation (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0329,Security CodeQL,Swift,swift/uncontrolled-format-string: Uncontrolled format string (severity 7.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0330,Security CodeQL,Swift,swift/unsafe-js-eval: JavaScript Injection (severity 9.3),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0331,Security CodeQL,Swift,swift/unsafe-webview-fetch: Unsafe WebView fetch (severity 7.8),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0332,Security CodeQL,Swift,swift/weak-password-hashing: Use of an inappropriate cryptographic hashing algorithm on passwords (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0333,Security CodeQL,Swift,swift/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
-CQL-0334,Security CodeQL,Swift,swift/xxe: Resolving XML external entity in user-controlled data (severity 9.1),Passed,2026-12-04,GitHub API: 0 open,,,CodeQL swift
+CQL-0001,Security CodeQL,GitHub Actions,actions/artifact-poisoning/critical: Artifact poisoning (severity 9),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0002,Security CodeQL,GitHub Actions,actions/artifact-poisoning/medium: Artifact poisoning (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0003,Security CodeQL,GitHub Actions,actions/cache-poisoning/code-injection: Cache Poisoning via code injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0004,Security CodeQL,GitHub Actions,actions/cache-poisoning/direct-cache: Cache Poisoning via caching of untrusted files (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0005,Security CodeQL,GitHub Actions,actions/cache-poisoning/poisonable-step: Cache Poisoning via execution of untrusted code (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0006,Security CodeQL,GitHub Actions,actions/code-injection/critical: Code injection (severity 9),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0007,Security CodeQL,GitHub Actions,actions/code-injection/medium: Code injection (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0008,Security CodeQL,GitHub Actions,actions/envpath-injection/critical: PATH environment variable built from user-controlled sources (severity 9),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0009,Security CodeQL,GitHub Actions,actions/envpath-injection/medium: PATH environment variable built from user-controlled sources (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0010,Security CodeQL,GitHub Actions,actions/envvar-injection/critical: Environment variable built from user-controlled sources (severity 9),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0011,Security CodeQL,GitHub Actions,actions/envvar-injection/medium: Environment variable built from user-controlled sources (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0012,Security CodeQL,GitHub Actions,actions/excessive-secrets-exposure: Excessive Secrets Exposure (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0013,Security CodeQL,GitHub Actions,actions/improper-access-control: Improper Access Control (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0014,Security CodeQL,GitHub Actions,actions/missing-workflow-permissions: Workflow does not contain permissions (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0015,Security CodeQL,GitHub Actions,actions/secrets-in-artifacts: Storage of sensitive information in GitHub Actions artifact (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0016,Security CodeQL,GitHub Actions,actions/unmasked-secret-exposure: Unmasked Secret Exposure (severity 9),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0017,Security CodeQL,GitHub Actions,actions/unpinned-tag: Unpinned tag for a non-immutable Action or reusable workflow (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0018,Security CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/critical: Untrusted Checkout TOCTOU (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0019,Security CodeQL,GitHub Actions,actions/untrusted-checkout-toctou/high: Untrusted Checkout TOCTOU (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0020,Security CodeQL,GitHub Actions,actions/untrusted-checkout/critical: Checkout of untrusted code in a privileged context (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0021,Security CodeQL,GitHub Actions,actions/untrusted-checkout/high: Checkout of untrusted code in a privileged context (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0022,Security CodeQL,GitHub Actions,actions/untrusted-checkout/medium: Checkout of untrusted code in a non-privileged context (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0023,Security CodeQL,GitHub Actions,actions/vulnerable-action: Use of a known vulnerable action (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL actions
+CQL-0024,Security CodeQL,C/C++ (firmware),cpp/alloca-in-loop: Call to alloca in a loop (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0025,Security CodeQL,C/C++ (firmware),cpp/allocation-too-small: Not enough memory allocated for pointer type (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0026,Security CodeQL,C/C++ (firmware),cpp/bad-addition-overflow-check: Bad check for overflow of integer addition (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0027,Security CodeQL,C/C++ (firmware),cpp/bad-strncpy-size: Possibly wrong buffer size in string copy (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0028,Security CodeQL,C/C++ (firmware),cpp/badly-bounded-write: Badly bounded write (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0029,Security CodeQL,C/C++ (firmware),cpp/boost/tls-settings-misconfiguration: boost::asio TLS settings misconfiguration (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0030,Security CodeQL,C/C++ (firmware),cpp/boost/use-of-deprecated-hardcoded-security-protocol: boost::asio use of deprecated hardcoded protocol (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0031,Security CodeQL,C/C++ (firmware),cpp/certificate-not-checked: Certificate not checked (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0032,Security CodeQL,C/C++ (firmware),cpp/certificate-result-conflation: Certificate result conflation (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0033,Security CodeQL,C/C++ (firmware),cpp/cgi-xss: CGI script vulnerable to cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0034,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-buffer: Cleartext storage of sensitive information in buffer (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0035,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-database: Cleartext storage of sensitive information in an SQLite database (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0036,Security CodeQL,C/C++ (firmware),cpp/cleartext-storage-file: Cleartext storage of sensitive information in file (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0037,Security CodeQL,C/C++ (firmware),cpp/cleartext-transmission: Cleartext transmission of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0038,Security CodeQL,C/C++ (firmware),cpp/comma-before-misleading-indentation: Comma before misleading indentation (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0039,Security CodeQL,C/C++ (firmware),cpp/command-line-injection: Uncontrolled data used in OS command (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0040,Security CodeQL,C/C++ (firmware),cpp/comparison-with-wider-type: Comparison of narrow type with wide type in loop condition (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0041,Security CodeQL,C/C++ (firmware),cpp/dangerous-cin: Dangerous use of 'cin' (severity 10),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0042,Security CodeQL,C/C++ (firmware),cpp/dangerous-function-overflow: Use of dangerous function (severity 10),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0043,Security CodeQL,C/C++ (firmware),cpp/double-free: Potential double free (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0044,Security CodeQL,C/C++ (firmware),cpp/external-entity-expansion: XML external entity expansion (severity 9.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0045,Security CodeQL,C/C++ (firmware),cpp/hresult-boolean-conversion: Cast between HRESULT and a Boolean type (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0046,Security CodeQL,C/C++ (firmware),cpp/incorrect-allocation-error-handling: Incorrect allocation-error handling (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0047,Security CodeQL,C/C++ (firmware),cpp/incorrect-not-operator-usage: Incorrect 'not' operator usage (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0048,Security CodeQL,C/C++ (firmware),cpp/incorrect-string-type-conversion: Cast from char* to wchar_t* (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0049,Security CodeQL,C/C++ (firmware),cpp/incorrectly-checked-scanf: Incorrect return-value check for a 'scanf'-like function (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0050,Security CodeQL,C/C++ (firmware),cpp/insufficient-key-size: Use of a cryptographic algorithm with insufficient key size (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0051,Security CodeQL,C/C++ (firmware),cpp/integer-multiplication-cast-to-long: Multiplication result converted to larger type (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0052,Security CodeQL,C/C++ (firmware),cpp/invalid-pointer-deref: Invalid pointer dereference (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0053,Security CodeQL,C/C++ (firmware),cpp/iterator-to-expired-container: Iterator to expired container (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0054,Security CodeQL,C/C++ (firmware),cpp/memset-may-be-deleted: Call to `memset` may be deleted (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0055,Security CodeQL,C/C++ (firmware),cpp/missing-check-scanf: Missing return-value check for a 'scanf'-like function (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0056,Security CodeQL,C/C++ (firmware),cpp/new-free-mismatch: Mismatching new/free or malloc/delete (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0057,Security CodeQL,C/C++ (firmware),cpp/no-space-for-terminator: No space for zero terminator (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0058,Security CodeQL,C/C++ (firmware),cpp/non-constant-format: Non-constant format string (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0059,Security CodeQL,C/C++ (firmware),cpp/non-https-url: Failure to use HTTPS URLs (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0060,Security CodeQL,C/C++ (firmware),cpp/offset-use-before-range-check: Array offset used before range check (severity 8.2),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0061,Security CodeQL,C/C++ (firmware),cpp/open-call-with-mode-argument: File opened with O_CREAT flag but without mode argument (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0062,Security CodeQL,C/C++ (firmware),cpp/openssl-heartbleed: Use of a version of OpenSSL with Heartbleed (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0063,Security CodeQL,C/C++ (firmware),cpp/overflow-buffer: Call to memory access function may overflow buffer (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0064,Security CodeQL,C/C++ (firmware),cpp/overflowing-snprintf: Potentially overflowing call to snprintf (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0065,Security CodeQL,C/C++ (firmware),cpp/overrun-write: Overrunning write (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0066,Security CodeQL,C/C++ (firmware),cpp/overrunning-write: Potentially overrunning write (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0067,Security CodeQL,C/C++ (firmware),cpp/overrunning-write-with-float: Potentially overrunning write with float to string conversion (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0068,Security CodeQL,C/C++ (firmware),cpp/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0069,Security CodeQL,C/C++ (firmware),cpp/pointer-overflow-check: Pointer overflow check (severity 2.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0070,Security CodeQL,C/C++ (firmware),cpp/potential-system-data-exposure: Potential exposure of sensitive system data to an unauthorized control sphere (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0071,Security CodeQL,C/C++ (firmware),cpp/potentially-dangerous-function: Use of potentially dangerous function (severity 10),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0072,Security CodeQL,C/C++ (firmware),cpp/redundant-null-check-simple: Redundant null check due to previous dereference (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0073,Security CodeQL,C/C++ (firmware),cpp/return-stack-allocated-memory: Returning stack-allocated memory (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0074,Security CodeQL,C/C++ (firmware),cpp/signed-overflow-check: Signed overflow check (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0075,Security CodeQL,C/C++ (firmware),cpp/sql-injection: Uncontrolled data in SQL query (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0076,Security CodeQL,C/C++ (firmware),cpp/static-buffer-overflow: Static array access may cause overflow (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0077,Security CodeQL,C/C++ (firmware),cpp/summary/lines-of-code: Total lines of C/C++ code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0078,Security CodeQL,C/C++ (firmware),cpp/summary/lines-of-user-code: Total lines of user written C/C++ code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0079,Security CodeQL,C/C++ (firmware),cpp/suspicious-add-sizeof: Suspicious add with sizeof (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0080,Security CodeQL,C/C++ (firmware),cpp/suspicious-allocation-size: Not enough memory allocated for array of pointer type (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0081,Security CodeQL,C/C++ (firmware),cpp/suspicious-pointer-scaling: Suspicious pointer scaling (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0082,Security CodeQL,C/C++ (firmware),cpp/suspicious-pointer-scaling-void: Suspicious pointer scaling to void (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0083,Security CodeQL,C/C++ (firmware),cpp/suspicious-sizeof: Suspicious 'sizeof' use (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0084,Security CodeQL,C/C++ (firmware),cpp/system-data-exposure: Exposure of system data to an unauthorized control sphere (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0085,Security CodeQL,C/C++ (firmware),cpp/tainted-format-string: Uncontrolled format string (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0086,Security CodeQL,C/C++ (firmware),cpp/tainted-permissions-check: Untrusted input for a condition (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0087,Security CodeQL,C/C++ (firmware),cpp/telemetry/compiler-errors: Compiler errors,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0088,Security CodeQL,C/C++ (firmware),cpp/telemetry/database-quality: Database quality,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0089,Security CodeQL,C/C++ (firmware),cpp/telemetry/extraction-information: C/C++ extraction information,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0090,Security CodeQL,C/C++ (firmware),cpp/telemetry/extraction-metrics: Extraction metrics,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0091,Security CodeQL,C/C++ (firmware),cpp/telemetry/failed-includes: Failed to include header file,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0092,Security CodeQL,C/C++ (firmware),cpp/telemetry/succeeded-includes: Successfully included header files,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0093,Security CodeQL,C/C++ (firmware),cpp/toctou-race-condition: Time-of-check time-of-use filesystem race condition (severity 7.7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0094,Security CodeQL,C/C++ (firmware),cpp/too-few-arguments: Call to function with fewer arguments than declared parameters (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0095,Security CodeQL,C/C++ (firmware),cpp/type-confusion: Type confusion (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0096,Security CodeQL,C/C++ (firmware),cpp/unbounded-write: Unbounded write (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0097,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-allocation-size: Uncontrolled allocation size (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0098,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-arithmetic: Uncontrolled data in arithmetic expression (severity 8.6),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0099,Security CodeQL,C/C++ (firmware),cpp/uncontrolled-process-operation: Uncontrolled process operation (severity 8.2),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0100,Security CodeQL,C/C++ (firmware),cpp/uninitialized-local: Potentially uninitialized local variable (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0101,Security CodeQL,C/C++ (firmware),cpp/unsafe-create-process-call: NULL application name with an unquoted path in call to CreateProcess (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0102,Security CodeQL,C/C++ (firmware),cpp/unsafe-dacl-security-descriptor: Setting a DACL to NULL in a SECURITY_DESCRIPTOR (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0103,Security CodeQL,C/C++ (firmware),cpp/unsafe-strcat: Potentially unsafe use of strcat (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0104,Security CodeQL,C/C++ (firmware),cpp/unsafe-strncat: Potentially unsafe call to strncat (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0105,Security CodeQL,C/C++ (firmware),cpp/unsafe-use-of-this: Unsafe use of this in constructor (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0106,Security CodeQL,C/C++ (firmware),cpp/unsigned-difference-expression-compared-zero: Unsigned difference expression compared to zero (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0107,Security CodeQL,C/C++ (firmware),cpp/unterminated-variadic-call: Unterminated variadic call (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0108,Security CodeQL,C/C++ (firmware),cpp/upcast-array-pointer-arithmetic: Upcast array used in pointer arithmetic (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0109,Security CodeQL,C/C++ (firmware),cpp/use-after-free: Potential use after free (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0110,Security CodeQL,C/C++ (firmware),cpp/use-of-string-after-lifetime-ends: Use of string after lifetime ends (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0111,Security CodeQL,C/C++ (firmware),cpp/use-of-unique-pointer-after-lifetime-ends: Use of unique pointer after lifetime ends (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0112,Security CodeQL,C/C++ (firmware),cpp/user-controlled-bypass: Authentication bypass by spoofing (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0113,Security CodeQL,C/C++ (firmware),cpp/using-expired-stack-address: Use of expired stack-address (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0114,Security CodeQL,C/C++ (firmware),cpp/very-likely-overrunning-write: Likely overrunning write (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0115,Security CodeQL,C/C++ (firmware),cpp/weak-cryptographic-algorithm: Use of a broken or risky cryptographic algorithm (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0116,Security CodeQL,C/C++ (firmware),cpp/world-writable-file-creation: File created without restricting permissions (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0117,Security CodeQL,C/C++ (firmware),cpp/wrong-number-format-arguments: Too few arguments to formatting function (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0118,Security CodeQL,C/C++ (firmware),cpp/wrong-type-format-argument: Wrong type of arguments to formatting function (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL c-cpp
+CQL-0119,Security CodeQL,Go,go/allocation-size-overflow: Size computation for allocation may overflow (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0120,Security CodeQL,Go,go/bad-redirect-check: Bad redirect check (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0121,Security CodeQL,Go,go/clear-text-logging: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0122,Security CodeQL,Go,go/command-injection: Command built from user-controlled sources (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0123,Security CodeQL,Go,go/constant-oauth2-state: Use of constant `state` value in OAuth 2.0 URL (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0124,Security CodeQL,Go,go/cookie-httponly-not-set: Cookie 'HttpOnly' attribute is not set to true (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0125,Security CodeQL,Go,go/cookie-secure-not-set: Cookie 'Secure' attribute is not set to true (severity 4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0126,Security CodeQL,Go,go/disabled-certificate-check: Disabled TLS certificate check (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0127,Security CodeQL,Go,go/email-injection: Email content injection (severity 9.8),Passed,2026-12-05,"GitHub API: 0 open, dismissed 1",,,CodeQL go
+CQL-0128,Security CodeQL,Go,go/html-template-escaping-bypass-xss: Cross-site scripting via HTML template escaping bypass (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0129,Security CodeQL,Go,go/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0130,Security CodeQL,Go,go/incomplete-url-scheme-check: Incomplete URL scheme check (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0131,Security CodeQL,Go,go/incorrect-integer-conversion: Incorrect conversion between integer types (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0132,Security CodeQL,Go,go/insecure-hostkeycallback: Use of insecure HostKeyCallback implementation (severity 8.2),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0133,Security CodeQL,Go,go/insecure-randomness: Use of insufficient randomness as the key of a cryptographic algorithm (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0134,Security CodeQL,Go,go/insecure-tls: Insecure TLS configuration (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0135,Security CodeQL,Go,go/log-injection: Log entries created from user input (severity 6.1),Passed,2026-12-05,"GitHub API: 0 open, fixed 17",,,CodeQL go
+CQL-0136,Security CodeQL,Go,go/missing-jwt-signature-check: Missing JWT signature check (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0137,Security CodeQL,Go,go/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-05,"GitHub API: 0 open, fixed 2",,,CodeQL go
+CQL-0138,Security CodeQL,Go,go/reflected-xss: Reflected cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0139,Security CodeQL,Go,go/regex/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0140,Security CodeQL,Go,go/request-forgery: Uncontrolled data used in network request (severity 9.1),Passed,2026-12-05,"GitHub API: 0 open, fixed 1",,,CodeQL go
+CQL-0141,Security CodeQL,Go,go/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0142,Security CodeQL,Go,go/stack-trace-exposure: Information exposure through a stack trace (severity 5.4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0143,Security CodeQL,Go,go/summary/lines-of-code: Total lines of Go code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0144,Security CodeQL,Go,go/suspicious-character-in-regex: Suspicious characters in a regular expression (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0145,Security CodeQL,Go,go/uncontrolled-allocation-size: Slice memory allocation with excessive size value (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0146,Security CodeQL,Go,go/unsafe-quoting: Potentially unsafe quoting (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0147,Security CodeQL,Go,go/unsafe-unzip-symlink: Arbitrary file write extracting an archive containing symbolic links (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0148,Security CodeQL,Go,go/unvalidated-url-redirection: Open URL redirect (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0149,Security CodeQL,Go,go/weak-crypto-key: Use of a weak cryptographic key (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0150,Security CodeQL,Go,go/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0151,Security CodeQL,Go,go/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0152,Security CodeQL,Go,go/xml/xpath-injection: XPath injection (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0153,Security CodeQL,Go,"go/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (severity 7.5)",Passed,2026-12-05,GitHub API: 0 open,,,CodeQL go
+CQL-0154,Security CodeQL,JavaScript/TypeScript,js/angular/disabling-sce: Disabling SCE (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0155,Security CodeQL,JavaScript/TypeScript,js/angular/double-compilation: Double compilation (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0156,Security CodeQL,JavaScript/TypeScript,js/angular/insecure-url-whitelist: Insecure URL whitelist (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0157,Security CodeQL,JavaScript/TypeScript,js/bad-code-sanitization: Improper code sanitization (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0158,Security CodeQL,JavaScript/TypeScript,js/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0159,Security CodeQL,JavaScript/TypeScript,js/biased-cryptographic-random: Creating biased random numbers from a cryptographically secure source (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0160,Security CodeQL,JavaScript/TypeScript,js/build-artifact-leak: Storage of sensitive information in build artifact (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0161,Security CodeQL,JavaScript/TypeScript,js/case-sensitive-middleware-path: Case-sensitive middleware path (severity 7.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0162,Security CodeQL,JavaScript/TypeScript,js/clear-text-cookie: Clear text transmission of sensitive cookie (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0163,Security CodeQL,JavaScript/TypeScript,js/clear-text-logging: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0164,Security CodeQL,JavaScript/TypeScript,js/clear-text-storage-of-sensitive-data: Clear text storage of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0165,Security CodeQL,JavaScript/TypeScript,js/client-exposed-cookie: Sensitive server cookie exposed to the client (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0166,Security CodeQL,JavaScript/TypeScript,js/client-side-request-forgery: Client-side request forgery (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0167,Security CodeQL,JavaScript/TypeScript,js/client-side-unvalidated-url-redirection: Client-side URL redirect (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0168,Security CodeQL,JavaScript/TypeScript,js/code-injection: Code injection (severity 9.3),Passed,2026-12-05,"GitHub API: 0 open, fixed 1",,,CodeQL javascript-typescript
+CQL-0169,Security CodeQL,JavaScript/TypeScript,js/command-line-injection: Uncontrolled command line (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0170,Security CodeQL,JavaScript/TypeScript,js/cors-misconfiguration-for-credentials: CORS misconfiguration for credentials transfer (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0171,Security CodeQL,JavaScript/TypeScript,js/cors-permissive-configuration: Permissive CORS configuration (severity 6),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0172,Security CodeQL,JavaScript/TypeScript,js/cross-window-information-leak: Cross-window communication with unrestricted target origin (severity 4.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0173,Security CodeQL,JavaScript/TypeScript,js/disabling-certificate-validation: Disabling certificate validation (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0174,Security CodeQL,JavaScript/TypeScript,js/disabling-electron-websecurity: Disabling Electron webSecurity (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0175,Security CodeQL,JavaScript/TypeScript,js/double-escaping: Double escaping or unescaping (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0176,Security CodeQL,JavaScript/TypeScript,js/empty-password-in-configuration-file: Empty password in configuration file (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0177,Security CodeQL,JavaScript/TypeScript,js/enabling-electron-insecure-content: Enabling Electron allowRunningInsecureContent (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0178,Security CodeQL,JavaScript/TypeScript,js/exposure-of-private-files: Exposure of private files (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0179,Security CodeQL,JavaScript/TypeScript,js/file-access-to-http: File data in outbound network request (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0180,Security CodeQL,JavaScript/TypeScript,js/file-system-race: Potential file system race condition (severity 7.7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0181,Security CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-domain: Untrusted domain used in script or other content (severity 7.2),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0182,Security CodeQL,JavaScript/TypeScript,js/functionality-from-untrusted-source: Inclusion of functionality from an untrusted source (severity 6),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0183,Security CodeQL,JavaScript/TypeScript,js/hardcoded-data-interpreted-as-code: Hard-coded data interpreted as code (severity 9.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0184,Security CodeQL,JavaScript/TypeScript,js/host-header-forgery-in-email-generation: Host header poisoning in email generation (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0185,Security CodeQL,JavaScript/TypeScript,js/html-constructed-from-input: Unsafe HTML constructed from library input (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0186,Security CodeQL,JavaScript/TypeScript,js/http-to-file-access: Network data written to file (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0187,Security CodeQL,JavaScript/TypeScript,js/identity-replacement: Replacement of a substring with itself (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0188,Security CodeQL,JavaScript/TypeScript,js/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0189,Security CodeQL,JavaScript/TypeScript,js/incomplete-html-attribute-sanitization: Incomplete HTML attribute sanitization (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0190,Security CodeQL,JavaScript/TypeScript,js/incomplete-multi-character-sanitization: Incomplete multi-character sanitization (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0191,Security CodeQL,JavaScript/TypeScript,js/incomplete-sanitization: Incomplete string escaping or encoding (severity 7.8),Passed,2026-12-05,"GitHub API: 0 open, fixed 1",,,CodeQL javascript-typescript
+CQL-0192,Security CodeQL,JavaScript/TypeScript,js/incomplete-url-scheme-check: Incomplete URL scheme check (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0193,Security CodeQL,JavaScript/TypeScript,js/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0194,Security CodeQL,JavaScript/TypeScript,js/incorrect-suffix-check: Incorrect suffix check (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0195,Security CodeQL,JavaScript/TypeScript,js/indirect-command-line-injection: Indirect uncontrolled command line (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0196,Security CodeQL,JavaScript/TypeScript,js/insecure-dependency: Dependency download using unencrypted communication channel (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0197,Security CodeQL,JavaScript/TypeScript,js/insecure-download: Download of sensitive file through insecure connection (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0198,Security CodeQL,JavaScript/TypeScript,js/insecure-helmet-configuration: Insecure configuration of Helmet security middleware (severity 7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0199,Security CodeQL,JavaScript/TypeScript,js/insecure-randomness: Insecure randomness (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0200,Security CodeQL,JavaScript/TypeScript,js/insecure-temporary-file: Insecure temporary file (severity 7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0201,Security CodeQL,JavaScript/TypeScript,js/insufficient-key-size: Use of a weak cryptographic key (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0202,Security CodeQL,JavaScript/TypeScript,js/insufficient-password-hash: Use of password hash with insufficient computational effort (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0203,Security CodeQL,JavaScript/TypeScript,js/jwt-missing-verification: JWT missing secret or public key verification (severity 7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0204,Security CodeQL,JavaScript/TypeScript,js/log-injection: Log injection (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0205,Security CodeQL,JavaScript/TypeScript,js/loop-bound-injection: Loop bound injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0206,Security CodeQL,JavaScript/TypeScript,js/missing-origin-check: Missing origin verification in `postMessage` handler (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0207,Security CodeQL,JavaScript/TypeScript,js/missing-rate-limiting: Missing rate limiting (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0208,Security CodeQL,JavaScript/TypeScript,js/missing-token-validation: Missing CSRF middleware (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0209,Security CodeQL,JavaScript/TypeScript,js/overly-large-range: Overly permissive regular expression range (severity 4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0210,Security CodeQL,JavaScript/TypeScript,js/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0211,Security CodeQL,JavaScript/TypeScript,js/polynomial-redos: Polynomial regular expression used on uncontrolled data (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0212,Security CodeQL,JavaScript/TypeScript,js/prototype-polluting-assignment: Prototype-polluting assignment (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0213,Security CodeQL,JavaScript/TypeScript,js/prototype-pollution: Prototype-polluting merge call (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0214,Security CodeQL,JavaScript/TypeScript,js/prototype-pollution-utility: Prototype-polluting function (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0215,Security CodeQL,JavaScript/TypeScript,js/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0216,Security CodeQL,JavaScript/TypeScript,js/reflected-xss: Reflected cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0217,Security CodeQL,JavaScript/TypeScript,js/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0218,Security CodeQL,JavaScript/TypeScript,js/regex/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0219,Security CodeQL,JavaScript/TypeScript,js/remote-property-injection: Remote property injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0220,Security CodeQL,JavaScript/TypeScript,js/request-forgery: Server-side request forgery (severity 9.1),Passed,2026-12-05,"GitHub API: 0 open, fixed 8",,,CodeQL javascript-typescript
+CQL-0221,Security CodeQL,JavaScript/TypeScript,js/resource-exhaustion: Resource exhaustion (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0222,Security CodeQL,JavaScript/TypeScript,js/resource-exhaustion-from-deep-object-traversal: Resources exhaustion from deep object traversal (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0223,Security CodeQL,JavaScript/TypeScript,js/samesite-none-cookie: Sensitive cookie without SameSite restrictions (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0224,Security CodeQL,JavaScript/TypeScript,js/second-order-command-line-injection: Second order command injection (severity 7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0225,Security CodeQL,JavaScript/TypeScript,js/sensitive-get-query: Sensitive data read from GET request (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0226,Security CodeQL,JavaScript/TypeScript,js/server-crash: Server crash (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0227,Security CodeQL,JavaScript/TypeScript,js/server-side-unvalidated-url-redirection: Server-side URL redirect (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0228,Security CodeQL,JavaScript/TypeScript,js/session-fixation: Failure to abandon session (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0229,Security CodeQL,JavaScript/TypeScript,js/shell-command-constructed-from-input: Unsafe shell command constructed from library input (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0230,Security CodeQL,JavaScript/TypeScript,js/shell-command-injection-from-environment: Shell command built from environment values (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0231,Security CodeQL,JavaScript/TypeScript,js/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0232,Security CodeQL,JavaScript/TypeScript,js/stack-trace-exposure: Information exposure through a stack trace (severity 5.4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0233,Security CodeQL,JavaScript/TypeScript,js/stored-xss: Stored cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0234,Security CodeQL,JavaScript/TypeScript,js/summary/lines-of-code: Total lines of JavaScript and TypeScript code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0235,Security CodeQL,JavaScript/TypeScript,js/summary/lines-of-user-code: Total lines of user written JavaScript and TypeScript code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0236,Security CodeQL,JavaScript/TypeScript,js/system-prompt-injection: System prompt injection (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0237,Security CodeQL,JavaScript/TypeScript,js/tainted-format-string: Use of externally-controlled format string (severity 7.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0238,Security CodeQL,JavaScript/TypeScript,js/template-object-injection: Template Object Injection (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0239,Security CodeQL,JavaScript/TypeScript,js/type-confusion-through-parameter-tampering: Type confusion through parameter tampering (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0240,Security CodeQL,JavaScript/TypeScript,js/unnecessary-use-of-cat: Unnecessary use of `cat` process (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0241,Security CodeQL,JavaScript/TypeScript,js/unsafe-code-construction: Unsafe code constructed from library input (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0242,Security CodeQL,JavaScript/TypeScript,js/unsafe-deserialization: Deserialization of user-controlled data (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0243,Security CodeQL,JavaScript/TypeScript,js/unsafe-dynamic-method-access: Unsafe dynamic method access (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0244,Security CodeQL,JavaScript/TypeScript,js/unsafe-html-expansion: Unsafe expansion of self-closing HTML tag (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0245,Security CodeQL,JavaScript/TypeScript,js/unsafe-jquery-plugin: Unsafe jQuery plugin (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0246,Security CodeQL,JavaScript/TypeScript,js/unvalidated-dynamic-method-call: Unvalidated dynamic method call (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0247,Security CodeQL,JavaScript/TypeScript,js/useless-regexp-character-escape: Useless regular-expression character escape (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0248,Security CodeQL,JavaScript/TypeScript,js/user-controlled-bypass: User-controlled bypass of security check (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0249,Security CodeQL,JavaScript/TypeScript,js/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0250,Security CodeQL,JavaScript/TypeScript,js/xml-bomb: XML internal entity expansion (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0251,Security CodeQL,JavaScript/TypeScript,js/xpath-injection: XPath injection (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0252,Security CodeQL,JavaScript/TypeScript,js/xss: Client-side cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0253,Security CodeQL,JavaScript/TypeScript,js/xss-through-dom: DOM text reinterpreted as HTML (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0254,Security CodeQL,JavaScript/TypeScript,js/xss-through-exception: Exception text reinterpreted as HTML (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0255,Security CodeQL,JavaScript/TypeScript,js/xxe: XML external entity expansion (severity 9.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0256,Security CodeQL,JavaScript/TypeScript,"js/zipslip: Arbitrary file access during archive extraction (""Zip Slip"") (severity 7.5)",Passed,2026-12-05,GitHub API: 0 open,,,CodeQL javascript-typescript
+CQL-0257,Security CodeQL,Python,py/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0258,Security CodeQL,Python,py/bind-socket-all-network-interfaces: Binding a socket to all network interfaces (severity 6.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0259,Security CodeQL,Python,py/clear-text-logging-sensitive-data: Clear-text logging of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0260,Security CodeQL,Python,py/clear-text-storage-sensitive-data: Clear-text storage of sensitive information (severity 7.5),Passed,2026-12-05,"GitHub API: 0 open, fixed 2",,,CodeQL python
+CQL-0261,Security CodeQL,Python,py/client-exposed-cookie: Sensitive cookie missing `HttpOnly` attribute (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0262,Security CodeQL,Python,py/code-injection: Code injection (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0263,Security CodeQL,Python,py/command-line-injection: Uncontrolled command line (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0264,Security CodeQL,Python,py/cookie-injection: Construction of a cookie using user-supplied input (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0265,Security CodeQL,Python,py/csrf-protection-disabled: CSRF protection weakened or disabled (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0266,Security CodeQL,Python,py/flask-debug: Flask app is run in debug mode (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0267,Security CodeQL,Python,py/full-ssrf: Full server-side request forgery (severity 9.1),Passed,2026-12-05,"GitHub API: 0 open, fixed 2",,,CodeQL python
+CQL-0268,Security CodeQL,Python,py/http-response-splitting: HTTP Response Splitting (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0269,Security CodeQL,Python,py/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0270,Security CodeQL,Python,py/incomplete-url-substring-sanitization: Incomplete URL substring sanitization (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0271,Security CodeQL,Python,py/insecure-cookie: Failure to use secure cookies (severity 5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0272,Security CodeQL,Python,py/insecure-default-protocol: Default version of SSL/TLS may be insecure (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0273,Security CodeQL,Python,py/insecure-protocol: Use of insecure SSL/TLS version (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0274,Security CodeQL,Python,py/insecure-temporary-file: Insecure temporary file (severity 7),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0275,Security CodeQL,Python,py/jinja2/autoescape-false: Jinja2 templating with autoescape=False (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0276,Security CodeQL,Python,py/ldap-injection: LDAP query built from user-controlled sources (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0277,Security CodeQL,Python,py/log-injection: Log Injection (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0278,Security CodeQL,Python,py/nosql-injection: NoSQL Injection (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0279,Security CodeQL,Python,py/overly-large-range: Overly permissive regular expression range (severity 4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0280,Security CodeQL,Python,py/overly-permissive-file: Overly permissive file permissions (severity 7.8),Passed,2026-12-05,"GitHub API: 0 open, fixed 2",,,CodeQL python
+CQL-0281,Security CodeQL,Python,py/pam-auth-bypass: PAM authorization bypass due to incorrect usage (severity 8.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0282,Security CodeQL,Python,py/paramiko-missing-host-key-validation: Accepting unknown SSH host keys when using Paramiko (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0283,Security CodeQL,Python,py/partial-ssrf: Partial server-side request forgery (severity 9.1),Passed,2026-12-05,"GitHub API: 0 open, fixed 2",,,CodeQL python
+CQL-0284,Security CodeQL,Python,py/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-05,"GitHub API: 0 open, fixed 23",,,CodeQL python
+CQL-0285,Security CodeQL,Python,py/polynomial-redos: Polynomial regular expression used on uncontrolled data (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0286,Security CodeQL,Python,py/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-05,"GitHub API: 0 open, fixed 5",,,CodeQL python
+CQL-0287,Security CodeQL,Python,py/reflective-xss: Reflected server-side cross-site scripting (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0288,Security CodeQL,Python,py/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0289,Security CodeQL,Python,py/request-without-cert-validation: Request without certificate validation (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0290,Security CodeQL,Python,py/samesite-none-cookie: Sensitive cookie with `SameSite` attribute set to `None` (severity 4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0291,Security CodeQL,Python,py/shell-command-constructed-from-input: Unsafe shell command constructed from library input (severity 6.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0292,Security CodeQL,Python,py/sql-injection: SQL query built from user-controlled sources (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0293,Security CodeQL,Python,py/stack-trace-exposure: Information exposure through an exception (severity 5.4),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0294,Security CodeQL,Python,py/summary/lines-of-code: Total lines of Python code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0295,Security CodeQL,Python,py/summary/lines-of-user-code: Total lines of user written Python code in the database,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0296,Security CodeQL,Python,py/tarslip: Arbitrary file write during tarfile extraction (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0297,Security CodeQL,Python,py/template-injection: Server Side Template Injection (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0298,Security CodeQL,Python,py/unsafe-deserialization: Deserialization of user-controlled data (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0299,Security CodeQL,Python,py/url-redirection: URL redirection from remote source (severity 6.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0300,Security CodeQL,Python,py/use-of-input: 'input' function used in Python 2 (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0301,Security CodeQL,Python,py/weak-crypto-key: Use of weak cryptographic key (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0302,Security CodeQL,Python,py/weak-cryptographic-algorithm: Use of a broken or weak cryptographic algorithm (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0303,Security CodeQL,Python,py/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0304,Security CodeQL,Python,py/xml-bomb: XML internal entity expansion (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0305,Security CodeQL,Python,py/xpath-injection: XPath query built from user-controlled sources (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0306,Security CodeQL,Python,py/xxe: XML external entity expansion (severity 9.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL python
+CQL-0307,Security CodeQL,Swift,swift/bad-tag-filter: Bad HTML filtering regexp (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0308,Security CodeQL,Swift,swift/cleartext-logging: Cleartext logging of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0309,Security CodeQL,Swift,swift/cleartext-storage-database: Cleartext storage of sensitive information in a local database (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0310,Security CodeQL,Swift,swift/cleartext-storage-preferences: Cleartext storage of sensitive information in an application preference store (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0311,Security CodeQL,Swift,swift/cleartext-transmission: Cleartext transmission of sensitive information (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0312,Security CodeQL,Swift,swift/command-line-injection: System command built from user-controlled sources (severity 9.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0313,Security CodeQL,Swift,swift/constant-salt: Use of constant salts (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0314,Security CodeQL,Swift,swift/diagnostics/ast-nodes: Number of extracted AST nodes,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0315,Security CodeQL,Swift,swift/diagnostics/successfully-extracted-lines: Successfully extracted lines,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0316,Security CodeQL,Swift,swift/diagnostics/unresolved-ast-nodes: Number of unresolved AST nodes,Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0317,Security CodeQL,Swift,swift/ecb-encryption: Encryption using ECB (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0318,Security CodeQL,Swift,swift/incomplete-hostname-regexp: Incomplete regular expression for hostnames (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0319,Security CodeQL,Swift,swift/insecure-tls: Insecure TLS configuration (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0320,Security CodeQL,Swift,swift/insufficient-hash-iterations: Insufficient hash iterations (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0321,Security CodeQL,Swift,swift/missing-regexp-anchor: Missing regular expression anchor (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0322,Security CodeQL,Swift,swift/path-injection: Uncontrolled data used in path expression (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0323,Security CodeQL,Swift,swift/predicate-injection: Predicate built from user-controlled sources (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0324,Security CodeQL,Swift,swift/redos: Inefficient regular expression (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0325,Security CodeQL,Swift,swift/regex-injection: Regular expression injection (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0326,Security CodeQL,Swift,swift/sql-injection: Database query built from user-controlled sources (severity 8.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0327,Security CodeQL,Swift,swift/static-initialization-vector: Static initialization vector for encryption (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0328,Security CodeQL,Swift,swift/string-length-conflation: String length conflation (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0329,Security CodeQL,Swift,swift/uncontrolled-format-string: Uncontrolled format string (severity 7.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0330,Security CodeQL,Swift,swift/unsafe-js-eval: JavaScript Injection (severity 9.3),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0331,Security CodeQL,Swift,swift/unsafe-webview-fetch: Unsafe WebView fetch (severity 7.8),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0332,Security CodeQL,Swift,swift/weak-password-hashing: Use of an inappropriate cryptographic hashing algorithm on passwords (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0333,Security CodeQL,Swift,swift/weak-sensitive-data-hashing: Use of a broken or weak cryptographic hashing algorithm on sensitive data (severity 7.5),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
+CQL-0334,Security CodeQL,Swift,swift/xxe: Resolving XML external entity in user-controlled data (severity 9.1),Passed,2026-12-05,GitHub API: 0 open,,,CodeQL swift
