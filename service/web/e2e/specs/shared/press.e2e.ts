@@ -6,6 +6,7 @@
 // each control once by its name.
 import type { Locator, Page, Request } from "@playwright/test";
 import { test, expect, FAILED_PAGE, CANCELLED_LOAD } from "../../fixtures/test";
+import { signIn } from "../../fixtures/auth";
 import { axeViolations } from "../../fixtures/a11y";
 import type { App } from "../../fixtures/apps";
 import { routes } from "../../fixtures/screens";
@@ -22,10 +23,11 @@ const TOGGLES = new Set(["checkbox", "radio", "switch"]);
 /** A dialog's buttons that only leave it: they are pressed last. */
 const LEAVES = /^button (?:Close|Cancel|Back|Keep|Not now|Done)/;
 const PER_PAGE = 40;
-/** Of the links to one kind of record (a table's rows), so many are followed on a page. */
-const PER_RECORD = 3;
-/** The fields, the links and the dialogs' buttons take long: a pull request's run leaves them to the night's. */
-const IS_FULL = process.env.GITHUB_EVENT_NAME !== "pull_request";
+/** Of the links that differ only in the record they name (a table's rows), so many are followed on a page. */
+const PER_RECORD = 2;
+const RECORD = /[\da-f]{8}-[\da-f]{4}-[\da-f-]{22}/g;
+/** The fields, the links and the dialogs' buttons take long: Chromium's run at night or by hand has them. */
+const IS_FULL = process.env.GITHUB_EVENT_NAME !== "pull_request" && (process.env.E2E_BROWSER ?? "chromium") === "chromium";
 
 /** The screens the app links to, one URL per route and tab. */
 async function screensOf(page: Page, app: App): Promise<string[]> {
@@ -138,8 +140,7 @@ async function useDialog(page: Page, say: (what: string) => void) {
 }
 
 /** Follows each link of the page once: the page it leads to opens. */
-async function followLinks(page: Page, app: App, start: string, say: (what: string) => void) {
-  const all = routes(app.id);
+async function followLinks(page: Page, start: string, say: (what: string) => void) {
   const links = page.locator(LINKS);
   const followed = new Set<string>();
   const records = new Map<string, number>();
@@ -149,13 +150,13 @@ async function followLinks(page: Page, app: App, start: string, say: (what: stri
     const names = await namesOf(links);
     const hrefs = await links.evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? ""));
     const found = names.map((name, at) => {
-      const url = new URL(hrefs.at(at) ?? "", start);
-      return { name, url: url.href, route: all.find((r) => r.pattern.test(url.pathname))?.path ?? "" };
+      const url = new URL(hrefs.at(at) ?? "", start).href;
+      return { name, url, kind: url.replaceAll(RECORD, "#") };
     });
-    const next = found.find((l) => !followed.has(l.name) && (!l.route.includes("[") || (records.get(l.route) ?? 0) < PER_RECORD));
+    const next = found.find((l) => !followed.has(l.name) && (l.kind === l.url || (records.get(l.kind) ?? 0) < PER_RECORD));
     if (!next) return;
     followed.add(next.name);
-    records.set(next.route, (records.get(next.route) ?? 0) + 1);
+    records.set(next.kind, (records.get(next.kind) ?? 0) + 1);
     const why = await press(links, next.name);
     if (why) say(`${next.name}: ${why}`);
     else if (next.url !== start) {
@@ -169,7 +170,7 @@ async function followLinks(page: Page, app: App, start: string, say: (what: stri
 }
 
 /** Presses each control of one page once, fills in its fields and returns what went wrong. */
-async function pressAll(page: Page, app: App, path: string, dialogs: Set<string>): Promise<string[]> {
+async function pressAll(page: Page, path: string, dialogs: Set<string>): Promise<string[]> {
   const wrong: string[] = [];
   const pressed = new Set<string>();
   const controls = page.locator(CONTROLS);
@@ -214,7 +215,7 @@ async function pressAll(page: Page, app: App, path: string, dialogs: Set<string>
   if (!IS_FULL) return wrong;
   await open(page, start);
   await fillIn(page, page.locator("main"), (what) => { wrong.push(`${path}: ${what}`); });
-  await followLinks(page, app, start, (what) => { wrong.push(`${path}: ${what}`); });
+  await followLinks(page, start, (what) => { wrong.push(`${path}: ${what}`); });
   return wrong;
 }
 
@@ -231,9 +232,10 @@ test("every button, tab, disclosure and field answers", async ({ page, app }) =>
   page.on("requestfinished", (r) => { reading.delete(r); });
   page.on("requestfailed", (r) => { reading.delete(r); });
   const wrong: string[] = [];
+  await signIn(page, app); // its own: the presses of the app before can take longer than a sign-in lasts unused (IR976)
   const screens = await screensOf(page, app);
   const dialogs = new Set<string>();
-  for (const path of screens) wrong.push(...(await pressAll(page, app, path, dialogs)));
+  for (const path of screens) wrong.push(...(await pressAll(page, path, dialogs)));
   expect.soft(wrong, "controls that did not answer a press").toEqual([]);
   expect(errors, "page errors").toEqual([]);
   expect(screens.length).toBeGreaterThan(3);

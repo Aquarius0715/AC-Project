@@ -2,6 +2,7 @@
 // and sends it; every AC then shows its own result, and the failed ones can be reviewed again. The room is the mock
 // fleet's, whose fans never change: without devices (the CI's stack) no AC answers, and the simulated ones refuse a fan speed.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { expectAccessible } from "../../fixtures/a11y";
 
 test("one setting is sent to the chosen ACs of a room, each with its own result", async ({ page }) => {
@@ -10,7 +11,7 @@ test("one setting is sent to the chosen ACs of a room, each with its own result"
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: "My properties" })).toBeVisible();
   const room = main.getByRole("button", { name: /^Meeting room B/ });
-  test.skip((await room.count()) === 0, "this stack has no mock fleet");
+  test.skip(!(await appears(room)), "this stack has no mock fleet");
   await room.click();
   await main.getByRole("button", { name: "Group control" }).click();
 

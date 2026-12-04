@@ -11912,6 +11912,12 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR976 E2E tests no longer skip what the stack has — 2026-12-04
+
+Five E2E tests were skipped in every run. Two of them looked for their data before the page had loaded it and took it for missing: the tests now wait for it. The start proposals' test and the one that moves the demo clock needed a fixture and a setting: the E2E workflow has both, as its stack is thrown away. The fifth needs two running air conditioners, which the E2E stack does not have, and is still skipped.
+
+The press test with the links (IR974) took so long on a slow runner that the next apps' sign-ins ran out. It now signs in to each app itself, follows two links per kind of record and screen, and does its long part in Chromium only. The E2E job may take 120 minutes.
+
 ## IR975 All of zizmor's audits run on the workflows — 2026-12-04
 
 CI ran zizmor offline and with its regular persona, so 4 audits that ask GitHub never ran, such as the one for actions with known vulnerabilities, and the findings of the pedantic and auditor personas were not shown. The test checklist nevertheless called some of those audits passed. CI now runs the auditor persona too, and `security.yml` runs all audits online every night.

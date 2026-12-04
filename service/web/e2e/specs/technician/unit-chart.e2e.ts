@@ -3,6 +3,8 @@
 // job on the seed. Nothing is written.
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
+import { tooltipOf } from "../../fixtures/chart";
 import { signIn } from "../../fixtures/auth";
 
 let context: BrowserContext | null = null;
@@ -17,11 +19,11 @@ test("hovering the monitoring chart names the value, its unit and the time; a se
   await page.goto("/technician?tab=all");
   const main = page.getByRole("main");
   const job = main.locator("a[href^='/technician/jobs/']").first();
-  test.skip((await job.count()) === 0, "no assigned job on this seed");
+  test.skip(!(await appears(job)), "no assigned job on this seed");
   await job.click();
   await page.waitForURL(/\/technician\/jobs\/[^/?]+$/);
   const unit = main.getByRole("link", { name: "Unit", exact: true });
-  test.skip((await unit.count()) === 0, "the unit link shows inside the work window only");
+  test.skip(!(await appears(unit)), "the unit link shows inside the work window only");
   await unit.click();
   await page.waitForURL(/\/technician\/units\/[^/?]+\?jobId=/);
   await main.getByRole("tab", { name: "Monitoring", exact: true }).click();
@@ -29,18 +31,9 @@ test("hovering the monitoring chart names the value, its unit and the time; a se
   const chips = main.getByRole("group", { name: "Metrics in the chart" }).getByRole("button");
   await expect(chips.first()).toBeVisible();
   const chart = main.locator(".recharts-wrapper").first();
-  if (await chart.count()) {
-    const box = await chart.boundingBox();
-    expect(box).not.toBeNull();
-    if (!box) return;
-    let tooltip = "";
-    for (let k = 1; k <= 12 && !/\d{1,2}:\d{2}/.test(tooltip); k++) {
-      await page.mouse.move(box.x + (box.width * k) / 13, box.y + box.height / 2);
-      tooltip = (await page.locator(".recharts-tooltip-wrapper").first().textContent()) ?? "";
-    }
-    expect(tooltip).not.toContain("Value");
-    expect(tooltip).toMatch(/\d{1,2}:\d{2}/);
-  }
+  const tooltip = await tooltipOf(page, chart, /\d{1,2}:\d{2}/);
+  expect(tooltip).not.toContain("Value");
+  expect(tooltip).toMatch(/\d{1,2}:\d{2}/);
   // a metric that is off joins the chart (when the unit measures a second one)
   const off = main.getByRole("group", { name: "Metrics in the chart" }).getByRole("button", { pressed: false, disabled: false }).first();
   if (!(await off.count())) return;

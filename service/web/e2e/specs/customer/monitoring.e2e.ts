@@ -6,6 +6,7 @@
 // payments show the contract's units and invoices with a status filter in the URL. Nothing is sent, read or paid: the
 // review is cancelled and no alert is opened (opening one marks it read).
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { expectAccessible } from "../../fixtures/a11y";
 
 test("the overview's Running opens the running ACs, and turning several off is reviewed first", async ({ page }) => {
@@ -18,7 +19,7 @@ test("the overview's Running opens the running ACs, and turning several off is r
   await expect(main).toContainText("Power: Running");
 
   const turnOff = main.getByRole("button", { name: "Turn off running ACs…" });
-  test.skip((await turnOff.count()) === 0, "fewer than two ACs of the seed are running");
+  test.skip(!(await appears(turnOff)), "fewer than two ACs of the seed are running");
   await turnOff.click();
   await main.getByRole("button", { name: "Review & turn off" }).first().click();
   const dialog = page.getByRole("dialog");

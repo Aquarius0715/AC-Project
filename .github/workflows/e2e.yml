@@ -47,7 +47,7 @@ jobs:
     # the night runs in this repository only, not in a fork that keeps the workflow
     if: github.event_name != 'schedule' || github.repository == 'Aquarius0715/AC-Project'
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ (inputs.browser || 'chromium') == 'chromium' && 90 || 120 }}
+    timeout-minutes: 120 # the full suite takes 70 to 100 minutes, as fast as the runner is
     env:
       IMAGE_TAG: e2e
       BROWSER: ${{ inputs.browser || 'chromium' }}
@@ -137,6 +137,8 @@ jobs:
           done
       - name: 30 days of mock fleet history (the IoT demo spec's charts)
         run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml --profile full --profile iot run --rm mock-history
+      - name: the fixture of the start proposals' spec (IR976)
+        run: docker compose -p ac-e2e --env-file "$SETTINGS" -f compose.yaml -f deploy/test/compose.test.yaml exec -T postgres psql -q -U postgres -d ac -v ON_ERROR_STOP=1 <service/api/test/fixtures/start_proposals.sql
       - name: Microsoft Edge on top of Playwright's image, which has no Edge
         if: inputs.browser == 'msedge'
         run: |
@@ -153,7 +155,7 @@ jobs:
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
-            -e E2E_BROWSER="$BROWSER" -e GITHUB_EVENT_NAME -e TESTS -e MAX_FAILURES \
+            -e E2E_ADVANCE_CLOCK=1 -e E2E_START_PROPOSALS=1 -e E2E_BROWSER="$BROWSER" -e GITHUB_EVENT_NAME -e TESTS -e MAX_FAILURES \
             -v "$GITHUB_WORKSPACE:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
             bash -c 'npm ci && read -ra tests <<<"$TESTS" && npm run e2e -- --reporter=github,list --max-failures="$MAX_FAILURES" "${tests[@]}"'
       - name: the database comes back from a dump (a restore drill on the data the tests left)

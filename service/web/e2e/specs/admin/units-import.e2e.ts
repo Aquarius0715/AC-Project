@@ -4,6 +4,7 @@
 // 30 minutes and then purged. The coverage tab filters its units by coverage, and a unit without a contract links its
 // renewal offer to the contracts page of that customer and unit.
 import { test, expect } from "../../fixtures/test";
+import { appears } from "../../fixtures/appears";
 import { expectAccessible } from "../../fixtures/a11y";
 
 const csv = (rows: string[]) => Buffer.from(`${rows.join("\n")}\n`);
@@ -53,7 +54,7 @@ test("the coverage tab filters by coverage and offers a renewal for a unit witho
   const offers = main.getByRole("link", { name: "Renewal offer" });
   const contracts = main.getByRole("link", { name: "Open contract" });
   await expect(contracts).toHaveCount(0);
-  test.skip((await offers.count()) === 0, "no unit of the seed is out of warranty without a contract");
+  test.skip(!(await appears(offers)), "no unit of the seed is out of warranty without a contract");
   await offers.first().click();
   await expect(page).toHaveURL(/\/admin\/billing\/contracts\?customerId=[^&]+&unitId=/);
 });
