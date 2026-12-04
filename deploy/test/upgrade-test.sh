@@ -69,16 +69,22 @@ version() { # tag, commit
 version test0.0.1r1 "$old"
 version test0.0.1r2 "$new"
 
+sql() {
+  docker exec "$(docker ps -q --filter label=com.docker.compose.project=ac-test --filter label=com.docker.compose.service=postgres)" \
+    psql -U postgres -d ac -v ON_ERROR_STOP=1 -tAF ' ' -c "$1"
+}
+
 # every table's rows, but for those the platform clears by itself
 rows() {
-  docker exec "$(docker ps -q --filter label=com.docker.compose.project=ac-test --filter label=com.docker.compose.service=postgres)" \
-    psql -U postgres -d ac -tAF ' ' -c "select schemaname || '.' || relname,
+  sql "select schemaname || '.' || relname,
       (xpath('/row/n/text()', query_to_xml(format('select count(*) n from %I.%I', schemaname, relname), false, true, '')))[1]::text
       from pg_stat_user_tables where relname not in ('outbox', 'processed_events', 'event_failures', 'idempotency_keys', 'demo_clock') order by 1"
 }
 
 echo "== the version before: $old"
 bash deploy/test/deploy.sh deploy test0.0.1r1
+# the demo's accounts end in the demo's time, and this stack runs on the real clock
+sql "update identity.memberships set valid_until = valid_from + interval '20 years' where valid_until is not null"
 rows >"$work/before.txt"
 
 echo "== people start to work"

@@ -14,6 +14,7 @@ The CSV files in this folder list the tests of this repository and their results
 | `sheets/22-security-dast-alerts.csv` | Security DAST alerts | One row per ZAP alert (target, risk, kind): CWE, count and an example URL. High and Medium are To fix, Low and Informational To review |
 | `sheets/23-security-images.csv` … `26-security-mqtt.csv` | Security container images … Security MQTT broker | The nightly security tests (`security.yml`): one row per image, operation, fuzz test and case of the broker |
 | `sheets/27-security-ios.csv` | Security iOS apps (MobSF) | What MobSF reported of each app, and why it stays |
+| `sheets/28-faults.csv` … `31-look.csv` | Fault tests … Look of the screens | One row per check of the fault tests, the upgrade test and the ESP32 program, and one per screen whose picture is compared with the newest run on `main` (IR984) |
 
 ## How a result is decided
 

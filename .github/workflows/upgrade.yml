@@ -48,4 +48,5 @@ jobs:
             ${{ runner.temp }}/upgrade/*.txt
             ${{ runner.temp }}/upgrade/results.tsv
             ${{ runner.temp }}/upgrade/people.log
+            service/web/e2e/test-results
           retention-days: 30
