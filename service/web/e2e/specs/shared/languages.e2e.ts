@@ -15,7 +15,11 @@ test.afterEach(async ({ page }) => {
   zoneBefore = null;
 });
 
-interface Box { name: string; cut: boolean; control: boolean; left: number; right: number; top: number; bottom: number; parents: number[] }
+interface Line { left: number; right: number; top: number; bottom: number }
+/** A text or control: a link in a paragraph can have two lines. */
+interface Box { name: string; cut: boolean; control: boolean; lines: Line[]; parents: number[] }
+
+const overlap = (a: Line, b: Line) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4;
 
 /** The texts and controls the page shows, with their places, and how far it scrolls sideways. */
 const boxes = (page: Page): Promise<{ wide: number; boxes: Box[] }> => page.evaluate(() => {
@@ -24,9 +28,9 @@ const boxes = (page: Page): Promise<{ wide: number; boxes: Box[] }> => page.eval
   return {
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     boxes: all.map((e) => {
-      const { left, right, top, bottom } = e.getBoundingClientRect(), style = getComputedStyle(e);
+      const style = getComputedStyle(e);
       return {
-        left, right, top, bottom, name: `"${e.textContent.trim().slice(0, 50)}"`,
+        lines: [...e.getClientRects()].map(({ left, right, top, bottom }) => { return { left, right, top, bottom }; }), name: `"${e.textContent.trim().slice(0, 50)}"`,
         cut: e.tagName !== "SELECT" && e.textContent.trim() !== "" && e.clientWidth > 0 && e.scrollWidth - e.clientWidth > 2 && ["hidden", "clip"].includes(style.overflowX) && style.textOverflow !== "ellipsis",
         control: e.matches("main :is(button, a, select, [role=tab])") && !e.closest('[class*="sticky"], [class*="fixed"]'),
         parents: all.entries().filter(([, p]) => p !== e && p.contains(e)).map(([i]) => i).toArray(),
@@ -42,7 +46,7 @@ async function misfits(page: Page): Promise<string[]> {
   if (seen.wide > 1) found.push(`scrolls sideways by ${String(seen.wide)} px`);
   for (const [i, a] of seen.boxes.entries()) {
     const on = seen.boxes.filter((b, k) => k > i && a.control && b.control && !b.parents.includes(i) && !a.parents.includes(k)
-      && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 4 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4);
+      && a.lines.some((x) => b.lines.some((y) => overlap(x, y))));
     found.push(...on.map((b) => `${a.name} lies on ${b.name}`));
   }
   return found;
@@ -62,6 +66,8 @@ for (const [name, language] of [["Japanese", JAPANESE], ["Indonesian", INDONESIA
       await expect(page.locator('[role="status"][aria-busy="true"]:visible')).toHaveCount(0, { timeout: 30_000 });
       for (const size of SIZES) {
         await page.setViewportSize(size);
+        // a chart follows the new width a moment later: what is still wrong after that counts
+        await expect.poll(() => misfits(page), { timeout: 3000 }).toEqual([]).catch(() => null);
         const bad = await misfits(page);
         wrong.push(...bad.map((b) => `${screen} at ${String(size.width)} px: ${b}`));
       }
