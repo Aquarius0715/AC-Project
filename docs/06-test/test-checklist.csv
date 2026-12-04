@@ -1,5 +1,5 @@
 ﻿ID,Category,Target,Result,Passed,Failed,Skipped,Not run,Total,Coverage,Last run,Evidence,Assignee,Notes,Command,When it runs
-GOU,Go unit,service/api (all packages),Passed,374,0,0,0,374,Statements 89.6% (service/api),2026-12-04,CI #1620 main 8692bb60,,,make test-unit (service/api),"each PR (CI), before a commit"
+GOU,Go unit,service/api (all packages),Partly run,374,0,0,2,376,Statements 89.6% (service/api),2026-12-04,CI #1620 main 8692bb60,,,make test-unit (service/api),"each PR (CI), before a commit"
 GOI,Go integration,Core API (single server),Passed,365,0,0,0,365,Statements 89.6% (service/api),2026-12-04,CI #1620 main 8692bb60,,,make test-all (service/api),"each PR (CI), before a commit"
 GOC,Go integration (split services),Core API (split services + gateway),Passed,365,0,0,0,365,Statements 89.6% (service/api),2026-12-04,CI #1620 main 8692bb60,,,make test-all (service/api),"each PR (CI), before a commit"
 WEB-01,Web unit,shared,Partly run,1021,0,0,16,1037,"Lines 96.22%, branches 88.48%",2026-12-04,CI #1620 main 8692bb60,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
