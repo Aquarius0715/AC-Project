@@ -86,10 +86,9 @@ def reshape(name: str, old: list[list[str]], new: list[list[str]]) -> tuple[list
         now[a:b] = [["", *r[1:]] for r in new[c:d]]
     free.sort()
     room = len(more) - len(free)
-    # the IDs are a plain sequence: they are kept aside over the change and put back; those of the page that holds them
-    # aside, whose sort would take them along, are written anew
-    aside = name != "Web unit"
-    edits = [copy(name, f"A1:A{len(old)}", "Web unit", f"{SCRATCH}1")] if aside else []
+    # the IDs are a plain sequence: they are kept aside on another page (its rows would be sorted along) and put back
+    aside = "E2E controls" if name == "Web unit" else "Web unit"
+    edits = [copy(name, f"A1:A{len(old)}", aside, f"{SCRATCH}1")]
     if room > 0:
         edits.append({"kind": "insertRows", "sheet": name, "besideRow": len(old), "side": "below", "count": room})
         free += range(len(old), len(old) + room)
@@ -103,10 +102,8 @@ def reshape(name: str, old: list[list[str]], new: list[list[str]]) -> tuple[list
     edits.append({"kind": "sortRows", "sheet": name, "rows": f"2:{max(len(old), len(old) + room)}", "byColumn": "A", "direction": "ascending"})
     if room < 0:
         edits.append({"kind": "deleteRows", "sheet": name, "rows": f"{len(new) + 1}:{len(old)}"})
-    if not aside:
-        return edits, [now[0], *(["", *r[1:]] for r in now[1:])]
     last = min(len(old), len(new))
-    edits += [copy("Web unit", f"{SCRATCH}1:{SCRATCH}{last}", name, "A1"), {"kind": "deleteColumns", "sheet": "Web unit", "columns": SCRATCH}]
+    edits += [copy(aside, f"{SCRATCH}1:{SCRATCH}{last}", name, "A1"), {"kind": "deleteColumns", "sheet": aside, "columns": SCRATCH}]
     for i in range(last):
         now[i][0] = old[i][0]
     return edits, now
