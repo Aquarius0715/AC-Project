@@ -76,6 +76,7 @@ The load test measures the Core API, and the web apps in front of it, against th
 | `iot`, 3,000 devices a minute (IR951) | GitHub's runner | Passes: 0 errors, command round trip p95 2.0 s, probe readings p95 27 ms |
 | `iot-design` (IR951) | GitHub's runner | Fails one check: 8 of 619 probe readings were not stored; commands had 0 errors, round trip p95 4.2 s |
 | `iot-design` (IR951) | the lab server | Passes: all 65,299 readings and 619 probes stored, probes p95 29 ms; commands 0 errors, round trip p95 2.0 s |
+| `years` (IR995, 2026-12-05) | GitHub's runner | Passes: 0 errors, every call p95 under 0.35 s |
 | `years` (IR995, 2026-12-05) | a developer's Mac, Docker Desktop | Passes: 0 errors, every call p95 under 0.25 s. Before the fixes of IR995: HQ's list of jobs ended in a timeout, HQ's dashboard over a year took 15 s, a year of energy figures 4.6 s, and the maintenance scheduler's round 37 s |
 | every other scenario | the lab server | not run yet |
 
