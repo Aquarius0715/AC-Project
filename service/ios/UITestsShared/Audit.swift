@@ -34,8 +34,19 @@ extension XCUIApplication {
         // fails is audited once more a moment later, and that audit is the one reported (an issue of the app stays)
         if (try? issues()).map(\.isEmpty) == true { return }
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the system banner goes")], timeout: 6)
-        let issues = try issues()
+        let issues = try lateIssues()
         if !issues.isEmpty { XCTFail("accessibility audit (\(appearance)):\n" + issues.joined(separator: "\n")) }
+    }
+
+    /// The issues of a screen whose first audit did not pass. On a busy runner the audit itself may not end in time ("Audit
+    /// failed to complete in time"), which says nothing of the app: it is made twice more, and the last one counts.
+    @MainActor
+    private func lateIssues() throws -> [String] {
+        for _ in 0..<2 {
+            if let issues = try? issues() { return issues }
+            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the runner catches up")], timeout: 15)
+        }
+        return try issues()
     }
 
     @MainActor
