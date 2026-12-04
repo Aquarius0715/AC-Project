@@ -42,7 +42,7 @@ async function screensOf(page: Page, app: App): Promise<Screen[]> {
   const all = routes(app.id);
   const found = new Map<string, Screen>();
   const done = new Map<string, Done>();
-  const queue = [app.home, "/notifications", "/settings/preferences", ...app.id === "technician" ? [JOB] : []];
+  const queue = [app.home, "/notifications", "/settings/preferences", ...(app.id === "technician" ? [JOB] : [])];
   const read = new Set<string>();
   while (queue.length > 0) {
     const path = must(queue.shift());
