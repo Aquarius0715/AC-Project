@@ -19,9 +19,10 @@ private struct FixedPosition: PositionSource {
 
     private func model(
         _ answers: [StubTransport.Answer],
-        position: PositionAnswer = .unavailable
+        position: PositionAnswer = .unavailable,
+        gate: Gate? = nil
     ) -> (JobDetailModel, StubTransport) {
-        let transport = StubTransport(answers)
+        let transport = StubTransport(answers, gate: gate)
         let base = URL(string: "http://core.test") ?? URL(filePath: "/")
         let client = CoreClient(baseURL: base, transport: transport, credentials: FixedCredentials())
         let model = JobDetailModel(jobId: "f0000000-0000-4000-8000-000000000863", client: client, position: FixedPosition(answer: position))
@@ -361,6 +362,21 @@ private struct FixedPosition: PositionSource {
         await model.accept()
         #expect(model.note == "Assignment accepted")
         #expect(model.refusal == nil)
+    }
+
+    @Test func aStepIsSaidToBeDoneOnceItsJobIsReadAgain() async throws {
+        let assignment = try #require(try detail().assignment)
+        let gate = Gate(after: 3)
+        let answers = [try job(), try unit, try answer(assignment), try job { $0.assignment?.acknowledgement = .accepted }, try unit]
+        let (model, _) = model(answers, gate: gate)
+        await model.load()
+        let sent = Task { await model.accept() }
+        await gate.until()
+        #expect(model.note == nil, "the banner still asks for the answer")
+        await gate.open()
+        await sent.value
+        #expect(model.note == "Assignment accepted")
+        #expect(model.banners.first?.action == .checkIn(enabled: true))
     }
 
     @Test func aStepWithoutAJobSendsNothing() async {

@@ -179,7 +179,6 @@ public final class AlertsModel {
         refusal = nil
         do {
             try await send(alert)
-            note = done
             reason = ""
             picked = []
             isChecked = false
@@ -187,5 +186,6 @@ public final class AlertsModel {
             refusal = AlertWords.refusal(error.error, forbidden: view.forbidden)
         }
         await load()
+        if refusal == nil { note = done }
     }
 }

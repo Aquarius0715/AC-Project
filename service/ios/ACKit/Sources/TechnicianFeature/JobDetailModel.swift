@@ -214,7 +214,7 @@ public final class JobDetailModel {
     }
 
     /// One write on the job as last read; the job is read again after it, also after a refusal (a conflict then shows
-    /// the latest state).
+    /// the latest state). Only then it says done, so the words never stand beside the state before the write (IR972).
     private func write(_ done: String, _ send: (JobDetail) async throws(CoreError) -> Void) async -> Bool {
         guard let job = work?.job, !isSending else { return false }
         isSending = true
@@ -224,13 +224,13 @@ public final class JobDetailModel {
         let sent: Bool
         do {
             try await send(job)
-            note = done
             sent = true
         } catch {
             refusal = ErrorText.of(error)
             sent = false
         }
         await load()
+        if sent { note = done }
         return sent
     }
 }

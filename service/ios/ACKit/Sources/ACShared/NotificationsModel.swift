@@ -75,14 +75,16 @@ public final class NotificationsModel {
         guard !ids.isEmpty, !isWriting else { return }
         isWriting = true
         defer { isWriting = false }
+        let outcome: String
         do {
             let marked = try await client.call(Ops.NotificationsMarkAllRead.self, NotificationsMarkAllReadInput(ids: ids)).data
             let count = marked.markedIds.count
-            note = count == 1 ? tr("1 notification marked as read") : tr("{n} notifications marked as read", ["n": String(count)])
+            outcome = count == 1 ? tr("1 notification marked as read") : tr("{n} notifications marked as read", ["n": String(count)])
         } catch {
-            note = ErrorText.of(error)
+            outcome = ErrorText.of(error)
         }
         await load()
+        note = outcome
     }
 
     static func markRefusal(_ error: CoreError) -> String {

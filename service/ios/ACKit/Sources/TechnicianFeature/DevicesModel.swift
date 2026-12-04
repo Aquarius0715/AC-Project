@@ -106,15 +106,17 @@ public final class DevicesModel {
         fieldErrors = [:]
         let sensors = candidate.sensors.filter { sensorTypes.contains($0) }
         let input = DevicesRegisterInput(serial: serial, sensorTypes: sensors, unitId: candidate.id, jobId: jobId)
+        let done: String
         do {
             let device = try await client.call(Ops.DevicesRegister.self, input).data
-            note = "\(device.serial) · \(tr("Device registered — bind it to the unit once it is installed"))"
+            done = "\(device.serial) · \(tr("Device registered — bind it to the unit once it is installed"))"
         } catch {
             refusal = DeviceWords.refusal(error.error)
             fieldErrors = error.error.fieldErrors.mapValues(DeviceWords.field)
             return false
         }
         await load()
+        note = done
         blank()
         return true
     }

@@ -221,11 +221,11 @@ public final class DeviceModel {
         fieldErrors = [:]
         do {
             try await send(device, jobId)
-            note = done
         } catch {
             refusal = DeviceWords.refusal(error.error)
             fieldErrors = error.error.fieldErrors.mapValues(DeviceWords.field)
         }
         await load()
+        if refusal == nil { note = done }
     }
 }
