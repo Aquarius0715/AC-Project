@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR992 The E2E tests renew an old sign-in — 2026-12-04
+
+Each app signs in at the start of the E2E run, and the identity provider ends a sign-in unused for 30 minutes. In Microsoft Edge the technician's turn came after 32 minutes, so its tests met the sign-in page. A sign-in older than 20 minutes is now made again just before the test that uses it.
+
 ## IR991 The one-time codes next to the current one are accepted — 2026-12-04
 
 The identity provider accepted only the code of the current 30 seconds, so a code typed just before it changed was refused. It now also accepts the code before and the code after (`otpPolicyLookAheadWindow` 1, decided by the user). A new realm gets the setting from `realm-ac.json`, an existing one from `configure.sh` at the next start.

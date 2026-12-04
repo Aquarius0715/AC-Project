@@ -116,3 +116,16 @@ export async function signIn(page: Page, app: App, as = app.user): Promise<void>
   }
   await page.waitForURL(home(app));
 }
+
+/** Signs in and keeps the browser state for the app's specs. */
+export async function saveSignIn(page: Page, app: App): Promise<void> {
+  await signIn(page, app);
+  // The session cookie expires 30 minutes after its last renewal, and only the context that refreshes the token gets
+  // the renewed one. Every test's context starts from this file, so a test started near 30 minutes after this sign-in
+  // lost its session halfway (the admin crawl, the last project, on 2026-11-19). The browser keeps the cookie for the
+  // whole run instead; the server's idle lifetime of the stored session still decides.
+  const context = page.context();
+  const cookies = await context.cookies();
+  await context.addCookies(cookies.map((c) => ({ ...c, expires: -1 }))); // -1: a session cookie
+  await context.storageState({ path: app.state });
+}

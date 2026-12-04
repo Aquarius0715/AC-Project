@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.798.0 (2026-12-04): IR992: the E2E tests renew an old sign-in.
 0.797.0 (2026-12-04): IR991: the one-time codes next to the current one are accepted.
 0.796.0 (2026-12-04): IR990: an identity provider that does not answer ends no session.
 0.795.0 (2026-12-04): IR989: a session near its end is kept and signing in again returns to the page; the iPhone app keeps a temperature chosen while the AC is being read.

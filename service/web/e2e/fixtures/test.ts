@@ -1,6 +1,8 @@
 // The test object of the suite: every project passes its app (fixtures/apps.ts) as the `app` option.
+import { statSync } from "node:fs";
 import { test as base } from "@playwright/test";
 import { APPS, type App } from "./apps";
+import { saveSignIn } from "./auth";
 import { must } from "./must";
 import { watchBrowser, watchContext } from "./visits";
 
@@ -8,6 +10,15 @@ export const test = base.extend<object, { app: App }>({
   app: [must(APPS[0]), { option: true, scope: "worker" }],
   // the screens the run opens (fixtures/visits.ts): the contexts a spec opens itself, and each test's own
   browser: [async ({ browser }, use) => { watchBrowser(browser); await use(browser); }, { scope: "worker" }],
+  // every app signs in at the start of the run, and the identity provider ends a sign-in unused for 30 minutes: in a slow
+  // browser an app's turn comes later than that (IR992). An old one is made again just before the test.
+  storageState: async ({ storageState, browser, app, ignoreHTTPSErrors }, use) => {
+    if (storageState === app.state && Date.now() - statSync(app.state).mtimeMs > 20 * 60_000) {
+      await using context = await browser.newContext({ ignoreHTTPSErrors, storageState: { cookies: [], origins: [] } });
+      await saveSignIn(await context.newPage(), app);
+    }
+    await use(storageState);
+  },
   context: async ({ context }, use) => { await watchContext(context); await use(context); },
   // page.goto waits until the app's page has hydrated (UIProviders sets <html data-hydrated>): a click or a keystroke
   // before that is lost, which made specs flaky on a busy CI runner. Only the app's own HTML pages carry the mark.
