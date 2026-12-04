@@ -52,7 +52,7 @@ run() { # scenario, log
 echo "== the stack, and a first run with nothing stopped"
 sh deploy/load/run.sh iot-smoke >"$LOAD_OUT/start.log" 2>&1
 status=$?
-result "(none)" "everything works before the first fault" "$status" "exit status $status"
+result "all parts" "everything works before the first fault" "$status" "exit status $status"
 [ "$status" -eq 0 ] || { tail -n 60 "$LOAD_OUT/start.log"; exit 1; }
 
 for part in "${PARTS[@]}"; do
@@ -96,7 +96,7 @@ for part in "${PARTS[@]}"; do
   result "$part" "confirmed requests reach the other services" "$((all - known))" "$known of $all"
 done
 dead=$(sql "select count(*) from platform.event_failures where dead_at is not null")
-result "(all)" "no event was given up" "${dead:-1}" "$dead events"
+result "all parts" "no event was given up" "${dead:-1}" "$dead events"
 
 if [ "$failed" -ne 0 ]; then
   docker ps -a --filter "label=com.docker.compose.project=ac-load" --format '{{.Names}} {{.Status}}'

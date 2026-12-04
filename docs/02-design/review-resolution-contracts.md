@@ -11912,6 +11912,34 @@ The user asked for the security results to come with what was tested, not only w
 2. **gosec suppressions name their rule.** Eight `//nolint:gosec` comments gave a reason but no rule. They now say G101 (test database passwords, Keycloak credential paths) or G404 (the simulator's random readings), as in CLAUDE.md's example, so each suppression is counted against its rule.
 3. **When a list cannot be read** (for example, no `fetch` at hand), the sheet keeps its last rows, as the E2E control sheet does.
 
+## IR984 The new tests are in the test checklist — 2026-12-04
+
+Four pages are new: fault tests, the upgrade test, the ESP32 program and the look of the screens; the mutation tests have rows on the Coverage page. Each test writes one line per check to `results.tsv`, which `scripts/test_checklist.py fetch` reads from its newest run.
+
+## IR983 Mutation tests: do the unit tests notice a change? — 2026-12-04
+
+`mutation.yml` changes the code in thousands of small ways and runs the unit tests for each one: Gremlins for the Core API's packages, Stryker for the web apps' shared logic. It reports the changes that no test notices and does not fail on them. The first report showed limits that no test checked (a point's latitude and longitude, a page's size, the depth of internal queries, a body's size): they have tests now.
+
+## IR982 The look of the screens is compared — 2026-12-04
+
+Each E2E run takes a picture of the screens that need no record and compares it with the newest run on `main`. A screen that looks different is listed in the run's summary and does not fail the run, since the change may be wanted.
+
+## IR981 The upgrade test — 2026-12-04
+
+`deploy/test/upgrade-test.sh` installs the newest deployed version with the demo's data on a machine that is thrown away and upgrades it with the shared test environment's own `deploy.sh`, while people use the apps. Nobody may be refused, and no table may lose a row. It found that the deployment fails on a server whose user is not 1000: the hand-over of Keycloak's data also tried to change the realm file, which is mounted read-only. Fixed.
+
+## IR980 The ESP32 program is built and tested — 2026-12-04
+
+`device.yml` builds `service/device` for the ESP32 with fixed versions and tests on the runner what it does with commands and while the broker is away. It found that a refused command (a value out of range, or one that came too soon) changed the settings the node reported at its next connection. Firmware 0.4.1 fixes it; the nodes have it once it is flashed.
+
+## IR979 Fault tests — 2026-12-04
+
+`deploy/load/fault.sh` kills each part of a throwaway stack while people use the API, starts it again, and checks that every call ended, that everything works again by itself, that nothing the API confirmed is lost, and that no event was given up.
+
+## IR978 The press test opens more — 2026-12-04
+
+The press test waits until a page's content has taken the skeleton's place, opens lists with a record open, and signs in as a technician who has a job. The shared Sheet is edited in place (`scripts/checklist_sheet_edits.py`), because a workbook holds 200 sheets, deleted ones counted.
+
 ## IR977 The E2E run has live devices — 2026-12-04
 
 The E2E stack starts the IoT bridge and the simulated devices (profile `iot`). Before, the seed's readings were older than two minutes when the tests ran, so every air conditioner was "Unknown" and the test of "Turn off running ACs" was skipped. The skipped tests that remain are for another role or another app. The test checklist has the results of that run.

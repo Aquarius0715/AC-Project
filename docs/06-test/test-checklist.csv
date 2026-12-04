@@ -1,5 +1,5 @@
 ﻿ID,Category,Target,Result,Passed,Failed,Skipped,Not run,Total,Coverage,Last run,Evidence,Assignee,Notes,Command,When it runs
-GOU,Go unit,service/api (all packages),Passed,370,0,0,0,370,Statements 89.6% (service/api),2026-12-04,CI #1606 main 2de75947,,,make test-unit (service/api),"each PR (CI), before a commit"
+GOU,Go unit,service/api (all packages),Partly run,370,0,0,4,374,Statements 89.6% (service/api),2026-12-04,CI #1606 main 2de75947,,,make test-unit (service/api),"each PR (CI), before a commit"
 GOI,Go integration,Core API (single server),Passed,365,0,0,0,365,Statements 89.6% (service/api),2026-12-04,CI #1606 main 2de75947,,,make test-all (service/api),"each PR (CI), before a commit"
 GOC,Go integration (split services),Core API (split services + gateway),Passed,365,0,0,0,365,Statements 89.6% (service/api),2026-12-04,CI #1606 main 2de75947,,,make test-all (service/api),"each PR (CI), before a commit"
 WEB-01,Web unit,shared,Passed,1021,0,0,0,1021,"Lines 96.22%, branches 88.48%",2026-12-04,CI #1606 main 2de75947,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
@@ -39,3 +39,18 @@ HOST,Security hostile inputs,All,Passed,232,0,0,0,232,,2026-12-04,Security tests
 FUZZ,Security fuzz tests,All,Passed,5,0,0,0,5,,2026-12-04,Security tests #6 5278b73f,,,make fuzz (service/api),"every night 05:00 WIB (security.yml), by hand"
 MQTT,Security MQTT broker,All,Passed,20,0,0,0,20,,2026-12-04,Security tests #6 5278b73f,,,sh docker/mosquitto/broker.test.sh,"every night 05:00 WIB (security.yml), by hand"
 MOB,Security iOS apps (MobSF),All,Passed,14,0,0,0,14,,2026-12-04,MobSF 4.6.9,,,MobSF on the release build of each app,by hand
+FLT-01,Fault tests,all parts,Passed,2,0,0,0,2,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-02,Fault tests,postgres,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-03,Fault tests,valkey,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-04,Fault tests,keycloak,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-05,Fault tests,mosquitto,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-06,Fault tests,gateway,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-07,Fault tests,identity-api,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-08,Fault tests,equipment-api,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-09,Fault tests,maintenance-api,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-10,Fault tests,billing-api,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-11,Fault tests,energy-api,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-12,Fault tests,iot-bridge,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+FLT-13,Fault tests,worker-notification,Passed,5,0,0,0,5,,2026-12-04,Fault tests #3 60f4ce0e,,,bash deploy/load/fault.sh (on a machine that is thrown away),"every Sunday 02:23 WIB (fault.yml), by hand"
+UPG,Upgrade test,Deployment,Passed,3,0,0,0,3,,2026-12-04,Upgrade test #5 841da9af,,,bash deploy/test/upgrade-test.sh <folder> (on a machine that is thrown away),"every Monday 02:23 WIB (upgrade.yml), by hand, PRs that change the deployment"
+ESP,ESP32 program,ESP32 program,Passed,33,0,0,0,33,,2026-12-04,ESP32 program #5 60f4ce0e,,,sh service/device/test/run.sh <folder>,PRs that change it (device.yml)
