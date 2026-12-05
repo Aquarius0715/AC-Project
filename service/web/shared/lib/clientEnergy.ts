@@ -3,7 +3,7 @@
 // by the Server Components and the client views. The periods are Kuala Lumpur days (REV18-035); their labels follow the
 // display language (`i`, IR265).
 import { coveragePct, klInstant, klLocal, klStamp, one, saving, type ApiBaseline, type ApiEnergySummary } from "@ac/web/lib/energy";
-import { EN, intlTag, showDay, translator, type I18n, type Locale, type T } from "@ac/web/lib/i18n";
+import { EN, intlTag, showDay, translator, zonedParts, type I18n, type Locale, type T } from "@ac/web/lib/i18n";
 import { filled } from "@ac/web/lib/filled";
 
 const ASIA_KUALA_LUMPUR = "Asia/Kuala_Lumpur";
@@ -111,9 +111,11 @@ export function pickUnits(units: { id: string; displayName: string }[], paramete
   const picked = [...new Set(parameter.split(","))].filter((id) => units.some((u) => u.id === id)).slice(0, 4);
   return picked.length > 0 ? picked : [...units].toSorted((a, b) => a.displayName.localeCompare(b.displayName)).slice(0, 1).map((u) => u.id);
 }
-/** The Kuala Lumpur month before the one `now` is in, as "YYYY-MM": the first month of the report export's list (IR679). It comes from the Kuala Lumpur date, not the UTC one, which is still in the old month for eight hours at the end of every month. */
-export function previousMonth(now: Date): string {
-  const [year = 0, month = 1] = klLocal(now.toISOString()).slice(0, 7).split("-").map(Number);
+/** The month before the one `now` is in, in the user's time zone, as "YYYY-MM": the first month of the report export's
+list (IR679). The Core API ends a report's month in the user's time zone (energy.exportReport), so the list starts at a
+month that has ended there too: a zone behind Kuala Lumpur (Jakarta) is still in the old month for a while (IR1016). */
+export function previousMonth(now: Date, timeZone = "Asia/Kuala_Lumpur"): string {
+  const [year = 0, month = 1] = zonedParts(now.toISOString(), timeZone).date.slice(0, 7).split("-").map(Number);
   const before = month === 1 ? { year: year - 1, month: 12 } : { year, month: month - 1 };
   return `${String(before.year)}-${String(before.month).padStart(2, "0")}`;
 }

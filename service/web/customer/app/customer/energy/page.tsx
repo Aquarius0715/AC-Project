@@ -55,7 +55,7 @@ export default async function CustomerEnergyPage({ searchParams }: Readonly<Page
     isTopDefault: topId !== null,
     // "none" is carried too, so coming back from Carbon offsets keeps No baseline rather than the default one
     query: selectionQuery({ unitIds, period: kind, from: one("from"), to: one("to"), baselineId: one("baselineId") === "none" ? "none" : baseline?.id }),
-    lastMonth: previousMonth(now),
+    lastMonth: previousMonth(now, display.timeZone),
     unitIds,
     period,
     properties,
