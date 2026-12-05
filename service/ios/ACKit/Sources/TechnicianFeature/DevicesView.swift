@@ -69,6 +69,7 @@ struct RegisterSheet: View {
                     }
                     .pickerStyle(.menu)
                     TextField(tr("Serial number"), text: $model.serial, axis: .vertical)
+                        .growingField()
                         .textFieldStyle(.roundedBorder)
                         .codeEntry()
                         .accessibilityIdentifier("register.serial")
@@ -176,6 +177,7 @@ struct DeviceView: View {
                 }
                 .pickerStyle(.menu)
                 TextField(tr("Reason (required)"), text: $model.bindReason, axis: .vertical)
+                    .growingField()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("device.bind.reason")
                 if let error = model.fieldErrors["reason"] { Text(verbatim: error) }
@@ -195,9 +197,11 @@ struct DeviceView: View {
         }
         .pickerStyle(.menu)
         TextField(tr("Reference value"), text: $model.reference, axis: .vertical)
+            .growingField()
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier("device.calibrate.reference")
         TextField(tr("Measured value"), text: $model.measured, axis: .vertical)
+            .growingField()
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier("device.calibrate.measured")
         if let error = model.fieldErrors["referenceValue"] ?? model.fieldErrors["measuredValue"] {
@@ -227,6 +231,7 @@ struct DeviceView: View {
             }
             if !model.eventRows.isEmpty {
                 TextField(tr("What you checked or did"), text: $model.noteText, axis: .vertical)
+                    .growingField()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("device.note.text")
                 if let error = model.fieldErrors["responseNote"] { Text(verbatim: error) }

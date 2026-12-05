@@ -11933,6 +11933,12 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1026 Every growing field of the iOS apps keeps its height after a text size change — 2026-12-05
+
+IR1022 fixed the check-in sheet's QR field, but the cause was wider. A SwiftUI text field that grows with its text (`TextField(axis: .vertical)`) sometimes kept the height of a larger text size after the size went back. What lay under it was then drawn lower than the accessibility tree said, so VoiceOver, a tap and the accessibility audit found it in the wrong place. The UI test of the diagnostic control failed this way on #846, twice in a row: after the audit, the reason field stayed tall, "Review & send" moved down, and the test's tap landed above it, so the "Reason is required" text never came.
+
+`ACShared` has `.growingField()` (`FieldsView.swift`): the field gets a new identity at each text size, so its height is always that size's own. All 22 growing fields of the Technician app use it (check-in, can't make it, the alert's reason, the report's cards and sheets, the devices and the diagnostic control), in place of IR1022's change to the one field. The iOS design system says a growing field uses it.
+
 ## IR1024 The upload forms refuse an empty file — 2026-12-05
 
 The Core API refuses an empty file (0 bytes) in every upload: a certificate (`certificates.submit`), a problem report's photos (`jobs.reportProblem`), a work report's photos and the site photo of a signature (`ValidBlob`, size at least 1). The four web forms checked the type and the largest size only, so an empty file went to the server and came back as "Use a PDF, JPG or PNG file of at most 10 MB" or the form's general refusal.

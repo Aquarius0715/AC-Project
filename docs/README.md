@@ -109,7 +109,8 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
-0.831.0 (2026-12-05): IR1025: an installation request does not offer an aircon another request names.
+0.833.0 (2026-12-05): IR1025: an installation request does not offer an aircon another request names.
+0.832.0 (2026-12-05): IR1026: every growing field of the iOS apps keeps its height after a text size change.
 0.830.0 (2026-12-05): IR1024: the upload forms refuse an empty file.
 0.829.0 (2026-12-05): IR1023: the sensor readings are kept 35 days.
 0.828.0 (2026-12-05): IR1022: the check-in QR field keeps its height after a text size change.
