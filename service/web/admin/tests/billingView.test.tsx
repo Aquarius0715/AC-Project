@@ -391,7 +391,7 @@ describe("billing edge cases", () => {
   it("generates one draft, clears payout filters to all, words lines and answers without an adjustment, and closes the dialog", async () => {
     actions.generatePayouts.mockResolvedValue({ ok: true, value: 1 });
     const two = statement("st-1", {
-      lines: [statement("x").lines[0] ?? { id: "l-1", jobId: "job-1", workType: "preventive", acceptedAt: null, amountMinor: 1, kind: "charge", note: null }, { id: "l-2", jobId: "job-2", workType: "repair", acceptedAt: null, amountMinor: 1000, kind: "deduction", note: "late" }],
+      lines: [statement("x").lines[0] ?? { id: "l-1", jobId: "job-1", workType: "preventive", acceptedAt: null, amountMinor: 1, kind: "charge", note: null }, { id: "l-3", jobId: "job-2", workType: "repair", acceptedAt: null, amountMinor: 2000, kind: "charge", note: null }, { id: "l-2", jobId: "job-2", workType: "repair", acceptedAt: null, amountMinor: 1000, kind: "deduction", note: "late" }],
       queries: [{ id: "q-1", lineId: "l-1", topic: "amount", message: "Why?", state: "open", reply: null, adjustmentMinor: null }, { id: "q-2", lineId: "l-2", topic: "other", message: "Ok", state: "answered", reply: "Because", adjustmentMinor: null }],
     });
     render(<BillingView live={liveOf({ tab: "payouts", payouts: { contractorOrgId: "org-p", status: "draft", lastClosed: "2026-08", contractors: [{ id: "org-p", name: "Partner P" }] }, statements: statementRows([two], orgs), statement: statementDetail(two, orgs, NOW) })} />);

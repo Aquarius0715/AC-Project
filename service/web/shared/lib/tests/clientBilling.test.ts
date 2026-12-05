@@ -128,6 +128,61 @@ describe("customer contracts & payments in the display language (FR-C10–C12, I
   });
 });
 
+// the branches the mutation run found no test for (IR1010)
+const nowhere = (): undefined => { /* a unit the list does not know */ };
+describe("what the customer may do with an invoice and a restriction", () => {
+  it("offers Pay for an unpaid or overdue invoice only, newest due first", () => {
+    const rows = clientInvoiceRows([
+      { ...invoice, id: "paid", dueAt: "2026-08-10T15:59:59Z", status: "paid", paidAt: "2026-08-09T02:00:00Z" },
+      { ...invoice, id: "processing", dueAt: "2026-10-10T15:59:59Z", status: "processing" },
+      { ...invoice, id: "overdue" },
+      { ...invoice, id: "unpaid", dueAt: "2026-09-30T15:59:59Z" },
+    ], NOW);
+    expect(rows.map((r) => [r.id, r.status, r.payable])).toStrictEqual([
+      ["processing", "Processing", false], ["unpaid", "Unpaid", true], ["overdue", "Overdue", true], ["paid", "Paid", false],
+    ]);
+    expect(rows.at(-1)?.due).toBe("Due 10 Aug 2026 · paid 9 Aug 2026");
+  });
+
+  it("dates a payment by its confirmation, else by its last change, newest first", () => {
+    const confirmed = { ...checkoutPayment("p1aaaaaaaaa", "confirmed", "2026-09-13T01:00:00Z"), confirmedAt: "2026-09-13T04:00:00Z", updatedAt: "2026-09-13T05:00:00Z" };
+    const open = { ...checkoutPayment("p2", "processing", "2026-09-13T02:00:00Z"), updatedAt: "2026-09-13T03:00:00Z" };
+    expect(paymentLines([confirmed, open]).map((l) => [l.label, l.at])).toStrictEqual([
+      ["p2 · Stripe Checkout", "13 Sept 2026, 11:00 am MYT"], ["p1aaaaaa · Stripe Checkout", "13 Sept 2026, 12:00 pm MYT"],
+    ]);
+  });
+
+  it("waits for the unit only while its release command is on its way, and names an unknown unit by its ID", () => {
+    const perUnit = must(restriction.perUnit[0]);
+    const withRelease = (status: ApiCommand["status"]) => noticeUnits(
+      { ...restriction, perUnit: [perUnit] }, nowhere, new Map([["c2", { id: "c2", delivery: "", requestedAt: "", failureCode: null, status }]]),
+    )[0];
+    const statuses: ApiCommand["status"][] = ["requested", "sent", "acknowledged", "failed"];
+    expect(statuses.map((st) => withRelease(st)?.note)).toStrictEqual([
+      "waiting for the unit to confirm", "waiting for the unit to confirm", "", "last command failed",
+    ]);
+    const released = noticeUnits({ ...restriction, perUnit: [{ ...perUnit, unitId: "u9876543210", releaseState: "released" }] }, nowhere, commands)[0];
+    expect([released?.name, released?.release, released?.releaseTone, released?.tone, released?.note]).toStrictEqual(["u9876543", "Released", "ok", "ok", ""]);
+    const sending = noticeUnits({ ...restriction, perUnit: [{ ...perUnit, applyState: "not_sent", releaseState: "none", releaseCommandIds: [], applyCommandIds: [] }] }, unit, commands)[0];
+    expect([sending?.name, sending?.apply, sending?.release, sending?.tone]).toStrictEqual(["Bedroom AC · Home A › 1F", "Not sent yet", "", "primary"]);
+  });
+
+  it("shows the pending Released step until the restriction is released or cancelled", () => {
+    const last = (state: ApiRestriction["state"]) => noticeTimeline({ ...restriction, state }).at(-1)?.title;
+    const states: ApiRestriction["state"][] = ["applied", "release_requested", "released", "cancelled"];
+    expect(states.map((st) => last(st))).toStrictEqual([
+      "Released (only when every unit confirms)", "Released (only when every unit confirms)", "Release requested after payment", "Release requested after payment",
+    ]);
+    expect(noticeTimeline(restriction).map((e) => e.tone)).toStrictEqual([undefined, "warn", undefined, "ok"]);
+    expect(restrictionNotice({ ...restriction, unitIds: ["u1"] }, nowhere).units).toBe("1 unit in scope · u1");
+  });
+});
+
+/** An active owner who signed up, with the fields `over` changes. */
+const owner = (id: string, over: Partial<ApiClientUser> = {}): ApiClientUser => ({
+  id, version: 1, customerId: "c", membershipId: id, email: `${id}@x.com`, displayName: id, clientRole: "owner", status: "active", lastSignInAt: null,
+  allowedChannels: ["inApp"], invitedAt: "2026-09-01T00:00:00Z", invitedByMembershipId: "hq", ...over,
+});
 describe("the customer's users in the display language (FR-C19, IR267)", () => {
   const users: ApiClientUser[] = [
     { id: "a", version: 1, customerId: "c", membershipId: "m1", email: OWNER_X_COM, displayName: "Aisyah", clientRole: "owner", status: "active", lastSignInAt: "2026-09-13T23:30:00Z", allowedChannels: ["inApp", "email"], invitedAt: "2026-09-01T00:00:00Z", invitedByMembershipId: "hq" },
@@ -139,6 +194,14 @@ describe("the customer's users in the display language (FR-C19, IR267)", () => {
     expect(clientUserRows(users, (m) => (m === "m1" ? MS_TOKYO.t("you") : "HQ"), "m1", MS_TOKYO).map((u) => [u.sub, u.lastSignIn, u.channels, u.lastOwner, u.you])).toStrictEqual([
       [OWNER_X_COM, "14 Sep 2026, 8:30 PG GMT+9", "Dalam aplikasi · E-mel", true, true], ["dijemput 14 Sep 2026 oleh anda", "—", "—", false, false],
     ]);
+  });
+
+  it("marks the last active owner, whom nobody may remove, and shows channels for active users only (IR1010)", () => {
+    const rows = (us: ApiClientUser[]) => clientUserRows(us, () => "HQ").map((u) => [u.id, u.lastOwner]);
+    expect(rows([owner("a"), owner("b")])).toStrictEqual([["a", false], ["b", false]]);
+    expect(rows([owner("a"), owner("b", { status: "disabled" }), owner("c", { clientRole: "member" })])).toStrictEqual([["a", true], ["b", false], ["c", false]]);
+    const disabled = clientUserRows([owner("d", { status: "disabled", revokedAt: "2026-09-12T00:00:00Z" }), owner("e", { allowedChannels: [] })], () => "HQ");
+    expect(disabled.map((u) => [u.channels, u.revoked, u.you])).toStrictEqual([["—", true, false], ["—", false, false]]);
   });
 
   it("checks an invite address in either language", () => {

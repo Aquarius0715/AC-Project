@@ -31,6 +31,11 @@ export interface ApiEventSummary { count: number; customerVisible: number; notes
 export interface ApiCounts { offerCount: number; activeCount: number; reviewCount: number; overdueCount: number }
 export interface ApiCapacity { membershipId: string; date: string; availableSlots: Slot[]; assignedSlots: Slot[]; availableMinutes: number | null; assignedMinutes: number; unavailability: string | null }
 export interface ApiMember { id: string; userId: string; displayName: string; role: string; qualifications?: { code: string; validFrom?: string; validUntil?: string | null; revokedAt?: string | null }[]; revokedAt?: string | null; validUntil?: string | null }
+/** The qualifications a member holds at the instant, each once: not revoked, and inside its dates (IR1006). */
+export function heldQualifications(m: Pick<ApiMember, "qualifications">, at: number): string[] {
+  const held = (m.qualifications ?? []).filter((q) => !q.revokedAt && (!q.validFrom || Date.parse(q.validFrom) <= at) && (!q.validUntil || at < Date.parse(q.validUntil)));
+  return [...new Set(held.map((q) => q.code))];
+}
 export interface ApiJobEvent { id: string; jobId: string; actorUserId: string | null; action: string; occurredAt: string }
 
 /** One job of the company as the overview shows it. */
@@ -278,7 +283,7 @@ export function timeline(today: ApiCapacity[], members: ApiMember[], date: strin
       const left = timelinePct(s.startAt, date), right = timelinePct(s.endAt, date);
       return { left, width: Math.max(right - left, 0), text: `${hhmm(s.startAt)}–${hhmm(s.endAt)}` };
     }).filter((b) => b.width > 0);
-    const quals = (m.qualifications ?? []).filter((q) => !q.revokedAt).map((q) => shortQualification(q.code, t));
+    const quals = heldQualifications(m, Date.parse(`${date}T00:00:00+08:00`)).map((code) => shortQualification(code, t));
     return { id: m.id, name: m.displayName, sub: quals.slice(0, 2).join(", ") || t("Technician"), off: c?.unavailability ? unavailabilityLabel(c.unavailability, t) : null, blocks };
   }).toSorted((a, b) => Number(a.blocks.length === 0 && !a.off) - Number(b.blocks.length === 0 && !b.off) || (a.blocks[0]?.left ?? 100) - (b.blocks[0]?.left ?? 100) || a.name.localeCompare(b.name));
 }

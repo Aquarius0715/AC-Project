@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "274afb4be7813df8fd3c1c74766831e24e1fe1d5a2f2335b68fb84cc600679fc",
+  "spec_baseline_id": "6513899bb2d768e555eecb22239fe52ef6f33644e412e4d8649e0843b2ea762d",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -130,7 +130,7 @@
     },
     {
       "path": "02-design/database-design.md",
-      "sha256": "5bb958e3fc8fccd49f90a9c26535f70502c405235389c69874d3bab35a9630a7"
+      "sha256": "43e6d79460f716099498c642caa9565cff6a64221c0d7c9f85f8caea0115fbbd"
     },
     {
       "path": "02-design/deterministic-contracts.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "dd52945166068ab9570323753c14d8e70fae88f6e47a96681986bc07dc5681c7"
+      "sha256": "c9c1a5217afd5f92520edd44fad1f74e6d7baa6e6380c624a239a3c71b0619bc"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -314,19 +314,19 @@
     },
     {
       "path": "06-test/sheets/01-go-unit.csv",
-      "sha256": "dc127e62f1dade75dd76d5303baa6f51a8bcd9b05d5bde8f9f76cb0a53a78b8a"
+      "sha256": "f4eb9417d20974623e3c4db52ceaafd48b4dc70995e7c46385221dd93930433c"
     },
     {
       "path": "06-test/sheets/02-go-integration.csv",
-      "sha256": "f29ed333ce54e2c7e36f577ced5d527357e157b4e62391b913bc464cc83bf8c4"
+      "sha256": "94868b0b24db812a18cc4128493a8dfabf8d00253702c45fd96df19f247855b6"
     },
     {
       "path": "06-test/sheets/03-go-cluster.csv",
-      "sha256": "a8adc752dc24b37234f2a5532d5cac240eaaed8ac06ebbd38f3ccbfbe43dde04"
+      "sha256": "3d07138db19dba9ddba3b223c258f4a3373df4d17dbd64316618d59b25044e0d"
     },
     {
       "path": "06-test/sheets/04-web-unit.csv",
-      "sha256": "a25ead1fe042979886d401826387dbaaf210c0f88468020ccc539ac80602d3d5"
+      "sha256": "a80246574fb3a6535ba7b2fc9e618086c015cf7aecfd7ed74f10307510fa0c44"
     },
     {
       "path": "06-test/sheets/05-e2e.csv",
@@ -438,11 +438,11 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "5c8de0b4b00fca2ef3a07eeb9874b46a88bda132479bb98c49da944ff035cef7"
+      "sha256": "d2908f58893b33bb3d566370f7b237902a73bc490941b59b47bc2553dd2dfc19"
     },
     {
       "path": "README.md",
-      "sha256": "5e47e495b5fb5e79b5546fb96ca12c738789b6777db558695a869b4c640bbe7a"
+      "sha256": "c572235a17e883edbc97768f0a416c07c33bbb5005b7f3b1cb54c213373d1e00"
     },
     {
       "path": "tools/check_review_regressions.py",

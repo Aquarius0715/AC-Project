@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"regexp"
+	"strconv"
 	"testing"
 
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
@@ -302,5 +303,43 @@ func TestResolveRefusesAnAbsurdCursorOffset(t *testing.T) {
 	)
 	if code(err) != apperr.Validation {
 		t.Fatalf("offset near MaxInt64: %v", err)
+	}
+}
+
+// The cursor's offset is taken from 0 up to 2^31 and refused outside (IR1010: the mutation run changed both limits
+// unnoticed).
+func TestCursorOffsetLimits(t *testing.T) {
+	t.Parallel()
+
+	cond := map[string]any{keyPropertyID: "p1"}
+	first, _ := paging.Resolve(
+		paging.Query{Limit: new(2), Cursor: nil, Sort: nil, Filters: nil},
+		cond,
+		1,
+		1,
+	)
+
+	raw, err := base64.RawURLEncoding.DecodeString(*first.Next(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for offset, ok := range map[string]bool{"-1": false, "0": true, "2147483648": true, "2147483649": false} {
+		forged := regexp.MustCompile(`"o":\d+`).ReplaceAll(raw, []byte(`"o":`+offset))
+		token := base64.RawURLEncoding.EncodeToString(forged)
+
+		window, err := paging.Resolve(
+			paging.Query{Limit: new(2), Cursor: &token, Sort: nil, Filters: nil},
+			cond,
+			1,
+			1,
+		)
+		if ok && (err != nil || strconv.Itoa(window.Offset) != offset) {
+			t.Errorf("offset %s: %+v, %v", offset, window, err)
+		}
+
+		if !ok && code(err) != apperr.Validation {
+			t.Errorf("offset %s: %v, want VALIDATION", offset, err)
+		}
 	}
 }

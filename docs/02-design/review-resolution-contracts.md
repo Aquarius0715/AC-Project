@@ -11924,6 +11924,45 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1010 Tests for the customer's billing rules the mutation run found untested — 2026-12-05
+
+The night's mutation run (IR983) changed the customer billing rules and found several changes no test noticed. The rules were right; the tests did not reach them. New tests in `clientBilling.test.ts` hold:
+
+1. Pay is offered for an unpaid or overdue invoice only, never for one paid or in processing, and the invoices are listed newest due date first with the paid date after the due date.
+2. A payment is dated by its confirmation, else by its last change, newest first.
+3. A unit waits for confirmation only while its release command is requested or sent; an acknowledged command shows no note, a failed one says so. A unit the list does not know is named by the start of its ID, a released unit is green, and a unit whose command is not sent yet is shown as on its way.
+4. The pending "Released" step is shown until the restriction is released or cancelled.
+
+In the customer register and the customer's users (`assets.test.ts`, `clientBilling.test.ts`): a customer counts only its own units, running, known and alerting, and keeps a row without its billing organisation; the default policy comes first, then the policies by name, each with this customer's units; a default rule without a setting is on; and only the one remaining active owner is marked as the last owner, whom nobody may remove (a disabled owner or a member does not count), with channels shown for active users only.
+
+In HQ's job delivery panel (`adminJobs.test.ts`, IR642): a booked or offered time counts as passed from its end; a job already started is never overdue; a contractor offered no time has nothing to pass; an offer is expired from its expiry time; an accepted offer's access shows as ended once its window is over; and a completed assignment is neither "can't make it" nor a reason to propose another time.
+
+In the Core API, the run changed both limits of a list cursor's offset unnoticed: `TestCursorOffsetLimits` takes 0 and 2^31 and refuses −1 and 2^31 + 1. The other changes that lived there (the denied-access record, the REST field binding) are covered by the integration tests, which the mutation run does not start.
+
+The run also changed the page references of a payout statement PDF of several pages unnoticed. `partnerPayouts.test.ts` now checks that the page tree lists the page objects and that each page names its own content stream.
+
+## IR1009 The iOS check-in test audits the screen once the location fix is there — 2026-12-05
+
+The Technician app's UI test audited the check-in sheet as soon as it opened. The sheet takes the location fix as it opens, and the position hint and the location button change their text when the fix lands. On a busy runner the fix landed during the dark-appearance audit, and the redrawn texts failed the contrast check (PR #832, a change without iOS code). The test now waits for the hint "Found, accurate to ±12 m …" and then audits the sheet, so the audit sees the screen the technician reads.
+
+## IR1008 The minute power samples are kept for a year, their hour sums for seven — 2026-12-05
+
+The power samples of every unit, one a minute, were never deleted: at 3,000 units they grow by about 1.6 billion rows and 560 GB a year. Decided on 2026-12-05 (option A): the minute samples are kept for about a year, the sums of their hours (`energy.power_hours`) for seven years, as the hourly measurements, which are the energy and MRV evidence.
+
+1. **The sweep.** The hourly housekeeping of `worker --role=outbox` also runs `energy.SweepAll`. In every tenant it deletes the samples older than a year, cut on the hour, in batches of 50,000 rows a transaction, and the hour sums older than seven years.
+2. **The hour sums stay.** The delete trigger of `energy.ref_power_samples` sums up an hour again from the samples left, so deleting old samples would have emptied their hours. With `energy.keep_hours` on, which the sweep sets for its own transaction, a delete leaves the sums as they are (migration 000018). Any other delete still sums up its hours.
+3. **Finding the old samples.** A BRIN index on `observed_at` finds the samples older than a year without reading the table.
+4. **What is no longer there.** A period that starts or ends inside an hour older than a year counts the minutes of that partial hour as missing (`partial_coverage`); its whole hours count as before.
+
+`TestPowerRetention` checks that the energy of a period older than a year is the same after the sweep, that a recent sample stays and that an hour sum older than seven years goes. The database design's retention table lists both tables.
+
+## IR1007 HQ's payout statements count the jobs paid and pay from midnight — 2026-12-05
+
+HQ's statement list counted every job a line named, a deduction or an adjustment included, so a statement showed more jobs than the contractor's "Jobs paid". It counts the jobs paid now. A statement became payable only at 8:00 am on its pay date in Kuala Lumpur, while payouts.decide accepts it from midnight there. The screen now offers it from midnight.
+
+## IR1006 The contractor's week shows visits on days without working hours — 2026-12-05
+
+A visit can be booked on a weekend, where a technician has no working hours. The contractor's schedule and team screens then showed "no hours" or "—" for that day, without the visit. They show it now. A technician free of bookings at such a visit is "Outside working hours" in the fit list, no longer "Busy at the visit". A visit confirmed on a day a technician is now off is shown beside the day off, as it needs another technician. The technicians' lines name only the qualifications in force at the time: one that ended stayed in the line although the technician could not be assigned for it.
 ## IR1011 minimatch 11.0.10 for the development tools — 2026-12-05
 
 Dependabot alert #8 (low): minimatch 11.0.6 to 11.0.9 lets a pattern named like an object's own key ("__proto__") bypass the size weighting of its shared matcher cache. minimatch is a development dependency of the web apps (ESLint and the test tools); no app ships it. The override `minimatch@^10` in `service/web/package.json` moves from 11.0.8 to 11.0.10; `npm audit` reports no vulnerability.

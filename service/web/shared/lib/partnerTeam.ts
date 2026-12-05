@@ -6,7 +6,7 @@
 // cuts days there), and so are the unavailable days; the screen says so in another display time zone.
 import { EN, intlTag, translator, type I18n, type Locale, type T } from "@ac/web/lib/i18n";
 import { businessDay } from "@ac/web/lib/clientBilling";
-import { hhmm, unavailabilityLabel, type ApiCapacity, type ApiMember, type Slot } from "@ac/web/lib/partnerOverview";
+import { heldQualifications, hhmm, unavailabilityLabel, type ApiCapacity, type ApiMember, type Slot } from "@ac/web/lib/partnerOverview";
 import { qualificationLabel, qualified } from "@ac/web/lib/partnerJobDetail";
 import { freeSlots } from "@ac/web/lib/partnerSchedule";
 import { codePoints } from "@ac/web/lib/text";
@@ -60,20 +60,24 @@ export function memberRows(members: ApiTeamMember[], week: ApiCapacity[][], dayI
   const { t, display: { locale } } = i;
   return members.map((m): MemberRow => {
     const isActive = activeNow(m, nowMs);
-    const quals = (m.qualifications ?? []).filter((q) => !q.revokedAt).map((q) => qualificationLabel(q.code, t)).join(" · ") || t("No qualifications");
+    // a former technician keeps the qualifications of the last day
+    const at = isActive || !m.validUntil ? nowMs : Date.parse(m.validUntil) - 1;
+    const quals = heldQualifications(m, at).map((code) => qualificationLabel(code, t)).join(" · ") || t("No qualifications");
     const since = isActive ? t("active since {month}", { month: month(m.validFrom, locale) }) : t("expired {date}", { date: m.validUntil ? businessDay(m.validUntil, locale) : "—" });
     const caps = week.map((d) => d.find((c) => c.membershipId === m.id));
     const assigned = caps.reduce((a, c) => a + (c?.assignedMinutes ?? 0), 0), available = caps.reduce((a, c) => a + (c?.availableMinutes ?? 0), 0);
     const row = { id: m.id, name: m.displayName, sub: `${quals} · ${since}`, active: isActive, week: { text: t("{a} h / {b} h", { a: hours(assigned), b: hours(available) }), pct: pct(assigned, available) } };
     if (!isActive) return { ...row, week: { text: "—", pct: null }, day: { main: t("Expired — cannot be assigned"), sub: "—", tone: "crit" }, util: "—" };
     const c = dayIndex >= 0 ? caps.at(dayIndex) : undefined; // -1: the date is not in the week
-    if (c?.unavailability) return { ...row, day: { main: t("Unavailable · {reason}", { reason: unavailabilityLabel(c.unavailability, t) }), sub: "—", tone: "warn" }, util: "—" };
-    if (!c?.availableMinutes) return { ...row, day: { main: t("No available hours set"), sub: "—" }, util: "—" };
     const mine = jobs.filter((j) => j.technicianId === m.id);
-    const blocks = c.assignedSlots.map((s) => {
+    const blocks = (c?.assignedSlots ?? []).map((s) => {
       const job = mine.find((j) => overlaps(j.slot, s));
       return job ? t("{slots} assigned ({job})", { slots: `${hhmm(s.startAt)}–${hhmm(s.endAt)}`, job: job.short }) : t("{slots} assigned", { slots: `${hhmm(s.startAt)}–${hhmm(s.endAt)}` });
     });
+    // saving a day off keeps the visits confirmed on it: they need another technician (DD-P06)
+    if (c?.unavailability) return { ...row, day: { main: t("Unavailable · {reason}", { reason: unavailabilityLabel(c.unavailability, t) }), sub: blocks.join(", ") || "—", tone: "warn" }, util: "—" };
+    // a visit on a day without hours (a weekend) shows too
+    if (!c?.availableMinutes) return { ...row, day: { main: blocks.join(", ") || t("No available hours set"), sub: "—" }, util: "—" };
     const free = freeSlots(c);
     const usage = pct(c.assignedMinutes, c.availableMinutes);
     return {
@@ -93,7 +97,10 @@ export function weekRows(members: ApiTeamMember[], week: ApiCapacity[][], t: T =
       cells: week.map((d): WeekCell => {
         const c = d.find((x) => x.membershipId === m.id);
         if (c?.unavailability) return { text: unavailabilityLabel(c.unavailability, t), kind: "off" };
-        if (!c?.availableMinutes) return { text: "—", kind: "none" };
+        if (!c?.availableMinutes) {
+          const booked = (c?.assignedSlots ?? []).map((s) => `${hhmm(s.startAt)}–${hhmm(s.endAt)}`).join(", ");
+          return { text: booked || "—", kind: booked ? "busy" : "none" };
+        }
         return { text: t("{a} / {b} h", { a: hours(c.assignedMinutes), b: hours(c.availableMinutes) }), kind: c.assignedMinutes > 0 ? "busy" : "free" };
       }),
     };

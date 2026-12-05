@@ -2085,6 +2085,7 @@ export const id: Record<string, string> = {
   "Not eligible": "Tidak memenuhi syarat",
   "Best fit": "Paling cocok",
   "Busy at the visit": "Sibuk pada saat kunjungan",
+  "Outside working hours": "Di luar jam kerja",
   "qualified": "berkualifikasi",
   "missing {list}": "kurang {list}",
   "Not qualified": "Tidak berkualifikasi",

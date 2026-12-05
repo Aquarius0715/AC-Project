@@ -2085,6 +2085,7 @@ export const ja: Record<string, string> = {
   "Not eligible": "対象外",
   "Best fit": "最適",
   "Busy at the visit": "訪問時は予定あり",
+  "Outside working hours": "勤務時間外",
   "qualified": "資格あり",
   "missing {list}": "不足: {list}",
   "Not qualified": "資格なし",
