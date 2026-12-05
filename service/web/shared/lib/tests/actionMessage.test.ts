@@ -54,6 +54,22 @@ describe("actionMessage (one toast line per failed Server Action)", () => {
     expect(actionMessage(failure({ code: "CONFLICT", messageKey: "error.invalidState" }))).toBe("This is no longer possible in its current state — reload the page to see the latest state");
     expect(actionMessage(failure({ code: "TIMEOUT", messageKey: "error.timeout" }), translator("ms"))).toBe("Permintaan mengambil masa terlalu lama — semak sama ada perubahan telah disimpan, kemudian cuba lagi");
   });
+  it("words the refusals clients, technicians and contractors meet in their language, not as the humanized key (IR1027)", () => {
+    const cases = [
+      ["OFFLINE", "errors.device_unknown"], ["OFFLINE", "errors.device_power_lost"], ["OFFLINE", "errors.device_offline"], ["OFFLINE", "errors.device_connecting"],
+      ["OFFLINE", "errors.device_error"], ["CONFLICT", "errors.draft_exists"], ["CONFLICT", "errors.too_many_attachments"], ["CONFLICT", "errors.not_payable_yet"],
+      ["CONFLICT", "errors.inquiry_answered"], ["CONFLICT", "errors.reminder_not_due"], ["CONFLICT", "errors.unit_archived"], ["CONFLICT", "errors.two_factor_enabled"],
+      ["CONFLICT", "errors.two_factor_disabled"], ["FORBIDDEN", "errors.self_promotion"], ["CONFLICT", "error.notOnUnit"],
+    ] as const;
+    for (const [code, messageKey] of cases) {
+      const english = actionMessage(failure({ code, messageKey }));
+      for (const language of ["ms", "ja", "id"] as const) {
+        expect(actionMessage(failure({ code, messageKey }), translator(language)), `${messageKey} (${language})`).not.toBe(english);
+      }
+    }
+    expect(actionMessage(failure({ code: "OFFLINE", messageKey: "errors.device_power_lost" }))).toBe("The unit has lost power, so nothing was sent");
+    expect(actionMessage(failure({ code: "CONFLICT", messageKey: "errors.unit_archived" }), translator("ja"))).toBe("このユニットはアーカイブ済みです");
+  });
   it("explains version conflicts, domain errors and bare codes", () => {
     expect(actionMessage(failure({ code: "CONFLICT", messageKey: "error.versionConflict" }))).toMatch(/changed this in the meantime/);
     expect(actionMessage(failure({ code: "CONFLICT", messageKey: "errors.operation_not_running" }))).toBe("Operation not running");
