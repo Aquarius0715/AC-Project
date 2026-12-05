@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "b5c5c5dfe27d72d21aff014d06b48590e4b22df767fd00fec455afb298ff68f7",
+  "spec_baseline_id": "106d3f08adf65371e4630fee4e8a8fc87309f2aa846e8fef8ed5dea8c93777ad",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -130,7 +130,7 @@
     },
     {
       "path": "02-design/database-design.md",
-      "sha256": "43e6d79460f716099498c642caa9565cff6a64221c0d7c9f85f8caea0115fbbd"
+      "sha256": "9392c09fde6284bca2f5034c95442759117c0a88c32519eafad780f034d53288"
     },
     {
       "path": "02-design/deterministic-contracts.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "f9200d71d0e0bd64ab6af6eff1a139ebd7916af39f85975e48a8ee03692ae536"
+      "sha256": "16fa1e715b21b5f20dd8fcedf228962ab0dcf8a6b1215bf32ec38f03108bff24"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -318,11 +318,11 @@
     },
     {
       "path": "06-test/sheets/02-go-integration.csv",
-      "sha256": "94868b0b24db812a18cc4128493a8dfabf8d00253702c45fd96df19f247855b6"
+      "sha256": "693743f31bcecb3d5ce7390c16132dc6beb90b3b7e71ebbd397a4041f861560b"
     },
     {
       "path": "06-test/sheets/03-go-cluster.csv",
-      "sha256": "3d07138db19dba9ddba3b223c258f4a3373df4d17dbd64316618d59b25044e0d"
+      "sha256": "0919d65b36a34bfbecab4e2b1c2ac9eba01e390b1fd30c46c4aacbcf1f29501f"
     },
     {
       "path": "06-test/sheets/04-web-unit.csv",
@@ -438,11 +438,11 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "90c598746605d2427ae93605fb1c1c03d8aa33ec3f3c32a3b88e878769ffaaba"
+      "sha256": "6f5fce5261af34607a50f21ec2ed265a02210ca7aee38c0482f8e5ad368ad03b"
     },
     {
       "path": "README.md",
-      "sha256": "30ea88ffc875f49c18fa816be1ae1d10a52911f1618d2dd8e585229024d7c3bb"
+      "sha256": "f235fc2929bb3f5f754d8ae10d22030ac45bb28e3e7baf4e15286fbcedfa5b7c"
     },
     {
       "path": "tools/check_review_regressions.py",

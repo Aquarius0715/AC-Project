@@ -11924,6 +11924,20 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1023 The sensor readings are kept 35 days — 2026-12-05
+
+The sensor readings (`monitoring.measurements`: temperature, humidity, CO₂, PM2.5, power…) had no clean-up: the table grew without limit, about 25 million rows a year for one unit that sends four values every 5 seconds. The database design says 35 days, the longest period a chart shows (`maxSeriesRange`). The user chose this on 2026-12-05 (option A).
+
+The worker's hourly housekeeping now deletes, in every tenant, the readings observed more than 35 days ago, cut on the hour (`monitoring.SweepReadings`). It deletes 50,000 at a time, each batch in its own transaction, so a first sweep of a large table holds no long lock. It deletes by the primary key: the table is partitioned, and a row's ctid names it only within its partition.
+
+What this leaves:
+
+- The energy module keeps its own copy of the minute power samples for a year (IR1008). The readings' capture sends inserts only, so deleting a reading does not delete the copy.
+- An alert older than 35 days no longer lists the readings measured after it (its evidence at detection stays).
+- The 15-minute (3 years) and hourly (7 years) roll-up tables of the design are still empty: nothing writes them. Long-term environment history needs them built first, and a period already swept cannot be brought back.
+
+An integration test stores two readings of 2000 and sweeps 35 days and 90 minutes later: the one before the hour's cut goes, the other stays.
+
 ## IR1022 The check-in QR field keeps its height after a text size change — 2026-12-05
 
 The iOS Technician UI test of the check-in sheet failed its accessibility audit now and then (after IR1009): the contrast of "Your location", "Manual (reason)" and the arrival note, each time other elements. The failed run's screen recording showed the cause. The audit tries the larger text sizes and goes back; the QR label field grows with its text (`axis: .vertical`), and after the size went back it sometimes kept the height of the larger size, so the cards under it stood about 40 pt lower than before. The audit judged those elements where they had been and saw other pixels there. A technician who changes the text size saw the same gap.
