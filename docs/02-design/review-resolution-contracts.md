@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1012 Tests for the report review versions the mutation run found untested — 2026-12-05
+
+The mutation run (IR983) changed the contractor's report review page unnoticed in three places. The rules were right; `partnerReview.test.ts` now holds them: a version reviewed more than once shows its latest review (an acceptance after a return, or a return after an acceptance); a version nobody reviewed shows "submitted —" without a time, and as "reviewing now" only while the job is submitted; and a report without readings shows "0 recorded" in a muted tone.
+
 ## IR1010 Tests for the customer's billing rules the mutation run found untested — 2026-12-05
 
 The night's mutation run (IR983) changed the customer billing rules and found several changes no test noticed. The rules were right; the tests did not reach them. New tests in `clientBilling.test.ts` hold:
