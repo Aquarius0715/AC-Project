@@ -5,7 +5,7 @@
 import type { Currency } from "@ac/web/lib/contracts.gen";
 import { EN, intlTag, showDate, showTime, translator, zonedInstant, zonedParts, type I18n, type Locale, type T } from "@ac/web/lib/i18n";
 import { money } from "@ac/web/lib/money";
-import { isAfter } from "@ac/web/lib/order";
+import { isAfter, isBefore } from "@ac/web/lib/order";
 import { withoutYear } from "@ac/web/lib/text";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
 
@@ -204,7 +204,8 @@ export function statementRows(statements: ApiStatement[], orgs: ApiOrganization[
   return [...statements].toSorted((a, b) => b.period.localeCompare(a.period) || a.contractorOrgId.localeCompare(b.contractorOrgId)).map((s) => {
     return {
       id: s.id, version: s.version, contractor: org.get(s.contractorOrgId) ?? i.t("contractor"), period: periodName(s.period, i.display.locale), status: entryOf(statusLabel, s.status),
-      jobs: new Set(s.lines.map((l) => l.jobId)).size, net: money(s.netMinor, s.currency),
+      // the jobs paid, as the contractor counts them: a deduction or an adjustment names a job paid before
+      jobs: new Set(s.lines.filter((l) => l.kind === "charge").map((l) => l.jobId)).size, net: money(s.netMinor, s.currency),
       statusText: statusText(s),
       queryCount: s.queries.length, openQueries: s.queries.filter((q) => q.state === "open").length,
     };
@@ -216,8 +217,8 @@ export function lastClosedMonth(now: Date): string {
   return m === 1 ? `${String(y - 1)}-12` : `${String(y)}-${String(m - 1).padStart(2, "0")}`;
 }
 
-/** The statement detail; `payable` is whether its pay date has come (approved → paid only on or after it). The pay
-date is a Kuala Lumpur business day. `names` are the members' names, for who approved it. */
+/** The statement detail; `payable` is whether its pay date has come in Kuala Lumpur (approved → paid only on or after
+it, as payouts.decide checks). The pay date is a Kuala Lumpur business day. `names` are the members' names, for who approved it. */
 export function statementDetail(s: ApiStatement, orgs: ApiOrganization[], now: Date, i: I18n = EN, names = new Map<string, string>()): StatementDetail {
   const { t } = i;
   const [row] = statementRows([s], orgs, i);
@@ -228,7 +229,7 @@ export function statementDetail(s: ApiStatement, orgs: ApiOrganization[], now: D
   const topic: Record<string, string> = { amount: t("Amount"), deduction: t("Deduction"), missing_job: t("Missing job"), other: t("Other") };
   const state: Record<string, string> = { open: t("open"), answered: t("answered"), adjusted: t("adjusted") };
   return {
-    ...row, gross: money(s.grossMinor, s.currency), deductions: money(s.deductionsMinor, s.currency), payDate: businessDay(s.payDate, i.display.locale), payable: Date.parse(s.payDate) <= now.getTime(),
+    ...row, gross: money(s.grossMinor, s.currency), deductions: money(s.deductionsMinor, s.currency), payDate: businessDay(s.payDate, i.display.locale), payable: !isBefore(zonedParts(now.toISOString(), KL).date, zonedParts(s.payDate, KL).date),
     approvedBy: s.approvedByMembershipId ? names.get(s.approvedByMembershipId) ?? s.approvedByMembershipId.slice(0, 8) : null, paidAt: s.paidAt ? businessDay(s.paidAt, i.display.locale) : null,
     lines: s.lines.map((l) => ({ id: l.id, job: l.jobId, work: lookup(work, l.workType) ?? l.workType, kind: lookup(kind, l.kind) ?? l.kind, amount: l.kind === "deduction" ? `−${money(l.amountMinor, s.currency)}` : money(l.amountMinor, s.currency), note: l.note ?? "" })), // a minus sign, as on the adjustments
     queries: s.queries.map((q) => {

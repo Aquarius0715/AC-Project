@@ -56,7 +56,7 @@ describe("HQ billing (FR-A08, FR-A23, DD-A08)", () => {
     ]); // received first
     expect(contractOptions(contracts, [])[0]?.label).toBe("customer · RTO · 120.00 MYR");
     expect(statementRows([statement], [{ id: "org-p", name: "CoolFix", kind: "contractor" }])).toStrictEqual([{
-      id: "s1", version: 2, contractor: "CoolFix", period: "Aug 2026", status: "Approved", jobs: 2, net: "250.00 MYR", statusText: "Approved · pays 15 Sept 2026", queryCount: 2, openQueries: 1,
+      id: "s1", version: 2, contractor: "CoolFix", period: "Aug 2026", status: "Approved", jobs: 1, net: "250.00 MYR", statusText: "Approved · pays 15 Sept 2026", queryCount: 2, openQueries: 1,
     }]);
     // the status with its date (IR322): paid on its paid day, a draft as it is
     expect(statementRows([{ ...statement, status: "paid", paidAt: "2026-09-15T04:00:00Z" }, { ...statement, id: "s2", status: "draft" }], []).map((r) => r.statusText)).toStrictEqual(["Paid 15 Sept 2026", "Draft"]);
@@ -66,6 +66,9 @@ describe("HQ billing (FR-A08, FR-A23, DD-A08)", () => {
     expect([s.contractor, s.payDate, s.payable, s.lines.map((l) => [l.work, l.kind, l.amount])]).toStrictEqual(["contractor", "15 Sept 2026", true, [["Repair", "charge", "300.00 MYR"], ["Rework deduction", "deduction", "−50.00 MYR"]]]);
     expect(s.queries.map((q) => [q.topic, q.line, q.state, q.open, q.adjustment])).toStrictEqual([["Deduction", "job-2", "open", true, null], ["Amount", "job-1", "adjusted", false, "−5.00 MYR"]]);
     expect(statementDetail({ ...statement, payDate: "2026-09-20T16:00:00Z" }, [], NOW).payable).toBe(false);
+    // the API's pay date is the day at 00:00 UTC, 08:00 in Kuala Lumpur: payable from midnight there, as payouts.decide takes it (IR1007)
+    const at = (now: string) => statementDetail({ ...statement, payDate: "2026-09-15T00:00:00Z" }, [], new Date(now)).payable;
+    expect([at("2026-09-14T15:59:00Z"), at("2026-09-14T16:00:00Z")]).toStrictEqual([false, true]);
   });
 });
 

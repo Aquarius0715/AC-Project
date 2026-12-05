@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1007 HQ's payout statements count the jobs paid and pay from midnight — 2026-12-05
+
+HQ's statement list counted every job a line named, a deduction or an adjustment included, so a statement showed more jobs than the contractor's "Jobs paid". It counts the jobs paid now. A statement became payable only at 8:00 am on its pay date in Kuala Lumpur, while payouts.decide accepts it from midnight there. The screen now offers it from midnight.
+
 ## IR1006 The contractor's week shows visits on days without working hours — 2026-12-05
 
 A visit can be booked on a weekend, where a technician has no working hours. The contractor's schedule and team screens then showed "no hours" or "—" for that day, without the visit. They show it now. A technician free of bookings at such a visit is "Outside working hours" in the fit list, no longer "Busy at the visit". A visit confirmed on a day a technician is now off is shown beside the day off, as it needs another technician. The technicians' lines name only the qualifications in force at the time: one that ended stayed in the line although the technician could not be assigned for it.
