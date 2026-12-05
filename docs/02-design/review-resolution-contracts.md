@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1018 HQ sends no contractor's time that has started to the client — 2026-12-05
+
+When a contractor proposes a different time (`jobs.proposePartnerSlot`), HQ keeps the agreed time or sends the contractor's time to the client (`jobs.resolvePartnerSlot`). Sending needs a reply-by time after now and not after the proposed time starts (`replyByOK`, IR455). The job page offered "Send to client for approval" even once the proposed time had started; it sent the start as the reply-by time, and the Core API refused it with only "Reply by: out of range". Nothing closes such a proposal on its own, so the card stayed with a button that could not work. Found while comparing the screens' actions with the Core API's time limits (as IR1015).
+
+"Send to client for approval" is now disabled once the contractor's time has started, and the card says "The contractor’s time has started — keep the agreed time." (with the Malay, Japanese and Indonesian texts). "Keep the agreed time" still works. `jobsCards.test.tsx` checks a proposal that started half an hour before the clock.
+
 ## IR1017 HQ's New job form reads a phone number in the contact window as the Core API does — 2026-12-05
 
 The Core API refuses a contact window with an e-mail address or a phone number (`ContactWindowOK`): "@" or "＠", or a run of seven digits of any script, with spaces, "-", "(", ")", "+" and their full-width forms between them. The client's form has read it the same way since IR640 (NFKC folding, `\p{Nd}`), but HQ's New job form still counted only ASCII digits and "@". A contact window such as "０１２－３４５ ６７８９" or "call a＠b.c" passed the form and was refused only after Save. Found while comparing the forms' checks with the Core API's rules.

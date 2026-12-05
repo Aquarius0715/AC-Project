@@ -179,6 +179,15 @@ describe("proposals and the delivery", () => {
     expect(screen.getByText("Sent to the client for approval (reply within 48 h).")).toBeDefined();
   });
 
+  it("sends no contractor's time that has started to the client, and still keeps the agreed one", async () => {
+    // the Core API needs a reply-by time before the proposed time starts (IR1018); the clock is 2026-09-14 01:00
+    const started = { id: "pp-2", offerId: "of-1", slot: slot("2026-09-14T00:30:00Z", "2026-09-14T02:30:00Z"), technicianMembershipId: "m-ext-gone", reason: "Traffic", sentAt: "2026-09-13T02:00:00Z", status: "pending" };
+    render(<JobsView live={await liveOf({}, { job: job({ offer, status: "accepted", contractorOrgId: "org-c", partnerSlotProposal: started }) })} />);
+    expect(screen.getByText("The contractor’s time has started — keep the agreed time.")).toBeDefined();
+    expect(button("Send to client for approval").disabled).toBe(true);
+    expect(button("Keep the agreed time").disabled).toBe(false);
+  });
+
   it("extends a contractor's access with a later end and a reason", async () => {
     actions.extendAccess.mockResolvedValue(ok);
     render(<JobsView live={await liveOf({}, { job: job({ offer, status: "assigned", contractorOrgId: "org-c", assignment: assignment() }) })} />);

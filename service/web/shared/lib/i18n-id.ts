@@ -3644,6 +3644,7 @@ export const id: Record<string, string> = {
   "Agreed time kept": "Waktu yang disepakati dipertahankan",
   "Kept the agreed time — the contractor can accept or decline it.": "Waktu yang disepakati dipertahankan — kontraktor dapat menerima atau menolaknya.",
   "Keep the agreed time": "Pertahankan waktu yang disepakati",
+  "The contractor’s time has started — keep the agreed time.": "Waktu kontraktor sudah dimulai — pertahankan waktu yang disepakati.",
   "Sent to the client": "Dikirim ke klien",
   "Sent to the client for approval (reply within 48 h).": "Dikirim ke klien untuk persetujuan (balas dalam 48 jam).",
   "Send to client for approval": "Kirim ke klien untuk persetujuan",

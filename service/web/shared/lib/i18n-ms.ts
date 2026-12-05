@@ -3735,6 +3735,7 @@ export const ms: Record<string, string> = {
   "Agreed time kept": "Masa yang dipersetujui dikekalkan",
   "Kept the agreed time — the contractor can accept or decline it.": "Masa yang dipersetujui dikekalkan — kontraktor boleh menerima atau menolaknya.",
   "Keep the agreed time": "Kekalkan masa yang dipersetujui",
+  "The contractor’s time has started — keep the agreed time.": "Masa kontraktor telah bermula — kekalkan masa yang dipersetujui.",
   "Sent to the client": "Dihantar kepada pelanggan",
   "Sent to the client for approval (reply within 48 h).": "Dihantar kepada pelanggan untuk kelulusan (balas dalam 48 j).",
   "Send to client for approval": "Hantar kepada pelanggan untuk kelulusan",
