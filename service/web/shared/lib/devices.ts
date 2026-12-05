@@ -71,7 +71,7 @@ export interface ApiCampaign {
 }
 
 export const klTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-CA", { timeZone: KL, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
+  new Date(iso).toLocaleString("en-CA", { timeZone: KL, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(",", "");
 
 export interface ModelRow { id: string; version: number; name: string; used: string; inUse: boolean; ventilation: boolean; updated: string; cap: ApiCapability }
 /** A row of the IoT model list: the model and how many units and devices use it. */

@@ -21,7 +21,7 @@ export const OVERVIEW_PERIODS: { id: OverviewPeriod; label: string }[] = [{ id: 
 export const periodOf = (v?: string): OverviewPeriod => (v === "7d" || v === "30d" ? v : "today");
 export type OverviewUnit = ApiUnitRow & { latestMeasurements: ApiMeasurement[] };
 
-const hm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: KL, hour: "2-digit", minute: "2-digit", hour12: false });
+const hm = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { timeZone: KL, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const md = (iso: string, i: I18n) => new Date(iso).toLocaleDateString(intlTag(i.display.locale), { timeZone: KL, month: "short", day: "numeric" });
 const one = (v: number) => (Math.round(v * 10) / 10).toFixed(1);
 

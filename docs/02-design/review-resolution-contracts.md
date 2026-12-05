@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1004 Midnight is 00:00 in every browser — 2026-12-05
+
+Four places asked for a 24-hour time in a way that older browsers answer with "24:00" at midnight; a baseline's form would then open without its start and end. They ask for hours 0–23 now, as the other places do.
+
 ## IR1003 HQ's technicians: a renewed certificate no longer expires — 2026-12-05
 
 HQ's contractor page said of a technician "1 expiring" until the old certificate's last day, although HQ had verified its renewal. A certificate that a verified later one replaced is no longer counted, by the rule of the API's expiry reminders (IR336). The row names the qualifications in force; an expired one stood beside "Valid". A service area counts its characters as the API does (IR998).
