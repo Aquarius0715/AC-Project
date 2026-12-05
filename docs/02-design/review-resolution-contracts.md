@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1022 The check-in QR field keeps its height after a text size change — 2026-12-05
+
+The iOS Technician UI test of the check-in sheet failed its accessibility audit now and then (after IR1009): the contrast of "Your location", "Manual (reason)" and the arrival note, each time other elements. The failed run's screen recording showed the cause. The audit tries the larger text sizes and goes back; the QR label field grows with its text (`axis: .vertical`), and after the size went back it sometimes kept the height of the larger size, so the cards under it stood about 40 pt lower than before. The audit judged those elements where they had been and saw other pixels there. A technician who changes the text size saw the same gap.
+
+The field is drawn anew at each text size (`.id` of the dynamic type size), so its height is always that size's own.
+
 ## IR1021 Tests for the reads a page can do without — 2026-12-05
 
 The web apps' data access layer has three helpers that decide whether a refused read hides part of a page or fails it: `orWhenRefused` (any refusal but UNAVAILABLE and TIMEOUT gives the fallback), `orWhenForbidden` (only FORBIDDEN) and `orAbsent` (FORBIDDEN or NOT_FOUND give null). The mutation run (Stryker) showed no test covered them: a change that hid an outage as an empty section, or showed a page another tenant's record would have failed, went unnoticed. The code was correct.

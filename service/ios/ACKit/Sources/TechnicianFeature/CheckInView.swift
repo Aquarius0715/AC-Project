@@ -8,6 +8,7 @@ struct CheckInView: View {
     @Bindable var model: JobDetailModel
     let close: () -> Void
     @State private var isScanning = false
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationStack {
@@ -92,6 +93,9 @@ struct CheckInView: View {
             .textFieldStyle(.roundedBorder)
             .codeEntry()
             .accessibilityIdentifier("checkIn.qr")
+            // a field that grows kept the height of a larger text size after the size went back (the cards under it
+            // stood 40 pt lower than before): it is drawn anew at each text size, so its height is that size's own
+            .id(textSize)
         error(.qr)
     }
 
