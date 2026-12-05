@@ -8,6 +8,7 @@ import { contentSecurityPolicy, HSTS, makeNonce as makeNonce, originOf } from "@
 import { entryOf } from "@ac/web/lib/lookup";
 import { mapOrigins } from "@ac/web/lib/mapConfig";
 import { isWithin, SHARED_AREAS } from "@ac/web/lib/areas";
+import { safeReturnTo, signInStart } from "@ac/web/lib/login";
 
 /** The optimistic check of one role's app: signed-out users go to sign-in, sessions of another role are ignored. Every
 page response also carries the Content-Security-Policy with this request's nonce, which Next.js reads from the request
@@ -27,9 +28,20 @@ export async function authProxy(req: NextRequest, appRole: Session["role"]) {
     if (isHttps) res.headers.set("Strict-Transport-Security", HSTS);
     return res;
   };
+  // A redirect of the proxy has no page: Next.js writes its address as the body, so the body is said to be that text (IR1030).
+  const redirect = (to: string) => {
+    const res = NextResponse.redirect(new URL(to, req.nextUrl));
+    res.headers.set("Content-Type", "text/plain; charset=utf-8");
+    return secure(res);
+  };
   // the app's address alone goes to its home with a bare redirect: the page's redirect() would also send an HTML shell (IR1029)
-  if (req.nextUrl.pathname === "/") return secure(NextResponse.redirect(new URL(entryOf(roleHome, appRole), req.nextUrl)));
+  if (req.nextUrl.pathname === "/") return redirect(entryOf(roleHome, appRole));
   if (process.env.DATA_SOURCE !== "api") return secure(NextResponse.next({ request: { headers } }));
+  // a plain visit of sign-in goes on to the identity provider here, as the sign-in page would, without its HTML shell (IR1030)
+  if (req.nextUrl.pathname === "/login") {
+    const one = (key: string) => req.nextUrl.searchParams.get(key) ?? undefined;
+    if (!one("error") && one("signedOut") !== "1") return redirect(signInStart(safeReturnTo(appRole, one("returnTo")), one("reauth") === "1"));
+  }
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
   let session = await loadSession(cookie); // the sealed cookie, or the stored session it names (IR382)
   if (session && session.role !== appRole) session = null;
@@ -58,7 +70,7 @@ export async function authProxy(req: NextRequest, appRole: Session["role"]) {
   if (!session) {
     const login = new URL("/login", req.nextUrl);
     login.searchParams.set("returnTo", path + req.nextUrl.search);
-    return NextResponse.redirect(login);
+    return redirect(login.pathname + login.search);
   }
   return pass();
 }

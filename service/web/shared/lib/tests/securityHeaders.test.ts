@@ -79,6 +79,26 @@ describe("the proxy's security headers", () => {
     expect(res.headers.get("location")).toBe("http://localhost:3000/technician");
     expect(await res.text()).toBe("");
     expect(res.headers.get("strict-transport-security")).toBe(HSTS);
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8"); // Next.js writes the address as the body (IR1030)
+  });
+  it("sends a plain visit of sign-in on to the identity provider without the page, and keeps the page for a sign-in that came back (IR1030)", async () => {
+    vi.stubEnv("DATA_SOURCE", "api");
+    const visit = (query: string) => authProxy(new NextRequest(`http://localhost:3000/login${query}`, { headers: { "x-forwarded-proto": "https" } }), "technician");
+    const plain = await visit("?returnTo=%2Ftechnician%2Fjobs");
+    expect(plain.status).toBe(307);
+    expect(plain.headers.get("location")).toBe("http://localhost:3000/bff/auth/login?returnTo=%2Ftechnician%2Fjobs");
+    expect(plain.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(plain.headers.get("strict-transport-security")).toBe(HSTS);
+    const elsewhere = await visit("?returnTo=%2Fcustomer&reauth=1"); // another role's area: the role home
+    expect(elsewhere.headers.get("location")).toBe("http://localhost:3000/bff/auth/login?returnTo=%2Ftechnician&reauth=1");
+    for (const query of ["?error=expired", "?signedOut=1"]) {
+      const page = await visit(query);
+      expect(page.headers.get("location")).toBeNull();
+      expect(page.headers.get("x-middleware-next")).toBe("1");
+    }
+    const signedOut = await authProxy(new NextRequest("http://localhost:3000/technician/jobs?tab=today"), "technician");
+    expect(signedOut.headers.get("location")).toBe("http://localhost:3000/login?returnTo=%2Ftechnician%2Fjobs%3Ftab%3Dtoday");
+    expect(signedOut.headers.get("content-type")).toBe("text/plain; charset=utf-8");
   });
 });
 

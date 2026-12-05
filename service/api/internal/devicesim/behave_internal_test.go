@@ -312,3 +312,61 @@ func TestKeptSetpoint(t *testing.T) {
 		}
 	}
 }
+
+// TestKeptSetpointBounds: 16 and 30 °C are kept setpoints, just outside them is refused, and the state a module starts
+// to report gives its setpoint.
+func TestKeptSetpointBounds(t *testing.T) {
+	t.Parallel()
+
+	power, celsius := true, 22.0
+
+	module := NewModule("t", "d", "v1", 1).Reports(&power, &celsius, nil, nil)
+
+	kept, err := module.Keep()
+	if err != nil || string(kept) != `{"setpointCelsius":22}` {
+		t.Fatalf("keep: %s %v", kept, err)
+	}
+
+	for _, ok := range []string{`{"setpointCelsius":16}`, `{"setpointCelsius":30}`} {
+		restoreErr := module.Restore([]byte(ok))
+		if restoreErr != nil {
+			t.Errorf("restore %s: %v", ok, restoreErr)
+		}
+	}
+
+	for _, bad := range []string{`{"setpointCelsius":15.9}`, `{"setpointCelsius":30.1}`} {
+		restoreErr := module.Restore([]byte(bad))
+		if restoreErr == nil || module.setpoint != 30 {
+			t.Errorf("restore %s: %v %v", bad, restoreErr, module.setpoint)
+		}
+	}
+}
+
+// TestReadingsSwingAroundTheBase: each reading takes the next sequence number, and its value lies within the sensor's
+// swing on both sides of its base.
+func TestReadingsSwingAroundTheBase(t *testing.T) {
+	t.Parallel()
+
+	module := NewModule("t", "d", "v1", 7)
+	sensor := Sensor{ID: "s", Metric: "humidity", Unit: "%", Base: 50, Swing: 10, Boundary: ""}
+	below, above := false, false
+
+	for i := range 200 {
+		reading := module.measure(sensor, time.Now())
+		if reading.Sequence != int64(i+1) {
+			t.Fatalf("sequence %d, want %d", reading.Sequence, i+1)
+		}
+
+		value := *reading.Value
+		if value < 40 || value > 60 {
+			t.Fatalf("value %v outside 50 ± 10", value)
+		}
+
+		below = below || value < 45
+		above = above || value > 55
+	}
+
+	if !below || !above {
+		t.Errorf("readings do not swing both ways: below %v, above %v", below, above)
+	}
+}
