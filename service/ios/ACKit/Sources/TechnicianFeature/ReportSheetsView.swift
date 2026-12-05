@@ -26,6 +26,7 @@ struct PartSheet: View {
                     .accessibilityIdentifier("part.catalog")
                     if form.code == nil {
                         TextField(tr("Part name"), text: $form.name, axis: .vertical)
+                            .growingField()
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("part.name")
                     }
@@ -87,11 +88,14 @@ struct RefrigerantSheet: View {
                         Text(verbatim: tr("Refrigerant"))
                     }
                     .pickerStyle(.menu)
-                    TextField(tr("Cylinder ID"), text: $form.cylinder, axis: .vertical).textFieldStyle(.roundedBorder)
+                    TextField(tr("Cylinder ID"), text: $form.cylinder, axis: .vertical)
+                        .growingField().textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("refrigerant.cylinder")
-                    TextField(tr("Recovered (kg)"), text: $form.recovered, axis: .vertical).textFieldStyle(.roundedBorder)
+                    TextField(tr("Recovered (kg)"), text: $form.recovered, axis: .vertical)
+                        .growingField().textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("refrigerant.recovered")
-                    TextField(tr("Charged (kg)"), text: $form.charged, axis: .vertical).textFieldStyle(.roundedBorder)
+                    TextField(tr("Charged (kg)"), text: $form.charged, axis: .vertical)
+                        .growingField().textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("refrigerant.charged")
                     Picker(selection: $form.leakCheck) {
                         ForEach(RefrigerantRecordLeakCheck.allCases, id: \.self) { Text(verbatim: Checklist.label($0)).tag($0) }
@@ -138,7 +142,8 @@ struct SignOffSheet: View {
         NavigationStack {
             Group {
                 Card(tr("Signer name")) {
-                    TextField(tr("Signer name"), text: $name, axis: .vertical).textFieldStyle(.roundedBorder)
+                    TextField(tr("Signer name"), text: $name, axis: .vertical)
+                        .growingField().textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("signOff.name")
                 }
                 Card(tr("How")) {
@@ -150,6 +155,7 @@ struct SignOffSheet: View {
                     .accessibilityIdentifier("signOff.method")
                     if isAbsent {
                         TextField(tr("Why the customer could not sign"), text: $reason, axis: .vertical)
+                            .growingField()
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("signOff.reason")
                         PhotosPicker(selection: $picked, matching: .images) {
