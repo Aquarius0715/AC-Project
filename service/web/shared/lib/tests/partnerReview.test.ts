@@ -130,6 +130,25 @@ describe("versions & linked alert", () => {
     expect(versionRows(job({ status: "completed" }), report({ reviewHistory: [{ reviewerUserId: "me", reportVersion: 2, decision: "accept", reason: null, occurredAt: "2026-09-14T01:26:00Z" }] }), TECH_EXTERNAL_A, new Map([["me", "anda"]]), MS_TOKYO)[0])
       .toStrictEqual({ title: "v2 · diterima 14 Sep 2026, 10:26 PG GMT+9", sub: "oleh anda · boleh dilihat oleh pelanggan", badge: { label: "Diterima", tone: "ok" } });
   });
+  // the branches the mutation run found no test for (IR1010)
+  it("shows a version's latest review, and a version nobody reviewed as submitted without a time", () => {
+    const twice = report({ reviewHistory: [
+      { reviewerUserId: "me", reportVersion: 2, decision: "accept", reason: null, occurredAt: "2026-09-14T02:00:00Z" },
+      { reviewerUserId: "tech-a", reportVersion: 2, decision: "return", reason: "redo", occurredAt: "2026-09-14T01:30:00Z" },
+    ] });
+    expect(versionRows(job({ status: "completed" }), twice, TECH_EXTERNAL_A, names)[0]?.badge?.label).toBe("Accepted");
+    const later = report({ reviewHistory: [
+      { reviewerUserId: "me", reportVersion: 2, decision: "accept", reason: null, occurredAt: "2026-09-14T02:00:00Z" },
+      { reviewerUserId: "tech-a", reportVersion: 2, decision: "return", reason: "redo", occurredAt: "2026-09-14T03:00:00Z" },
+    ] }); // the return came last
+    expect(versionRows(job({ status: "rework_requested" }), later, TECH_EXTERNAL_A, names)[0]?.badge?.label).toBe("Returned");
+    const rows = versionRows(job({ status: "in_progress", reportRefs: [{ reportId: "rep", reportVersion: 1 }, { reportId: "rep", reportVersion: 2 }] }), report({ submittedAt: null }), TECH_EXTERNAL_A, names);
+    expect(rows.map((r) => [r.title, r.sub, r.badge?.label ?? null])).toStrictEqual([
+      ["v1 · submitted —", "by tech-external-a", null], ["v2 · submitted —", "by tech-external-a", "Current"],
+    ]);
+    expect(evidenceCheck(report({ measurements: [] }), names).rows[3]).toMatchObject({ value: "0 recorded", tone: "muted" });
+  });
+
   it("shows alerts and the work window", () => {
     expect(alertRows([{ id: "a", type: "sensor", severity: "critical", status: "open", evidenceText: "Vibration anomaly", detectedAt: TEXT_2026_09_13T14_40_00Z }])[0]).toStrictEqual({ title: "Vibration anomaly (alert)", sub: "13 Sept 2026, 10:40 pm MYT · stays open after completion", badge: { label: "Open", tone: "crit" } });
     expect(alertRows([{ id: "a", type: "tamper", severity: "warning", status: "acknowledged", evidenceText: "", detectedAt: TEXT_2026_09_13T14_40_00Z }])[0]).toMatchObject({ title: "tamper (alert)", badge: { label: "Acknowledged", tone: "warn" } });

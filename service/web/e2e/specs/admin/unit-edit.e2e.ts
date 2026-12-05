@@ -10,8 +10,12 @@ test("a unit's warranty end is saved", async ({ page }) => {
   const warranty = main.getByLabel(/^Warranty end/);
   const before = await warranty.inputValue();
   for (const day of ["2031-12-31", before]) {
-    await warranty.fill(day);
-    await expect(main).toContainText("1 unsaved change");
+    // the unit's form hydrates after the shell: a date filled just before is dropped (WebKit on a busy runner, IR1013),
+    // so it is filled again until the form counts the change
+    await expect(async () => {
+      await warranty.fill(day);
+      await expect(main).toContainText("1 unsaved change", { timeout: 2000 });
+    }).toPass({ timeout: 30_000 });
     await main.getByRole("button", { name: "Save changes" }).click();
     await expect(main).toContainText("No unsaved changes");
     await page.reload();

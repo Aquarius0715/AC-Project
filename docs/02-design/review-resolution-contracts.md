@@ -11924,6 +11924,14 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1013 The unit edit E2E test fills the warranty end again until the form counts it — 2026-12-05
+
+The night's WebKit run (E2E browsers, 2026-12-05) failed one test of 300: HQ's unit edit filled the warranty end, and the page still said "No unsaved changes". The tests run one at a time, and nothing in the background changes the unit's version (a connection change does not), so the form was not restarted by a new version. The unit's form hydrates after the shell, and a value filled just before it does is dropped, as the scope bar's selects showed before (`fixtures/select.ts`). The test now fills the date again until the form counts one unsaved change, for at most 30 seconds, so it stays about the screen, not the timing.
+
+## IR1012 Tests for the report review versions the mutation run found untested — 2026-12-05
+
+The mutation run (IR983) changed the contractor's report review page unnoticed in three places. The rules were right; `partnerReview.test.ts` now holds them: a version reviewed more than once shows its latest review (an acceptance after a return, or a return after an acceptance); a version nobody reviewed shows "submitted —" without a time, and as "reviewing now" only while the job is submitted; and a report without readings shows "0 recorded" in a muted tone.
+
 ## IR1010 Tests for the customer's billing rules the mutation run found untested — 2026-12-05
 
 The night's mutation run (IR983) changed the customer billing rules and found several changes no test noticed. The rules were right; the tests did not reach them. New tests in `clientBilling.test.ts` hold:
