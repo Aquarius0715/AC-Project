@@ -243,6 +243,14 @@ func TestMockFleetHistory(t *testing.T) {
 	); n != 2*24*60 {
 		t.Errorf("%d power samples for energy, want %d (every minute but the live one)", n, 2*24*60)
 	}
+	// the energy figures read the sums of the hours, which history makes itself since its triggers are off (IR1028)
+	if n := count(
+		`SELECT count(*) FROM energy.power_hours h WHERE h.unit_id = $1 AND h.valid_slots = (SELECT count(*) FROM
+			energy.ref_power_samples p WHERE p.unit_id = h.unit_id AND date_trunc('hour', p.observed_at, 'UTC') = h.hour)`,
+		seed.ID("unit-mock-cool-on"),
+	); n != 2*24+1 {
+		t.Errorf("%d hours summed up as their samples, want the %d hours of two days", n, 2*24+1)
+	}
 
 	if n := count(
 		`SELECT count(*) FROM monitoring.measurements WHERE sensor_id = $1`,

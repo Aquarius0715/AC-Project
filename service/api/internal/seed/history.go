@@ -226,6 +226,22 @@ func powerHistory(
 		return 0, fmt.Errorf("history power %s: %w", pattern.Key, err)
 	}
 
+	// the triggers are off (no capture events), so the sums of the hours the energy figures read are made here (IR1028)
+	_, err = txn.Exec(
+		ctx,
+		`INSERT INTO energy.power_hours (tenant_id, unit_id, hour, valid_slots, kw, non_measured, boundary_mismatch)
+		SELECT tenant, unit, starts, slots, kilowatts, estimated, other_boundary
+		FROM energy.power_slot_sums(ARRAY[$1::uuid], $2, $3)
+		ON CONFLICT (unit_id, hour) DO UPDATE SET valid_slots = excluded.valid_slots, kw = excluded.kw,
+			non_measured = excluded.non_measured, boundary_mismatch = excluded.boundary_mismatch`,
+		unit,
+		window.start.Truncate(time.Hour),
+		window.last.Truncate(time.Hour).Add(time.Hour),
+	)
+	if err != nil {
+		return 0, fmt.Errorf("history power hours %s: %w", pattern.Key, err)
+	}
+
 	return tag.RowsAffected(), nil
 }
 
