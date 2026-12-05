@@ -118,6 +118,22 @@ const keyText: Record<string, string> = {
   "errors.technician_access_ends": "This technician's access ends before the visit — choose another technician or ask HQ to extend it",
   "errors.invite_pending": "This user hasn’t signed in yet — remove them, or wait until they have",
   "errors.invite_not_pending": "Only a user who hasn’t signed in yet gets the set-up e-mail again",
+  // the refusals clients, technicians and contractors meet, in their language instead of the humanized key (IR1027)
+  "errors.device_unknown": "The unit has no device that can be reached, so nothing was sent",
+  "errors.device_power_lost": "The unit has lost power, so nothing was sent",
+  "errors.device_offline": "The device is offline, so nothing was sent",
+  "errors.device_connecting": "The device is still connecting — try again in a moment",
+  "errors.device_error": "The device reports an error, so nothing was sent",
+  "errors.draft_exists": "This job already has a report — the page now shows it",
+  "errors.too_many_attachments": "A report holds at most 10 photos",
+  "errors.not_payable_yet": "A statement is marked paid only once it is approved and its pay date has come",
+  "errors.inquiry_answered": "This inquiry has already been answered — the page now shows the answer",
+  "errors.reminder_not_due": "This invoice is not overdue, so no reminder was sent",
+  "errors.two_factor_enabled": "Two-step verification is already on",
+  "errors.two_factor_disabled": "Two-step verification is already off",
+  "errors.self_promotion": "You cannot give yourself a permission you did not have",
+  "error.notOnUnit": "The device to replace is no longer on this unit — reload the page",
+  "errors.unit_archived": "This unit is archived",
 };
 const codeText: Record<string, string> = {
   FORBIDDEN: "You don't have permission for this action",

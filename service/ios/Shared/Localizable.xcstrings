@@ -1910,6 +1910,29 @@
         }
       }
     },
+    "A report holds at most 10 photos": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laporan boleh memuatkan paling banyak 10 foto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告書に付けられる写真は10枚までです"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laporan dapat memuat paling banyak 10 foto"
+          }
+        }
+      }
+    },
     "A resolution reason is required (1–1000 characters).": {
       "extractionState": "manual",
       "localizations": {
@@ -1975,6 +1998,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Foto lokasi (JPEG/PNG, ≤5 MiB) wajib bila pelanggan tidak ada"
+          }
+        }
+      }
+    },
+    "A statement is marked paid only once it is approved and its pay date has come": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyata hanya boleh ditanda dibayar selepas diluluskan dan tarikh bayarannya tiba"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明細を支払済みにできるのは、承認済みで支払日を迎えてからです"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laporan hanya dapat ditandai dibayar setelah disetujui dan tanggal pembayarannya tiba"
           }
         }
       }
@@ -17803,6 +17849,52 @@
         }
       }
     },
+    "The device is offline, so nothing was sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti di luar talian, jadi tiada apa-apa dihantar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスがオフラインのため、何も送信していません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat sedang offline, jadi tidak ada yang dikirim"
+          }
+        }
+      }
+    },
+    "The device is still connecting — try again in a moment": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti masih menyambung — cuba lagi sebentar lagi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスは接続中です — 少し待ってからもう一度お試しください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat masih menyambung — coba lagi sebentar lagi"
+          }
+        }
+      }
+    },
     "the device reported a failure": {
       "extractionState": "manual",
       "localizations": {
@@ -17822,6 +17914,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "perangkat melaporkan kegagalan"
+          }
+        }
+      }
+    },
+    "The device reports an error, so nothing was sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti melaporkan ralat, jadi tiada apa-apa dihantar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスがエラーを報告しているため、何も送信していません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat melaporkan kesalahan, jadi tidak ada yang dikirim"
+          }
+        }
+      }
+    },
+    "The device to replace is no longer on this unit — reload the page": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peranti yang hendak diganti tiada lagi pada unit ini — muat semula halaman"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交換するデバイスはもうこのユニットにありません — ページを再読み込みしてください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat yang akan diganti sudah tidak ada di unit ini — muat ulang halaman"
           }
         }
       }
@@ -18397,6 +18535,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uji coba berakhir {n} mnt setelah dimulai. Perintah akhir ({action}) dikirim pukul {time}."
+          }
+        }
+      }
+    },
+    "The unit has lost power, so nothing was sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit ini terputus bekalan kuasa, jadi tiada apa-apa dihantar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ユニットの電源が切れているため、何も送信していません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit ini kehilangan daya, jadi tidak ada yang dikirim"
+          }
+        }
+      }
+    },
+    "The unit has no device that can be reached, so nothing was sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit ini tiada peranti yang boleh dihubungi, jadi tiada apa-apa dihantar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このユニットには通信できるデバイスがないため、何も送信していません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unit ini tidak memiliki perangkat yang dapat dihubungi, jadi tidak ada yang dikirim"
           }
         }
       }
@@ -19229,6 +19413,29 @@
         }
       }
     },
+    "This inquiry has already been answered — the page now shows the answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertanyaan ini sudah dijawab — halaman kini menunjukkan jawapannya"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このお問い合わせにはすでに回答済みです — 画面に回答を表示しています"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pertanyaan ini sudah dijawab — halaman kini menampilkan jawabannya"
+          }
+        }
+      }
+    },
     "This invoice already has a payment in progress or recorded — finish or fail that one first": {
       "extractionState": "manual",
       "localizations": {
@@ -19248,6 +19455,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faktur ini sudah memiliki pembayaran yang sedang berlangsung atau tercatat — selesaikan atau gagalkan yang itu lebih dulu"
+          }
+        }
+      }
+    },
+    "This invoice is not overdue, so no reminder was sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invois ini belum lewat tempoh, jadi tiada peringatan dihantar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この請求書は期限を過ぎていないため、督促は送っていません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faktur ini belum jatuh tempo, jadi tidak ada pengingat yang dikirim"
           }
         }
       }
@@ -19317,6 +19547,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Item ini sudah tidak ada atau berada di luar cakupan Anda"
+          }
+        }
+      }
+    },
+    "This job already has a report — the page now shows it": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kerja ini sudah mempunyai laporan — halaman kini menunjukkannya"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この作業にはすでに報告書があります — 画面にその報告書を表示しています"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pekerjaan ini sudah memiliki laporan — halaman kini menampilkannya"
           }
         }
       }
@@ -20076,6 +20329,52 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coba lagi"
+          }
+        }
+      }
+    },
+    "Two-step verification is already off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengesahan dua langkah sudah dimatikan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2段階認証はすでにオフです"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifikasi dua langkah sudah nonaktif"
+          }
+        }
+      }
+    },
+    "Two-step verification is already on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengesahan dua langkah sudah dihidupkan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2段階認証はすでにオンです"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifikasi dua langkah sudah aktif"
           }
         }
       }
@@ -21479,6 +21778,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anda tidak dapat menghapus akun yang sedang Anda gunakan untuk masuk"
+          }
+        }
+      }
+    },
+    "You cannot give yourself a permission you did not have": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda tidak boleh memberi diri sendiri kebenaran yang anda tiada sebelum ini"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持っていなかった権限を自分に付けることはできません"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda tidak dapat memberi diri sendiri izin yang sebelumnya tidak Anda miliki"
           }
         }
       }
