@@ -7,7 +7,7 @@
 // as Kuala Lumpur dates.
 import { EN, intlTag, showSpan, showTime, translator, type I18n, type Locale, type T, textOf } from "@ac/web/lib/i18n";
 import { actionMessage } from "@ac/web/lib/actionMessage";
-import { jobEventTitle, klDay, until, type ApiCapacity, type ApiJobEvent, type ApiMember, type Slot } from "@ac/web/lib/partnerOverview";
+import { heldQualifications, jobEventTitle, klDay, until, type ApiCapacity, type ApiJobEvent, type ApiMember, type Slot } from "@ac/web/lib/partnerOverview";
 import type { ReportHistorySummary } from "@ac/web/lib/contracts.gen";
 import { lookup } from "@ac/web/lib/lookup";
 
@@ -59,8 +59,8 @@ export function ordinal(n: number, locale: Locale = "en"): string {
 
 /** Whether a member holds every required qualification, valid at the instant and not revoked. */
 export function qualified(m: ApiMember, required: string[], at: string): boolean {
-  const t = Date.parse(at);
-  return required.every((code) => (m.qualifications ?? []).some((q) => q.code === code && !q.revokedAt && (!q.validFrom || Date.parse(q.validFrom) <= t) && (!q.validUntil || t < Date.parse(q.validUntil))));
+  const held = new Set(heldQualifications(m, Date.parse(at)));
+  return required.every((code) => held.has(code));
 }
 
 /** Free hours of a capacity day (available minus assigned; “—” without a working pattern). */
@@ -76,10 +76,11 @@ function fitRank(isOk: boolean, isFree: boolean): number {
   if (!isOk) return 3;
   return isFree ? 1 : 2;
 }
-/** A candidate's badge: the fit text when free, busy at the visit, or the not-qualified text. */
-function fitBadge(isOk: boolean, isFree: boolean, fit: string, notOk: string, t: T): FitRow["badge"] {
+/** A candidate's badge: the fit text when free, why the visit does not fit, or the not-qualified text. */
+function fitBadge(isOk: boolean, isFree: boolean, isBusy: boolean, fit: string, notOk: string, t: T): FitRow["badge"] {
   if (!isOk) return { text: t(notOk), tone: "muted" };
-  return isFree ? { text: t(fit), tone: "ok" } : { text: t("Busy at the visit"), tone: "warn" };
+  if (isFree) return { text: t(fit), tone: "ok" };
+  return { text: t(isBusy ? "Busy at the visit" : "Outside working hours"), tone: "warn" };
 }
 /** The visit days as one range (“Mon 22 – Wed 24”), one day, or nothing. */
 function daySpan(days: { date: string }[], locale: Locale): string {
@@ -103,8 +104,9 @@ export function fits(members: ApiMember[], required: string[], visit: Slot, days
     const isOk = qualified(m, required, visit.startAt);
     const cap = days.map((d) => d.capacity.find((c) => c.membershipId === m.id));
     const visitDay = cap[0];
-    const isFree = !!visitDay && visitDay.availableSlots.some((s) => inside(visit, s)) && visitDay.assignedSlots.every((s) => !overlaps(s, visit));
-    const quals = (m.qualifications ?? []).filter((q) => !q.revokedAt).map((q) => qualificationLabel(q.code, t));
+    const isBusy = visitDay?.unavailability !== null || visitDay.assignedSlots.some((s) => overlaps(s, visit));
+    const isFree = !isBusy && visitDay.availableSlots.some((s) => inside(visit, s));
+    const quals = heldQualifications(m, Date.parse(visit.startAt)).map((code) => qualificationLabel(code, t));
     const lacking = required.filter((r) => !qualified(m, [r], visit.startAt)).map((r) => qualificationLabel(r, t)).join(", ");
     if (mode === "detail") {
       const hours = cap.reduce((sum, c) => sum + (freeHours(c) ?? 0), 0);
@@ -114,7 +116,7 @@ export function fits(members: ApiMember[], required: string[], visit: Slot, days
       return {
         id: m.id, name: m.displayName, days: [],
         sub: isOk ? t("Qualified · {hours} free {days}", { hours: hoursText(hours), days: span }) : t("Missing {list}", { list: lacking }),
-        badge: fitBadge(isOk, isFree, "Best fit", "Not eligible", t),
+        badge: fitBadge(isOk, isFree, isBusy, "Best fit", "Not eligible", t),
       };
     }
     rank[m.id] = fitRank(isOk, isFree);
@@ -124,7 +126,7 @@ export function fits(members: ApiMember[], required: string[], visit: Slot, days
         const h = freeHours(cap.at(k));
         return { label: new Date(`${d.date}T00:00:00Z`).toLocaleDateString(intlTag(locale), { weekday: "short", timeZone: "UTC" }), text: h === null ? "—" : hoursText(h), free: !!h };
       }),
-      badge: fitBadge(isOk, isFree, "Fits", "Not qualified", t),
+      badge: fitBadge(isOk, isFree, isBusy, "Fits", "Not qualified", t),
     };
   });
   return rows.toSorted((a, b) => (lookup(rank, a.id) ?? 9) - (lookup(rank, b.id) ?? 9) || a.name.localeCompare(b.name));

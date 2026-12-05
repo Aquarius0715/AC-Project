@@ -112,6 +112,27 @@ describe("HQ maintenance jobs", () => {
     expect(accepted([slot("2026-09-20T02:00:00Z", "2026-09-20T04:00:00Z"), slot(TEXT_2026_09_22T02_00_00Z, TEXT_2026_09_22T04_00_00Z)])).toMatchObject({ proposable: false, overdue: null });
   });
 
+  // the edges the mutation run found no test for (IR1010)
+  it("counts a time as passed from its end, and only for a job nobody started", () => {
+    const at = new Date(NOW).toISOString();
+    expect(deliveryOf(assigned(at), names, NOW).proposable).toBe(true); // ends now: passed
+    const started = deliveryOf({ ...assigned("2026-09-20T04:00:00Z"), status: "in_progress" }, names, NOW);
+    expect([started.proposable, started.overdue]).toStrictEqual([false, null]);
+    expect(accepted([slot("2026-09-21T00:00:00Z", at)]).proposable).toBe(true);
+    expect(accepted([])).toMatchObject({ proposable: false, overdue: null }); // nothing was offered
+    const offer = { id: "o", contractorOrgId: "org-c", offerExpiresAt: at, accessValidFrom: "2026-09-19T01:00:00Z", accessValidUntil: at, decision: null, decidedAt: null, declineReason: null, candidateSlots: [slot("2026-09-20T02:00:00Z", "2026-09-20T04:00:00Z")] };
+    const expired = deliveryOf(job({ status: "offered", contractorOrgId: "org-c", offer }), names, NOW);
+    expect([expired.lines[0]?.[1], expired.lines[1]?.[1]]).toStrictEqual(["20 Sept, 10:00 am – 12:00 pm MYT · expired", "19 Sept, 9:00 am – 21 Sept, 9:30 am MYT"]);
+    // the access shows as ended once an accepted offer's window is over; the technician the contractor sent completed
+    const done = deliveryOf(job({
+      status: "completed", contractorOrgId: "org-c", offer: { ...offer, decision: "accept", decidedAt: null },
+      assignment: { technicianMembershipId: "m-ext", scheduledStart: "2026-09-20T02:00:00Z", scheduledEnd: "2026-09-20T04:00:00Z", status: "completed", acknowledgement: "cant_make", cantMakeReason: null, alternativeSlot: null },
+    }), names, NOW);
+    expect([done.lines.map((l) => l[1]), done.cantMake, done.proposable, done.ack?.tone]).toStrictEqual([[
+      "20 Sept, 10:00 am – 12:00 pm MYT · accepted", "19 Sept, 9:00 am – 21 Sept, 9:30 am MYT · ended", "tech-external-a · 20 Sept, 10:00 am – 12:00 pm MYT · ended at completion",
+    ], false, false, "ok"]);
+  });
+
   it("checks the preferred times, the offer defaults and the controls", () => {
     const rows = preferredRows(job({}), [[{ id: "m-int", displayName: TECH_INTERNAL_A }], [{ id: "m-int", displayName: TECH_INTERNAL_A }]], NOW);
     expect(rows.map((r) => [r.rank, r.text, r.hq, r.fits])).toStrictEqual([[1, "Tue, 22 Sept, 10:00 am – 12:00 pm MYT", TECH_INTERNAL_A, true], [2, "Sun, 20 Sept, 10:00 am – 12:00 pm MYT", "in the past", false]]);

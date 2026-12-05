@@ -1964,6 +1964,8 @@ CREATE TABLE energy.ref_power_samples (           -- minute-slot power measureme
   PRIMARY KEY (sensor_id, observed_at, sequence)
 );
 CREATE INDEX ref_power_samples_unit ON energy.ref_power_samples (unit_id, observed_at);
+-- the retention sweep finds the samples older than a year by it (IR1008)
+CREATE INDEX ref_power_samples_observed_brin ON energy.ref_power_samples USING brin (observed_at);
 
 CREATE TABLE energy.power_hours (                 -- the valid minute slots of ref_power_samples, summed up per unit and hour (IR995)
   tenant_id         uuid NOT NULL,
@@ -1997,9 +1999,13 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 -- Sums up the hours of the samples a statement wrote or deleted. The row of an hour is locked first, so of two writers of
--- one hour the second sums up what both wrote.
+-- one hour the second sums up what both wrote. The retention sweep deletes samples older than a year with
+-- energy.keep_hours on: their hours keep their sums, which stay for seven years (IR1008).
 CREATE FUNCTION energy.sum_power_hours() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
+  IF TG_OP = 'DELETE' AND current_setting('energy.keep_hours', true) = 'on' THEN
+    RETURN NULL;
+  END IF;
   INSERT INTO energy.power_hours AS h (tenant_id, unit_id, hour)
     SELECT DISTINCT c.tenant_id, c.unit_id, date_trunc('hour', c.observed_at, 'UTC') FROM changed c
     WHERE c.unit_id IS NOT NULL ORDER BY 2, 3

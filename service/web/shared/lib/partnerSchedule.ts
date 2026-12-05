@@ -7,7 +7,7 @@
 // and the week — stays on Kuala Lumpur working days and clock times, and the screen says so.
 import { EN, showSpan, showTime, translator, type I18n, type T, textOf } from "@ac/web/lib/i18n";
 import { actionMessage } from "@ac/web/lib/actionMessage";
-import { firstSlot, hhmm, onTeam, shortQualification, unavailabilityLabel, until, type ApiCapacity, type ApiMember, type ApiPartnerJob, type Slot } from "@ac/web/lib/partnerOverview";
+import { firstSlot, heldQualifications, hhmm, onTeam, shortQualification, unavailabilityLabel, until, type ApiCapacity, type ApiMember, type ApiPartnerJob, type Slot } from "@ac/web/lib/partnerOverview";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { qualificationLabel, qualified, statusWord, type ApiDetail, type ApiOffer } from "@ac/web/lib/partnerJobDetail";
 
@@ -186,7 +186,7 @@ export function candidates(members: ApiMember[], eligible: Set<string>, required
   const overlaps = (a: Slot, b: Slot) => Date.parse(a.startAt) < Date.parse(b.endAt) && Date.parse(b.startAt) < Date.parse(a.endAt);
   const rows = members.filter((m) => m.role === TECHNICIAN).map((m): Candidate => {
     const c = cap.get(m.id);
-    const quals = (m.qualifications ?? []).filter((q) => !q.revokedAt).map((q) => qualificationLabel(q.code, t)).join(" · ") || t("no qualifications");
+    const quals = heldQualifications(m, Date.parse(slot.startAt)).map((code) => qualificationLabel(code, t)).join(" · ") || t("no qualifications");
     const sub = `${quals} · ${freeText(c, t)}`;
     if (eligible.has(m.id)) return { id: m.id, name: m.displayName, badge: m.id === currentId ? { text: t("Current"), tone: "primary" } : { text: t("Qualified"), tone: "ok" }, eligible: true, sub };
     const missing = required.filter((r) => !qualified(m, [r], slot.startAt)).map((code) => qualificationLabel(code, t));
@@ -207,10 +207,10 @@ export interface WeekCell { kind: "booked" | "free" | "leave" | "none" | "propos
 export interface WeekRow { id: string; name: string; sub: string; cells: WeekCell[] }
 const KL = 8 * 3_600_000;
 const LEAVE = new Set(["annual_leave", "sick"]);
+const dayOf = (iso: string) => new Date(Date.parse(iso) + KL).toISOString().slice(0, 10);
 /** The team's week (Mon–Sun, Kuala Lumpur days and hours): per technician and day the booked blocks with their job,
 leave or other unavailability, no hours or free; the selected technician's cell of the proposed slot is “This
 proposal”. */
-const dayOf = (iso: string) => new Date(Date.parse(iso) + KL).toISOString().slice(0, 10);
 export function weekGrid(dates: string[], members: ApiMember[], capacity: ApiCapacity[][], jobsOf: Map<string, { short: string; slot: Slot }[]>, proposal: { technicianId: string; slot: Slot; short: string } | null, t: T = en): WeekRow[] {
   return members.filter((m) => m.role === TECHNICIAN).map((m) => {
     let avail = 0;
@@ -218,16 +218,16 @@ export function weekGrid(dates: string[], members: ApiMember[], capacity: ApiCap
       const c = capacity.at(k)?.find((x) => x.membershipId === m.id);
       avail += c?.availableMinutes ?? 0;
       if (proposal?.technicianId === m.id && dayOf(proposal.slot.startAt) === date) return { kind: "proposal", text: `${hhmm(proposal.slot.startAt)}–${hhmm(proposal.slot.endAt)}`, sub: proposal.short };
-      if (c?.unavailability) return { kind: "leave", text: t(LEAVE.has(c.unavailability) ? "Leave" : "Unavailable"), sub: unavailabilityLabel(c.unavailability, t) };
-      if (!c?.availableMinutes) return { kind: "none", text: t("no hours") };
-      const s = c.assignedSlots[0], lastSlot = c.assignedSlots.at(-1);
-      if (s && lastSlot) {
-        const job = (jobsOf.get(m.id) ?? []).find((j) => Date.parse(j.slot.startAt) < Date.parse(s.endAt) && Date.parse(s.startAt) < Date.parse(j.slot.endAt));
-        return { kind: "booked", text: `${hhmm(s.startAt)}–${hhmm(lastSlot.endAt)}`, sub: [job?.short ?? t("booked"), c.assignedSlots.length > 1 ? `+${String(c.assignedSlots.length - 1)}` : ""].filter(Boolean).join(" ") };
-      }
-      return { kind: "free", text: t("free") };
+      const first = c?.assignedSlots[0], last = c?.assignedSlots.at(-1); // a visit on a day without hours (a weekend) shows too
+      const job = first && (jobsOf.get(m.id) ?? []).find((j) => Date.parse(j.slot.startAt) < Date.parse(first.endAt) && Date.parse(first.startAt) < Date.parse(j.slot.endAt));
+      const more = c && c.assignedSlots.length > 1 ? `+${String(c.assignedSlots.length - 1)}` : "";
+      const booked = first ? [job?.short ?? t("booked"), more].filter(Boolean).join(" ") : "";
+      // saving a day off keeps the visits confirmed on it: they need another technician (DD-P06)
+      if (c?.unavailability) return { kind: "leave", text: t(LEAVE.has(c.unavailability) ? "Leave" : "Unavailable"), sub: [booked, unavailabilityLabel(c.unavailability, t)].filter(Boolean).join(" · ") };
+      if (first && last) return { kind: "booked", text: `${hhmm(first.startAt)}–${hhmm(last.endAt)}`, sub: booked };
+      return c?.availableMinutes ? { kind: "free", text: t("free") } : { kind: "none", text: t("no hours") };
     });
-    const quals = (m.qualifications ?? []).filter((q) => !q.revokedAt).map((q) => shortQualification(q.code, t)).join(", ");
+    const quals = heldQualifications(m, Date.parse(`${dates[0] ?? ""}T00:00:00+08:00`)).map((code) => shortQualification(code, t)).join(", ");
     return { id: m.id, name: m.displayName, sub: `${quals || "—"} · ${t("{n} h avail.", { n: Math.round(avail / 60) })}`, cells };
   });
 }
