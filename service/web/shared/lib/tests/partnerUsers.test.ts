@@ -63,6 +63,13 @@ describe("partnerUserRows (FR-P11)", () => {
     expect(d?.actions.enable).toBe(true);
     expect([i?.access, i?.actions.resend, i?.actions.access]).toStrictEqual(["—", false, false]);
   });
+  it("enables no disabled account whose kept access end has passed, as the Core API refuses it (IR1019)", () => {
+    const rows = (until: string) => partnerUserRows([user({ id: "d", displayName: "A", partnerRole: "technician", status: "disabled", membershipId: "m", accessUntil: until })], null, undefined, new Date("2026-10-02T00:00:00Z"));
+    const [passed] = rows("2026-10-01T00:00:00Z");
+    expect([passed?.ended, passed?.actions]).toStrictEqual([true, { resend: false, access: true, disable: false, enable: false, remove: true }]); // a later end first
+    const [kept] = rows("2026-10-03T00:00:00Z");
+    expect([kept?.ended, kept?.actions.enable]).toStrictEqual([false, true]);
+  });
 });
 
 describe("partner invite checks", () => {

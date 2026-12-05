@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1019 The contractor's Users page offers no Enable once the kept access end has passed — 2026-12-05
+
+Disabling a contractor's user closes the membership now and keeps its access end for the return; enabling brings that end back, and `partnerUsers.save` refuses it once the kept end has passed (CONFLICT `errors.access_expired`, IR461). The list gives a disabled user's kept end as `accessUntil`. The Users page counted an access end as ended only for an account that was not disabled, so it offered Enable for a disabled technician whose kept end had passed, and the save was refused. Found while comparing the screens' actions with the Core API's refusals (as IR1015, IR1018).
+
+A passed access end now reads as ended for a disabled account too: the row says "Access ended" and offers no Enable. A technician's access end can still be moved first, and Enable comes back once the end is later than now; Remove stays. `partnerUsers.test.ts` checks a disabled technician whose kept end has passed and one whose end is still ahead.
+
 ## IR1018 HQ sends no contractor's time that has started to the client — 2026-12-05
 
 When a contractor proposes a different time (`jobs.proposePartnerSlot`), HQ keeps the agreed time or sends the contractor's time to the client (`jobs.resolvePartnerSlot`). Sending needs a reply-by time after now and not after the proposed time starts (`replyByOK`, IR455). The job page offered "Send to client for approval" even once the proposed time had started; it sent the start as the reply-by time, and the Core API refused it with only "Reply by: out of range". Nothing closes such a proposal on its own, so the card stayed with a button that could not work. Found while comparing the screens' actions with the Core API's time limits (as IR1015).
