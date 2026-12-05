@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1011 minimatch 11.0.10 for the development tools — 2026-12-05
+
+Dependabot alert #8 (low): minimatch 11.0.6 to 11.0.9 lets a pattern named like an object's own key ("__proto__") bypass the size weighting of its shared matcher cache. minimatch is a development dependency of the web apps (ESLint and the test tools); no app ships it. The override `minimatch@^10` in `service/web/package.json` moves from 11.0.8 to 11.0.10; `npm audit` reports no vulnerability.
+
 ## IR1005 Installation requests name their times in the user's time zone — 2026-12-05
 
 The dialogs in which HQ makes the units and jobs of an installation request named the owner's preferred times by their UTC date alone: a time before 8:00 am in Kuala Lumpur showed the day before. They show each time with its hours, in the user's time zone. The file name of the SLA export takes its dates in that zone too.
