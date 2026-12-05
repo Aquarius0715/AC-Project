@@ -102,7 +102,11 @@ describe("payoutPdf", () => {
     const pdf = payoutPdf(s, lineRows(s, new Map(), []), "Demo Contractor A");
     const streams = pdf.matchAll(/stream\n([\s\S]*?)\nendstream/g).map((m) => must(m[1])).toArray();
     expect(streams).toHaveLength(3); // 132 text lines, 64 to a page
-    expect(pdf).toContain("/Count 3");
+    expect(pdf).toContain("/Kids [4 0 R 6 0 R 8 0 R] /Count 3"); // the page objects, each followed by its content (IR1010)
+    const contents = pdf.matchAll(/(\d+) 0 obj\n<< \/Type \/Page \/Parent[^\n]*\/Contents (\d+) 0 R/g).map((m) => [Number(m[1]), Number(m[2])]).toArray();
+    expect(contents).toStrictEqual([[4, 5], [6, 7], [8, 9]]);
+    const streamObjects = pdf.matchAll(/\n(\d+) 0 obj\n<< \/Length \d+ >>\nstream\n/g).map((m) => Number(m[1])).toArray();
+    expect(streamObjects).toStrictEqual(contents.map(([, c]) => c));
     for (const st of streams) expect((st.match(/\) Tj/g) ?? []).length).toBeLessThanOrEqual(64);
     expect(streams.join("").match(/\) Tj/g) ?? []).toHaveLength(132); // 120 statement lines + the 12 of the header, rules, totals and notes
     expect(must(streams.at(-1))).toContain("(Net payable");

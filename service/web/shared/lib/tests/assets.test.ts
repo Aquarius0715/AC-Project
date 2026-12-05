@@ -92,6 +92,28 @@ describe("HQ customers & units", () => {
     expect(policyLines([policy({}), defaults], ["u1"], () => CUSTOMER_A, i18nOf({ locale: "ms", timeZone: "UTC" })).map((p) => p.name)).toStrictEqual(["Polisi lalai", BEDROOM_TOO_HOT]);
   });
 
+  // the branches the mutation run found no test for (IR1010)
+  it("counts a customer's own units, running, known and alerting, and stands without its billing organisation", () => {
+    const customer = { id: "c1", version: 1, name: "Demo Customer A", status: "active" as const, organizationId: "org-a", serviceProfile: "rto" as const, createdAt: "2026-04-01T00:00:00Z" };
+    const units = [unit({ activeAlertCount: 2 }), unit({ id: "u2", effectivePowerState: "off", activeAlertCount: 1 }), unit({ id: "u3", effectivePowerState: "unknown" }), unit({ id: "u4", customerOrgId: "org-x", activeAlertCount: 5 })];
+    const [c] = customerRows([customer], [], [], units, () => null);
+    expect([c?.units, c?.running, c?.known, c?.alerts, c?.operation]).toStrictEqual([3, 1, 2, 3, "50.0%"]);
+    expect([c?.billingName, c?.orgVersion, c?.orgStatus]).toStrictEqual(["", null, "active"]);
+  });
+
+  it("lists the default policy first, then by name, with this customer's units and rules on", () => {
+    const second = { ruleKey: "temp", name: "Too hot", metric: "temperature", operator: "gte" as const, threshold: 32, durationSeconds: 600, category: "comfort" };
+    const both = { ...defaults, rules: [...(defaults.rules ?? []), second] };
+    const lines = policyLines([policy({ id: "z", name: "Zone hot", unitIds: ["u1", "u2", "u9"] }), policy({ id: "a", name: "Attic hot" }), both], ["u1", "u2"], () => CUSTOMER_A);
+    expect(lines.map((p) => [p.id, p.condition, p.units])).toStrictEqual([
+      ["def", "2 rules · 1 on for this customer", 2], ["a", "Temperature ≥ 30 °C for 60 s → Warning", 1], ["z", "Temperature ≥ 30 °C for 60 s → Warning", 2],
+    ]);
+    // a rule without a setting is on, at version 0, without a note; a setting without a reason has none
+    expect(defaultRules(both).map((r) => [r.ruleKey, r.enabled, r.version, r.note])).toStrictEqual([["co2", false, 2, "Off since 10 Sept 2026 · office closed"], ["temp", true, 0, null]]);
+    const on = { ...both, ruleSettings: [{ ruleKey: "temp", customerId: "c1", enabled: true, version: 4, reason: null, updatedAt: "2026-09-11T02:00:00Z" }] };
+    expect(defaultRules(on).map((r) => [r.enabled, r.note])).toStrictEqual([[true, null], [true, "On since 11 Sept 2026"]]);
+  });
+
   it("shows coverage with Kuala Lumpur warranty days and the import messages", () => {
     const x = { unit: () => ({ name: BEDROOM_AC, place: "Home A" }), customer: () => "Demo Customer A", model: () => "Daikin X", contract: (id: string) => `RTO until ${id}` };
     const rows = coverageRows([cov({}), cov({ unitId: "u2", status: "no_coverage", warrantyEndsAt: null })], x, NOW);

@@ -11924,6 +11924,23 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1010 Tests for the customer's billing rules the mutation run found untested — 2026-12-05
+
+The night's mutation run (IR983) changed the customer billing rules and found several changes no test noticed. The rules were right; the tests did not reach them. New tests in `clientBilling.test.ts` hold:
+
+1. Pay is offered for an unpaid or overdue invoice only, never for one paid or in processing, and the invoices are listed newest due date first with the paid date after the due date.
+2. A payment is dated by its confirmation, else by its last change, newest first.
+3. A unit waits for confirmation only while its release command is requested or sent; an acknowledged command shows no note, a failed one says so. A unit the list does not know is named by the start of its ID, a released unit is green, and a unit whose command is not sent yet is shown as on its way.
+4. The pending "Released" step is shown until the restriction is released or cancelled.
+
+In the customer register and the customer's users (`assets.test.ts`, `clientBilling.test.ts`): a customer counts only its own units, running, known and alerting, and keeps a row without its billing organisation; the default policy comes first, then the policies by name, each with this customer's units; a default rule without a setting is on; and only the one remaining active owner is marked as the last owner, whom nobody may remove (a disabled owner or a member does not count), with channels shown for active users only.
+
+In HQ's job delivery panel (`adminJobs.test.ts`, IR642): a booked or offered time counts as passed from its end; a job already started is never overdue; a contractor offered no time has nothing to pass; an offer is expired from its expiry time; an accepted offer's access shows as ended once its window is over; and a completed assignment is neither "can't make it" nor a reason to propose another time.
+
+In the Core API, the run changed both limits of a list cursor's offset unnoticed: `TestCursorOffsetLimits` takes 0 and 2^31 and refuses −1 and 2^31 + 1. The other changes that lived there (the denied-access record, the REST field binding) are covered by the integration tests, which the mutation run does not start.
+
+The run also changed the page references of a payout statement PDF of several pages unnoticed. `partnerPayouts.test.ts` now checks that the page tree lists the page objects and that each page names its own content stream.
+
 ## IR1009 The iOS check-in test audits the screen once the location fix is there — 2026-12-05
 
 The Technician app's UI test audited the check-in sheet as soon as it opened. The sheet takes the location fix as it opens, and the position hint and the location button change their text when the fix lands. On a busy runner the fix landed during the dark-appearance audit, and the redrawn texts failed the contrast check (PR #832, a change without iOS code). The test now waits for the hint "Found, accurate to ±12 m …" and then audits the sheet, so the audit sees the screen the technician reads.
