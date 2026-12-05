@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.826.0 (2026-12-05): IR1020: the session cookie's cipher fixes its tag length (hardening).
 0.825.0 (2026-12-05): IR1019: the contractor's Users page offers no Enable once the kept access end has passed.
 0.824.0 (2026-12-05): IR1018: HQ sends no contractor's time that has started to the client.
 0.823.0 (2026-12-05): IR1017: HQ's New job form reads a phone number in the contact window as the Core API does.

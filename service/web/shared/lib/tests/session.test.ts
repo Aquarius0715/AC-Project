@@ -87,6 +87,17 @@ describe("the sealed session cookie (AES-256-GCM, IR333)", () => {
     expect(unseal(`${iv.toBase64({ alphabet: "base64url" })}.${body.toBase64({ alphabet: "base64url" })}`)).toBeNull();
   });
 
+  it("refuses a body that is only a tag, and a value sealed with a short tag (IR1020)", () => {
+    vi.stubEnv(SESSION_SECRET_2, "s");
+    const iv = randomBytes(12);
+    const empty = createCipheriv("aes-256-gcm", cookieKey(), iv);
+    const tagOnly = Buffer.concat([empty.update("", "utf8"), empty.final(), empty.getAuthTag()]);
+    const short = createCipheriv("aes-256-gcm", cookieKey(), iv, { authTagLength: 4 });
+    const shortTag = Buffer.concat([short.update(JSON.stringify({ a: 1 }), "utf8"), short.final(), short.getAuthTag()]);
+    const cookie = (body: Buffer) => `${iv.toBase64({ alphabet: "base64url" })}.${body.toBase64({ alphabet: "base64url" })}`;
+    expect([tagOnly.length, unseal(cookie(tagOnly)), unseal(cookie(shortTag))]).toStrictEqual([16, null, null]);
+  });
+
   it("is httpOnly, lax, 30 minutes, and secure only on https", () => {
     expect(cookieOptions()).toStrictEqual({ httpOnly: true, sameSite: "lax", secure: false, path: "/", maxAge: 1800 });
     vi.stubEnv("APP_URL", HTTPS_AC_EXAMPLE_COM);
