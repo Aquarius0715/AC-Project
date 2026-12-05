@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1021 Tests for the reads a page can do without — 2026-12-05
+
+The web apps' data access layer has three helpers that decide whether a refused read hides part of a page or fails it: `orWhenRefused` (any refusal but UNAVAILABLE and TIMEOUT gives the fallback), `orWhenForbidden` (only FORBIDDEN) and `orAbsent` (FORBIDDEN or NOT_FOUND give null). The mutation run (Stryker) showed no test covered them: a change that hid an outage as an empty section, or showed a page another tenant's record would have failed, went unnoticed. The code was correct.
+
+`dal.test.ts` checks each helper with a value, the refusals it falls back on, the ones it still fails with (UNAVAILABLE, TIMEOUT, NOT_FOUND, CONFLICT) and an error that is not the Core API's.
+
 ## IR1020 The session cookie's cipher fixes its tag length — 2026-12-05
 
 The web apps seal their cookies (the session, the sign-in state, the login hint) with AES-256-GCM: "<iv>.<ciphertext and 16-byte tag>". Without `authTagLength`, Node's GCM decipher accepts tags of 4 to 16 bytes (DEP0182). `unseal` refused a body of 16 bytes or less before decrypting and took the last 16 bytes as the tag, so no shorter tag reached the cipher; but that length check was the only guard, and the mutation run (Stryker) showed no test covered it. Found while reading the mutation survivors of `session.ts`. No forged cookie was accepted before this change: hardening, not a fault.

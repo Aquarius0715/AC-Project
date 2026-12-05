@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { coreAll, coreDisplay, CoreError, coreNow, coreOp, corePermissions, corePrincipal, getSession } from "@ac/web/lib/dal";
+import { coreAll, coreDisplay, CoreError, coreNow, coreOp, corePermissions, corePrincipal, getSession, orAbsent, orWhenForbidden, orWhenRefused } from "@ac/web/lib/dal";
 import { SESSION_COOKIE, seal, type Session } from "@ac/web/lib/session";
 import { must } from "./must";
 import { bodyText } from "./http";
@@ -155,5 +155,35 @@ describe("the session's principal, clock and display settings", () => {
     jar.get.mockReturnValue(null);
     expect(await coreDisplay()).toStrictEqual({ locale: "en", timeZone: "Asia/Kuala_Lumpur" });
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+/** A Core API refusal with this code, as a read would reject. */
+const refused = (code: CoreError["error"]["code"]) => Promise.reject(new CoreError({ code, messageKey: "errors.x", fieldErrors: {}, correlationId: "c-1", retryAfterSeconds: null }, { status: 400 }));
+/** What a read wrapped by `wrap` gives: the value, the fallback, or the code it still fails with. */
+const outcome = async (wrapped: Promise<unknown>): Promise<unknown> => {
+  try {
+    return await wrapped;
+  } catch (error: unknown) {
+    return error instanceof CoreError ? `fails ${error.error.code}` : `fails ${String(error)}`;
+  }
+};
+
+describe("reads a page can do without", () => {
+  it("falls back on a refusal, but not when the Core API is unavailable or slow (orWhenRefused)", async () => {
+    expect(await Promise.all([
+      outcome(orWhenRefused(Promise.resolve(1), "none")), outcome(orWhenRefused(refused("FORBIDDEN"), "none")), outcome(orWhenRefused(refused("VALIDATION"), "none")),
+      outcome(orWhenRefused(refused("UNAVAILABLE"), "none")), outcome(orWhenRefused(refused("TIMEOUT"), "none")), outcome(orWhenRefused(Promise.reject(new Error("boom")), "none")),
+    ])).toStrictEqual([1, "none", "none", "fails UNAVAILABLE", "fails TIMEOUT", "fails Error: boom"]);
+  });
+
+  it("falls back only when the session may not read it (orWhenForbidden)", async () => {
+    expect(await Promise.all([outcome(orWhenForbidden(refused("FORBIDDEN"), [])), outcome(orWhenForbidden(refused("NOT_FOUND"), [])), outcome(orWhenForbidden(Promise.resolve(2), []))]))
+      .toStrictEqual([[], "fails NOT_FOUND", 2]);
+  });
+
+  it("reads a record the session cannot see as absent, and every other failure as a failure (orAbsent)", async () => {
+    expect(await Promise.all([outcome(orAbsent(refused("FORBIDDEN"))), outcome(orAbsent(refused("NOT_FOUND"))), outcome(orAbsent(refused("CONFLICT"))), outcome(orAbsent(Promise.resolve(3)))]))
+      .toStrictEqual([null, null, "fails CONFLICT", 3]);
   });
 });
