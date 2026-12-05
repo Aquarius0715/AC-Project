@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "31e38f7b5b0ef90299cd88957688d284124e02d3c1b4e0bd3f4fe6b17af0438b",
+  "spec_baseline_id": "2b13548efc154785a247a75acb85757549d876a530aad99c1cb3be983ceb2d1d",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "881cc5524ac795b371ecc5741085717c400c9629c0685b43fddbc73ea17ebe10"
+      "sha256": "e8441bc45847f7e00ee7fa2890ae81db7fbf4ba9a4a9ba356f1f2fd6db4f093f"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -314,7 +314,7 @@
     },
     {
       "path": "06-test/sheets/01-go-unit.csv",
-      "sha256": "fee9fe7e21616c3e0143c9a861075c0172dbf9aa72a5410eba034fc4b98d4c66"
+      "sha256": "ccdf3caeea50976d90d314ba8b4ac9d56973d148bea4a28605d1c68ff7cb9807"
     },
     {
       "path": "06-test/sheets/02-go-integration.csv",
@@ -438,11 +438,11 @@
     },
     {
       "path": "06-test/test-checklist.csv",
-      "sha256": "60f00ecfdb8d06d4844742e463d431e2315f1c0e27e9aa9a22a81dc112e35226"
+      "sha256": "57003259e19359ea33d3ed8742951114da75bb54f19f3244180a799a2a4428c2"
     },
     {
       "path": "README.md",
-      "sha256": "9a34b15fc8a7ed236362c12058bd82d19a103b33c5a49c2df7e351aa94d477e6"
+      "sha256": "b19401ee1fe378a236c298416af18a9dcd75cf1b880a00bcc5ee3c1061ba8cab"
     },
     {
       "path": "tools/check_review_regressions.py",
