@@ -93,6 +93,13 @@ export function rateCardView(cards: ApiRateCard[], rateCardId: string | null, no
   };
 }
 
+/** Whether HQ verified a later certificate in its place: its renewal, or one of the same qualification (as the API's expiry reminders, IR336). */
+function isReplaced(c: ApiCertificate, certs: ApiCertificate[]): boolean {
+  const isVerified = (n: ApiCertificate) => n.status === "valid" || n.status === "expiring";
+  const isSame = (n: ApiCertificate) => n.renewalOf === c.id || (n.code === c.code && c.code !== "other");
+  return certs.some((n) => isVerified(n) && isSame(n) && Date.parse(n.expiresAt) > Date.parse(c.expiresAt));
+}
+
 /** One technician of the contractor with the qualifications and the certificate state (Figma “1 expiring · 10-15”). */
 export interface TechRow { id: string; name: string; sub: string; badge: { label: string; tone: Tone } }
 export function technicianRows(technicians: ApiTechnician[], certs: ApiCertificate[], now: number, i: I18n = EN): TechRow[] {
@@ -101,11 +108,13 @@ export function technicianRows(technicians: ApiTechnician[], certs: ApiCertifica
     const until = x.validUntil;
     const ended = !!until && Date.parse(until) <= now;
     const quals = x.qualifications.filter((q) => !q.revokedAt);
-    const sub = ended ? t("membership ended {date}", { date: dayMonth(until, i) }) : quals.map((q) => qualificationLabel(q.code, t).replace(/ (unit )?work$/, "")).join(" · ") || t("no qualifications");
+    const inForce = quals.filter((q) => Date.parse(q.validUntil) > now);
+    const named = inForce.length > 0 ? inForce : quals;
+    const sub = ended ? t("membership ended {date}", { date: dayMonth(until, i) }) : named.map((q) => qualificationLabel(q.code, t).replace(/ (unit )?work$/, "")).join(" · ") || t("no qualifications");
     const mine = certs.filter((c) => c.membershipId === x.id);
     const pending = mine.filter((c) => c.status === "pending_verification").length;
-    const expiring = mine.filter((c) => c.status === "expiring");
-    const soonest = [...quals].filter((q) => Date.parse(q.validUntil) > now).toSorted((a, b) => Date.parse(a.validUntil) - Date.parse(b.validUntil))[0];
+    const expiring = mine.filter((c) => c.status === "expiring" && !isReplaced(c, mine));
+    const soonest = inForce.toSorted((a, b) => Date.parse(a.validUntil) - Date.parse(b.validUntil))[0];
     let badge: TechRow["badge"];
     if (ended) badge = { label: t("Expired"), tone: "muted" };
     else if (pending) badge = { label: t("{n} awaiting verification", { n: pending }), tone: "primary" };
@@ -129,7 +138,7 @@ export function profileErrors(f: { registrationNo: string; serviceAreas: string;
   const r = codePoints(f.registrationNo.trim());
   if (r < 1 || r > 64) e.registrationNo = t("1–64 characters.");
   const areas = areasOf(f.serviceAreas);
-  if (areas.length === 0 || areas.length > 20 || areas.some((a) => a.length > 80) || new Set(areas.map((a) => a.toLowerCase())).size !== areas.length) e.serviceAreas = t("1–20 different areas, comma-separated.");
+  if (areas.length === 0 || areas.length > 20 || areas.some((a) => codePoints(a) > 80) || new Set(areas.map((a) => a.toLowerCase())).size !== areas.length) e.serviceAreas = t("1–20 different areas, comma-separated.");
   if (!isEmail(f.contactEmail.trim()) || utf8Length(f.contactEmail.trim()) > 254) e.contactEmail = t("A valid e-mail address.");
   return e;
 }

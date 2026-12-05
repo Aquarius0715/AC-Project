@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1003 HQ's technicians: a renewed certificate no longer expires — 2026-12-05
+
+HQ's contractor page said of a technician "1 expiring" until the old certificate's last day, although HQ had verified its renewal. A certificate that a verified later one replaced is no longer counted, by the rule of the API's expiry reminders (IR336). The row names the qualifications in force; an expired one stood beside "Valid". A service area counts its characters as the API does (IR998).
+
 ## IR1002 The mutation tests count the contractor's history — 2026-12-05
 
 The mutation tests (IR983) left out the unit tests of the contractor's job history, because one of them reads a Go file, and so reported its logic as untested. They run again: the Go file is not one that the mutation tests change. The demo data in `lib/partner.ts` and `lib/tech.ts` is left out, as that in `lib/jobs.ts` is. The job's log lists every change that no test noticed.
