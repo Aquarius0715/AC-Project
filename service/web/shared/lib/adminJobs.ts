@@ -367,7 +367,10 @@ export const reviewModeOf = (j: Pick<ApiHqJob, "contractorOrgId">) => (j.contrac
 /** What is wrong with the contact window, or undefined (the API's ContactWindowOK rule). */
 function contactWindowError(contact: string, t: T): string | undefined {
   if (codePoints(contact) > 200) return t("Up to 200 characters.");
-  return contact.includes("@") || /\d{7,}/.test(contact.replaceAll(/[ \-()+\t]/g, "")) ? t("No e-mail addresses or phone numbers in the contact window.") : undefined;
+  // as the API reads it (ContactWindowOK) and the client's form does (IR640): NFKC folds full-width digits, "＠" and the
+  // separators to the ASCII ones, and \p{Nd} is a digit of any script (IR1017)
+  const folded = contact.normalize("NFKC");
+  return folded.includes("@") || /\p{Nd}{7,}/u.test(folded.replaceAll(/[\s\-()+]/g, "")) ? t("No e-mail addresses or phone numbers in the contact window.") : undefined;
 }
 /** What is wrong with one preferred time, or undefined: its length in hours, a day that is not later than today, a repeat. */
 function slotError(hours: number, notLater: boolean, repeated: boolean, t: T): string | undefined {
@@ -383,7 +386,7 @@ export function jobRequestErrors(f: { unitId: string; symptom: string; slots: Sl
   const s = codePoints(f.symptom.trim());
   if (s < 10 || s > 2000) e.symptom = t("Describe the symptom in 10–2000 characters.");
   // the API's rule (ContactWindowOK, IR64): up to 200 characters, no e-mail address and no run of 7 digits once spaces and
-  // - ( ) + tabs are removed
+  // - ( ) + are removed
   const contact = (f.contactWindow ?? "").trim();
   const contactError = contactWindowError(contact, t);
   if (contactError) e.contactWindow = contactError;
