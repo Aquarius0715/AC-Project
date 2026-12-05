@@ -173,6 +173,10 @@ import Testing
         #expect(before.line.hasSuffix("opens \(Format.dateTime("2026-12-01T01:00:00Z")) (read-only until then)"))
         let ended = try row(assigned("j1", status: .inProgress), at: "2026-12-01T04:00:00Z")
         #expect(ended.badge == "Work window ended" && ended.tone == .critical)
+        // the Core API takes no answer once the window is over (IR1015): ended, and not one to accept
+        let unanswered = try row(assigned("j1", answer: .pending), at: "2026-12-01T04:00:00Z")
+        #expect(unanswered.badge == "Work window ended" && !unanswered.needsAnswer)
+        #expect(try row(assigned("j1", answer: .cantMake), at: "2026-12-01T04:00:00Z").badge == "Work window ended")
         let ending = try row(assigned("j1", status: .inProgress), at: "2026-12-01T03:50:00Z")
         #expect(ending.badge == "In progress" && ending.line.hasSuffix("report draft open · window ends in 10 min"))
     }

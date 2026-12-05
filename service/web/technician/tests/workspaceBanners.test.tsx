@@ -79,6 +79,13 @@ describe("WorkspaceView assignment banners", () => {
     expect(acknowledge).toHaveBeenLastCalledWith("job-1", 5, "cant_make", "Medical appointment", { startAt: "2026-11-20T06:00:00.000Z", endAt: "2026-11-20T08:00:00.000Z" });
   });
 
+  // IR1015: the Core API takes no answer once the window is over, so nothing offers one; the coordinator reschedules
+  it("offers no answer to an assignment whose window has ended", () => {
+    render(<WorkspaceView live={live({ assignment: assignment({ acknowledgement: "pending", scheduledEnd: "2026-11-18T02:30:00Z" }) })} />);
+    expect(screen.getByText("The work window has ended — ask your coordinator to reschedule.")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Accept assignment" })).toBeNull();
+  });
+
   it("shows the can't-make answer with its reason, or without one", () => {
     render(<WorkspaceView live={live({ assignment: assignment({ acknowledgement: "cant_make", cantMakeReason: "Clinic" }) })} />);
     expect(screen.getByText(/You said you can’t make this time \(“Clinic”\)/)).toBeDefined();

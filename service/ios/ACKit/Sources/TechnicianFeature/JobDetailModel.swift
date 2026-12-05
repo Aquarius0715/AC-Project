@@ -266,6 +266,11 @@ extension JobDetailModel {
         switch job.status {
         case .assigned:
             switch assignment?.acknowledgement ?? .pending {
+            case .pending where window.phase == .ended:
+                // the Core API takes no answer once the window is over (IR1015): the coordinator reschedules
+                banners.append(
+                    Banner(tone: .critical, text: tr("The work window has ended — ask your coordinator to reschedule."), action: nil)
+                )
             case .pending:
                 let visit = assignment.map { Format.span($0.scheduledStart, $0.scheduledEnd) } ?? ""
                 let text = tr(

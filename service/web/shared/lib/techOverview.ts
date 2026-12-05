@@ -74,9 +74,10 @@ export function techRow(j: ApiTechJobRow, now: number, units: Map<string, string
   const ack = j.assignmentAcknowledgement ?? null;
   const opens = isBefore ? relativeTime(s.startAt, now, i) : null;
   let badge: TechJobRow["badge"], note: string;
-  if (ack === "pending" && j.status === "assigned") [badge, note] = [{ text: t("Not accepted"), tone: "warn" }, t("new assignment — review and accept it")];
+  // an ended window comes first: the Core API takes no answer to an assignment once its time is over (IR1015)
+  if (isEnded) [badge, note] = [{ text: t("Work window ended"), tone: "crit" }, t("ask your contractor or HQ to extend or reassign")];
+  else if (ack === "pending" && j.status === "assigned") [badge, note] = [{ text: t("Not accepted"), tone: "warn" }, t("new assignment — review and accept it")];
   else if (ack === "cant_make" && j.status === "assigned") [badge, note] = [{ text: t("Can’t make it"), tone: "warn" }, t("you said you can’t make it — waiting for your contractor or HQ")];
-  else if (isEnded) [badge, note] = [{ text: t("Work window ended"), tone: "crit" }, t("ask your contractor or HQ to extend or reassign")];
   else if (j.status === "assigned") [badge, note] = [{ text: t("Work not started"), tone: "primary" }, opens ? t("opens {time} (read-only until then)", { time: opens }) : t("check in to start")];
   else if (j.status === IN_PROGRESS) [badge, note] = [{ text: t("In progress"), tone: "warn" }, t("report draft open")];
   else if (j.status === "on_hold") [badge, note] = [{ text: t("On hold"), tone: "warn" }, t("held by HQ — actions are blocked")];
@@ -101,7 +102,7 @@ export function techRow(j: ApiTechJobRow, now: number, units: Map<string, string
     line: [typeLabel(j.type, t), s ? t("window {slot}", { slot: slotText }) : "", alert, note, ending].filter(Boolean).join(" · "),
     today: isToday(s, now),
     slot: s,
-    ackPending: j.status === "assigned" && ack === "pending",
+    ackPending: j.status === "assigned" && ack === "pending" && !isEnded,
     opensAt: isBefore ? s.startAt : null,
     badge,
     slotText,

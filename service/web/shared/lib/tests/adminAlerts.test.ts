@@ -39,6 +39,8 @@ const policy = (over: Partial<ApiPolicy>): ApiPolicy => {
   };
 };
 
+/** n recipients of a policy. */
+const people = (n: number) => Array.from({ length: n }, (_, k) => ({ id: `m-${String(k)}`, label: "", role: "" }));
 describe("HQ alerts and alert policies", () => {
   it("orders the alerts unresolved first and tells each one's story", () => {
     const rows = adminAlertRows([alert({ id: "a-res", status: "resolved", resolvedAt: "2026-09-14T00:58:00Z", resolutionReason: "window closed" }), alert({ id: "a-crit", severity: "critical", causeCode: "unknown" }), alert({})],
@@ -86,6 +88,23 @@ describe("HQ alerts and alert policies", () => {
     const win = (weekdays: number[], startLocal: string, endLocal: string) => policyErrors({ ...p, activeWindow: { weekdays, startLocal, endLocal } }).activeWindow;
     expect([win([1, 2, 3, 4, 5], "08:00", "19:00"), win([6, 7], "22:00", "06:00")]).toStrictEqual([undefined, undefined]); // past midnight is allowed
     for (const bad of [win([], "08:00", "19:00"), win([1], "08:00", "08:00"), win([1], "8:00", "19:00"), win([1], "08:00", "24:00")]) expect(bad).toBe("Pick at least one day and two different times.");
+  });
+
+  // each limit taken at its edge and refused one past it, as the Core API's constants are (IR1014)
+  it("takes each limit of the policy form at its edge, as the Core API does", () => {
+    const p = must(policyRows([policy({})], customers, [])[0]);
+    const fields = (over: Partial<typeof p>) => Object.keys(policyErrors({ ...p, ...over }));
+    const edges: Partial<typeof p>[] = [
+      { name: "x".repeat(120) }, { name: "😀".repeat(120) }, { priority: 0 }, { priority: 100 }, { recipients: people(20) }, { recipients: people(1) },
+      { duration: 1 }, { duration: 86_400 }, { cooldown: 1 }, { cooldown: 1440 }, { escalate: 1 }, { escalate: 1440 },
+    ];
+    expect(edges.map((over) => fields(over))).toStrictEqual(edges.map(() => []));
+    const past: [Partial<typeof p>, string][] = [
+      [{ name: "x".repeat(121) }, "name"], [{ priority: -1 }, "priority"], [{ duration: 86_401 }, "duration"], [{ cooldown: 0 }, "cooldown"], [{ escalate: 1441 }, "escalate"],
+    ];
+    expect(past.map(([over]) => fields(over))).toStrictEqual(past.map(([, field]) => [field]));
+    // a recovery equal to the threshold clears nothing: refused in both directions, as the Core API does
+    expect([recoveryError("gte", 30, 30), recoveryError("gt", 30, 29.9), recoveryError("lte", 30, 30), recoveryError("lt", 30, 30.1)].map((e) => e === undefined)).toStrictEqual([false, true, false, true]);
   });
 
   it("names who made a policy and the units it is attached to (Figma 38:5, IR345)", () => {

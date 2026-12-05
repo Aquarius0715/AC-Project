@@ -226,6 +226,15 @@ private struct FixedPosition: PositionSource {
         #expect(banner.text.hasPrefix("New assignment for "))
     }
 
+    /// The Core API takes no answer once the window is over (IR1015): the screen offers none and says who reschedules.
+    @Test func anAssignmentWhoseWindowEndedAsksForNoAnswer() async throws {
+        let (model, _) = try await loaded { $0.assignment?.scheduledEnd = "2026-09-27T01:30:00Z" }
+        #expect(
+            model.banners == [.init(tone: .critical, text: "The work window has ended — ask your coordinator to reschedule.", action: nil)]
+        )
+        #expect(model.primaryStep == nil)
+    }
+
     @Test func anAssignedJobWithoutItsAssignmentAsksForTheAnswer() async throws {
         let (model, _) = try await loaded { $0.assignment = nil }
         #expect(model.banners.first?.action == .acknowledge)

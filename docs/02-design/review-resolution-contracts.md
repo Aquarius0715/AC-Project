@@ -11924,6 +11924,19 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1015 An assignment whose window has ended is not offered for acceptance — 2026-12-05
+
+The Core API refuses an answer to an assignment once its work window is over (`jobs.acknowledgeAssignment`: `errors.assignment_ended`). The technician's screens still offered one: an assignment nobody had answered whose window had ended read "Not accepted · new assignment — review and accept it" on the overview, stood in its banner of new assignments, and kept "Accept assignment" on the job page, which the Core API then refused. Found while reading the mutation run's survivors of the technician overview.
+
+1. **Overview (web and iOS).** An ended window is checked first: such a job reads "Work window ended · ask your contractor or HQ to extend or reassign" whatever its answer, and it leaves the banner of new assignments (`ackPending`, `needsAnswer`).
+2. **Job page (web and iOS).** An unanswered assignment whose window has ended shows "The work window has ended — ask your coordinator to reschedule." and no Accept or "Can't make this time" step.
+
+Tests: `techOverview.test.ts`, `workspaceBanners.test.tsx`, `JobsModelTests` and `JobDetailModelTests`.
+
+## IR1014 HQ's alert policy form is tested at each limit, as the Core API holds them — 2026-12-05
+
+The mutation run (IR983) moved every limit of HQ's alert policy form by one without a test noticing. The limits were right and match the Core API's constants (`monitoring/policies.go`: name 120 characters, priority 0–100, 1–20 recipients, cooldown and escalation 1–1440 minutes, duration 1–86400 s, a recovery strictly on the safe side of the threshold). `adminAlerts.test.ts` now takes each limit at its edge (an emoji name counts as 120 characters) and refuses one past it, and refuses a recovery equal to the threshold in both directions.
+
 ## IR1013 The unit edit E2E test fills the warranty end again until the form counts it — 2026-12-05
 
 The night's WebKit run (E2E browsers, 2026-12-05) failed one test of 300: HQ's unit edit filled the warranty end, and the page still said "No unsaved changes". The tests run one at a time, and nothing in the background changes the unit's version (a connection change does not), so the form was not restarted by a new version. The unit's form hydrates after the shell, and a value filled just before it does is dropped, as the scope bar's selects showed before (`fixtures/select.ts`). The test now fills the date again until the form counts one unsaved change, for at most 30 seconds, so it stays about the screen, not the timing.
