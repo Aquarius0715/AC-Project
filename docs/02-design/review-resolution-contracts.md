@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1020 The session cookie's cipher fixes its tag length — 2026-12-05
+
+The web apps seal their cookies (the session, the sign-in state, the login hint) with AES-256-GCM: "<iv>.<ciphertext and 16-byte tag>". Without `authTagLength`, Node's GCM decipher accepts tags of 4 to 16 bytes (DEP0182). `unseal` refused a body of 16 bytes or less before decrypting and took the last 16 bytes as the tag, so no shorter tag reached the cipher; but that length check was the only guard, and the mutation run (Stryker) showed no test covered it. Found while reading the mutation survivors of `session.ts`. No forged cookie was accepted before this change: hardening, not a fault.
+
+`seal` and `unseal` now pass `authTagLength: 16` to the cipher, so a shorter tag is refused by the cipher too. Cookies sealed before this change keep working (their tags are 16 bytes). `session.test.ts` checks a body that is only a tag and a value sealed with a 4-byte tag.
+
 ## IR1019 The contractor's Users page offers no Enable once the kept access end has passed — 2026-12-05
 
 Disabling a contractor's user closes the membership now and keeps its access end for the return; enabling brings that end back, and `partnerUsers.save` refuses it once the kept end has passed (CONFLICT `errors.access_expired`, IR461). The list gives a disabled user's kept end as `accessUntil`. The Users page counted an access end as ended only for an account that was not disabled, so it offered Enable for a disabled technician whose kept end had passed, and the save was refused. Found while comparing the screens' actions with the Core API's refusals (as IR1015, IR1018).

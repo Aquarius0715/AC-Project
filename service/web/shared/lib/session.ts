@@ -65,7 +65,7 @@ const IV_BYTES = 12, TAG_BYTES = 16;
 /** Seals a value for a cookie: "<iv>.<ciphertext and tag>", base64url; a fresh IV every time. */
 export function seal(value: object): string {
   const iv = randomBytes(IV_BYTES);
-  const c = createCipheriv("aes-256-gcm", cookieKey(), iv);
+  const c = createCipheriv("aes-256-gcm", cookieKey(), iv, { authTagLength: TAG_BYTES });
   const body = Buffer.concat([c.update(JSON.stringify(value), "utf8"), c.final(), c.getAuthTag()]);
   return `${iv.toString("base64url")}.${body.toString("base64url")}`;
 }
@@ -83,7 +83,9 @@ export function unseal(token: string | undefined = ""): unknown {
   const iv = Buffer.from(iv64, "base64url"), body = Buffer.from(body64, "base64url");
   if (iv.length !== IV_BYTES || body.length <= TAG_BYTES) return null;
   try {
-    const d = createDecipheriv("aes-256-gcm", cookieKey(), iv);
+    // the tag length is fixed, so a shorter tag is refused by the cipher too, not only by the length check above
+    // (Node accepts 4 to 16 bytes without it, DEP0182; IR1020)
+    const d = createDecipheriv("aes-256-gcm", cookieKey(), iv, { authTagLength: TAG_BYTES });
     d.setAuthTag(body.subarray(body.length - TAG_BYTES));
     return JSON.parse(Buffer.concat([d.update(body.subarray(0, body.length - TAG_BYTES)), d.final()]).toString("utf8"));
   } catch {
