@@ -958,7 +958,8 @@ DAST_ACCEPTED: dict[str, tuple[tuple[str, ...], str, str]] = {
     "User Agent Fuzzer": (ALL, "", "the answer differs by browser (Next.js streams less to bots); nothing is served that another browser "
                                    "does not get"),
     "Authentication Request Identified": (IDENTITY, "", "a note that ZAP found the sign-in form"),
-    "Session Management Response Identified": (IDENTITY, "", "a note that ZAP found the sign-in session cookies"),
+    "Session Management Response Identified": (ALL, "", "a note that ZAP found the session cookies: the apps' __Host-ac_session_* "
+                                                        "and __Secure-ac_oidc_* (HttpOnly, Secure, SameSite=Lax) and Keycloak's"),
     "Cookie Poisoning": (IDENTITY, "", "Keycloak sets KEYCLOAK_LOCALE to a locale of the realm chosen with kc_locale; the active scan's CRLF "
                                        "Injection rule (40003) found nothing"),
     "Information Disclosure - Sensitive Information in URL": (IDENTITY, "", "the session_code of Keycloak's sign-in form, single use and tied "
