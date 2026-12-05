@@ -177,7 +177,9 @@ function ProposalCards({ ctx }: Readonly<{ ctx: DetailCtx }>) {
           <SummaryList items={[[t("Agreed with the client"), <s key="s" className="text-muted-foreground">{d.texts.agreed}</s>], [t("Proposed by the contractor"), <b key="b">{d.texts.partnerSlot} · {d.partnerTech}</b>], [t("Reason"), `“${pp.reason}” — ${d.texts.partnerSent ?? "—"}`]]} />
           <div className="mt-3 flex flex-wrap justify-end gap-2">
             <Btn disabled={pending} onClick={() => { run(() => resolvePartnerSlot(j.id, j.version, pp.id, "keep"), t("Agreed time kept"), () => { close(t("Kept the agreed time — the contractor can accept or decline it.")); }, failed); }}>{t("Keep the agreed time")}</Btn>
-            <Btn variant="primary" disabled={pending} onClick={() => { run(() => resolvePartnerSlot(j.id, j.version, pp.id, "send_to_client", new Date(Math.min(now + 48 * 3_600_000, Date.parse(pp.slot.startAt))).toISOString()), t("Sent to the client"), () => { close(t("Sent to the client for approval (reply within 48 h).")); }, failed); }}>{t("Send to client for approval")}</Btn>
+            {/* the client cannot answer a time that has started: the Core API needs a reply-by time before it (IR1018) */}
+            {Date.parse(pp.slot.startAt) <= now && <span className="mr-auto self-center text-xs text-warn">{t("The contractor’s time has started — keep the agreed time.")}</span>}
+            <Btn variant="primary" disabled={pending || Date.parse(pp.slot.startAt) <= now} onClick={() => { run(() => resolvePartnerSlot(j.id, j.version, pp.id, "send_to_client", new Date(Math.min(now + 48 * 3_600_000, Date.parse(pp.slot.startAt))).toISOString()), t("Sent to the client"), () => { close(t("Sent to the client for approval (reply within 48 h).")); }, failed); }}>{t("Send to client for approval")}</Btn>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">{t("An agreed time never changes without the client’s OK; the offer stays reserved for the contractor while the client decides.")}</p>
         </Card>

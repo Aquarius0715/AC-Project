@@ -3644,6 +3644,7 @@ export const ja: Record<string, string> = {
   "Agreed time kept": "合意した時刻を維持",
   "Kept the agreed time — the contractor can accept or decline it.": "合意した時刻を維持しました — 協力会社は承諾または辞退できます。",
   "Keep the agreed time": "合意した時刻を維持",
+  "The contractor’s time has started — keep the agreed time.": "業者の提案時刻はすでに始まっています — 合意した時刻を維持してください。",
   "Sent to the client": "顧客に送信しました",
   "Sent to the client for approval (reply within 48 h).": "承認のため顧客に送信しました（48時間以内に返信）。",
   "Send to client for approval": "承認のため顧客に送る",
