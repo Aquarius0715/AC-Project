@@ -25,7 +25,8 @@ export function SlaView({ live }: Readonly<{ live: SlaLive }>) {
   const [result, setResult] = useState<{ tone: "ok" | "crit" | "warn"; text: string } | null>(null);
   const exportCsv = () => {
     const url = URL.createObjectURL(new Blob([slaCsv(live.rows, live.scorecardPeriod, i)], { type: "text/csv;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `sla-by-customer-${live.period.from.slice(0, 10)}-${live.period.to.slice(0, 10)}.csv` });
+    const day = (iso: string) => zonedInput(iso, i.display.timeZone).slice(0, 10);
+    const a = Object.assign(document.createElement("a"), { href: url, download: `sla-by-customer-${day(live.period.from)}-${day(live.period.to)}.csv` });
     a.click();
     URL.revokeObjectURL(url);
   };

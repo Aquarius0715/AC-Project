@@ -26,7 +26,7 @@ type Row = InstallationsLive["rows"][number];
 const row = (jobIds: string[]): Row => ({
   jobIds, id: "0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b", version: 1, number: "0193a1b2", place: "Home › Living", quantity: 3, model: "Daikin FTKF", withIot: false,
   status: "approved", statusLabel: "Approved", tone: "ok", firstTime: "—", note: null, declineReason: null, customerOrgId: "org-c",
-  propertyId: "prop-1", modelId: "model-1", unitIds: [], pendingUnits: [], slots: [{ startAt: "2026-12-01T01:00:00Z", endAt: "2026-12-01T03:00:00Z" }], contactWindow: null, customer: "Demo Customer A",
+  propertyId: "prop-1", modelId: "model-1", unitIds: [], pendingUnits: [], slots: [{ startAt: "2026-11-30T23:00:00Z", endAt: "2026-12-01T01:00:00Z" }], contactWindow: null, customer: "Demo Customer A",
 });
 const live = (r: Row): InstallationsLive => ({
   now: "2026-11-17T00:00:00Z", counts: { jobs: 0, plans: 0, contractors: 0 }, scope: scopeLists([], [], [], {}), units: [], q: {},
@@ -55,6 +55,7 @@ describe("Installation request approval", () => {
     expect(screen.queryByRole("button", { name: /Make units and jobs/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Make jobs/ }));
     expect(screen.getByText("Desk AC")).toBeTruthy();
+    expect(screen.getByText(/preferred times: 1 Dec, 7:00 – 9:00 am MYT/)).toBeTruthy(); // Kuala Lumpur's day, not UTC's
     expect(screen.queryByLabelText("Model")).toBeNull();
     fireEvent.change(screen.getByLabelText(/Work description/), { target: { value: "short" } });
     fireEvent.click(screen.getByRole("button", { name: "Make 1 jobs" }));
