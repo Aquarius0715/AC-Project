@@ -168,6 +168,10 @@ describe("the month before now", () => {
     expect(previousMonth(new Date("2026-11-30T17:00:00Z"))).toBe("2026-11"); // 2026-12-01 01:00
     expect(previousMonth(new Date("2026-03-31T16:30:00Z"))).toBe("2026-03"); // 2026-04-01 00:30
     expect(previousMonth(new Date("2026-03-31T15:59:00Z"))).toBe("2026-02"); // 2026-03-31 23:59, still March
+    // the user's time zone, where the Core API ends the report's month (IR1016): 00:30 on 1 April in Kuala Lumpur is still
+    // March in Jakarta, so March has not ended there; Tokyo is past it already
+    expect(previousMonth(new Date("2026-03-31T16:30:00Z"), "Asia/Jakarta")).toBe("2026-02");
+    expect(previousMonth(new Date("2026-03-31T15:30:00Z"), "Asia/Tokyo")).toBe("2026-03");
   });
 });
 

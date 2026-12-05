@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1016 The report export starts at the last month that has ended in the user's time zone — 2026-12-05
+
+The Core API ends a report's month in the user's own time zone (`energy.exportReport`, `reportMonth`: the zone of the user's preferences) and refuses a month that has not ended there (`errors.month_not_ended`). The customer's Energy page picked the first month of its list, the one selected by default, from the Kuala Lumpur date (IR679). For a user in a zone behind Kuala Lumpur, such as Jakarta (one hour behind), the export of the default month was refused in the first hour of every month: in Kuala Lumpur the month had ended, but not yet in Jakarta. Found while comparing the screens with the Core API's time-based refusals.
+
+`previousMonth` now takes the user's time zone (the display zone, which is the same preference), and the Energy page passes it. `energy.test.ts` checks 00:30 on 1 April in Kuala Lumpur: the list starts at February in Jakarta and at March in Tokyo.
+
 ## IR1015 An assignment whose window has ended is not offered for acceptance — 2026-12-05
 
 The Core API refuses an answer to an assignment once its work window is over (`jobs.acknowledgeAssignment`: `errors.assignment_ended`). The technician's screens still offered one: an assignment nobody had answered whose window had ended read "Not accepted · new assignment — review and accept it" on the overview, stood in its banner of new assignments, and kept "Accept assignment" on the job page, which the Core API then refused. Found while reading the mutation run's survivors of the technician overview.
