@@ -11933,6 +11933,10 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1031 The device simulator's tests check the kept setpoint's bounds and the readings' swing — 2026-12-06
+
+The mutation test (#511's run, 47471298353) left six changes of `internal/devicesim/payload.go` alive: the 16–30 °C bounds of a kept setpoint (`<` for `<=`), the setpoint taken from the state a module starts to report, the next sequence number (`++` for `--`) and the reading around the sensor's base (`*2-1`, `*hundredths`). The tests now check that 16 and 30 °C are kept and 15.9 and 30.1 °C refused, that `Reports` sets the kept setpoint, and that 200 readings take the numbers 1…200 and lie within the swing on both sides of the base (`TestKeptSetpointBounds`, `TestReadingsSwingAroundTheBase`). The survivors in `internal/ops/client.go` stay: `ClientRequest` builds the requests of the integration tests, which the mutation run does not run.
+
 ## IR1029 HSTS on the static files, and the app's address alone redirects without a page — 2026-12-06
 
 Two Low alerts of the DAST run (#7, 4c3aa56f) on each web app:
