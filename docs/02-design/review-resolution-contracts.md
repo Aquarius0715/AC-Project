@@ -11963,6 +11963,9 @@ HQ's statement list counted every job a line named, a deduction or an adjustment
 ## IR1006 The contractor's week shows visits on days without working hours — 2026-12-05
 
 A visit can be booked on a weekend, where a technician has no working hours. The contractor's schedule and team screens then showed "no hours" or "—" for that day, without the visit. They show it now. A technician free of bookings at such a visit is "Outside working hours" in the fit list, no longer "Busy at the visit". A visit confirmed on a day a technician is now off is shown beside the day off, as it needs another technician. The technicians' lines name only the qualifications in force at the time: one that ended stayed in the line although the technician could not be assigned for it.
+## IR1011 minimatch 11.0.10 for the development tools — 2026-12-05
+
+Dependabot alert #8 (low): minimatch 11.0.6 to 11.0.9 lets a pattern named like an object's own key ("__proto__") bypass the size weighting of its shared matcher cache. minimatch is a development dependency of the web apps (ESLint and the test tools); no app ships it. The override `minimatch@^10` in `service/web/package.json` moves from 11.0.8 to 11.0.10; `npm audit` reports no vulnerability.
 
 ## IR1005 Installation requests name their times in the user's time zone — 2026-12-05
 
