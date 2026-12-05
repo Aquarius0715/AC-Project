@@ -11933,6 +11933,12 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1028 The mock fleet's past readings count in the energy figures again — 2026-12-06
+
+The look-of-the-screens comparison of the nightly E2E run (#511, main db1ead09) found the energy figures of the demo at almost nothing: the customer's Energy & cost 0.0 kWh instead of 101.1, the overview 0.0 instead of 13.5, HQ's energy analysis 0.2 instead of 13.5. Since IR995 the figures read the sums of whole hours (`energy.power_hours`), which triggers on `energy.ref_power_samples` keep up to date. The mock fleet's history (`cmd/mockhistory`, `seed.ApplyFleetHistory`) writes its samples with `session_replication_role = replica`, so that they raise no capture events, and that turns those triggers off too: its hours were never summed up.
+
+`powerHistory` now sums up the hours of the unit's history itself, with `energy.power_slot_sums` and the same rule as the trigger, in the same transaction. `mock_fleet_test.go` checks that each hour of two days of history holds as many valid slots as it has samples. A demo or test stack whose history was loaded since IR995 gets its figures back with the next run of mock-history.
+
 ## IR1026 Every growing field of the iOS apps keeps its height after a text size change — 2026-12-05
 
 IR1022 fixed the check-in sheet's QR field, but the cause was wider. A SwiftUI text field that grows with its text (`TextField(axis: .vertical)`) sometimes kept the height of a larger text size after the size went back. What lay under it was then drawn lower than the accessibility tree said, so VoiceOver, a tap and the accessibility audit found it in the wrong place. The UI test of the diagnostic control failed this way on #846, twice in a row: after the audit, the reason field stayed tall, "Review & send" moved down, and the test's tap landed above it, so the "Reason is required" text never came.
