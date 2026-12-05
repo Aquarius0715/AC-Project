@@ -11939,6 +11939,17 @@ The look-of-the-screens comparison of the nightly E2E run (#511, main db1ead09) 
 
 `powerHistory` now sums up the hours of the unit's history itself, with `energy.power_slot_sums` and the same rule as the trigger, in the same transaction. `mock_fleet_test.go` checks that each hour of two days of history holds as many valid slots as it has samples. A demo or test stack whose history was loaded since IR995 gets its figures back with the next run of mock-history.
 
+## IR1027 The refusals clients, technicians and contractors meet are worded in their language — 2026-12-05
+
+A refusal of the Core API carries a message key. The web apps and the iOS apps word the keys they know (`actionMessage.ts`, and the generated `ErrorTexts.gen.swift`); an unknown `errors.*` key is shown as the key in English words ("Device power lost"), whatever the display language, and an unknown `error.*` key with its code ("CONFLICT: Not on unit"). A scan of every key the Go modules return found 42 without a text. This round words the 15 that clients, technicians and contractors can meet, in all four languages:
+
+- sending a command to an aircon whose device cannot take it: `errors.device_unknown`, `errors.device_power_lost`, `errors.device_offline`, `errors.device_connecting`, `errors.device_error`;
+- a report that already exists or already holds 10 photos (`errors.draft_exists`, `errors.too_many_attachments`), a device to replace that left the unit (`error.notOnUnit`);
+- a statement marked paid before its approval and pay date (`errors.not_payable_yet`), an inquiry already answered, a reminder for an invoice that is not overdue, an automation on an archived unit;
+- two-step verification already on or off, and a permission an account gives itself (`errors.self_promotion`).
+
+The other 27 are HQ's (restrictions, contracts, MRV, offsets, the demo and internal events) or never reach a screen; they keep the humanized key. `actionMessage.test.ts` checks the 15 in every language.
+
 ## IR1026 Every growing field of the iOS apps keeps its height after a text size change — 2026-12-05
 
 IR1022 fixed the check-in sheet's QR field, but the cause was wider. A SwiftUI text field that grows with its text (`TextField(axis: .vertical)`) sometimes kept the height of a larger text size after the size went back. What lay under it was then drawn lower than the accessibility tree said, so VoiceOver, a tap and the accessibility audit found it in the wrong place. The UI test of the diagnostic control failed this way on #846, twice in a row: after the audit, the reason field stayed tall, "Review & send" moved down, and the test's tap landed above it, so the "Reason is required" text never came.
