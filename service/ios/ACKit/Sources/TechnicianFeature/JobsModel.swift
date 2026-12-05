@@ -124,7 +124,7 @@ public final class JobsModel {
             tone: standing.tone,
             line: [Labels.jobType(job.type), window, alert, standing.note, ending].filter { !$0.isEmpty }.joined(separator: " · "),
             isPast: false,
-            needsAnswer: job.status == .assigned && job.assignmentAcknowledgement == .pending
+            needsAnswer: job.status == .assigned && job.assignmentAcknowledgement == .pending && !isEnded
         )
     }
 
@@ -143,12 +143,13 @@ public final class JobsModel {
 
     /// - Parameter opens: the window's start when it has not begun yet.
     private static func state(_ job: JobSummary, opens: String?, isEnded: Bool) -> Standing {
+        // an ended window comes first: the Core API takes no answer to an assignment once its time is over (IR1015)
+        if isEnded { return Standing(tr("Work window ended"), .critical, tr("ask your contractor or HQ to extend or reassign")) }
         let answer = job.status == .assigned ? job.assignmentAcknowledgement : nil
         if answer == .pending { return Standing(tr("Not accepted"), .warn, tr("new assignment — review and accept it")) }
         if answer == .cantMake {
             return Standing(tr("Can’t make it"), .warn, tr("you said you can’t make it — waiting for your contractor or HQ"))
         }
-        if isEnded { return Standing(tr("Work window ended"), .critical, tr("ask your contractor or HQ to extend or reassign")) }
         switch job.status {
         case .assigned:
             let note = opens.map { tr("opens {time} (read-only until then)", ["time": Format.dateTime($0)]) } ?? tr("check in to start")

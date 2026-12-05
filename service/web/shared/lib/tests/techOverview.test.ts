@@ -38,6 +38,14 @@ describe("technician overview", () => {
     expect(techRowOf(row({ status: "submitted", scheduledSlot: slot(TEXT_2026_09_21T02_00_00Z, TEXT_2026_09_21T04_00_00Z) }), NOW, units).line).not.toContain("window ends");
     expect(techRowOf(row({ status: IN_PROGRESS, scheduledSlot: slot("2026-09-21T00:00:00Z", TEXT_2026_09_21T02_00_00Z) }), NOW, units).badge).toStrictEqual({ text: "Work window ended", tone: "crit" });
     expect(techRowOf(row({ status: "rework_requested" }), NOW, units).badge.text).toBe("Rework requested");
+    // IR1015: once the window is over the Core API takes no answer: an unanswered or refused assignment reads as ended,
+    // not as one to accept, and its job leaves the banner of new assignments
+    const over = slot("2026-09-21T00:00:00Z", TEXT_2026_09_21T02_00_00Z);
+    const unanswered = techRowOf(row({ assignmentAcknowledgement: "pending", scheduledSlot: over }), NOW, units);
+    expect([unanswered.badge.text, unanswered.ackPending, unanswered.line]).toStrictEqual(["Work window ended", false, "Repair · window 21 Sept, 8:00 – 10:00 am MYT · ask your contractor or HQ to extend or reassign"]);
+    expect(techRowOf(row({ assignmentAcknowledgement: "cant_make", scheduledSlot: over }), NOW, units).badge.text).toBe("Work window ended");
+    expect(techRowOf(row({ assignmentAcknowledgement: "cant_make" }), NOW, units).badge).toStrictEqual({ text: "Can’t make it", tone: "warn" });
+    for (const status of ["on_hold", "submitted", "completed"] as const) expect(techRowOf(row({ status, scheduledSlot: over }), NOW, units).badge.text).not.toBe("Work window ended");
     expect(techRow({ projection: "history", jobId: "h", type: "periodic", status: "completed", completedAt: null }, NOW, units)).toBeNull();
     // IR642: a window that ended with nobody having finished the job is shown, with who to ask; a finished or cancelled one is not
     expect(techRow({ projection: "history", jobId: "h1234567-aaaa", type: "reactive", status: "assigned", completedAt: null }, NOW, units)).toMatchObject({
