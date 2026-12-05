@@ -2143,6 +2143,7 @@ export const ms: Record<string, string> = {
   "Not eligible": "Tidak layak",
   "Best fit": "Paling sesuai",
   "Busy at the visit": "Sibuk pada masa lawatan",
+  "Outside working hours": "Di luar waktu kerja",
   "qualified": "layak",
   "missing {list}": "tiada {list}",
   "Not qualified": "Tidak layak",

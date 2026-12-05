@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.812.0 (2026-12-05): IR1006: the contractor's week shows visits on days without working hours.
 0.811.0 (2026-12-05): IR1005: installation requests name their times in the user's time zone.
 0.810.0 (2026-12-05): IR1004: midnight is 00:00 in every browser.
 0.809.0 (2026-12-05): IR1003: HQ's technicians: a renewed certificate no longer reads as expiring.
