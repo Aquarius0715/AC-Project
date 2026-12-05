@@ -182,6 +182,9 @@ describe("HQ maintenance jobs", () => {
     expect(jobRequestErrors({ ...base, contactWindow: "1234567" }, NOW)).toHaveProperty(CONTACTWINDOW);
     expect(jobRequestErrors({ ...base, contactWindow: "x".repeat(201) }, NOW)).toHaveProperty(CONTACTWINDOW);
     expect(jobRequestErrors({ ...base, contactWindow: "x".repeat(200) }, NOW)).toStrictEqual({});
+    // as the API reads it (IR1017): full-width digits, separators and "＠", and the digits of any script count too
+    for (const contact of ["０１２－３４５ ６７８９", "call a＠b.c", "٠١٢٣٤٥٦٧", "०१२३४५६७"]) expect(jobRequestErrors({ ...base, contactWindow: contact }, NOW), contact).toHaveProperty(CONTACTWINDOW);
+    expect(jobRequestErrors({ ...base, contactWindow: "９:００–１８:００" }, NOW)).toStrictEqual({}); // times are not a phone number
   });
 
   // the form sends "" for a time while its date or time is cleared or incomplete (zonedInstant): that is a field error, not a crash

@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1017 HQ's New job form reads a phone number in the contact window as the Core API does — 2026-12-05
+
+The Core API refuses a contact window with an e-mail address or a phone number (`ContactWindowOK`): "@" or "＠", or a run of seven digits of any script, with spaces, "-", "(", ")", "+" and their full-width forms between them. The client's form has read it the same way since IR640 (NFKC folding, `\p{Nd}`), but HQ's New job form still counted only ASCII digits and "@". A contact window such as "０１２－３４５ ６７８９" or "call a＠b.c" passed the form and was refused only after Save. Found while comparing the forms' checks with the Core API's rules.
+
+HQ's check now folds the text with NFKC and counts digits of any script, as the client's form does. `adminJobs.test.ts` checks full-width digits and separators, "＠", Arabic-Indic and Devanagari digits, and that full-width times ("９:００–１８:００") are still accepted.
+
 ## IR1016 The report export starts at the last month that has ended in the user's time zone — 2026-12-05
 
 The Core API ends a report's month in the user's own time zone (`energy.exportReport`, `reportMonth`: the zone of the user's preferences) and refuses a month that has not ended there (`errors.month_not_ended`). The customer's Energy page picked the first month of its list, the one selected by default, from the Kuala Lumpur date (IR679). For a user in a zone behind Kuala Lumpur, such as Jakarta (one hour behind), the export of the default month was refused in the first hour of every month: in Kuala Lumpur the month had ended, but not yet in Jakarta. Found while comparing the screens with the Core API's time-based refusals.
