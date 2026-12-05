@@ -111,6 +111,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
 0.819.0 (2026-12-05): IR1013: the unit edit E2E test fills the warranty end again until the form counts it.
 0.818.0 (2026-12-05): IR1012: tests for the report review versions the mutation run found untested.
+0.817.0 (2026-12-05): IR1011: minimatch 11.0.10 for the development tools (Dependabot #8).
 0.816.0 (2026-12-05): IR1010: tests for the customer's billing rules the mutation run found untested.
 0.815.0 (2026-12-05): IR1009: the iOS check-in test audits the sheet once the location fix is there.
 0.814.0 (2026-12-05): IR1008: the minute power samples are kept for a year, their hour sums for seven.
