@@ -27,7 +27,7 @@ export interface ApiUnit {
   latestMeasurements?: Pick<ApiMeasurement, "metric" | "value" | "unit" | "quality">[]; // IR213
 }
 
-const hhmm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" }) : "—");
+const hhmm = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kuala_Lumpur" }) : "—");
 
 /** The latest valid reading of a metric (IR213): a stale, suspect or missing one is no current value. */
 const reading = (u: ApiUnit, metric: string) => {

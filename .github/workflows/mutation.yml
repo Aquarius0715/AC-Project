@@ -40,6 +40,12 @@ jobs:
       - name: change the code and run the tests
         working-directory: service/web/shared
         run: npx stryker run | tee stryker.txt
+      - name: the changes no test noticed
+        working-directory: service/web/shared
+        run: |
+          jq -r '.files | to_entries[] | .key as $file | .value.mutants[] | select(.status == "Survived" or .status == "NoCoverage")
+            | "\($file):\(.location.start.line):\(.location.start.column) \(.status) \(.mutatorName) => \(.replacement | gsub("\\s+"; " ") | .[0:120])"' \
+            reports/mutation/mutation.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

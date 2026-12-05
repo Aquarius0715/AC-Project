@@ -93,6 +93,17 @@ describe("HQ contractor register", () => {
     expect(badge(qual("2026-10-14T01:01:00Z"))).toStrictEqual({ label: "Valid", tone: "ok" });
   });
 
+  it("warns of no certificate that a verified renewal replaced, and names the qualifications in force", () => {
+    const label = (...renewals: Partial<ApiCertificate>[]) =>
+      technicianRows([tech({})], [cert({}), ...renewals.map((r, n) => cert({ id: `n${String(n)}`, expiresAt: "2027-10-15T00:00:00Z", status: "valid", ...r }))], NOW)[0]?.badge.label;
+    const warning = "1 expiring · 15 Oct";
+    expect([label({}), label({ code: "other", renewalOf: "c1" })]).toStrictEqual(["Valid", "Valid"]);
+    // another qualification, another technician, an upload HQ refused, and an earlier certificate replace nothing
+    expect([label({ code: "demo_outdoor" }), label({ membershipId: "m-x" }), label({ status: "rejected" }), label({ expiresAt: "2026-09-01T00:00:00Z", status: "expired" })]).toStrictEqual([warning, warning, warning, warning]);
+    const lapsed = { ...qual(TEXT_2026_09_01T00_00_00Z), code: "demo_outdoor" };
+    expect(technicianRows([tech({ qualifications: [qual("2027-09-01T00:00:00Z"), lapsed] })], [], NOW)[0]).toMatchObject({ sub: "Indoor", badge: { label: "Valid" } });
+  });
+
   it("sorts the scheduled rate cards by their start and the uploads to verify by their age", () => {
     const view = rateCardView([card(6, "2026-12-01T00:00:00Z"), card(5, TEXT_2026_10_01T00_00_00Z), card(4, new Date(NOW).toISOString())], null, NOW);
     expect(view.scheduled.map((s) => s.id)).toStrictEqual(["rc-5", "rc-6"]); // the one that starts now is in effect

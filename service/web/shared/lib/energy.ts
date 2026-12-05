@@ -11,12 +11,12 @@ const KL = "Asia/Kuala_Lumpur";
 
 const en = translator("en");
 
-/** Round half away from zero to `digits` decimals of the value as written (1.005 → 1.01; IR44: never
-Number.prototype.toFixed for rounding). Never -0, which Intl shows as "-0.0" (IR265). */
 /** The API's fixed explanation of the actual-data boundary (IR11), shown in the display language like stored evidence
 (IR480); a baseline's own boundary text is the user's and stays as written. */
 const BOUNDARY_TEXT = "AC equipment input electricity (excludes shared equipment, solar and batteries)";
 
+/** Round half away from zero to `digits` decimals of the value as written (1.005 → 1.01; IR44: never
+Number.prototype.toFixed for rounding). Never -0, which Intl shows as "-0.0" (IR265). */
 export function roundAway(x: number, digits: number): number {
   if (!Number.isFinite(x)) return x;
   const a = String(Math.abs(x));
@@ -73,7 +73,7 @@ export interface ApiEnergySummary {
 }
 
 export const klStamp = (iso: string) =>
-  new Date(iso).toLocaleString("en-CA", { timeZone: KL, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
+  new Date(iso).toLocaleString("en-CA", { timeZone: KL, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).replace(",", "");
 /** An instant as the datetime-local value in Kuala Lumpur ("2026-09-14T08:00"). */
 export const klLocal = (iso: string) => klStamp(iso).replace(" ", "T");
 /** A datetime-local value in Kuala Lumpur as an instant. */

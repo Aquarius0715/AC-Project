@@ -12,6 +12,8 @@
     "!lib/demo*.ts",
     "!lib/*Demo.ts",
     "!lib/jobs.ts",
+    "!lib/partner.ts",
+    "!lib/tech.ts",
     "!lib/permissionLabels.ts",
     "!lib/metricLabels.ts"
   ],

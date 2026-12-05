@@ -12,7 +12,6 @@ export default mergeConfig(base, defineConfig({
       "lib/tests/controls.test.ts",
       "lib/tests/i18n.test.ts",
       "lib/tests/icons.test.ts",
-      "lib/tests/partnerHistory.test.ts",
       "lib/tests/serverActionFailures.test.ts",
       "lib/tests/styleHashes.test.ts",
       "lib/tests/themeContrast.test.ts",

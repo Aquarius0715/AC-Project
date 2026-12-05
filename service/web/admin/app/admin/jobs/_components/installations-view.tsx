@@ -5,12 +5,13 @@ import { useId, useState } from "react";
 import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Input, Modal, Page, Select, Textarea } from "@ac/web/components/ui";
 import { Icon } from "@ac/web/components/Icon";
 import { useI18n } from "@ac/web/components/I18n";
-import { showTime, type T } from "@ac/web/lib/i18n";
+import { showTime, type I18n, type T } from "@ac/web/lib/i18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { fieldErrorTexts, type ActionFailure } from "@ac/web/lib/actionMessage";
 import { focusField } from "@ac/web/lib/focusField";
 import { codePoints } from "@ac/web/lib/text";
+import { slotText } from "@ac/web/lib/adminJobs";
 import { declineError } from "@ac/web/lib/installationRequests";
 import { approveExistingUnits, approveInstallationRequest, declineInstallationRequest } from "../actions";
 import type { InstallationsLive } from "../_lib/load";
@@ -67,13 +68,16 @@ export function InstallationsView({ live }: Readonly<{ live: InstallationsLive }
   );
 }
 
+/** The request's preferred times in the display time zone, as the booked jobs show them. */
+const timesText = (row: Row, i: I18n) => row.slots.map((s) => slotText(s, i)).join(" / ");
+
 /** What the Core API refused when the units were made: the first message on the times or the unit, else the general one. */
 function refusalText(f: ActionFailure, t: T): string {
   return Object.values(fieldErrorTexts(f, { preferredSlots: "x", alternativeSlots: "x", unitId: "x" }, t))[0] ?? t("The units could not be made; what was made stays in the list.");
 }
 
 function ApproveDialog({ live, row, count, onClose, onRefused }: Readonly<{ live: InstallationsLive; row: Row; count: number; onClose: () => void; onRefused: (text: string) => void }>) {
-  const { t } = useI18n();
+  const i = useI18n(), { t } = i;
   const [pending, run] = useAction();
   const [modelId, setModelId] = useState(row.modelId ?? live.models[0]?.id ?? "");
   const [names, setNames] = useState(Array.from({ length: count }, (_, n) => `${row.place.split(" › ").at(-1) ?? "AC"} · ${String(row.jobIds.length + n + 1)}`));
@@ -97,7 +101,7 @@ function ApproveDialog({ live, row, count, onClose, onRefused }: Readonly<{ live
         <div className="flex flex-col gap-1.5">{names.map((n, k) => <Input key={k} id={k === 0 ? ids.names : undefined} aria-label={t("Unit {n}", { n: k + 1 })} value={n} maxLength={120} onChange={(e) => { setNames(names.map((x, j) => (j === k ? e.target.value : x))); }} />)}</div>
       </Field>
       <Field label={t("Work description (10–2000 characters)")} error={tried ? symptomError ?? undefined : undefined}><Textarea id={ids.symptom} value={symptom} onChange={(e) => { setSymptom(e.target.value); }} /></Field>
-      <Banner>{t("Each job takes the owner's preferred times: {times}.", { times: row.slots.map((s) => s.startAt.slice(0, 10)).join(", ") })}</Banner>
+      <Banner>{t("Each job takes the owner's preferred times: {times}.", { times: timesText(row, i) })}</Banner>
     </Modal>
   );
 }
@@ -105,7 +109,7 @@ function ApproveDialog({ live, row, count, onClose, onRefused }: Readonly<{ live
 /** A request for existing aircons (DEC-113): an installation job on each named unit still without one, to fit the IoT
 device; no unit is made. */
 function ExistingUnitsDialog({ row, onClose, onRefused }: Readonly<{ row: Row; onClose: () => void; onRefused: (text: string) => void }>) {
-  const { t } = useI18n();
+  const i = useI18n(), { t } = i;
   const [pending, run] = useAction();
   const [symptom, setSymptom] = useState(t("Fit an IoT device to the air conditioner (request {number})", { number: row.number }));
   const [tried, setTried] = useState(false);
@@ -121,7 +125,7 @@ function ExistingUnitsDialog({ row, onClose, onRefused }: Readonly<{ row: Row; o
       <p className="text-[13px] text-muted-foreground">{row.customer} · {row.place} · {t(WITH_IOT)}</p>
       <Field label={t("Air conditioners")}><ul className="list-disc pl-5 text-[13px]">{row.pendingUnits.map((u) => <li key={u.id}>{u.name}</li>)}</ul></Field>
       <Field label={t("Work description (10–2000 characters)")} error={tried ? symptomError ?? undefined : undefined}><Textarea id={id} value={symptom} onChange={(e) => { setSymptom(e.target.value); }} /></Field>
-      <Banner>{t("The aircons are already installed: each job fits the IoT device and takes the owner's preferred times: {times}.", { times: row.slots.map((s) => s.startAt.slice(0, 10)).join(", ") })}</Banner>
+      <Banner>{t("The aircons are already installed: each job fits the IoT device and takes the owner's preferred times: {times}.", { times: timesText(row, i) })}</Banner>
     </Modal>
   );
 }

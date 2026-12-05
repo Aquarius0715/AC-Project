@@ -244,8 +244,6 @@ const UNAVAILABILITY: Record<string, string> = { annual_leave: "annual leave", s
 /** Why a technician is unavailable on a day (the members.setUnavailability types), in running text. */
 export const unavailabilityLabel = (type: string, t: T = en) => (textOf(UNAVAILABILITY, type, t) ?? type.replaceAll('_', " "));
 
-/** The technicians who can still work: access neither revoked by HQ nor past its end (IR575). The overview's timeline
-and capacity list them; a former technician stays in Team & capacity and in job history. */
 /** The qualifications of the company's technicians that end within 30 days (not revoked, not over yet), for the
 Overview's warning: a technician without the unit's qualification cannot be assigned, so the renewal is uploaded first
 (IR902). Null when none ends that soon. */
@@ -263,6 +261,8 @@ export function expiringGrants(members: ApiMember[], now: number, i: I18n = EN):
     : { text: t("{n} qualifications end within 30 days (the first {date}) — upload the renewals before then: a technician without them cannot be assigned.", { n: soon.length, date }) };
 }
 
+/** The technicians who can still work: access neither revoked by HQ nor past its end (IR575). The overview's timeline
+and capacity list them; a former technician stays in Team & capacity and in job history. */
 export const onTeam = (members: ApiMember[], now: number) => members.filter((m) => m.role === TECHNICIAN && !m.revokedAt && (!m.validUntil || Date.parse(m.validUntil) > now));
 /** How many technicians each overview card shows; the rest are one link away (IR575). */
 export const OVERVIEW_ROWS = 8;

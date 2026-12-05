@@ -109,6 +109,10 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.811.0 (2026-12-05): IR1005: installation requests name their times in the user's time zone.
+0.810.0 (2026-12-05): IR1004: midnight is 00:00 in every browser.
+0.809.0 (2026-12-05): IR1003: HQ's technicians: a renewed certificate no longer reads as expiring.
+0.808.0 (2026-12-05): IR1002: the mutation tests count the contractor's history, and their log lists what no test noticed.
 0.807.0 (2026-12-05): IR1001: a warranty claim never adds costs of two currencies.
 0.806.0 (2026-12-05): IR1000: temperature settings in steps of 0.1 show no rounding error.
 0.805.0 (2026-12-05): IR999: an emptied priority or temperature of an HQ automation policy is an error, not 0; tests of the session, schedule and air limits.
