@@ -15,6 +15,8 @@ const user = (p: Partial<ApiPartnerUser>): ApiPartnerUser => {
   };
 };
 
+// a disabled technician whose access end kept for the return is `until`, on 2 October 2026 (IR1019)
+const disabledUntil = (until: string) => partnerUserRows([user({ id: "d", displayName: "A", partnerRole: "technician", status: "disabled", membershipId: "m", accessUntil: until })], null, undefined, new Date("2026-10-02T00:00:00Z"));
 const revoked = (status: "active" | "disabled") => partnerUserRows([user({ id: "r", displayName: "Gone", membershipId: "m", accessUntil: TEXT_2026_10_01T00_00_00Z, revokedAt: TEXT_2026_10_01T00_00_00Z, status })], null, undefined, new Date(TEXT_2026_10_02T00_00_00Z))[0];
 
 describe("partnerUserRows (FR-P11)", () => {
@@ -62,6 +64,12 @@ describe("partnerUserRows (FR-P11)", () => {
     const [d, i] = partnerUserRows([user({ id: "d", displayName: "A", status: "disabled", membershipId: "m" }), user({ id: "i", displayName: "B" })], null);
     expect(d?.actions.enable).toBe(true);
     expect([i?.access, i?.actions.resend, i?.actions.access]).toStrictEqual(["—", false, false]);
+  });
+  it("enables no disabled account whose kept access end has passed, as the Core API refuses it (IR1019)", () => {
+    const [passed] = disabledUntil("2026-10-01T00:00:00Z");
+    expect([passed?.ended, passed?.actions]).toStrictEqual([true, { resend: false, access: true, disable: false, enable: false, remove: true }]); // a later end first
+    const [kept] = disabledUntil("2026-10-03T00:00:00Z");
+    expect([kept?.ended, kept?.actions.enable]).toStrictEqual([false, true]);
   });
 });
 

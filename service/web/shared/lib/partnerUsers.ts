@@ -38,8 +38,9 @@ export const statusLabel: Record<PartnerStatus, string> = { invited: "Not signed
 export const PARTNER_STATUSES: PartnerStatus[] = ["active", "invited", "disabled"];
 
 /** The rows by name (one without a name by its e-mail), the caller's own account marked and without actions. An account whose
-access end has passed by `now` (the business clock) reads as ended: nothing to disable or resend, a technician's
-access end can move again (IR461), and it can be removed. */
+access end has passed by `now` (the business clock) reads as ended: nothing to disable, resend or enable, a technician's
+access end can move again (IR461), and it can be removed. A disabled account's access end is the one it keeps for its
+return, and the Core API refuses to enable it once that has passed (`errors.access_expired`, IR1019). */
 export function partnerUserRows(us: ApiPartnerUser[], self: string | null, i: I18n = EN, now?: Date): PartnerUserRow[] {
   const { t } = i;
   const contractors = us.filter((u) => u.partnerRole === CONTRACTOR && u.status === "active").length;
@@ -47,7 +48,7 @@ export function partnerUserRows(us: ApiPartnerUser[], self: string | null, i: I1
     const isYou = !!self && u.membershipId === self;
     const isLastContractor = u.partnerRole === CONTRACTOR && u.status === "active" && contractors === 1;
     const isInvited = u.status === "invited";
-    const isEnded = u.status !== "disabled" && !!now && !!u.accessUntil && Date.parse(u.accessUntil) <= now.getTime();
+    const isEnded = !!now && !!u.accessUntil && Date.parse(u.accessUntil) <= now.getTime();
     const isBooked = !!u.booked && u.status === "active";
     const isRevoked = !!u.revokedAt;
     const noEnd = isInvited ? "—" : t("No end date"); // an invitation has no access period yet
@@ -59,7 +60,7 @@ export function partnerUserRows(us: ApiPartnerUser[], self: string | null, i: I1
       accessDate: u.accessUntil ? klDate(u.accessUntil) : null,
       actions: isYou
         ? { resend: false, access: false, disable: false, enable: false, remove: false }
-        : { resend: isInvited && !!u.membershipId && !isEnded && !isRevoked, access: u.partnerRole === "technician" && !!u.membershipId && !isRevoked, disable: u.status === "active" && !isLastContractor && !isBooked && !isEnded, enable: u.status === "disabled" && !isRevoked, remove: !isLastContractor && !isBooked },
+        : { resend: isInvited && !!u.membershipId && !isEnded && !isRevoked, access: u.partnerRole === "technician" && !!u.membershipId && !isRevoked, disable: u.status === "active" && !isLastContractor && !isBooked && !isEnded, enable: u.status === "disabled" && !isRevoked && !isEnded, remove: !isLastContractor && !isBooked },
     };
   });
 }
