@@ -101,6 +101,7 @@ struct ControlView: View {
                 prompt: Text(verbatim: tr("Why this command is needed for the diagnosis")),
                 axis: .vertical
             )
+            .growingField()
             .lineLimit(2...5)
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier("control.reason")
@@ -130,6 +131,7 @@ struct ControlView: View {
                 prompt: Text(verbatim: tr("What the test run should show")),
                 axis: .vertical
             )
+            .growingField()
             .lineLimit(2...5)
             .textFieldStyle(.roundedBorder)
             .accessibilityIdentifier("control.run.reason")

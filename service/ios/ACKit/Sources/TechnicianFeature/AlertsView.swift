@@ -104,6 +104,7 @@ struct AlertsView: View {
             prompt: Text(verbatim: tr("e.g. Confirmed on site that airflow is restored after filter cleaning.")),
             axis: .vertical
         )
+        .growingField()
         .lineLimit(2...6)
         .textFieldStyle(.roundedBorder)
         .accessibilityIdentifier("alerts.reason")

@@ -25,6 +25,7 @@ struct EquipmentCard<Add: View>: View {
                 text: Binding(get: { installation?.serial ?? "" }, set: { serial in model.edit { $0.installation?.serial = serial } }),
                 axis: .vertical
             )
+            .growingField()
             .textFieldStyle(.roundedBorder)
             .disabled(!model.isEditable)
             .accessibilityIdentifier("report.installation.serial")
@@ -92,6 +93,7 @@ struct ChecklistCard<Add: View>: View {
                         text: reason(item.key),
                         axis: .vertical
                     )
+                    .growingField()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("report.reason.\(item.key.rawValue)")
                 }
@@ -203,6 +205,7 @@ struct ReadingsCard: View {
         .pickerStyle(.menu)
         HStack {
             TextField(tr("Value"), text: binding(reading.id, \.value, default: ""), axis: .vertical)
+                .growingField()
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("report.reading.value")
             Text(verbatim: Checklist.unit(reading.metric).rawValue)
@@ -283,6 +286,7 @@ struct WorkTextCard: View {
         Card(tr("Work performed & next action (10–4000 characters)")) {
             if model.isEditable {
                 TextField(tr("Work performed & next action (10–4000 characters)"), text: workText, axis: .vertical)
+                    .growingField()
                     .lineLimit(4...12)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("report.workText")
@@ -294,6 +298,7 @@ struct WorkTextCard: View {
                         text: Binding(get: { note }, set: { text in model.edit { $0.next = .followUp(date: date, note: text) } }),
                         axis: .vertical
                     )
+                    .growingField()
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("report.followUp.note")
                 }

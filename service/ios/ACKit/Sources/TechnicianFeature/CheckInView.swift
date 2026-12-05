@@ -8,7 +8,6 @@ struct CheckInView: View {
     @Bindable var model: JobDetailModel
     let close: () -> Void
     @State private var isScanning = false
-    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationStack {
@@ -21,6 +20,7 @@ struct CheckInView: View {
                 } else {
                     Card(tr("Reason (required)")) {
                         TextField(tr("No GPS signal in the basement plant room"), text: $model.checkIn.reason, axis: .vertical)
+                            .growingField()
                             .lineLimit(3...6)
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("checkIn.reason")
@@ -89,13 +89,11 @@ struct CheckInView: View {
         }
         // a field that grows: one line is clipped at the larger text sizes
         TextField(tr("Scan the unit’s QR label"), text: $model.checkIn.qr, axis: .vertical)
+            .growingField()
             .lineLimit(1...3)
             .textFieldStyle(.roundedBorder)
             .codeEntry()
             .accessibilityIdentifier("checkIn.qr")
-            // a field that grows kept the height of a larger text size after the size went back (the cards under it
-            // stood 40 pt lower than before): it is drawn anew at each text size, so its height is that size's own
-            .id(textSize)
         error(.qr)
     }
 
@@ -133,6 +131,7 @@ struct CantMakeView: View {
             Group {
                 Card(tr("Reason (required)")) {
                     TextField(tr("Medical appointment on that morning"), text: $model.cantMake.reason, axis: .vertical)
+                        .growingField()
                         .lineLimit(3...6)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("cantMake.reason")
