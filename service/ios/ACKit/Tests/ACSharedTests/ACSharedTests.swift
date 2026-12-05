@@ -528,6 +528,7 @@ extension LaunchTests {
     @Test func settingsAndCommandsInWords() {
         #expect(Words.celsius(24) == "24")
         #expect(Words.celsius(24.5) == "24.5")
+        #expect(Words.celsius(Words.roundSetpoint(16.1 + 0.1)) == "16.2", "16.1 + 0.1 is 16.200000000000003")
         #expect(Mode.allCases.map(Words.mode) == ["Cool", "Dry", "Fan"])
         #expect(Fan.allCases.map(Words.fan) == ["Low", "Mid", "High"])
         #expect(Words.action(.setPower(UnitActionSetPower(power: true))) == "Set power ON")

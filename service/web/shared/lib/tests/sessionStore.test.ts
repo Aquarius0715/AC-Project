@@ -26,16 +26,19 @@ const kv = vi.hoisted(() => {
   return { data, api };
 });
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ cookies: () => Promise.resolve({ get: vi.fn(), set: vi.fn(), delete: vi.fn() }) }));
+const jar = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn<(name: string, value: string, options: { maxAge?: number }) => void>() }));
+vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar) }));
 vi.mock("@redis/client", () => ({ createClient: () => { const c = { on: () => c, connect: () => Promise.resolve(c), ...kv.api }; return c; } }));
 
-import { ABSOLUTE_SECONDS, createSessionCookie, dropSession, loadSession, renewSessionCookie, seal, unsealAs, type Session } from "@ac/web/lib/session";
+import { ABSOLUTE_SECONDS, SESSION_COOKIE, createSessionCookie, dropSession, loadSession, readSession, renewSessionCookie, seal, unsealAs, type Session } from "@ac/web/lib/session";
 import { z } from "zod";
 
 const sealedSid = z.object({ sid: z.string() });
 const anyFields = z.record(z.string(), z.unknown());
 import { must } from "./must";
 
+const b64 = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).toBase64({ alphabet: "base64url" });
+const accessToken = `${b64({ alg: "RS256" })}.${b64({ tenant_id: "t-1", membership_id: "m-1", role: "client" })}.signature`;
 const NOW = Date.parse("2026-09-15T01:00:00Z");
 const session = (over: Partial<Session> = {}): Session => ({ accessToken: "header.claims.sig", refreshToken: "refresh:r-1", tenantId: "t-1", membershipId: "m-1", role: "client", expiresAt: NOW / 1000 + 300, ...over });
 const later = (minutes: number) => vi.setSystemTime(Date.now() + minutes * 60_000);
@@ -49,6 +52,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 // IR382 (OPEN-CT-03): with SESSION_STORE_URL the session lives in the store and the cookie names it
@@ -82,6 +86,16 @@ describe("the server-side session store", () => {
     expect(await loadSession(cookie)).toBeNull();
   });
 
+  it("ends 30 minutes after a sign-in or a token refresh that nothing followed", async () => {
+    const unused = await createSessionCookie(session());
+    later(31);
+    expect(await loadSession(unused)).toBeNull();
+    const refreshed = await createSessionCookie(session());
+    await renewSessionCookie(refreshed, session());
+    later(31);
+    expect(await loadSession(refreshed)).toBeNull();
+  });
+
   it("ends 12 hours after the sign-in however active", async () => {
     const cookie = await createSessionCookie(session());
     for (let m = 20; m < ABSOLUTE_SECONDS / 60; m += 20) {
@@ -99,6 +113,35 @@ describe("the server-side session store", () => {
     expect(await loadSession(cookie)).toStrictEqual(next);
     await dropSession(cookie); // sign-out in another tab
     expect([await renewSessionCookie(cookie, next), kv.data.size]).toStrictEqual([null, 0]);
+  });
+
+  it("keeps a sign-out made while the token was being refreshed, and clears the cookie", async () => {
+    const cookie = await createSessionCookie(session({ expiresAt: NOW / 1000 }));
+    jar.get.mockReturnValue({ value: cookie });
+    // the identity provider's answer arrives after another tab signed out
+    vi.stubGlobal("fetch", vi.fn(async () => {
+      await dropSession(cookie);
+      return Response.json({ access_token: accessToken, expires_in: 300 });
+    }));
+    const read = await readSession();
+    const [name, value, options] = must(jar.set.mock.calls.at(-1));
+    expect([read, kv.data.size, name, value, options.maxAge]).toStrictEqual([null, 0, SESSION_COOKIE, "", 0]);
+  });
+
+  it("does not bring back a session signed out between the refresh's read and its write", async () => {
+    const cookie = await createSessionCookie(session());
+    const record = must(kv.data.values().toArray()[0]).value;
+    kv.api.getEx.mockImplementationOnce(() => { kv.data.clear(); return Promise.resolve(record); });
+    expect([await renewSessionCookie(cookie, session()), kv.data.size]).toStrictEqual([null, 0]);
+  });
+
+  it("gives up on a store that does not answer within 2 seconds", async () => {
+    const cookie = await createSessionCookie(session());
+    vi.useFakeTimers({ now: NOW, toFake: ["Date", "setTimeout", "clearTimeout"] });
+    kv.api.getEx.mockImplementationOnce(() => Promise.race([]));
+    const read = loadSession(cookie);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(await read).toBeNull();
   });
 
   it("starts each sign-in with a new ID and deletes the browser's previous session", async () => {

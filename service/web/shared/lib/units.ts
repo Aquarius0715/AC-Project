@@ -6,6 +6,7 @@ import type { Metric, RestrictionAction, UnitAction as AnyUnitAction, UnitSymbol
 import { policyText } from "@ac/web/lib/restrictions";
 import { DEFAULT_DISPLAY, showClock, showRecent, showTime, translator, type Display, type T, textOf } from "@ac/web/lib/i18n";
 import { lookup } from "@ac/web/lib/lookup";
+import { roundAway } from "@ac/web/lib/energy";
 import { commandFailure } from "@ac/web/lib/commandFailure";
 
 type Mode = "cool" | "dry" | "fan";
@@ -69,6 +70,11 @@ export function controlLayout(cap: ApiUnitDetail["capabilities"] | null): Contro
   const fans = cap.fanControl ? cap.fanLevels : [];
   return { control: true, temperature: cap.temperature, review: cap.temperature !== null || modes.length > 0 || fans.length > 0, modes, fans };
 }
+
+/** A setpoint of a model's steps, without the rounding error that adding steps of 0.1 leaves (16.200000000000003). */
+export const roundSetpoint = (celsius: number) => roundAway(celsius, 2);
+/** The setpoint one step up or down; from outside the range (a restriction just raised its lowest), its nearest end. */
+export const stepped = (celsius: number, delta: number, min: number, max: number) => roundSetpoint(delta < 0 ? Math.min(celsius + delta, max) : Math.max(celsius + delta, min));
 
 /** Whether the unit page's remote control sets the model's temperature (its temperature row): only then do other
 screens point a temperature to Unit Control (IR544). */

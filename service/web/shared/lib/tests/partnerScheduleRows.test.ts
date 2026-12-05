@@ -35,6 +35,9 @@ const tech = (id: string, qualifications?: ApiMember["qualifications"]): ApiMemb
 const units = new Map([["u1", "Lobby AC"]]);
 const names = new Map([["m-a", "Aiman"]]);
 const row = (j: ApiPartnerJob) => scheduleRow(j, NOW, units, names);
+const delegation = (from: string, until: string) => row(summary({ accessValidFrom: from, accessValidUntil: until }));
+const at = (from: string, to: string) => slot(`2026-09-22T${from}:00Z`, `2026-09-22T${to}:00Z`);
+const booked = (id: string, startAt: string, endAt: string) => cap(id, { assignedSlots: [slot(startAt, endAt)] });
 const refusal = (messageKey: string) => assignRefusal({ messageKey, code: "CONFLICT", fieldErrors: {} }, "Aiman");
 
 describe("a schedule row", () => {
@@ -48,6 +51,32 @@ describe("a schedule row", () => {
     expect(row(summary({ status: "on_hold", unitId: "u-gone" }))).toMatchObject({ line: "On hold by HQ", tone: "warn", title: "Unit" });
     expect(row(summary({ status: "rework_requested" }))?.line).toBe("Rework · technician");
     expect(row(summary({ accessValidFrom: "2026-09-21T01:30:00Z", accessValidUntil: "2026-09-21T01:30:00Z" }))?.elapsedPct).toBe(0); // an empty window: no bar
+  });
+});
+
+describe("a schedule row's windows", () => {
+  const now = new Date(NOW).toISOString();
+  const passed = slot("2026-09-21T00:00:00Z", now);
+
+  it("asks for a reassignment from the moment the visit's time is over, while the job is assigned or in progress", () => {
+    expect(row(summary({ status: "assigned", scheduledSlot: passed }))).toMatchObject({ line: "Work window ended · reassignment required", tone: "crit" });
+    expect(row(summary({ status: "in_progress", scheduledSlot: passed }))?.tone).toBe("crit");
+    expect(row(summary({ status: "in_progress", scheduledSlot: slot(passed.startAt, "2026-09-21T01:30:01Z") }))?.line).toBe("In progress · technician");
+    expect(row(summary({ status: "on_hold", scheduledSlot: passed }))?.line).toBe("On hold by HQ");
+  });
+
+  it("warns of a technician who can't make it only", () => {
+    expect((["cant_make", "accepted", null] as const).map((a) => row(summary({ status: "assigned", technicianMembershipId: "m-a", assignmentAcknowledgement: a }))).map((r) => [r?.line, r?.tone])).toStrictEqual([
+      ["Assigned · Aiman · can’t make it", "warn"], ["Assigned · Aiman · accepted", undefined], ["Assigned · Aiman · awaiting acceptance", undefined],
+    ]);
+  });
+
+  it("shows how much of the delegation is over, and warns on its last day", () => {
+    expect(delegation("2026-09-20T01:30:00Z", "2026-09-24T01:30:00Z")).toMatchObject({ elapsedPct: 25, ended: false, leftTone: "primary" });
+    expect(delegation("2026-09-22T01:30:00Z", "2026-09-24T01:30:00Z")).toMatchObject({ elapsedPct: 0 }); // not begun yet
+    expect(delegation("2026-09-20T01:30:00Z", "2026-09-22T01:30:00Z")).toMatchObject({ elapsedPct: 50, leftTone: "primary" }); // 24 hours left
+    expect(delegation("2026-09-20T01:30:00Z", "2026-09-22T01:29:59Z")?.leftTone).toBe("warn");
+    expect(delegation("2026-09-19T01:30:00Z", now)).toMatchObject({ elapsedPct: 100, ended: true, left: "Ended", leftTone: "crit" });
   });
 });
 
@@ -73,6 +102,23 @@ describe("free time, candidates and the week", () => {
   it("leaves a booking outside an available span out of its free time, and nothing without capacity", () => {
     expect(freeSlots(cap("m-a", { assignedSlots: [slot("2026-09-22T10:00:00Z", "2026-09-22T11:00:00Z"), slot("2026-09-21T00:00:00Z", "2026-09-21T01:00:00Z")] }))).toStrictEqual(["09:00–17:00"]);
     expect(freeSlots(undefined)).toStrictEqual([]);
+  });
+
+  it("cuts the bookings out of the free time in order, and keeps the time beside them", () => {
+    expect(freeSlots(cap("m-a", { assignedSlots: [at("06:00", "07:00"), at("01:00", "02:00"), at("08:00", "09:00")] }))).toStrictEqual(["10:00–14:00", "15:00–16:00"]);
+  });
+
+  it("counts a technician as busy only when a booking overlaps the visit", () => {
+    const day = [booked("m-1", "2026-09-22T01:00:00Z", visit.startAt), booked("m-2", visit.endAt, "2026-09-22T05:00:00Z"), booked("m-3", "2026-09-22T03:00:00Z", "2026-09-22T05:00:00Z")];
+    expect(candidates(["m-3", "m-2", "m-1"].map((id) => tech(id)), new Set(), [], visit, day, null).map((r) => [r.id, r.badge.text]))
+      .toStrictEqual([["m-1", "Not eligible"], ["m-2", "Not eligible"], ["m-3", "Busy at this time"]]);
+  });
+
+  it("names the job of a booked day by its time, with the number of further bookings", () => {
+    const later = slot("2026-09-22T05:00:00Z", "2026-09-22T06:00:00Z");
+    const jobs = new Map([["m-x", [{ short: "before", slot: slot("2026-09-22T01:00:00Z", visit.startAt) }, { short: "after", slot: slot(visit.endAt, later.startAt) }, { short: "this", slot: visit }]]]);
+    const week = weekGrid(["2026-09-22"], [tech("m-x"), { ...tech("m-office"), role: "contractor" }], [[cap("m-x", { assignedSlots: [visit, later] })]], jobs, null);
+    expect(week.map((r) => r.cells)).toStrictEqual([[{ kind: "booked", text: "10:00–14:00", sub: "this +1" }]]);
   });
 
   it("names a technician without qualifications, and the current one booked at this time", () => {

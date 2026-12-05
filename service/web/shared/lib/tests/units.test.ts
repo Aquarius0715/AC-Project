@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translator } from "@ac/web/lib/i18n";
 import { unitDetail } from "./unitFixture";
-import { actionText, answerSeconds, controlLayout, coolingHint, undoActions, historyRow, latest, setsTemperature, type ApiCommand, type ApiUnitDetail } from "@ac/web/lib/units";
+import { actionText, answerSeconds, controlLayout, coolingHint, undoActions, historyRow, latest, setsTemperature, stepped, type ApiCommand, type ApiUnitDetail } from "@ac/web/lib/units";
 
 const TEMPERATURE = "temperature";
 
@@ -111,5 +111,15 @@ describe("undo", () => {
       .toStrictEqual([{ kind: "set_temperature", celsius: 26 }, { kind: "set_fan", fanLevel: "mid" }]);
     expect(undoActions([{ kind: "set_power", power: false }], before)).toStrictEqual([{ kind: "set_power", power: true }]);
     expect(undoActions([{ kind: "set_mode", mode: "dry" }, { kind: "set_temperature", celsius: 26 }], { ...before, mode: null })).toStrictEqual([]);
+  });
+});
+
+describe("the next setpoint", () => {
+  it("is one step up or down, without a rounding error", () => {
+    expect([stepped(24, 1, 16, 30), stepped(24, -0.5, 16, 30), stepped(16.1, 0.1, 16, 30), stepped(0.3, -0.1, 0, 30)]).toStrictEqual([25, 23.5, 16.2, 0.2]);
+  });
+
+  it("is the nearest end of the range from outside it, as when a restriction just raised its lowest", () => {
+    expect([stepped(20, 1, 24, 30), stepped(32, -1, 16, 30)]).toStrictEqual([24, 30]);
   });
 });

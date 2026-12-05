@@ -9,7 +9,7 @@ import { units, unitRowFromApi, type UnitRow } from "@ac/web/lib/client";
 import { OpError } from "@ac/web/lib/ops";
 import { AUTO_REFRESH_SECONDS, useAutoRefresh } from "@ac/web/lib/useAutoRefresh";
 import { usePins } from "../../../_lib/usePins";
-import { answerSeconds, controlLayout, coolingHint, undoActions, FAN_LABEL, historyRow, latest, MODE_LABEL, type ApiCommand, type ApiUnitDetail, type UnitAction } from "@ac/web/lib/units";
+import { answerSeconds, controlLayout, coolingHint, undoActions, FAN_LABEL, historyRow, latest, MODE_LABEL, roundSetpoint, stepped, type ApiCommand, type ApiUnitDetail, type UnitAction } from "@ac/web/lib/units";
 import { followCommand } from "@ac/web/lib/unitCommands";
 import { byCount, showRecent, showTime, textOf } from "@ac/web/lib/i18n";
 import { useDisplay, useT } from "@ac/web/components/I18n";
@@ -193,7 +193,7 @@ function RemoteControlCard(p: Readonly<RemoteControlProps>) {
         <div className="flex flex-wrap items-center justify-between gap-2"><div><div className="font-semibold">{t("Power")}</div><div className="text-xs text-muted-foreground">{t(isPowerUnknown ? "Current power unknown · switching sends that command" : "Sent as its own command")}</div></div><Toggle on={isOn} disabled={isPowerLocked} onChange={(v) => { if (!isPowerLocked) p.onPower(v); }} label={t("Power")} /></div>
         {temperatureRange && <div className="flex flex-wrap items-center justify-between gap-2">
           <div><div className="font-semibold">{t("Set temperature")}</div><div className="text-xs text-muted-foreground">{t("{min}–{max}°C · step {step}°C · confirmed {confirmed}°C", { min, max, confirmed, step: cap.step })}</div></div>
-          <div className="flex items-center gap-2"><Btn disabled={isDisabled || setpoint - cap.step < min} onClick={() => { p.onStep(-cap.step); }} aria-label={t("Lower the temperature")}><Icon name="remove" /></Btn><span className="w-14 text-center text-lg font-bold">{setpoint}°C</span><Btn disabled={isDisabled || setpoint + cap.step > max} onClick={() => { p.onStep(cap.step); }} aria-label={t("Raise the temperature")}><Icon name="add" /></Btn></div>
+          <div className="flex items-center gap-2"><Btn disabled={isDisabled || roundSetpoint(setpoint - cap.step) < min} onClick={() => { p.onStep(-cap.step); }} aria-label={t("Lower the temperature")}><Icon name="remove" /></Btn><span className="w-14 text-center text-lg font-bold">{setpoint}°C</span><Btn disabled={isDisabled || roundSetpoint(setpoint + cap.step) > max} onClick={() => { p.onStep(cap.step); }} aria-label={t("Raise the temperature")}><Icon name="add" /></Btn></div>
         </div>}
         {/* a very low cooling setpoint is worth a second look (IR808): next to the control, before Review & send */}
         {temperatureRange && coolingHint(mode, setpoint, t) && <p className="flex items-start gap-1.5 text-xs text-warn"><Icon name="info" className="mt-0.5 shrink-0" />{coolingHint(mode, setpoint, t)}</p>}
@@ -454,7 +454,7 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
             review={layout.review ? { count: changeCount, summary: d ? changes().map((item) => changeText(item)).join(" · ") || t("No change yet") : t(SET_TEMPERATURE_FROM_C_TO_C, { from: 26, to: setpoint }), target: unit.name, canSend: d === null || changes().length > 0 } : null}
             outcome={outcome} onDismissOutcome={() => { setOutcome(null); }} onUndo={(undo) => { void sendApi(undo, true); }}
             repairHref={repairHref}
-            onPower={setPowerAsk} onStep={(delta) => { setSetpoint((x) => x + delta); setEdited((e) => ({ ...e, temp: true })); }}
+            onPower={setPowerAsk} onStep={(delta) => { setSetpoint((x) => stepped(x, delta, min, max)); setEdited((e) => ({ ...e, temp: true })); }}
             onMode={(m) => { setMode(m); setEdited((e) => ({ ...e, mode: true })); }} onFan={(f) => { setFan(f); setEdited((e) => ({ ...e, fan: true })); }} onReview={() => { setConfirm(true); }}
           />
           <div className="split-even">

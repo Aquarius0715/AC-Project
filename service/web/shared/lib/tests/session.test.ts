@@ -135,8 +135,10 @@ describe("refreshing the access token", () => {
     expect(init.signal).toBeInstanceOf(AbortSignal); // a hung provider must not hold every page request (proxy.ts refreshes there)
   });
 
-  it("gives nothing for another membership, a refused grant or no refresh token", async () => {
+  it("gives nothing for another tenant or membership, a refused grant or no refresh token", async () => {
     vi.stubGlobal("fetch", answer(200, { access_token: token({ ...claims, membership_id: "m-2" }), expires_in: 300 }));
+    expect(await refresh(session())).toBeNull();
+    vi.stubGlobal("fetch", answer(200, { access_token: token({ ...claims, tenant_id: "t-2" }), expires_in: 300 }));
     expect(await refresh(session())).toBeNull();
     vi.stubGlobal("fetch", answer(400, { error: "invalid_grant" }));
     expect(await refresh(session())).toBeNull();

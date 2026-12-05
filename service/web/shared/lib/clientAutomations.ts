@@ -10,6 +10,7 @@ import { acModes, fanLevels } from "@ac/web/lib/automation";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { isAfter } from "@ac/web/lib/order";
 import { entryOf, lookup } from "@ac/web/lib/lookup";
+import { roundSetpoint } from "@ac/web/lib/units";
 
 const SET_TEMPERATURE = "set_temperature";
 const SET_UNIT_TO_VALUE = "set {unit} to {value}";
@@ -401,7 +402,7 @@ export function commonActionOptions(cs: (Caps | null)[], t: T = en): ActionGroup
 export function actionOptions(c: Caps | null, t: T = en): ActionGroup[] {
   if (!c) return [];
   const temps: ActionGroup["options"] = [];
-  if (c.control && c.temperature) for (let x = c.temperature.min; x <= c.temperature.max; x += c.temperature.step || 1) temps.push({ key: `temp:${String(x)}`, label: t("Set temperature {celsius}°C", { celsius: x }), short: `${String(x)}°C` });
+  if (c.control && c.temperature) for (let x = c.temperature.min; x <= c.temperature.max; x = roundSetpoint(x + (c.temperature.step || 1))) temps.push({ key: `temp:${String(x)}`, label: t("Set temperature {celsius}°C", { celsius: x }), short: `${String(x)}°C` });
   const out: ActionGroup[] = [];
   if (c.control) out.push({ id: "power", group: t("Power"), options: [{ key: "power:on", label: t("Power ON"), short: t("ON") }, { key: "power:off", label: t("Power OFF"), short: t("OFF") }] });
   if (temps.length > 0) out.push({ id: "temp", group: t("Temperature"), options: temps });
