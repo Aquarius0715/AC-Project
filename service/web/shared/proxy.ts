@@ -27,6 +27,8 @@ export async function authProxy(req: NextRequest, appRole: Session["role"]) {
     if (isHttps) res.headers.set("Strict-Transport-Security", HSTS);
     return res;
   };
+  // the app's address alone goes to its home with a bare redirect: the page's redirect() would also send an HTML shell (IR1029)
+  if (req.nextUrl.pathname === "/") return secure(NextResponse.redirect(new URL(entryOf(roleHome, appRole), req.nextUrl)));
   if (process.env.DATA_SOURCE !== "api") return secure(NextResponse.next({ request: { headers } }));
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
   let session = await loadSession(cookie); // the sealed cookie, or the stored session it names (IR382)

@@ -11933,6 +11933,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1029 HSTS on the static files, and the app's address alone redirects without a page — 2026-12-06
+
+Two Low alerts of the DAST run (#7, 4c3aa56f) on each web app:
+
+- **Strict-Transport-Security Header Not Set** on `/_next/static/…`: the proxy (`shared/proxy.ts`) sets HSTS on the pages, but its matcher leaves out the static files, images and the BFF. Each app's `next.config.ts` now adds HSTS to every answer whose `X-Forwarded-Proto` is https (the TLS edge), with the proxy's value. A test per app (`tests/nextConfig.test.ts`) checks the rule.
+- **Big Redirect Detected** on the app's address alone (`/`): `app/page.tsx` redirected with `redirect()`, so Next.js sent a 7.7 KB HTML shell with the 307. The proxy now answers `/` with a bare redirect to the app's home (`securityHeaders.test.ts`). The page stays for the case the proxy does not run.
+
 ## IR1028 The mock fleet's past readings count in the energy figures again — 2026-12-06
 
 The look-of-the-screens comparison of the nightly E2E run (#511, main db1ead09) found the energy figures of the demo at almost nothing: the customer's Energy & cost 0.0 kWh instead of 101.1, the overview 0.0 instead of 13.5, HQ's energy analysis 0.2 instead of 13.5. Since IR995 the figures read the sums of whole hours (`energy.power_hours`), which triggers on `energy.ref_power_samples` keep up to date. The mock fleet's history (`cmd/mockhistory`, `seed.ApplyFleetHistory`) writes its samples with `session_replication_role = replica`, so that they raise no capture events, and that turns those triggers off too: its hours were never summed up.
