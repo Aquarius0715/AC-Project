@@ -154,6 +154,14 @@ describe("InstallationsView", () => {
     expect(field("Number of units (1–10)")).toBeDefined();
   });
 
+  it("does not offer an aircon a request waiting for HQ already names, and says why", () => {
+    const units = [{ id: "u-1", name: "Bedroom AC", propertyId: "p-1", spaceId: "s-1", requested: true }, { id: "u-2", name: "Hall AC", propertyId: "p-1", spaceId: null }];
+    render(<InstallationsView live={{ ...live([], { propertyId: "p-1", spaceId: "", unitIds: ["u-2"] }), units }} />);
+    const taken = dialog().getByRole("checkbox", { name: /Bedroom AC.*in a request waiting for HQ/ });
+    expect(taken.dataset.disabled).toBeDefined();
+    expect(dialog().getByRole("checkbox", { name: "Hall AC" }).dataset.disabled).toBeUndefined();
+  });
+
   it("says when the place has no installed aircon, and offers at most 10", () => {
     const many = Array.from({ length: 11 }, (_, n) => ({ id: `m-${String(n)}`, name: `AC ${String(n)}`, propertyId: "p-2", spaceId: null }));
     const view = render(<InstallationsView live={{ ...live([], { propertyId: "p-2", spaceId: "s-2", unitIds: ["u-3"] }), units: [] }} />);

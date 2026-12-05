@@ -11924,6 +11924,15 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1025 An installation request does not offer an aircon another request names — 2026-12-05
+
+A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931). The Core API refuses an aircon that a submitted request already names (`installationRequests.create`, CONFLICT `error.unitRequested`). The form still offered such aircons, and the refusal had no text of its own: the owner read the general "This clashes with another record…" and did not learn which aircon or why.
+
+- The Installations page marks the installed aircons a submitted request names. The form lists them with "in a request waiting for HQ" and does not let them be chosen; a request opened from Units & locations does not preselect them.
+- A request that still meets the refusal (two owners at the same moment) says: "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request". The text is in all four languages, on the web and in the iOS apps (generated error texts).
+
+`installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
+
 ## IR1024 The upload forms refuse an empty file — 2026-12-05
 
 The Core API refuses an empty file (0 bytes) in every upload: a certificate (`certificates.submit`), a problem report's photos (`jobs.reportProblem`), a work report's photos and the site photo of a signature (`ValidBlob`, size at least 1). The four web forms checked the type and the largest size only, so an empty file went to the server and came back as "Use a PDF, JPG or PNG file of at most 10 MB" or the form's general refusal.

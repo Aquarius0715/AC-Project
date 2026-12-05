@@ -22,7 +22,8 @@ type FieldKey = "property" | "quantity" | "units" | "times" | "contact" | "note"
 const FIELDS: FieldKey[] = ["property", "quantity", "units", "times", "contact", "note"];
 const API_FIELDS: Record<string, FieldKey> = { propertyId: "property", spaceId: "property", quantity: "quantity", unitIds: "units", preferredSlots: "times", contactWindow: "contact", note: "note" };
 /** An installed aircon the owner may ask an IoT device for (DEC-113). */
-interface ExistingUnit { id: string; name: string; propertyId: string; spaceId: string | null }
+/** requested: a submitted request already names it, so another may not (CONFLICT error.unitRequested) */
+interface ExistingUnit { id: string; name: string; propertyId: string; spaceId: string | null; requested?: boolean }
 const MAX_NOTE = 2000;
 
 interface Live {
@@ -127,7 +128,7 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
         <Field label={t("Air conditioners (up to 10)")} error={shown("units")}>
           {here.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("No installed air conditioner here.")}</p> : (
             <div id={ids.units} tabIndex={-1} className="flex flex-col gap-1.5">{here.map((u) => (
-              <label key={u.id} className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={unitIds.includes(u.id)} disabled={!unitIds.includes(u.id) && unitIds.length >= 10} onCheckedChange={(v) => { setUnitIds((chosen) => (v ? [...chosen, u.id] : chosen.filter((x) => x !== u.id))); edit("units"); }} />{u.name}{u.spaceId && !spaceId ? <span className="text-muted-foreground">· {spacePath(u.spaceId, live.spaces)}</span> : null}</label>
+              <label key={u.id} className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={unitIds.includes(u.id)} disabled={!unitIds.includes(u.id) && (unitIds.length >= 10 || u.requested === true)} onCheckedChange={(v) => { setUnitIds((chosen) => (v ? [...chosen, u.id] : chosen.filter((x) => x !== u.id))); edit("units"); }} />{u.name}{u.spaceId && !spaceId ? <span className="text-muted-foreground">· {spacePath(u.spaceId, live.spaces)}</span> : null}{u.requested ? <span className="text-muted-foreground">· {t("in a request waiting for HQ")}</span> : null}</label>
             ))}</div>
           )}
         </Field>

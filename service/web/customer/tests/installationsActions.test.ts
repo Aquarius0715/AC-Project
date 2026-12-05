@@ -107,20 +107,27 @@ describe("installations page", () => {
       id: "req-12345678", version: 2, customerOrgId: "org-a", propertyId: "p-1", spaceId: "s-1", quantity: 2, modelId: "cap-1", withIot: true, status: "submitted",
       preferredSlots: SLOTS, contactWindow: null, note: null, declineReason: null, jobIds: [], unitIds: [],
     };
+    // the aircons a submitted request names are marked, those of a cancelled one are not
+    const named = { ...request, id: "req-named", quantity: 1, modelId: null, unitIds: ["u-2"] };
+    const cancelled = { ...request, id: "req-cancelled", status: "cancelled", quantity: 1, modelId: null, unitIds: ["u-1"] };
     const units = [
       { id: "u-1", displayName: "Bedroom AC", propertyId: "p-1", spaceId: "s-1", archived: false, installState: "installed" },
+      { id: "u-2", displayName: "Hall AC", propertyId: "p-1", spaceId: null, archived: false, installState: "installed" },
       { id: "u-plan", displayName: "Planned", propertyId: "p-1", spaceId: null, archived: false, installState: "planned" },
       { id: "u-old", displayName: "Old", propertyId: "p-1", spaceId: null, archived: true, installState: "installed" },
     ];
-    const lists = new Map<string, unknown[]>([["installationRequests.list", [request]], ["properties.list", properties], ["spaces.list", spaces], ["capabilities.list", models], ["units.list", units]]);
+    const lists = new Map<string, unknown[]>([["installationRequests.list", [request, named, cancelled]], ["properties.list", properties], ["spaces.list", spaces], ["capabilities.list", models], ["units.list", units]]);
     dal.coreAll.mockImplementation((op: string) => Promise.resolve(lists.get(op)));
     const live = viewProps(await CustomerInstallationsPage(NO_QUERY));
     expect(live?.properties.map((p) => p.id)).toStrictEqual(["p-1"]);
     expect(live?.spaces.map((s) => s.id)).toStrictEqual(["s-1"]);
     expect(live?.models).toBe(models);
-    // only installed, active aircons can get an IoT device (DEC-113)
-    expect(live?.units).toStrictEqual([{ id: "u-1", name: "Bedroom AC", propertyId: "p-1", spaceId: "s-1" }]);
-    expect(live?.rows).toMatchObject([{ id: "req-12345678", number: "req-1234", place: "Home › Bedroom", model: "Daikin FTKF", statusLabel: "Submitted" }]);
+    // only installed, active aircons can get an IoT device (DEC-113); one a submitted request names is marked (IR1025)
+    expect(live?.units).toStrictEqual([
+      { id: "u-1", name: "Bedroom AC", propertyId: "p-1", spaceId: "s-1", requested: false },
+      { id: "u-2", name: "Hall AC", propertyId: "p-1", spaceId: null, requested: true },
+    ]);
+    expect(live?.rows.filter((r) => r.id === "req-12345678")).toMatchObject([{ id: "req-12345678", number: "req-1234", place: "Home › Bedroom", model: "Daikin FTKF", statusLabel: "Submitted" }]);
     expect(Number.isNaN(Date.parse(live?.now ?? ""))).toBe(false);
   });
 

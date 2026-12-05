@@ -74,6 +74,7 @@ enum ErrorTexts {
         "error.unitBusy": "Another operation is running on this unit — try again when it has finished",
         "error.unitHasDevice": "This unit already has a device — unbind it first",
         "error.unitInUse": "This unit has history (jobs, contracts, invoices, telemetry or devices), so it cannot be deleted — archive it instead",
+        "error.unitRequested": "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request",
         "errors.access_expired": "This account’s access period has ended — set a new access end first",
         "errors.force_delete_not_allowed": "You are not allowed to force a delete — ask HQ for the Data deletion permission",
         "errors.hq_app_required": "An HQ account works in the HQ app — sign in there",

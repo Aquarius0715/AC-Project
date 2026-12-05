@@ -6185,6 +6185,8 @@ export const id: Record<string, string> = {
   "New air conditioners": "Pendingin udara baru",
   "An IoT device on existing air conditioners": "Perangkat IoT pada pendingin udara yang ada",
   "Air conditioners (up to 10)": "Pendingin udara (hingga 10)",
+  "in a request waiting for HQ": "dalam permintaan yang menunggu HQ",
+  "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request": "Pendingin udara yang Anda pilih sudah ada dalam permintaan yang menunggu HQ — tunggu keputusan HQ atau batalkan permintaan itu",
   "No installed air conditioner here.": "Tidak ada pendingin udara terpasang di sini.",
   "Choose at least one air conditioner": "Pilih setidaknya satu pendingin udara",
   "Nothing is installed or booked yet. HQ reviews the request and offers a visit time to fit an IoT device to each chosen air conditioner.": "Belum ada yang dipasang atau dipesan. HQ meninjau permintaan dan menawarkan waktu kunjungan untuk memasang perangkat IoT pada setiap pendingin udara yang dipilih.",

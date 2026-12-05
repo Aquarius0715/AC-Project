@@ -76,6 +76,7 @@ const keyText: Record<string, string> = {
   // binding and operating devices, device models, firmware campaign retries
   "error.alreadyBound": "This device is already bound to this unit",
   "error.unitHasDevice": "This unit already has a device — unbind it first",
+  "error.unitRequested": "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request",
   "error.unitBusy": "Another operation is running on this unit — try again when it has finished",
   "error.duplicateModel": "A capability for this manufacturer and model exists already",
   "error.retryOnlyFailedOrSkipped": "Only a failed or skipped device can be retried",
