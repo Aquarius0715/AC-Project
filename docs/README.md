@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.829.0 (2026-12-05): IR1023: the sensor readings are kept 35 days.
 0.828.0 (2026-12-05): IR1022: the check-in QR field keeps its height after a text size change.
 0.827.0 (2026-12-05): IR1021: tests for the reads a page can do without.
 0.826.0 (2026-12-05): IR1020: the session cookie's cipher fixes its tag length (hardening).

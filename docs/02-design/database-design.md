@@ -141,9 +141,9 @@ Rules that need data from more than one schema or from the clock (scope, validit
 
 | Table | Partitioning | Retention | Job |
 |---|---|---|---|
-| `monitoring.measurements` | Daily range on `observed_at` | 35 days | pg_partman: premake 7 days, drop older than 35 days |
-| `monitoring.measurements_15m` | Monthly range on `bucket_start` | 3 years | pg_partman monthly |
-| `monitoring.measurements_1h` | Yearly range on `bucket_start` | 7 years | pg_partman yearly |
+| `monitoring.measurements` | Daily range on `observed_at` | 35 days (decided 2026-12-05, IR1023) | As built, the hourly cleanup with the platform tables (`monitoring.SweepReadings`): in batches of 50,000, by the primary key; with real partitions, pg_partman (premake 7 days, drop older than 35 days) |
+| `monitoring.measurements_15m` | Monthly range on `bucket_start` | 3 years | pg_partman monthly; as built, nothing writes the roll-ups yet (IR1023) |
+| `monitoring.measurements_1h` | Yearly range on `bucket_start` | 7 years | pg_partman yearly; as built, nothing writes the roll-ups yet (IR1023) |
 | `audit.audit_log` | Monthly range on `occurred_at` | 7 years in the database; monthly export to S3 Object Lock | Export job, then detach and drop partitions older than 7 years |
 | `platform.outbox` | none | Published rows deleted after 7 days; as built, rows every subscriber applied (IR428) | Hourly cleanup (`worker --role=outbox`, IR428) |
 | `platform.idempotency_keys` | none | 24 hours | Hourly cleanup by `expires_at` (IR428) |

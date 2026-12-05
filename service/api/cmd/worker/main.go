@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/pradita/ac-project/service/api/internal/modules/energy"
+	"github.com/pradita/ac-project/service/api/internal/modules/monitoring"
 	"github.com/pradita/ac-project/service/api/internal/modules/notify"
 	"github.com/pradita/ac-project/service/api/internal/platform/apperr"
 	"github.com/pradita/ac-project/service/api/internal/platform/auth"
@@ -222,7 +223,8 @@ func envOr(key, def string) string {
 // runHousekeeping deletes, every hour, the outbox events every subscriber has applied, the records of events no
 // longer in the outbox and the expired idempotency keys (events.Housekeep), and the notifications and sent e-mails
 // older than two years (notify.SweepAll, IR428), and the minute power samples older than a year with the hour sums
-// older than seven (energy.SweepAll, IR1008). It runs on the all-domain role so
+// older than seven (energy.SweepAll, IR1008), and the sensor readings older than 35 days (monitoring.SweepReadings,
+// IR1023). It runs on the all-domain role so
 // it knows every consumer's subscriptions; the outbox relay to SNS joins this role later.
 func runHousekeeping(ctx context.Context) error {
 	logger := logging.New(os.Stdout, "outbox")
@@ -282,6 +284,13 @@ func runHousekeeping(ctx context.Context) error {
 				power.Samples,
 				power.Hours,
 			)
+		}
+
+		readings, err := monitoring.SweepReadings(ctx, srv.DB, now)
+		if err != nil { // sensor readings older than 35 days (IR1023)
+			log.Printf("housekeeping: sensor readings: %v", err)
+		} else if readings > 0 {
+			log.Printf("housekeeping: removed %d sensor readings older than 35 days", readings)
 		}
 
 		select {
