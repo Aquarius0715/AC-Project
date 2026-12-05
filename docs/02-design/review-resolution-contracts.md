@@ -11924,6 +11924,12 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1024 The upload forms refuse an empty file — 2026-12-05
+
+The Core API refuses an empty file (0 bytes) in every upload: a certificate (`certificates.submit`), a problem report's photos (`jobs.reportProblem`), a work report's photos and the site photo of a signature (`ValidBlob`, size at least 1). The four web forms checked the type and the largest size only, so an empty file went to the server and came back as "Use a PDF, JPG or PNG file of at most 10 MB" or the form's general refusal.
+
+Each form now refuses an empty file with its own message for a file it cannot take, before sending: the contractor's certificate form ("Use a PDF, JPG or PNG file"), the client's problem report ("Photos must be JPEG or PNG up to 5 MiB each."), the technician's work-report photos and the site photo of the signature dialog. `partnerCertificates.test.ts` checks a 0-byte and a 1-byte PDF.
+
 ## IR1023 The sensor readings are kept 35 days — 2026-12-05
 
 The sensor readings (`monitoring.measurements`: temperature, humidity, CO₂, PM2.5, power…) had no clean-up: the table grew without limit, about 25 million rows a year for one unit that sends four values every 5 seconds. The database design says 35 days, the longest period a chart shows (`maxSeriesRange`). The user chose this on 2026-12-05 (option A).

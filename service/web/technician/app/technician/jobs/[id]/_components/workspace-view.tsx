@@ -337,7 +337,7 @@ export function WorkspaceView({ live }: Readonly<{ live: WorkspaceLive }>) {
   const addPhotos = (files: FileList | null, tag?: PhotoTag, linkTo?: string) => {
     const file = files?.[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type) || file.size > MAX_BYTES || photos.length >= MAX_PHOTOS) {
+    if (!["image/jpeg", "image/png"].includes(file.type) || file.size === 0 || file.size > MAX_BYTES || photos.length >= MAX_PHOTOS) {
       setPhotoError(t("“{name}” was not added — only JPEG/PNG up to 5 MiB, max {max} photos. Saved text and photos are kept.", { name: file.name, max: MAX_PHOTOS }));
       return;
     }

@@ -117,6 +117,8 @@ describe("partner certifications", () => {
     expect(certificateErrors({ ...f, number: " ", expires: TEXT_2026_09_28, file: null })).toStrictEqual({ number: "1–64 characters", expires: "The expiry date must be after the issue date", file: "Attach the certificate file" });
     expect(certificateErrors({ ...f, membershipId: "", name: "", issued: "", file: { name: "a.gif", type: "image/gif", size: 10 } })).toStrictEqual({ membershipId: "Choose a technician", name: "1–120 characters", issued: "Choose the issue date", file: "Use a PDF, JPG or PNG file" });
     expect(certificateErrors({ ...f, file: { name: "big.pdf", type: "application/pdf", size: 10_000_001 } }).file).toBe("The file is larger than 10 MB");
+    expect(certificateErrors({ ...f, file: { name: "empty.pdf", type: "application/pdf", size: 0 } }).file).toBe("Use a PDF, JPG or PNG file");
+    expect(certificateErrors({ ...f, file: { name: "small.pdf", type: "application/pdf", size: 1 } }).file).toBeUndefined();
     expect(certDates(f)).toStrictEqual({ issuedAt: "2026-09-27T16:00:00.000Z", expiresAt: "2029-09-26T16:00:00.000Z" });
     expect(certificateRefusal({ code: "VALIDATION", fieldErrors: { expiresAt: "error.range", file: "error.invalidFile" } })).toStrictEqual({
       fields: { expires: "The expiry date must be after the issue date", file: "Use a PDF, JPG or PNG file of at most 10 MB" }, text: null,

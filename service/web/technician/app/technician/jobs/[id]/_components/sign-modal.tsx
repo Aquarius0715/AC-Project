@@ -35,7 +35,7 @@ export function SignModal({ open, pending, summary, onClose, onSign }: Readonly<
     form.set("signerName", name.trim());
     if (absent) {
       if (!reason.trim()) { setError(t("Say why the customer could not sign")); return; }
-      if (!photo || !["image/jpeg", "image/png"].includes(photo.type) || photo.size > 5 << 20) { setError(t("A site photo (JPEG/PNG, ≤5 MiB) is required when the customer is not available")); return; }
+      if (!photo || !["image/jpeg", "image/png"].includes(photo.type) || photo.size === 0 || photo.size > 5 << 20) { setError(t("A site photo (JPEG/PNG, ≤5 MiB) is required when the customer is not available")); return; }
       form.set("absentReason", reason.trim()); form.set("sitePhoto", photo);
     } else {
       if (!drawn || !canvas.current) { setError(t("Ask the customer to sign in the box")); return; }
