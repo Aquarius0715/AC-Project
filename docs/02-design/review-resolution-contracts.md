@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1002 The mutation tests count the contractor's history — 2026-12-05
+
+The mutation tests (IR983) left out the unit tests of the contractor's job history, because one of them reads a Go file, and so reported its logic as untested. They run again: the Go file is not one that the mutation tests change. The demo data in `lib/partner.ts` and `lib/tech.ts` is left out, as that in `lib/jobs.ts` is. The job's log lists every change that no test noticed.
+
 ## IR1001 A warranty claim never adds two currencies — 2026-12-05
 
 HQ's warranty claim was filled in with the sum of the job's actual costs, also when they were in MYR and USD. With costs in more than one currency the amount is now empty, and HQ enters it (IR707: amounts are never added across currencies).
