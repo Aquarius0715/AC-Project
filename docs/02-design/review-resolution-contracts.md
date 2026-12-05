@@ -11933,6 +11933,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1030 The proxy's redirects say their body's type, and a plain sign-in visit redirects without a page — 2026-12-06
+
+Two alerts of the DAST run (#8, e3f0c297) on the web apps:
+
+- **Content-Type Header Missing** (Informational) on the app's address alone and on the redirects of a signed-out user: Next.js writes the target address as the body of a redirect the proxy (`shared/proxy.ts`) returns, without a Content-Type. Every redirect of the proxy now says `text/plain; charset=utf-8`, and also carries the CSP and, behind the TLS edge, HSTS; the redirect of a signed-out user to sign-in did not.
+- **Big Redirect Detected** (Low) on `/login?returnTo=…` of the Technician app: the sign-in page went on to the identity provider with `redirect()`, so Next.js sent a 10 KB HTML shell with the 307. In API mode the proxy now sends a plain visit of `/login` (no `error`, no `signedOut=1`) to `/bff/auth/login` itself, with the same returnTo check and `reauth`. A sign-in that came back still shows the page. `securityHeaders.test.ts` checks both.
+
 ## IR1029 HSTS on the static files, and the app's address alone redirects without a page — 2026-12-06
 
 Two Low alerts of the DAST run (#7, 4c3aa56f) on each web app:
