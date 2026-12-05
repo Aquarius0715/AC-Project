@@ -11924,6 +11924,10 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1009 The iOS check-in test audits the screen once the location fix is there — 2026-12-05
+
+The Technician app's UI test audited the check-in sheet as soon as it opened. The sheet takes the location fix as it opens, and the position hint and the location button change their text when the fix lands. On a busy runner the fix landed during the dark-appearance audit, and the redrawn texts failed the contrast check (PR #832, a change without iOS code). The test now waits for the hint "Found, accurate to ±12 m …" and then audits the sheet, so the audit sees the screen the technician reads.
+
 ## IR1008 The minute power samples are kept for a year, their hour sums for seven — 2026-12-05
 
 The power samples of every unit, one a minute, were never deleted: at 3,000 units they grow by about 1.6 billion rows and 560 GB a year. Decided on 2026-12-05 (option A): the minute samples are kept for about a year, the sums of their hours (`energy.power_hours`) for seven years, as the hourly measurements, which are the energy and MRV evidence.

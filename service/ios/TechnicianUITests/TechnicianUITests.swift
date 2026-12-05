@@ -62,14 +62,15 @@ final class TechnicianUITests: XCTestCase {
         // the form's own checks, each under its field
         let submit = app.buttons["checkIn.submit"]
         XCTAssertTrue(submit.waitForExistence(timeout: 20))
-        try app.audit()
-        // the fix is taken as the sheet opens; the label is the one thing to scan
+        // the fix is taken as the sheet opens; the label is the one thing to scan. The audit waits for the fix: the
+        // hint and the button change their text as it lands, and a screen drawn anew fails the contrast check
         XCTAssertTrue(
             wait(
                 for: app.staticTexts["checkIn.positionHint"],
                 label: "Found, accurate to ±12 m — the server checks you are within 200 m of the site"
             )
         )
+        try app.audit()
         tapScrolling(submit, in: app)
         XCTAssertTrue(app.staticTexts["checkIn.error.qr"].waitForExistence(timeout: 20))
         XCTAssertFalse(app.staticTexts["checkIn.error.position"].exists, "the fix is there")
