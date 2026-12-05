@@ -11933,6 +11933,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1029 HSTS on the static files, and the app's address alone redirects without a page — 2026-12-06
+
+Two Low alerts of the DAST run (#7, 4c3aa56f) on each web app:
+
+- **Strict-Transport-Security Header Not Set** on `/_next/static/…`: the proxy (`shared/proxy.ts`) sets HSTS on the pages, but its matcher leaves out the static files, images and the BFF. Each app's `next.config.ts` now adds HSTS to every answer whose `X-Forwarded-Proto` is https (the TLS edge), with the proxy's value. A test per app (`tests/nextConfig.test.ts`) checks the rule.
+- **Big Redirect Detected** on the app's address alone (`/`): `app/page.tsx` redirected with `redirect()`, so Next.js sent a 7.7 KB HTML shell with the 307. The proxy now answers `/` with a bare redirect to the app's home (`securityHeaders.test.ts`). The page stays for the case the proxy does not run.
+
 ## IR1027 The refusals clients, technicians and contractors meet are worded in their language — 2026-12-05
 
 A refusal of the Core API carries a message key. The web apps and the iOS apps word the keys they know (`actionMessage.ts`, and the generated `ErrorTexts.gen.swift`); an unknown `errors.*` key is shown as the key in English words ("Device power lost"), whatever the display language, and an unknown `error.*` key with its code ("CONFLICT: Not on unit"). A scan of every key the Go modules return found 42 without a text. This round words the 15 that clients, technicians and contractors can meet, in all four languages:

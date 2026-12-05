@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.836.0 (2026-12-06): IR1029: HSTS on the static files, and the app's address alone redirects without a page.
 0.834.0 (2026-12-05): IR1027: the refusals clients, technicians and contractors meet are worded in their language.
 0.833.0 (2026-12-05): IR1025: an installation request does not offer an aircon another request names.
 0.832.0 (2026-12-05): IR1026: every growing field of the iOS apps keeps its height after a text size change.

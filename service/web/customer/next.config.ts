@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
     ] }, {
       // the BFF answers carry the session and Core API data: never stored by the browser, as the gateway's (IR407, IR434)
       source: "/bff/:path*", headers: [{ key: "Cache-Control", value: "no-store" }],
+    }, {
+      // HSTS on every answer that came over HTTPS through the edge, the static files and the BFF too; proxy.ts adds it to
+      // the pages (IR1029)
+      source: "/:path*", has: [{ type: "header", key: "x-forwarded-proto", value: "https" }],
+      headers: [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }],
     }]),
   // Report a problem sends up to 5 photos to a Server Action as files; the Core API takes 8 MiB for jobs.reportProblem
   experimental: { serverActions: { bodySizeLimit: "8mb" } },

@@ -73,6 +73,13 @@ describe("the proxy's security headers", () => {
     expect(open.headers.get("strict-transport-security")).toBe(HSTS);
     expect(cspOf(open.headers)).toContain("upgrade-insecure-requests");
   });
+  it("sends the app's address alone to its home with a redirect that has no page (IR1029)", async () => {
+    const res = await authProxy(new NextRequest("http://localhost:3000/", { headers: { "x-forwarded-proto": "https" } }), "technician");
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("http://localhost:3000/technician");
+    expect(await res.text()).toBe("");
+    expect(res.headers.get("strict-transport-security")).toBe(HSTS);
+  });
 });
 
 // IR358: the BFF's POST routes take requests from the app's own pages only (CSRF)

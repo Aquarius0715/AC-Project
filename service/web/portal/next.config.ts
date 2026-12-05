@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), display-capture=()" },
-    ] }]),
+    ] }, {
+      // HSTS on every answer that came over HTTPS through the edge, the static files too; proxy.ts adds it to the pages (IR1029)
+      source: "/:path*", has: [{ type: "header", key: "x-forwarded-proto", value: "https" }],
+      headers: [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }],
+    }]),
 };
 
 export default nextConfig;
