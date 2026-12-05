@@ -11,6 +11,7 @@ import { statusWord } from "@ac/web/lib/partnerJobDetail";
 import { resultText, returnReason, type EvidenceRow, type InspectionRow, type ReworkItem, type VersionRow } from "@ac/web/lib/partnerReview";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
 import { focusField } from "@ac/web/lib/focusField";
+import { codePoints } from "@ac/web/lib/text";
 import { reviewReport } from "../actions";
 import { Icon } from "@ac/web/components/Icon";
 
@@ -52,7 +53,7 @@ export function ReviewView({ live }: Readonly<{ live: ReviewLive }>) {
   const items = ticked ?? r.rework.filter((x) => x.checked).map((x) => x.label);
   // the ticked items lead the reason the technician reads, as on HQ's dialog (IR609)
   const reason = returnReason(items, why, t);
-  const tooLong = reason.length > 1000 ? t("{n} / 1000 characters with the ticked items", { n: reason.length }) : null;
+  const tooLong = codePoints(reason) > 1000 ? t("{n} / 1000 characters with the ticked items", { n: codePoints(reason) }) : null;
   const reasonError = why.trim() ? tooLong : t("A reason is required (1–1000 characters)");
   // a refused return takes focus to the reason, the one field to fix (IR597, as IR586)
   const badReason = (message = reasonError ?? t("A reason is required (1–1000 characters)")) => { setError(message); focusField("return-reason"); };

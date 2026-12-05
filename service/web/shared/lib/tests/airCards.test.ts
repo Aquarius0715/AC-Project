@@ -43,6 +43,8 @@ describe("the rooms and the selection", () => {
   it("shows the URL's unit, else the URL room's first unit, else the first room's", () => {
     expect(airSelection(rooms, "u1")?.unitId).toBe("u1");
     expect([airSelection(rooms, "u-gone", "r1")?.unitId, airSelection(rooms, undefined, "r-x")?.unitId]).toStrictEqual(["u1", "u1"]);
+    const two = airRooms([property("a")], [space("r1", "a"), space("r2", "a")], [unit("u1", "a", "r1"), unit("u2", "a", "r2"), unit("u-loose", "a", null)]);
+    expect([airSelection(two, "u2")?.room.key, airSelection(two, undefined, "r2")?.unitId, two.map((r) => r.units.length)]).toStrictEqual(["r2", "u2", [1, 1, 1]]);
     expect([airSelection([]), airSelection([{ key: "k", spaceId: null, label: "", path: "", units: [] }])]).toStrictEqual([null, null]);
   });
 });
@@ -60,6 +62,15 @@ describe("a metric card", () => {
   it("recommends cleaning the filter at a high PM2.5", () => {
     expect(metricCard("pm25", m("pm25", 40), true)).toMatchObject({ advice: "Filter cleaning recommended (≥ 35 µg/m³)", warn: true });
     expect(metricCard("pm25", m("pm25", 20), true)).toMatchObject({ advice: "No current advice", warn: false });
+  });
+});
+
+describe("the guides' limits", () => {
+  it("advise from the limit itself on, in the card and in the guidance", () => {
+    expect([999, 1000].map((v) => [metricCard("co2", m("co2", v), true).warn, airGuidance(m("co2", v), undefined, true)])).toStrictEqual([[false, ["none"]], [true, ["ventilate"]]]);
+    expect([34, 35].map((v) => [metricCard("pm25", m("pm25", v), true).warn, airGuidance(undefined, m("pm25", v), true)])).toStrictEqual([[false, ["none"]], [true, ["clean"]]]);
+    expect(airGuidance(m("co2", 1000), m("pm25", 35), true)).toStrictEqual(["ventilate", "clean"]);
+    expect(airGuidance(m("co2", 5000, { quality: "stale" }), m("pm25", 90, { quality: "suspect" }), true)).toStrictEqual(["unavailable"]);
   });
 });
 
@@ -81,6 +92,8 @@ describe("the allergen", () => {
     expect(allergenView({ ...seen, availability: "not_measured" }).badge.text).toBe("Not measured");
     expect(allergenView({ ...seen, unit: null }).text).toMatch(/^Value unknown \(no unit\) · Source: Lab kit/);
     expect(allergenView({ ...seen, value: null }).text).toMatch(/^Source: Lab kit · /);
+    const missing: Partial<ApiAllergen>[] = [{ substance: null }, { sourceLabel: null }, { observedAt: null }, { evidenceText: null }];
+    expect(missing.map((gone) => allergenView({ ...seen, ...gone }).badge.text)).toStrictEqual(["Unknown", "Unknown", "Unknown", "Unknown"]);
     expect(allergenView(seen).text).toMatch(/^12 ng\/m³ · /);
   });
 });
@@ -94,8 +107,8 @@ describe("the chart and the table", () => {
 
   it("counts only the valid readings inside the window", () => {
     const w = { period: "1h" as const, from: "2026-09-14T00:00:00.000Z", to: "2026-09-14T00:10:00.000Z", slotMs: 300_000 };
-    const slots = airSlots([m("co2", 500, { observedAt: "2026-09-14T00:01:00Z" }), m("co2", 9999, { observedAt: "2026-09-14T00:10:00Z" }), m("co2", 800, { observedAt: "2026-09-13T23:59:00Z" }), m("co2", 700, { observedAt: "2026-09-14T00:02:00Z", quality: "stale" })], w);
-    expect(slots.map((s) => [s.avg, s.n])).toStrictEqual([[500, 1], [null, 0]]);
+    const slots = airSlots([m("co2", 400, { observedAt: "2026-09-14T00:00:00Z" }), m("co2", 600, { observedAt: "2026-09-14T00:01:00Z" }), m("co2", 9999, { observedAt: "2026-09-14T00:10:00Z" }), m("co2", 800, { observedAt: "2026-09-13T23:59:00Z" }), m("co2", 700, { observedAt: "2026-09-14T00:02:00Z", quality: "stale" })], w);
+    expect(slots.map((s) => [s.avg, s.n])).toStrictEqual([[500, 2], [null, 0]]);
   });
 
   it("splits a run of empty slots where the loaded readings begin", () => {

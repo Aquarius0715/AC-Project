@@ -17,12 +17,25 @@ extension XCUIApplication {
         // drawing and was lost (a switch stayed off, IR927), so the next step waits for the redraw
         defer {
             if device.appearance != .light { device.appearance = .light }
-            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the light appearance is drawn")], timeout: 1)
+            waitUntilStill()
         }
         if device.appearance != .light { device.appearance = .light }
         try audit(named: "light")
         device.appearance = .dark
         try audit(named: "dark")
+    }
+
+    /// Waits until two pictures of the screen a second apart are the same: on a busy runner the redraw takes longer than
+    /// one second. A screen that never stands still (a countdown) is waited for 6 seconds at most.
+    @MainActor
+    private func waitUntilStill() {
+        var last = Data()
+        for _ in 0..<6 {
+            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the light appearance is drawn")], timeout: 1)
+            let now = screenshot().pngRepresentation
+            if now == last { return }
+            last = now
+        }
     }
 
     @MainActor
@@ -34,8 +47,19 @@ extension XCUIApplication {
         // fails is audited once more a moment later, and that audit is the one reported (an issue of the app stays)
         if (try? issues()).map(\.isEmpty) == true { return }
         _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the system banner goes")], timeout: 6)
-        let issues = try issues()
+        let issues = try lateIssues()
         if !issues.isEmpty { XCTFail("accessibility audit (\(appearance)):\n" + issues.joined(separator: "\n")) }
+    }
+
+    /// The issues of a screen whose first audit did not pass. On a busy runner the audit itself may not end in time ("Audit
+    /// failed to complete in time"), which says nothing of the app: it is made twice more, and the last one counts.
+    @MainActor
+    private func lateIssues() throws -> [String] {
+        for _ in 0..<2 {
+            if let issues = try? issues() { return issues }
+            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the runner catches up")], timeout: 15)
+        }
+        return try issues()
     }
 
     @MainActor
@@ -94,6 +118,31 @@ extension XCTestCase {
             _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: flipped, object: toggle)], timeout: 10)
         }
         XCTAssertEqual(toggle.value as? String, value, "\(toggle) is switched")
+    }
+
+    /// Signs in from the screen audited a moment ago. As with `flip`, the tap may be lost: the button is tapped again only
+    /// while it is still there to be tapped (a sign-in under way disables it).
+    @MainActor
+    func signInAfterAudit(_ app: XCUIApplication) {
+        let button = app.buttons["signIn.button"]
+        let isTaken = NSPredicate { _, _ in !button.exists || !button.isEnabled }
+        for _ in 0..<3 {
+            button.tap()
+            if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: isTaken, object: nil)], timeout: 10) == .completed { return }
+        }
+        XCTFail("the sign-in button does nothing")
+    }
+
+    /// Opens what a row leads to, from the screen audited a moment ago: the row is tapped again only while it is still there
+    /// to be tapped and nothing opened.
+    @MainActor
+    func open(_ row: XCUIElement, toSee target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<3 {
+            tapScrolling(row, in: app)
+            if target.waitForExistence(timeout: 20) { return }
+            if !row.exists || !row.isHittable { break }
+        }
+        XCTFail("\(row) does not open \(target)")
     }
 
     /// Opens a tab once the tab bar shows it: right after signing in the tab bar may not be drawn yet, and a tap on a

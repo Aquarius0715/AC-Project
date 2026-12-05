@@ -10,6 +10,7 @@ import { focusField } from "@ac/web/lib/focusField";
 import { actionOf } from "@ac/web/lib/clientAutomations";
 import { actionCode, actionWord, fieldText, offeredKey, refusal, type ApiRun } from "@ac/web/lib/techControl";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
+import { codePoints } from "@ac/web/lib/text";
 import { sendDiagnostic, startTestRun } from "../actions";
 import type { ControlLive } from "../_lib/load";
 import { Icon } from "@ac/web/components/Icon";
@@ -51,11 +52,11 @@ export function ControlView({ live }: Readonly<{ live: ControlLive }>) {
   };
   const review = (kind: "cmd" | "run") => {
     const e: Record<string, string> = {};
-    if (kind === "cmd" && (reason.trim().length === 0 || reason.trim().length > 1000)) e.reason = t("Reason is required (1–1000 characters)");
+    if (kind === "cmd" && (reason.trim().length === 0 || codePoints(reason.trim()) > 1000)) e.reason = t("Reason is required (1–1000 characters)");
     if (kind === "run") {
       const n = Number(minutes);
       if (!Number.isSafeInteger(n) || n < 1 || n > 15) e.durationMinutes = t("A test run lasts 1–15 minutes");
-      if (trReason.trim().length === 0 || trReason.trim().length > 1000) e.trReason = t("Reason is required (1–1000 characters)");
+      if (trReason.trim().length === 0 || codePoints(trReason.trim()) > 1000) e.trReason = t("Reason is required (1–1000 characters)");
     }
     setErrors(e);
     setRefused(null);

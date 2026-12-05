@@ -168,15 +168,15 @@ public final class UnitControlModel {
     public var isOn: Bool { unit.value?.effectivePowerState == .on }
     public var isPowerUnknown: Bool { unit.value?.effectivePowerState == .unknown }
 
-    public var canLower: Bool { !isDisabled && setpoint - step >= minimum }
-    public var canRaise: Bool { !isDisabled && setpoint + step <= maximum }
+    public var canLower: Bool { !isDisabled && Words.roundSetpoint(setpoint - step) >= minimum }
+    public var canRaise: Bool { !isDisabled && Words.roundSetpoint(setpoint + step) <= maximum }
 
     // MARK: - choosing
 
     /// One step down; from above the range (an AC that reports more than its model's highest), to the highest.
-    public func lower() { change(setpoint: min(setpoint - step, maximum)) }
+    public func lower() { change(setpoint: min(Words.roundSetpoint(setpoint - step), maximum)) }
     /// One step up; from below the range (a restriction just requested on a colder AC), to the lowest.
-    public func raise() { change(setpoint: max(setpoint + step, minimum)) }
+    public func raise() { change(setpoint: max(Words.roundSetpoint(setpoint + step), minimum)) }
 
     private func change(setpoint value: Double) {
         guard value >= minimum, value <= maximum else { return }

@@ -117,6 +117,8 @@ describe("the editor's edges", () => {
 
   it("offers only the settings the AC can change", () => {
     const caps: Caps = { control: true, modeControl: true, fanControl: true, temperature: { min: 24, max: 25, step: 0.5 }, modes: ["cool"], fanLevels: ["low", "high"] };
+    const tenths = actionOptions({ ...caps, temperature: { min: 16, max: 17, step: 0.1 } }).find((g) => g.id === "temp");
+    expect(tenths?.options.map((o) => o.short)).toStrictEqual(["16°C", "16.1°C", "16.2°C", "16.3°C", "16.4°C", "16.5°C", "16.6°C", "16.7°C", "16.8°C", "16.9°C", "17°C"]);
     const offered = (over: Partial<Caps>) => actionOptions({ ...caps, ...over }).map((g) => g.id);
     expect(actionOptions(caps).map((g) => [g.group, g.options.map((o) => `${o.key} ${o.label} ${o.short}`)])).toStrictEqual([
       ["Power", ["power:on Power ON ON", "power:off Power OFF OFF"]],

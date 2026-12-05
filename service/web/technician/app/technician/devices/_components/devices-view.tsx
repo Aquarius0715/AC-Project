@@ -12,6 +12,7 @@ import { connectionDot, deviceFieldText, deviceRefusal, FILTERS, filterOf, firmw
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
 import { acknowledgeAlert, addResponseNote, bindDevice, calibrateSensor, checkDevice, registerDevice, updateFirmware } from "../actions";
 import type { UnitSymbol } from "@ac/web/lib/contracts.gen";
+import { codePoints } from "@ac/web/lib/text";
 import { Icon } from "@ac/web/components/Icon";
 
 export interface TechDevicesLive {
@@ -89,7 +90,7 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
     const target = live.rebind.find((u) => u.unitId === bind.unitId);
     const e: Record<string, string> = {};
     if (!target) e.unitId = t("Choose a unit");
-    if (bind.reason.trim().length === 0 || bind.reason.trim().length > 1000) e.reason = t("A reason is required (1–1000 characters)");
+    if (bind.reason.trim().length === 0 || codePoints(bind.reason.trim()) > 1000) e.reason = t("A reason is required (1–1000 characters)");
     setErrors(e);
     if (Object.keys(e).length > 0 || !dv || !target) return;
     run(() => bindDevice(dv.detail.id, dv.detail.version, target.unitId, target.jobId, bind.reason), t(isFirst ? "Device bound to the unit — it is connected now" : "Device rebound — new sensor IDs issued"), closeRefused, failed);
@@ -115,7 +116,7 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
   };
   const saveNote = () => {
     const event = dv?.events?.find((x) => x.id === note.eventId);
-    if (!dv || !event || note.text.trim().length === 0 || note.text.trim().length > 1000) { setErrors({ responseNote: t("A note of 1–1000 characters") }); return; }
+    if (!dv || !event || note.text.trim().length === 0 || codePoints(note.text.trim()) > 1000) { setErrors({ responseNote: t("A note of 1–1000 characters") }); return; }
     run(() => addResponseNote(dv.detail.id, event.id, event.version, note.text), t("Response note added — the device state is unchanged"), closeRefused, failed);
   };
 

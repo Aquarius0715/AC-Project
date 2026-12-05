@@ -164,9 +164,9 @@ export function baselineErrors(d: BaselineDraft, t: T = en): Record<string, stri
   if (period) e.period = period;
   if (d.method === DEMO_FIXED && !(d.baselineKWh.trim() !== "" && Number.isFinite(Number(d.baselineKWh)) && Number(d.baselineKWh) >= 0)) e.baselineKWh = t("A value ≥ 0 kWh");
   if (d.method === "demo_period_comparison" && d.boundaryId === "whole_building_electricity") e.boundaryId = t("Period comparison measures AC input electricity only");
-  if (codePoints(d.boundary.trim()) === 0 || d.boundary.length > 500) e.boundary = t("1–500 characters");
-  if (codePoints(d.assumptions.trim()) === 0 || d.assumptions.length > 2000) e.assumptions = t("1–2000 characters");
-  if (codePoints(d.source.trim()) === 0 || d.source.length > 500) e.source = t("1–500 characters");
+  if (codePoints(d.boundary.trim()) === 0 || codePoints(d.boundary) > 500) e.boundary = t("1–500 characters");
+  if (codePoints(d.assumptions.trim()) === 0 || codePoints(d.assumptions) > 2000) e.assumptions = t("1–2000 characters");
+  if (codePoints(d.source.trim()) === 0 || codePoints(d.source) > 500) e.source = t("1–500 characters");
   return e;
 }
 export function baselineInput(d: BaselineDraft, id?: string): OpInput<"baselines.save"> {

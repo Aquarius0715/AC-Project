@@ -21,7 +21,8 @@ public enum ControlWords {
             out.append(ControlOption(id: "power:on", label: tr("Power ON"), action: .setPower(UnitActionSetPower(power: true))))
             out.append(ControlOption(id: "power:off", label: tr("Power OFF"), action: .setPower(UnitActionSetPower(power: false))))
             if let range = capability.temperature {
-                for celsius in stride(from: range.min, through: range.max, by: range.step > 0 ? range.step : 1) {
+                for step in stride(from: range.min, through: range.max, by: range.step > 0 ? range.step : 1) {
+                    let celsius = Words.roundSetpoint(step)
                     let action = UnitAction.setTemperature(UnitActionSetTemperature(celsius: celsius))
                     out.append(ControlOption(id: "temp:\(ReportDraft.number(celsius))", label: Words.action(action), action: action))
                 }

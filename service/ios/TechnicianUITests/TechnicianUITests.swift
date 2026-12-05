@@ -23,7 +23,7 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Technician"].waitForExistence(timeout: 20))
         try app.audit()
         keepScreenshot("sign-in", of: app)
-        app.buttons["signIn.button"].tap()
+        signInAfterAudit(app)
         XCTAssertTrue(app.staticTexts["Living room AC"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["Not accepted"].exists)
         XCTAssertTrue(app.staticTexts["jobs.answer"].exists, "the new assignment is announced over the list")
@@ -31,8 +31,7 @@ final class TechnicianUITests: XCTestCase {
         try app.audit()
         keepScreenshot("jobs", of: app)
         // the open alert on the job's unit, under the list; it opens the job
-        tapScrolling(app.buttons["overview.al1"], in: app)
-        XCTAssertTrue(app.buttons["job.unit"].waitForExistence(timeout: 20))
+        open(app.buttons["overview.al1"], toSee: app.buttons["job.unit"], in: app)
         app.navigationBars.buttons.firstMatch.tap()
         scrollToTop(app)
         app.buttons["signOut"].tap()

@@ -11924,6 +11924,26 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1001 A warranty claim never adds two currencies — 2026-12-05
+
+HQ's warranty claim was filled in with the sum of the job's actual costs, also when they were in MYR and USD. With costs in more than one currency the amount is now empty, and HQ enters it (IR707: amounts are never added across currencies).
+
+## IR1000 Temperature settings in steps of 0.1 — 2026-12-05
+
+A model's temperature may be set in steps of 0.1 or 0.2 °C. Adding such steps leaves a rounding error, so the customer's unit page, the automations and the technician's control showed values like 16.200000000000003 °C and could miss the highest one. The web and iOS apps now round each setpoint. In the customer's web app, "Raise" from below a lowest temperature that a restriction just raised now goes to that lowest one, as in the iOS app.
+
+## IR999 An emptied number of an automation policy is an error — 2026-12-05
+
+In HQ's automation policies, an emptied priority was saved as 0 without a word, and an emptied temperature was read as 0 °C when the chosen units have no common range. Both are now errors of their field, as in the other forms. New tests hold the conditions no test noticed: a token refresh that answers for another tenant or after a sign-out in another tab, a session store that hangs, the ends of the visits and delegations in the contractor's schedule, and the limits of the CO2 and PM2.5 advice.
+
+## IR998 Text limits count characters as the API does, in every form — 2026-12-05
+
+The forms of the four web apps that still counted UTF-16 units (a reason, a note, a comment, a question, the texts of a baseline) count code points like the Core API: an emoji is one character, so a text the API takes is no longer refused by the page. New unit tests check the edges no test noticed: visits that overlap or only touch, the order of technicians and of HQ's alerts, a test reading at its threshold, and the limits of a baseline.
+
+## IR997 The checklist after the fifth round of tests — 2026-12-05
+
+The checklist has the results of the fifth round (IR995, IR996). On a busy Mac runner, an accessibility audit of an iOS UI test that does not end in time is made again, up to twice more; an issue it finds still fails the test. After an audit the tests wait until the screen stands still, and a tap that signs in or opens a job and is lost there is made again. When a UI test fails, the log has its last steps. The mutation tests leave out `lib/jobs.ts`, the demo data of the job screens.
+
 ## IR996 The apps on the oldest iOS, and limits counted like the API's — 2026-12-05
 
 1. **iOS 17.5.** The apps run from iOS 17.4. Both apps' UI tests pass on iOS 17.5, the oldest simulator near it. The workflow iOS UI tests now runs them there once a week and in a run by hand (job "both apps on iOS 17.5"): GitHub's Macs have no iOS 17, so the job downloads it first. `IOS_UI_DEVICE` names the simulator for `service/ios/scripts/check.sh ui`.

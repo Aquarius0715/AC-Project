@@ -44,12 +44,28 @@ describe("HQ automation policies (FR-A11, DD-A11)", () => {
       name: "1–120 characters", priority: "An integer 0–100", timezone: "Required", unitIds: "Choose at least one unit", value: "A value ≥ 0", celsius: "Within 16–30 °C on every target unit",
     });
     expect(autoErrors(d({ celsius: "x" }), null).celsius).toBe("A temperature");
+    // an emptied field is an error, not a 0 that is saved
+    expect(autoErrors(d({ priority: "", value: " ", celsius: "" }), null)).toStrictEqual({ priority: "An integer 0–100", value: "A value ≥ 0", celsius: "A temperature" });
+    expect(autoErrors(d({ priority: "1.5", type: "solar", value: "1e999" }), null)).toStrictEqual({ priority: "An integer 0–100", value: "A value ≥ 0" });
+    for (const [priority, celsius] of [["0", "16"], ["100", "30"]] as const) expect(autoErrors(d({ priority, celsius, value: "0", name: "n".repeat(120) }), { min: 16, max: 30 })).toStrictEqual({});
+    expect(autoErrors(d({ name: "n".repeat(121), type: "peak", value: "", actionKind: "set_power", celsius: "" }), null)).toStrictEqual({ name: "1–120 characters" });
     // targets whose ranges do not overlap (16–20 and 22–30) accept no setpoint at all; the message says so, not "22–20"
     expect(autoErrors(d({ celsius: "21" }), { min: 22, max: 20 }).celsius).toBe("The target units share no temperature setting");
     expect(autoInput(d({ type: "peak", flag: true, actionKind: "ventilate", level: "mid" }), "p1")).toStrictEqual({
       id: "p1", kind: "automation", name: PEAK_SAVER, unitIds: ["u1"], timezone: "Asia/Kuala_Lumpur", enabled: false, priority: 50, condition: { type: "peak", active: true }, action: { kind: "ventilate", level: "mid" },
     });
     expect(autoDraft(policy({ condition: { type: "occupancy", occupied: false }, action: { kind: "set_fan", fanLevel: "high" } }))).toMatchObject({ type: "occupancy", flag: false, actionKind: "set_fan", level: "high", priority: "60" });
+  });
+
+  it("opens a saved policy with its own values and saves them unchanged", () => {
+    const conditions: ApiAutoPolicy["condition"][] = [
+      { type: "occupancy", occupied: true }, { type: "peak", active: true }, { type: "tariff", operator: "lte", value: 0.4, unit: MYR_PER_KWH }, { type: "solar", operator: "lt", value: 2, unit: "kW" }, { type: "battery", operator: "gte", value: 3, unit: "kW" },
+    ];
+    const actions: ApiAutoPolicy["action"][] = [
+      { kind: "set_power", power: true }, { kind: "set_temperature", celsius: 22 }, { kind: "set_mode", mode: "dry" }, { kind: "set_fan", fanLevel: "mid" }, { kind: "ventilate", level: "high" },
+    ];
+    expect(conditions.map((condition) => autoInput(autoDraft(policy({ condition }))).condition)).toStrictEqual(conditions);
+    expect(actions.map((action) => autoInput(autoDraft(policy({ action }))).action)).toStrictEqual(actions);
   });
 
   it("builds the evaluation input at the current minute; an empty value is a null fact", () => {

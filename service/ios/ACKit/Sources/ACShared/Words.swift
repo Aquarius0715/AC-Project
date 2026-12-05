@@ -9,6 +9,9 @@ public enum Words {
         value.rounded() == value && abs(value) < 1e15 ? String(Int64(value)) : String(value)
     }
 
+    /// A setpoint of a model's steps, without the rounding error that adding steps of 0.1 leaves (16.200000000000003).
+    public static func roundSetpoint(_ celsius: Double) -> Double { (celsius * 100).rounded() / 100 }
+
     public static func mode(_ mode: Mode) -> String {
         switch mode {
         case .cool: tr("Cool")

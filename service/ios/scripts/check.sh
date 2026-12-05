@@ -76,6 +76,8 @@ for scheme in $schemes; do
   if ! xcodebuild -project AC.xcodeproj -scheme "$scheme" -destination "platform=iOS Simulator,id=$device_id" test $only \
     -resultBundlePath "results/$scheme.xcresult" >"$log" 2>&1; then
     grep -E "error:|Test Case .* failed|accessibility audit|^(Contrast|Dynamic Type|Hit area|Text clipped|Element)" "$log" || tail -n 60 "$log"
+    echo "== the last steps before each failure"
+    grep -E "^ +t = |error: -\[" "$log" | grep -B 40 "error: -\[" | cut -c1-200 || true
     echo "$scheme: UI tests failed on $device" >&2
     exit 1
   fi

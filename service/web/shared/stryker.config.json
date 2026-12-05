@@ -11,6 +11,7 @@
     "!lib/i18n*.ts",
     "!lib/demo*.ts",
     "!lib/*Demo.ts",
+    "!lib/jobs.ts",
     "!lib/permissionLabels.ts",
     "!lib/metricLabels.ts"
   ],

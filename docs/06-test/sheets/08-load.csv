@@ -2,7 +2,7 @@
 LOAD-0001,Load test,Core API,"smoke: 1 min, must have no error",Passed,2026-12-03,"Load #1 eade67cc (measured on a GitHub server): reads p95 137 ms, writes p95 23 ms, errors 0.00%",,,.github/workflows/load.yml
 LOAD-0002,Load test,Core API,"load: 15 min, 300 users, §13 thresholds",Passed,2026-12-03,"Load #11 00faf9f8 (measured on a GitHub server): reads p95 31 ms, writes p95 26 ms, errors 0.00%",,,.github/workflows/load.yml
 LOAD-0003,Load test,Core API,"stress: to 1,500 users, records only",Passed,2026-12-03,"Load #12 00faf9f8 (measured on a GitHub server): reads p95 3393 ms, errors 0.00%",,,.github/workflows/load.yml
-LOAD-0004,Load test,Core API,"years: the reads over three years of use, one at a time",Not run,,,,,.github/workflows/load.yml
+LOAD-0004,Load test,Core API,"years: the reads over three years of use, one at a time",Passed,2026-12-05,"Load #18 43de900f (measured on a GitHub server): reads p95 280 ms, errors 0.00%",,,.github/workflows/load.yml
 LOAD-0005,Load test,Web apps,"web-smoke: 1 min, no error",Passed,2026-12-03,"Load #2 eade67cc (measured on a GitHub server): pages p95 268 ms, sign-ins p95 1834 ms, errors 0.00%",,,.github/workflows/load.yml
 LOAD-0006,Load test,Web apps,"web: 15 min, 285 users",Passed,2026-12-03,"Load #13 00faf9f8 (measured on a GitHub server): pages p95 15490 ms, sign-ins p95 10736 ms, errors 0.00%",,,.github/workflows/load.yml
 LOAD-0007,Load test,Web apps,"spike: 11 min, a sign-in rush",Passed,2026-12-03,"Load #14 00faf9f8 (measured on a GitHub server): pages p95 5924 ms, sign-ins p95 30042 ms, errors 0.00%",,,.github/workflows/load.yml

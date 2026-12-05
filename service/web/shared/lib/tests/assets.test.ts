@@ -102,6 +102,11 @@ describe("HQ customers & units", () => {
       .toStrictEqual(["Serial SN-1 is already bound to another unit.", "“2F” does not exist — it will be created.", "Ready"]);
     expect(errorReportCsv([row({}), row({ rowNumber: 3, result: "ready", messageKey: null })]).split("\n")).toStrictEqual(["row,property,floor,room,unit_name,model_code,serial,result,message", "2,Office A,2F,,AC #2,SPL-100,SN-1,error,Serial SN-1 is already bound to another unit.", ""]);
     expect(claimCandidate({ id: "job-1-aaaa", version: 2, type: "reactive", completedAt: "2026-09-01T03:00:00Z", costs: [] }, [], BEDROOM_AC)).toMatchObject({ completed: "1 Sept 2026", parts: "parts listed in the report", amountMinor: null });
+    const claim = (costs: Parameters<typeof claimCandidate>[0]["costs"], part = "Fan") => claimCandidate({ id: "job-1-aaaa", version: 2, type: "reactive", completedAt: null, costs }, [{ name: part, quantity: 1, catalogCode: null }], BEDROOM_AC);
+    const [fan, board] = [{ kind: "actual", amountMinor: 8000, currency: "USD" }, { kind: "actual", amountMinor: 500, currency: "USD" }] as const;
+    expect(claim([fan, board, { kind: "estimate", amountMinor: 100, currency: "MYR" }])).toMatchObject({ amountMinor: 8500, currency: "USD" });
+    expect(claim([fan, { ...board, currency: "MYR" }]).amountMinor).toBeNull(); // two currencies are never added
+    expect(claim([], "🌀".repeat(130)).partLabel).toBe("🌀".repeat(120));
   });
 });
 

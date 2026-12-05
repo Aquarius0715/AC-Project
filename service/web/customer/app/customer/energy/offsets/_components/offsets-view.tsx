@@ -7,6 +7,7 @@ import { useAction } from "@ac/web/lib/useAction";
 import { amount, klStamp } from "@ac/web/lib/energy";
 import { conceptWord, kg3, type ApiOffsetRecord, type ApiQuote } from "@ac/web/lib/offsets";
 import { showDate, showTime } from "@ac/web/lib/i18n";
+import { codePoints } from "@ac/web/lib/text";
 import { useDisplay, useT } from "@ac/web/components/I18n";
 import { getQuote, requestOffset } from "../actions";
 import { Icon } from "@ac/web/components/Icon";
@@ -36,7 +37,7 @@ export function OffsetsView({ live }: Readonly<{ live: Live }>) {
   const [explain, setExplain] = useState(false);
   const n = Number(amountKg);
   const amountError = /^\d+(\.\d{1,3})?$/.test(amountKg.trim()) && (n > 0 && n <= 100_000) ? undefined : t("Above 0, at most 100000, up to 3 decimals");
-  const purposeError = purpose.trim().length === 0 || purpose.trim().length > 1000 ? t("1–1000 characters") : undefined;
+  const purposeError = purpose.trim().length === 0 || codePoints(purpose.trim()) > 1000 ? t("1–1000 characters") : undefined;
   const ask = () => { run(() => getQuote({ purpose: purpose.trim(), amountKg: n, period: { from: live.period.from, to: live.period.to }, unitIds: live.unitIds }), t("Demo quote ready — no record was created"), (q) => { setQuote(q); setStep(1); }); };
   const confirm = () => {
     if (!quote) return;
