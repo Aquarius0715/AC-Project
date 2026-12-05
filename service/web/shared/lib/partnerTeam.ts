@@ -69,12 +69,13 @@ export function memberRows(members: ApiTeamMember[], week: ApiCapacity[][], dayI
     const row = { id: m.id, name: m.displayName, sub: `${quals} · ${since}`, active: isActive, week: { text: t("{a} h / {b} h", { a: hours(assigned), b: hours(available) }), pct: pct(assigned, available) } };
     if (!isActive) return { ...row, week: { text: "—", pct: null }, day: { main: t("Expired — cannot be assigned"), sub: "—", tone: "crit" }, util: "—" };
     const c = dayIndex >= 0 ? caps.at(dayIndex) : undefined; // -1: the date is not in the week
-    if (c?.unavailability) return { ...row, day: { main: t("Unavailable · {reason}", { reason: unavailabilityLabel(c.unavailability, t) }), sub: "—", tone: "warn" }, util: "—" };
     const mine = jobs.filter((j) => j.technicianId === m.id);
     const blocks = (c?.assignedSlots ?? []).map((s) => {
       const job = mine.find((j) => overlaps(j.slot, s));
       return job ? t("{slots} assigned ({job})", { slots: `${hhmm(s.startAt)}–${hhmm(s.endAt)}`, job: job.short }) : t("{slots} assigned", { slots: `${hhmm(s.startAt)}–${hhmm(s.endAt)}` });
     });
+    // saving a day off keeps the visits confirmed on it: they need another technician (DD-P06)
+    if (c?.unavailability) return { ...row, day: { main: t("Unavailable · {reason}", { reason: unavailabilityLabel(c.unavailability, t) }), sub: blocks.join(", ") || "—", tone: "warn" }, util: "—" };
     // a visit on a day without hours (a weekend) shows too
     if (!c?.availableMinutes) return { ...row, day: { main: blocks.join(", ") || t("No available hours set"), sub: "—" }, util: "—" };
     const free = freeSlots(c);

@@ -11926,7 +11926,7 @@ An E2E test opens each screen that needs no record in Japanese, Indonesian and M
 
 ## IR1006 The contractor's week shows visits on days without working hours — 2026-12-05
 
-A visit can be booked on a weekend, where a technician has no working hours. The contractor's schedule and team screens then showed "no hours" or "—" for that day, without the visit. They show it now. A technician free of bookings at such a visit is "Outside working hours" in the fit list, no longer "Busy at the visit". The technicians' lines name only the qualifications in force at the time: one that ended stayed in the line although the technician could not be assigned for it.
+A visit can be booked on a weekend, where a technician has no working hours. The contractor's schedule and team screens then showed "no hours" or "—" for that day, without the visit. They show it now. A technician free of bookings at such a visit is "Outside working hours" in the fit list, no longer "Busy at the visit". A visit confirmed on a day a technician is now off is shown beside the day off, as it needs another technician. The technicians' lines name only the qualifications in force at the time: one that ended stayed in the line although the technician could not be assigned for it.
 
 ## IR1005 Installation requests name their times in the user's time zone — 2026-12-05
 

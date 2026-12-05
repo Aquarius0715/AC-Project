@@ -30,6 +30,15 @@ describe("a visit on a day without working hours", () => {
   });
 });
 
+describe("a visit on a technician's day off", () => {
+  it("is shown beside the day off, as it needs another technician", () => {
+    const off = day({ assignedSlots: [visit], unavailability: "annual_leave" });
+    const jobs = new Map([["m-a", [{ short: "job-1", slot: visit }]]]);
+    expect(weekGrid([SATURDAY], [tech()], [[off]], jobs, null)[0]?.cells).toStrictEqual([{ kind: "leave", text: "Leave", sub: "job-1 · annual leave" }]);
+    expect(memberRows([tech()], [[off]], 0, [], NOW)[0]?.day).toStrictEqual({ main: "Unavailable · annual leave", sub: "10:00–12:00 assigned", tone: "warn" });
+  });
+});
+
 describe("the qualifications a technician holds", () => {
   const grants = [
     { code: "demo_indoor", validFrom: "2025-01-01T00:00:00Z", validUntil: "2026-09-01T00:00:00Z" },

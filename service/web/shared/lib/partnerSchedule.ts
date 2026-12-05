@@ -218,12 +218,13 @@ export function weekGrid(dates: string[], members: ApiMember[], capacity: ApiCap
       const c = capacity.at(k)?.find((x) => x.membershipId === m.id);
       avail += c?.availableMinutes ?? 0;
       if (proposal?.technicianId === m.id && dayOf(proposal.slot.startAt) === date) return { kind: "proposal", text: `${hhmm(proposal.slot.startAt)}–${hhmm(proposal.slot.endAt)}`, sub: proposal.short };
-      if (c?.unavailability) return { kind: "leave", text: t(LEAVE.has(c.unavailability) ? "Leave" : "Unavailable"), sub: unavailabilityLabel(c.unavailability, t) };
-      const s = c?.assignedSlots[0], lastSlot = c?.assignedSlots.at(-1); // a visit on a day without hours (a weekend) shows too
-      if (s && lastSlot) {
-        const job = (jobsOf.get(m.id) ?? []).find((j) => Date.parse(j.slot.startAt) < Date.parse(s.endAt) && Date.parse(s.startAt) < Date.parse(j.slot.endAt));
-        return { kind: "booked", text: `${hhmm(s.startAt)}–${hhmm(lastSlot.endAt)}`, sub: [job?.short ?? t("booked"), c.assignedSlots.length > 1 ? `+${String(c.assignedSlots.length - 1)}` : ""].filter(Boolean).join(" ") };
-      }
+      const first = c?.assignedSlots[0], last = c?.assignedSlots.at(-1); // a visit on a day without hours (a weekend) shows too
+      const job = first && (jobsOf.get(m.id) ?? []).find((j) => Date.parse(j.slot.startAt) < Date.parse(first.endAt) && Date.parse(first.startAt) < Date.parse(j.slot.endAt));
+      const more = c && c.assignedSlots.length > 1 ? `+${String(c.assignedSlots.length - 1)}` : "";
+      const booked = first ? [job?.short ?? t("booked"), more].filter(Boolean).join(" ") : "";
+      // saving a day off keeps the visits confirmed on it: they need another technician (DD-P06)
+      if (c?.unavailability) return { kind: "leave", text: t(LEAVE.has(c.unavailability) ? "Leave" : "Unavailable"), sub: [booked, unavailabilityLabel(c.unavailability, t)].filter(Boolean).join(" · ") };
+      if (first && last) return { kind: "booked", text: `${hhmm(first.startAt)}–${hhmm(last.endAt)}`, sub: booked };
       return c?.availableMinutes ? { kind: "free", text: t("free") } : { kind: "none", text: t("no hours") };
     });
     const quals = heldQualifications(m, Date.parse(`${dates[0] ?? ""}T00:00:00+08:00`)).map((code) => shortQualification(code, t)).join(", ");
