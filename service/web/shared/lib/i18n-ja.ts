@@ -6187,6 +6187,8 @@ export const ja: Record<string, string> = {
   "New air conditioners": "新しいエアコン",
   "An IoT device on existing air conditioners": "既存のエアコンにIoT機器",
   "Air conditioners (up to 10)": "エアコン（10台まで）",
+  "in a request waiting for HQ": "本部の判断待ちの依頼にあります",
+  "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request": "選んだエアコンは、本部の判断待ちの依頼にすでに含まれています — 本部の判断を待つか、その依頼を取り消してください",
   "No installed air conditioner here.": "ここに設置済みのエアコンはありません。",
   "Choose at least one air conditioner": "エアコンを1台以上選んでください",
   "Nothing is installed or booked yet. HQ reviews the request and offers a visit time to fit an IoT device to each chosen air conditioner.": "まだ何も設置・予約されていません。HQが申請を確認し、選んだ各エアコンにIoT機器を取り付ける訪問日時を提案します。",

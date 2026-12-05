@@ -11924,6 +11924,15 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1025 An installation request does not offer an aircon another request names — 2026-12-05
+
+A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931). The Core API refuses an aircon that a submitted request already names (`installationRequests.create`, CONFLICT `error.unitRequested`). The form still offered such aircons, and the refusal had no text of its own: the owner read the general "This clashes with another record…" and did not learn which aircon or why.
+
+- The Installations page marks the installed aircons a submitted request names. The form lists them with "in a request waiting for HQ" and does not let them be chosen; a request opened from Units & locations does not preselect them.
+- A request that still meets the refusal (two owners at the same moment) says: "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request". The text is in all four languages, on the web and in the iOS apps (generated error texts).
+
+`installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
+
 ## IR1026 Every growing field of the iOS apps keeps its height after a text size change — 2026-12-05
 
 IR1022 fixed the check-in sheet's QR field, but the cause was wider. A SwiftUI text field that grows with its text (`TextField(axis: .vertical)`) sometimes kept the height of a larger text size after the size went back. What lay under it was then drawn lower than the accessibility tree said, so VoiceOver, a tap and the accessibility audit found it in the wrong place. The UI test of the diagnostic control failed this way on #846, twice in a row: after the audit, the reason field stayed tall, "Review & send" moved down, and the test's tap landed above it, so the "Reason is required" text never came.

@@ -3037,6 +3037,29 @@
         }
       }
     },
+    "An air conditioner you chose is already in a request waiting for HQ — wait for HQ's decision or cancel that request": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyaman udara yang anda pilih sudah ada dalam permintaan yang menunggu HQ — tunggu keputusan HQ atau batalkan permintaan itu"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだエアコンは、本部の判断待ちの依頼にすでに含まれています — 本部の判断を待つか、その依頼を取り消してください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pendingin udara yang Anda pilih sudah ada dalam permintaan yang menunggu HQ — tunggu keputusan HQ atau batalkan permintaan itu"
+          }
+        }
+      }
+    },
     "An evidence record is no longer a candidate of this alert — pick again from the list": {
       "extractionState": "manual",
       "localizations": {

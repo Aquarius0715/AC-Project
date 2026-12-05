@@ -29,9 +29,11 @@ export default async function CustomerInstallationsPage({ searchParams }: Readon
   const active = { properties: properties.filter((p) => !p.archived), spaces: spaces.filter((s) => !s.archived) };
   const startProperty = active.properties.find((p) => p.id === one("propertyId"));
   const startSpace = active.spaces.find((s) => s.id === one("spaceId") && s.propertyId === startProperty?.id);
-  const units = allUnits.filter((u) => !u.archived && u.installState === "installed").map((u) => ({ id: u.id, name: u.displayName, propertyId: u.propertyId, spaceId: u.spaceId }));
+  // an aircon a submitted request already names is refused in another (CONFLICT error.unitRequested): shown, not offered
+  const requested = new Set(requests.filter((r) => r.status === "submitted").flatMap((r) => r.unitIds));
+  const units = allUnits.filter((u) => !u.archived && u.installState === "installed").map((u) => ({ id: u.id, name: u.displayName, propertyId: u.propertyId, spaceId: u.spaceId, requested: requested.has(u.id) }));
   const asked = new Set((one("unitIds") ?? "").split(","));
-  const startUnits = units.filter((u) => asked.has(u.id) && u.propertyId === startProperty?.id).map((u) => u.id);
+  const startUnits = units.filter((u) => asked.has(u.id) && !u.requested && u.propertyId === startProperty?.id).map((u) => u.id);
   const start = startProperty ? { propertyId: startProperty.id, spaceId: startSpace?.id ?? "", unitIds: startUnits } : null;
   const names = { models, properties, spaces, units: new Map(allUnits.map((u) => [u.id, u.displayName])) };
   return <InstallationsView live={{ rows: requestRows(requests, names, i), ...active, now: new Date().toISOString(), models, units, start }} />;
