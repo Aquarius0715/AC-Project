@@ -149,6 +149,8 @@ Rules that need data from more than one schema or from the clock (scope, validit
 | `platform.idempotency_keys` | none | 24 hours | Hourly cleanup by `expires_at` (IR428) |
 | `platform.processed_events` | none | 14 days (longer than the SQS retention), once the event has left the outbox | Hourly cleanup (IR428); `platform.event_failures` rows go with their event |
 | `notify.notifications`, `deliveries` | none (index on time) | 2 years | Hourly cleanup with the platform tables (IR428) |
+| `energy.ref_power_samples` | none (BRIN index on `observed_at`) | 1 year (decided 2026-12-05, IR1008) | Hourly cleanup with the platform tables (`energy.SweepAll`): in batches of 50,000, with `energy.keep_hours` on so the hour sums stay |
+| `energy.power_hours` | none | 7 years, as the hourly measurements (IR1008) | Hourly cleanup with the platform tables (`energy.SweepAll`) |
 
 The schema file creates only `DEFAULT` partitions so that it runs anywhere; production creates real partitions through pg_partman before the first write. Measurement writes use `COPY` (pgx `CopyFrom`) in batches; indexes are the primary key `(sensor_id, observed_at, sequence)`, `(unit_id, metric, observed_at DESC)` for the 24-hour chart (FR-T03), and a BRIN index on `observed_at`.
 

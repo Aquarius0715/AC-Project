@@ -11924,6 +11924,17 @@ From 00:00 to 00:01 the period "today" was empty, which the Core API refuses: th
 
 An E2E test opens each screen that needs no record in Japanese, Indonesian and Malay at 1920, 1280 and 360 px. No page may scroll sideways, no text may be cut off without an ellipsis, and no control may lie on another.
 
+## IR1008 The minute power samples are kept for a year, their hour sums for seven — 2026-12-05
+
+The power samples of every unit, one a minute, were never deleted: at 3,000 units they grow by about 1.6 billion rows and 560 GB a year. Decided on 2026-12-05 (option A): the minute samples are kept for about a year, the sums of their hours (`energy.power_hours`) for seven years, as the hourly measurements, which are the energy and MRV evidence.
+
+1. **The sweep.** The hourly housekeeping of `worker --role=outbox` also runs `energy.SweepAll`. In every tenant it deletes the samples older than a year, cut on the hour, in batches of 50,000 rows a transaction, and the hour sums older than seven years.
+2. **The hour sums stay.** The delete trigger of `energy.ref_power_samples` sums up an hour again from the samples left, so deleting old samples would have emptied their hours. With `energy.keep_hours` on, which the sweep sets for its own transaction, a delete leaves the sums as they are (migration 000018). Any other delete still sums up its hours.
+3. **Finding the old samples.** A BRIN index on `observed_at` finds the samples older than a year without reading the table.
+4. **What is no longer there.** A period that starts or ends inside an hour older than a year counts the minutes of that partial hour as missing (`partial_coverage`); its whole hours count as before.
+
+`TestPowerRetention` checks that the energy of a period older than a year is the same after the sweep, that a recent sample stays and that an hour sum older than seven years goes. The database design's retention table lists both tables.
+
 ## IR1007 HQ's payout statements count the jobs paid and pay from midnight — 2026-12-05
 
 HQ's statement list counted every job a line named, a deduction or an adjustment included, so a statement showed more jobs than the contractor's "Jobs paid". It counts the jobs paid now. A statement became payable only at 8:00 am on its pay date in Kuala Lumpur, while payouts.decide accepts it from midnight there. The screen now offers it from midnight.
