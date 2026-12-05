@@ -397,7 +397,7 @@ function ProblemModal({ d, now, onClose, onFail }: ModalProps & { d: Detail; now
   const total = files.reduce((a, f) => a + f.size, 0);
   const photoError = (): string | null => {
     if (files.length > 5) return t("Up to 5 photos.");
-    if (files.some((f) => !["image/jpeg", "image/png"].includes(f.type) || f.size > 5 * 1024 * 1024)) return t("Photos must be JPEG or PNG up to 5 MiB each.");
+    if (files.some((f) => !["image/jpeg", "image/png"].includes(f.type) || f.size === 0 || f.size > 5 * 1024 * 1024)) return t("Photos must be JPEG or PNG up to 5 MiB each.");
     if (total > 5.5 * 1024 * 1024) return t("The photos together may be 5.5 MB at most.");
     return null;
   };

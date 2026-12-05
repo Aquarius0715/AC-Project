@@ -248,7 +248,8 @@ function expiryError(f: CertForm, t: T): string | undefined {
 /** What is wrong with the attached file, or undefined. */
 function fileError(file: CertForm["file"], t: T): string | undefined {
   if (!file) return t("Attach the certificate file");
-  if (!FILE_TYPES.includes(file.type)) return t("Use a PDF, JPG or PNG file");
+  // an empty file is no PDF or image: the Core API refuses it as it refuses another type
+  if (!FILE_TYPES.includes(file.type) || file.size === 0) return t("Use a PDF, JPG or PNG file");
   return file.size > 10_000_000 ? t("The file is larger than 10 MB") : undefined;
 }
 /** The instants a form's Kuala Lumpur days stand for: the start of the issue day and of the expiry day. */
