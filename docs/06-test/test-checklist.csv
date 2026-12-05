@@ -2,7 +2,7 @@
 GOU,Go unit,service/api (all packages),Partly run,378,0,0,2,380,Statements 89.6% (service/api),2026-12-06,CI #1683 main e3f0c297,,,make test-unit (service/api),"each PR (CI), before a commit"
 GOI,Go integration,Core API (single server),Passed,368,0,0,0,368,Statements 89.6% (service/api),2026-12-06,CI #1683 main e3f0c297,,,make test-all (service/api),"each PR (CI), before a commit"
 GOC,Go integration (split services),Core API (split services + gateway),Passed,368,0,0,0,368,Statements 89.6% (service/api),2026-12-06,CI #1683 main e3f0c297,,,make test-all (service/api),"each PR (CI), before a commit"
-WEB-01,Web unit,shared,Passed,1133,0,0,0,1133,"Lines 96.22%, branches 88.48%",2026-12-06,CI #1683 main e3f0c297,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
+WEB-01,Web unit,shared,Partly run,1133,0,0,1,1134,"Lines 96.22%, branches 88.48%",2026-12-06,CI #1683 main e3f0c297,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
 WEB-02,Web unit,admin,Passed,458,0,0,0,458,"Lines 98.79%, branches 94.12%",2026-12-06,CI #1683 main e3f0c297,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
 WEB-03,Web unit,customer,Passed,404,0,0,0,404,"Lines 99.87%, branches 96.64%",2026-12-06,CI #1683 main e3f0c297,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"
 WEB-04,Web unit,partner,Passed,286,0,0,0,286,"Lines 100%, branches 98.38%",2026-12-06,CI #1683 main e3f0c297,,,npm test --workspace=<target> (service/web),"each PR (CI), before a commit"

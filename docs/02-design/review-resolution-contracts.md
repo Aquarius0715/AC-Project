@@ -11937,6 +11937,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 The mutation test (#511's run, 47471298353) left six changes of `internal/devicesim/payload.go` alive: the 16–30 °C bounds of a kept setpoint (`<` for `<=`), the setpoint taken from the state a module starts to report, the next sequence number (`++` for `--`) and the reading around the sensor's base (`*2-1`, `*hundredths`). The tests now check that 16 and 30 °C are kept and 15.9 and 30.1 °C refused, that `Reports` sets the kept setpoint, and that 200 readings take the numbers 1…200 and lie within the swing on both sides of the base (`TestKeptSetpointBounds`, `TestReadingsSwingAroundTheBase`). The survivors in `internal/ops/client.go` stay: `ClientRequest` builds the requests of the integration tests, which the mutation run does not run.
 
+## IR1030 The proxy's redirects say their body's type, and a plain sign-in visit redirects without a page — 2026-12-06
+
+Two alerts of the DAST run (#8, e3f0c297) on the web apps:
+
+- **Content-Type Header Missing** (Informational) on the app's address alone and on the redirects of a signed-out user: Next.js writes the target address as the body of a redirect the proxy (`shared/proxy.ts`) returns, without a Content-Type. Every redirect of the proxy now says `text/plain; charset=utf-8`, and also carries the CSP and, behind the TLS edge, HSTS; the redirect of a signed-out user to sign-in did not.
+- **Big Redirect Detected** (Low) on `/login?returnTo=…` of the Technician app: the sign-in page went on to the identity provider with `redirect()`, so Next.js sent a 10 KB HTML shell with the 307. In API mode the proxy now sends a plain visit of `/login` (no `error`, no `signedOut=1`) to `/bff/auth/login` itself, with the same returnTo check and `reauth`. A sign-in that came back still shows the page. `securityHeaders.test.ts` checks both.
+
 ## IR1029 HSTS on the static files, and the app's address alone redirects without a page — 2026-12-06
 
 Two Low alerts of the DAST run (#7, 4c3aa56f) on each web app:
