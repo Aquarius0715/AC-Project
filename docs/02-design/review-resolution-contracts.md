@@ -11930,7 +11930,7 @@ The forms of the four web apps that still counted UTF-16 units (a reason, a note
 
 ## IR997 The checklist after the fifth round of tests — 2026-12-05
 
-The checklist has the results of the fifth round (IR995, IR996). On a busy Mac runner, an accessibility audit of an iOS UI test that does not end in time is made again, up to twice more; an issue it finds still fails the test. A sign-in tap that is lost right after an audit is made again too. The mutation tests leave out `lib/jobs.ts`, the demo data of the job screens.
+The checklist has the results of the fifth round (IR995, IR996). On a busy Mac runner, an accessibility audit of an iOS UI test that does not end in time is made again, up to twice more; an issue it finds still fails the test. After an audit the tests wait until the screen stands still, and a tap that signs in or opens a job and is lost there is made again. When a UI test fails, the log has its last steps. The mutation tests leave out `lib/jobs.ts`, the demo data of the job screens.
 
 ## IR996 The apps on the oldest iOS, and limits counted like the API's — 2026-12-05
 

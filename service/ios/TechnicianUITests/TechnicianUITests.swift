@@ -31,8 +31,7 @@ final class TechnicianUITests: XCTestCase {
         try app.audit()
         keepScreenshot("jobs", of: app)
         // the open alert on the job's unit, under the list; it opens the job
-        tapScrolling(app.buttons["overview.al1"], in: app)
-        XCTAssertTrue(app.buttons["job.unit"].waitForExistence(timeout: 20))
+        open(app.buttons["overview.al1"], toSee: app.buttons["job.unit"], in: app)
         app.navigationBars.buttons.firstMatch.tap()
         scrollToTop(app)
         app.buttons["signOut"].tap()

@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "c7a1e5eb285c7004e746f07ebe2598bc20e0c27e06e41c1faffb7b8ffc7d7238",
+  "spec_baseline_id": "9d4fa722455275254a35447a2d82b088a4ad57cb62e1cd65b4d33d48a521b81c",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "fbbc081e61da0a73a13e059fd323fce05fd64af3046f0a12461777c6e0d4357b"
+      "sha256": "9f5fa57565d99660e6179db9432ac1b87d481681f4dd1e51a44493c8865565cf"
     },
     {
       "path": "02-design/service-contracts.ts",

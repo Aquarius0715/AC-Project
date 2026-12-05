@@ -17,12 +17,25 @@ extension XCUIApplication {
         // drawing and was lost (a switch stayed off, IR927), so the next step waits for the redraw
         defer {
             if device.appearance != .light { device.appearance = .light }
-            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the light appearance is drawn")], timeout: 1)
+            waitUntilStill()
         }
         if device.appearance != .light { device.appearance = .light }
         try audit(named: "light")
         device.appearance = .dark
         try audit(named: "dark")
+    }
+
+    /// Waits until two pictures of the screen a second apart are the same: on a busy runner the redraw takes longer than
+    /// one second. A screen that never stands still (a countdown) is waited for 6 seconds at most.
+    @MainActor
+    private func waitUntilStill() {
+        var last = Data()
+        for _ in 0..<6 {
+            _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the light appearance is drawn")], timeout: 1)
+            let now = screenshot().pngRepresentation
+            if now == last { return }
+            last = now
+        }
     }
 
     @MainActor
@@ -118,6 +131,18 @@ extension XCTestCase {
             if XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: isTaken, object: nil)], timeout: 10) == .completed { return }
         }
         XCTFail("the sign-in button does nothing")
+    }
+
+    /// Opens what a row leads to, from the screen audited a moment ago: the row is tapped again only while it is still there
+    /// to be tapped and nothing opened.
+    @MainActor
+    func open(_ row: XCUIElement, toSee target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<3 {
+            tapScrolling(row, in: app)
+            if target.waitForExistence(timeout: 20) { return }
+            if !row.exists || !row.isHittable { break }
+        }
+        XCTFail("\(row) does not open \(target)")
     }
 
     /// Opens a tab once the tab bar shows it: right after signing in the tab bar may not be drawn yet, and a tap on a
