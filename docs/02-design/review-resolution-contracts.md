@@ -11933,6 +11933,14 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1035 The look of the HQ energy screen is compared over a past period — 2026-12-06
+
+The nightly E2E of 6 December (77f3f56c, after IR1028) compared the screens with the run before it on the same commit. Every screen looked as before except `/admin/energy`, which differed by 1704 pixels: the total, its coverage, the emissions, the cost and the order of the "Highest use" rows. The analysis opens on today, ending now, so the minutes the mock fleet measures during the run count in it. The ranking was right: the units' rounded figures were equal (1.2 kWh), but the order follows their exact use, which differs from run to run.
+
+`e2e/specs/visual/screens.e2e.ts` now opens that screen over 14 September 2026, 00:00 to 08:00 Kuala Lumpur time. That period ends before the demo clock starts (09:00), so only the mock fleet's history counts in it. The first run after this change shows the screen as different once, because its period changed.
+
+The test checklist is rebuilt from the latest runs. The look of the screens comes from that nightly run: customer 12/12, partner 9/9 and technician 5/5 pass, and admin passes 15 of 16 (the energy screen above).
+
 ## IR1034 The unit edit E2E test passes on WebKit — 2026-12-06
 
 The nightly browser run (`e2e-browsers.yml`) failed on WebKit on 5 and 6 December in one test, admin `unit-edit.e2e.ts` "a unit's warranty end is saved". The other 299 tests passed. The field showed 2031-12-31, but the form still read "No unsaved changes".

@@ -1,63 +1,63 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-FLT-0001,Fault tests,all parts,all parts: everything works before the first fault,Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0002,Fault tests,postgres,postgres: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0003,Fault tests,postgres,postgres: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 208 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0004,Fault tests,postgres,postgres: everything works again (iot-smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0005,Fault tests,valkey,valkey: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0006,Fault tests,valkey,valkey: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 288 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0007,Fault tests,valkey,valkey: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0008,Fault tests,keycloak,keycloak: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0009,Fault tests,keycloak,keycloak: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 304 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0010,Fault tests,keycloak,keycloak: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0011,Fault tests,mosquitto,mosquitto: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0012,Fault tests,mosquitto,mosquitto: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 300 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0013,Fault tests,mosquitto,mosquitto: everything works again (iot-smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0014,Fault tests,gateway,gateway: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0015,Fault tests,gateway,gateway: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 184 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0016,Fault tests,gateway,gateway: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0017,Fault tests,identity-api,identity-api: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0018,Fault tests,identity-api,identity-api: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 208 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0019,Fault tests,identity-api,identity-api: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0020,Fault tests,equipment-api,equipment-api: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0021,Fault tests,equipment-api,equipment-api: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 208 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0022,Fault tests,equipment-api,equipment-api: everything works again (iot-smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0023,Fault tests,maintenance-api,maintenance-api: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0024,Fault tests,maintenance-api,maintenance-api: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 208 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0025,Fault tests,maintenance-api,maintenance-api: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0026,Fault tests,billing-api,billing-api: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0027,Fault tests,billing-api,billing-api: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 304 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0028,Fault tests,billing-api,billing-api: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0029,Fault tests,energy-api,energy-api: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0030,Fault tests,energy-api,energy-api: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 304 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0031,Fault tests,energy-api,energy-api: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0032,Fault tests,iot-bridge,iot-bridge: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0033,Fault tests,iot-bridge,iot-bridge: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 304 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0034,Fault tests,iot-bridge,iot-bridge: everything works again (iot-smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0035,Fault tests,worker-notification,worker-notification: starts again,Passed,2026-12-04,Fault tests #4 59749d1b: running,,,deploy/load/fault.sh
-FLT-0036,Fault tests,worker-notification,worker-notification: every call ends within 35 s,Passed,2026-12-04,Fault tests #4 59749d1b: 304 maintenance requests confirmed,,,deploy/load/fault.sh
-FLT-0037,Fault tests,worker-notification,worker-notification: everything works again (smoke),Passed,2026-12-04,Fault tests #4 59749d1b: exit status 0,,,deploy/load/fault.sh
-FLT-0038,Fault tests,postgres,postgres: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0039,Fault tests,postgres,postgres: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0040,Fault tests,valkey,valkey: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 288 of 288,,,deploy/load/fault.sh
-FLT-0041,Fault tests,valkey,valkey: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 288 of 288,,,deploy/load/fault.sh
-FLT-0042,Fault tests,keycloak,keycloak: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0043,Fault tests,keycloak,keycloak: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0044,Fault tests,mosquitto,mosquitto: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 300 of 300,,,deploy/load/fault.sh
-FLT-0045,Fault tests,mosquitto,mosquitto: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 300 of 300,,,deploy/load/fault.sh
-FLT-0046,Fault tests,gateway,gateway: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 184 of 184,,,deploy/load/fault.sh
-FLT-0047,Fault tests,gateway,gateway: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 184 of 184,,,deploy/load/fault.sh
-FLT-0048,Fault tests,identity-api,identity-api: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0049,Fault tests,identity-api,identity-api: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0050,Fault tests,equipment-api,equipment-api: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0051,Fault tests,equipment-api,equipment-api: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0052,Fault tests,maintenance-api,maintenance-api: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0053,Fault tests,maintenance-api,maintenance-api: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 208 of 208,,,deploy/load/fault.sh
-FLT-0054,Fault tests,billing-api,billing-api: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0055,Fault tests,billing-api,billing-api: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0056,Fault tests,energy-api,energy-api: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0057,Fault tests,energy-api,energy-api: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0058,Fault tests,iot-bridge,iot-bridge: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0059,Fault tests,iot-bridge,iot-bridge: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0060,Fault tests,worker-notification,worker-notification: confirmed requests are kept,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0061,Fault tests,worker-notification,worker-notification: confirmed requests reach the other services,Passed,2026-12-04,Fault tests #4 59749d1b: 304 of 304,,,deploy/load/fault.sh
-FLT-0062,Fault tests,all parts,all parts: no event was given up,Passed,2026-12-04,Fault tests #4 59749d1b: 0 events,,,deploy/load/fault.sh
+FLT-0001,Fault tests,all parts,all parts: everything works before the first fault,Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0002,Fault tests,postgres,postgres: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0003,Fault tests,postgres,postgres: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0004,Fault tests,postgres,postgres: everything works again (iot-smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0005,Fault tests,valkey,valkey: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0006,Fault tests,valkey,valkey: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 288 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0007,Fault tests,valkey,valkey: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0008,Fault tests,keycloak,keycloak: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0009,Fault tests,keycloak,keycloak: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0010,Fault tests,keycloak,keycloak: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0011,Fault tests,mosquitto,mosquitto: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0012,Fault tests,mosquitto,mosquitto: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0013,Fault tests,mosquitto,mosquitto: everything works again (iot-smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0014,Fault tests,gateway,gateway: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0015,Fault tests,gateway,gateway: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 182 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0016,Fault tests,gateway,gateway: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0017,Fault tests,identity-api,identity-api: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0018,Fault tests,identity-api,identity-api: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 194 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0019,Fault tests,identity-api,identity-api: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0020,Fault tests,equipment-api,equipment-api: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0021,Fault tests,equipment-api,equipment-api: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 193 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0022,Fault tests,equipment-api,equipment-api: everything works again (iot-smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0023,Fault tests,maintenance-api,maintenance-api: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0024,Fault tests,maintenance-api,maintenance-api: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0025,Fault tests,maintenance-api,maintenance-api: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0026,Fault tests,billing-api,billing-api: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0027,Fault tests,billing-api,billing-api: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0028,Fault tests,billing-api,billing-api: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0029,Fault tests,energy-api,energy-api: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0030,Fault tests,energy-api,energy-api: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0031,Fault tests,energy-api,energy-api: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0032,Fault tests,iot-bridge,iot-bridge: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0033,Fault tests,iot-bridge,iot-bridge: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0034,Fault tests,iot-bridge,iot-bridge: everything works again (iot-smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0035,Fault tests,worker-notification,worker-notification: starts again,Passed,2026-12-06,Fault tests #5 77f3f56c: running,,,deploy/load/fault.sh
+FLT-0036,Fault tests,worker-notification,worker-notification: every call ends within 35 s,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 maintenance requests confirmed,,,deploy/load/fault.sh
+FLT-0037,Fault tests,worker-notification,worker-notification: everything works again (smoke),Passed,2026-12-06,Fault tests #5 77f3f56c: exit status 0,,,deploy/load/fault.sh
+FLT-0038,Fault tests,postgres,postgres: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 of 192,,,deploy/load/fault.sh
+FLT-0039,Fault tests,postgres,postgres: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 of 192,,,deploy/load/fault.sh
+FLT-0040,Fault tests,valkey,valkey: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 288 of 288,,,deploy/load/fault.sh
+FLT-0041,Fault tests,valkey,valkey: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 288 of 288,,,deploy/load/fault.sh
+FLT-0042,Fault tests,keycloak,keycloak: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0043,Fault tests,keycloak,keycloak: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0044,Fault tests,mosquitto,mosquitto: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0045,Fault tests,mosquitto,mosquitto: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0046,Fault tests,gateway,gateway: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 182 of 182,,,deploy/load/fault.sh
+FLT-0047,Fault tests,gateway,gateway: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 182 of 182,,,deploy/load/fault.sh
+FLT-0048,Fault tests,identity-api,identity-api: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 194 of 194,,,deploy/load/fault.sh
+FLT-0049,Fault tests,identity-api,identity-api: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 194 of 194,,,deploy/load/fault.sh
+FLT-0050,Fault tests,equipment-api,equipment-api: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 193 of 193,,,deploy/load/fault.sh
+FLT-0051,Fault tests,equipment-api,equipment-api: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 193 of 193,,,deploy/load/fault.sh
+FLT-0052,Fault tests,maintenance-api,maintenance-api: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 of 192,,,deploy/load/fault.sh
+FLT-0053,Fault tests,maintenance-api,maintenance-api: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 192 of 192,,,deploy/load/fault.sh
+FLT-0054,Fault tests,billing-api,billing-api: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0055,Fault tests,billing-api,billing-api: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0056,Fault tests,energy-api,energy-api: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0057,Fault tests,energy-api,energy-api: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0058,Fault tests,iot-bridge,iot-bridge: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0059,Fault tests,iot-bridge,iot-bridge: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0060,Fault tests,worker-notification,worker-notification: confirmed requests are kept,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0061,Fault tests,worker-notification,worker-notification: confirmed requests reach the other services,Passed,2026-12-06,Fault tests #5 77f3f56c: 296 of 296,,,deploy/load/fault.sh
+FLT-0062,Fault tests,all parts,all parts: no event was given up,Passed,2026-12-06,Fault tests #5 77f3f56c: 0 events,,,deploy/load/fault.sh

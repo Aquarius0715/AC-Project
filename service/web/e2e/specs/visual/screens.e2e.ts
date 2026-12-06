@@ -12,6 +12,9 @@ import { routes } from "../../fixtures/screens";
 const MAY_DIFFER = 1000;
 /** The screen that shows what the live devices measure just now. */
 const LIVE = "/customer/air-quality";
+/** Screens whose default period ends now: a past period, before the demo clock starts (fixture clock 09:00 Kuala Lumpur),
+holds the mock fleet's history only. Ending now, the live minutes change the figures and the ranking's order (IR1035). */
+const AT: ReadonlyMap<string, string> = new Map([["/admin/energy", "?from=2026-09-14T00:00&to=2026-09-14T08:00"]]);
 
 test("the screens look as before", async ({ app, browser }, testInfo) => {
   test.setTimeout(15 * 60_000);
@@ -25,7 +28,7 @@ test("the screens look as before", async ({ app, browser }, testInfo) => {
   const screens = routes(app.id).map((r) => r.path).filter((p) => !p.includes("[") && p !== LIVE && (p.startsWith(app.home) || p.startsWith("/settings") || p.startsWith("/notifications")));
   expect(screens.length).toBeGreaterThan(3);
   for (const screen of screens) {
-    await page.goto(screen);
+    await page.goto(screen + (AT.get(screen) ?? ""));
     await expect(page.locator("main").first()).toBeVisible();
     await expect(page.locator('[role="status"][aria-busy="true"]:visible')).toHaveCount(0, { timeout: 30_000 });
     const name = `${screen.slice(1).replaceAll("/", "-")}.png`;
