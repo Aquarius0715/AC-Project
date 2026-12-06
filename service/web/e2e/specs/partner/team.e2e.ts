@@ -23,10 +23,11 @@ test("the team shows the technicians, the week and the qualifications", async ({
   await expect(main.getByRole("button", { name: "Include expired" })).toHaveAttribute("aria-pressed", "false");
 });
 
+// 26 Sept: no visit of the seed reaches it (the seed's week-long window of 14–20 Sept shows on Sat 19, IR1006)
 test("a Saturday has no available hours", async ({ page }) => {
-  await page.goto("/partner/team?date=2026-09-19");
+  await page.goto("/partner/team?date=2026-09-26");
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { name: /^Week of 14 Sept — hours \(Sat 19 selected\)$/ })).toBeVisible();
+  await expect(main.getByRole("heading", { name: /^Week of 21 Sept — hours \(Sat 26 selected\)$/ })).toBeVisible();
   await expect(main.getByText("No available hours set").first()).toBeVisible();
 });
 
