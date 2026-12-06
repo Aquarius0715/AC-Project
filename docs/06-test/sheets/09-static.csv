@@ -1,30 +1,30 @@
 ﻿ID,Category,Target,Test,Result,Run date,Evidence,Assignee,Notes,File
-STC-0001,Static checks,Go,gofmt (format),Passed,2026-12-06,CI #1688 main 77f3f56c,,,gofmt -l . (service/api)
-STC-0002,Static checks,Go,go vet,Passed,2026-12-06,CI #1688 main 77f3f56c,,,go vet ./... (service/api)
-STC-0003,Static checks,Go,golangci-lint (0 issues),Passed,2026-12-06,CI #1688 main 77f3f56c,,,make lint (service/api)
-STC-0004,Static checks,"Go, Web, iOS","generated files are current (operation catalog, routes, contracts, Swagger)",Passed,2026-12-06,CI #1688 main 77f3f56c,,,first steps of sh scripts/check.sh
-STC-0005,Static checks,Web,ESLint shared (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=shared (service/web)
-STC-0006,Static checks,Web,ESLint admin (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=admin (service/web)
-STC-0007,Static checks,Web,ESLint customer (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=customer (service/web)
-STC-0008,Static checks,Web,ESLint partner (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=partner (service/web)
-STC-0009,Static checks,Web,ESLint technician (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=technician (service/web)
-STC-0010,Static checks,Web,ESLint portal (0 warnings),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run lint --workspace=portal (service/web)
-STC-0011,Static checks,Web,"ESLint e2e, load, codegen (0 warnings)",Passed,2026-12-06,CI #1688 main 77f3f56c,,,npx eslint --max-warnings=0 -c e2e/eslint.config.mjs e2e and others
-STC-0012,Static checks,Web,TypeScript type check (all workspaces),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run typecheck (service/web)
-STC-0013,Static checks,Web,"knip (unused files, exports, dependencies)",Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run knip (service/web)
-STC-0014,Static checks,iOS,generated Swift code is current (gen:swift --check),Passed,2026-12-06,CI #1688 main 77f3f56c,,,npm run gen:swift -- --check (service/web)
-STC-0015,Static checks,iOS,SwiftLint --strict,Passed,2026-12-06,CI #1688 main 77f3f56c,,,sh service/ios/scripts/check.sh lint
-STC-0016,Static checks,iOS,swift format lint --strict,Passed,2026-12-06,CI #1688 main 77f3f56c,,,sh service/ios/scripts/check.sh lint
-STC-0017,Static checks,docs,validate_documents.py (contract type check with --tsc),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 docs/tools/validate_documents.py --tsc service/web/node_modules/typescript/lib/tsc.js
-STC-0018,Static checks,docs,check_review_regressions.py,Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 docs/tools/check_review_regressions.py
-STC-0019,Static checks,Python,ruff,Passed,2026-12-06,CI #1688 main 77f3f56c,,,ruff check .
-STC-0020,Static checks,Shell,shellcheck,Passed,2026-12-06,CI #1688 main 77f3f56c,,,shellcheck (all .sh)
-STC-0021,Static checks,Workflows,actionlint,Passed,2026-12-06,CI #1688 main 77f3f56c,,,actionlint -config-file .github/actionlint.yaml
-STC-0022,Static checks,Workflows,zizmor (workflow security),Passed,2026-12-06,CI #1688 main 77f3f56c,,,zizmor --offline .github/workflows
-STC-0023,Static checks,Dockerfile,hadolint,Passed,2026-12-06,CI #1688 main 77f3f56c,,,hadolint (all Dockerfiles)
-STC-0024,Static checks,Infrastructure,mosquitto passwd script,Passed,2026-12-06,CI #1688 main 77f3f56c,,,sh docker/mosquitto/passwd.test.sh
-STC-0025,Static checks,Infrastructure,test environment's realm (unittest),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 -m unittest deploy/test/test_realm.py
-STC-0026,Static checks,Infrastructure,load test's realm (unittest),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 -m unittest deploy/load/test_realm.py
-STC-0027,Static checks,Infrastructure,IoT load pass/fail check (unittest),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 -m unittest deploy/load/test_iot_check.py
-STC-0028,Static checks,Infrastructure,sign-in theme languages (unittest),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 -m unittest docker/keycloak/test_themes.py
-STC-0029,Static checks,Infrastructure,keep-prs-current (unittest),Passed,2026-12-06,CI #1688 main 77f3f56c,,,python3 .github/scripts/test_keep_prs_current.py
+STC-0001,Static checks,Go,gofmt (format),Passed,2026-12-06,CI #1692 main 89b85000,,,gofmt -l . (service/api)
+STC-0002,Static checks,Go,go vet,Passed,2026-12-06,CI #1692 main 89b85000,,,go vet ./... (service/api)
+STC-0003,Static checks,Go,golangci-lint (0 issues),Passed,2026-12-06,CI #1692 main 89b85000,,,make lint (service/api)
+STC-0004,Static checks,"Go, Web, iOS","generated files are current (operation catalog, routes, contracts, Swagger)",Passed,2026-12-06,CI #1692 main 89b85000,,,first steps of sh scripts/check.sh
+STC-0005,Static checks,Web,ESLint shared (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=shared (service/web)
+STC-0006,Static checks,Web,ESLint admin (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=admin (service/web)
+STC-0007,Static checks,Web,ESLint customer (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=customer (service/web)
+STC-0008,Static checks,Web,ESLint partner (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=partner (service/web)
+STC-0009,Static checks,Web,ESLint technician (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=technician (service/web)
+STC-0010,Static checks,Web,ESLint portal (0 warnings),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run lint --workspace=portal (service/web)
+STC-0011,Static checks,Web,"ESLint e2e, load, codegen (0 warnings)",Passed,2026-12-06,CI #1692 main 89b85000,,,npx eslint --max-warnings=0 -c e2e/eslint.config.mjs e2e and others
+STC-0012,Static checks,Web,TypeScript type check (all workspaces),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run typecheck (service/web)
+STC-0013,Static checks,Web,"knip (unused files, exports, dependencies)",Passed,2026-12-06,CI #1692 main 89b85000,,,npm run knip (service/web)
+STC-0014,Static checks,iOS,generated Swift code is current (gen:swift --check),Passed,2026-12-06,CI #1692 main 89b85000,,,npm run gen:swift -- --check (service/web)
+STC-0015,Static checks,iOS,SwiftLint --strict,Passed,2026-12-06,CI #1692 main 89b85000,,,sh service/ios/scripts/check.sh lint
+STC-0016,Static checks,iOS,swift format lint --strict,Passed,2026-12-06,CI #1692 main 89b85000,,,sh service/ios/scripts/check.sh lint
+STC-0017,Static checks,docs,validate_documents.py (contract type check with --tsc),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 docs/tools/validate_documents.py --tsc service/web/node_modules/typescript/lib/tsc.js
+STC-0018,Static checks,docs,check_review_regressions.py,Passed,2026-12-06,CI #1692 main 89b85000,,,python3 docs/tools/check_review_regressions.py
+STC-0019,Static checks,Python,ruff,Passed,2026-12-06,CI #1692 main 89b85000,,,ruff check .
+STC-0020,Static checks,Shell,shellcheck,Passed,2026-12-06,CI #1692 main 89b85000,,,shellcheck (all .sh)
+STC-0021,Static checks,Workflows,actionlint,Passed,2026-12-06,CI #1692 main 89b85000,,,actionlint -config-file .github/actionlint.yaml
+STC-0022,Static checks,Workflows,zizmor (workflow security),Passed,2026-12-06,CI #1692 main 89b85000,,,zizmor --offline .github/workflows
+STC-0023,Static checks,Dockerfile,hadolint,Passed,2026-12-06,CI #1692 main 89b85000,,,hadolint (all Dockerfiles)
+STC-0024,Static checks,Infrastructure,mosquitto passwd script,Passed,2026-12-06,CI #1692 main 89b85000,,,sh docker/mosquitto/passwd.test.sh
+STC-0025,Static checks,Infrastructure,test environment's realm (unittest),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 -m unittest deploy/test/test_realm.py
+STC-0026,Static checks,Infrastructure,load test's realm (unittest),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 -m unittest deploy/load/test_realm.py
+STC-0027,Static checks,Infrastructure,IoT load pass/fail check (unittest),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 -m unittest deploy/load/test_iot_check.py
+STC-0028,Static checks,Infrastructure,sign-in theme languages (unittest),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 -m unittest docker/keycloak/test_themes.py
+STC-0029,Static checks,Infrastructure,keep-prs-current (unittest),Passed,2026-12-06,CI #1692 main 89b85000,,,python3 .github/scripts/test_keep_prs_current.py

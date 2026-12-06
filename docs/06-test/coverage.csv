@@ -50,21 +50,21 @@ iOS (hand-written code),ACKit,100.00%,,100.00%,-,,,,521 / 521 lines,2026-12-02,l
 iOS (hand-written code),ACShared,100.00%,,100.00%,-,,,,866 / 866 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
 iOS (hand-written code),CustomerFeature,100.00%,,100.00%,-,,,,539 / 539 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
 iOS (hand-written code),TechnicianFeature,100.00%,,100.00%,-,,,,4124 / 4124 lines,2026-12-02,local run (test/e2e-coverage e895c924 + uncommitted changes): scripts/coverage.sh (without generated code and screens)
-E2E (screens),Customer,,,,,100%,,,20 / 20 screens,2026-12-05,E2E #511 db1ead09: opened URLs against each app's page.tsx
-E2E (screens),Partner,,,,,100%,,,17 / 17 screens,2026-12-05,E2E #511 db1ead09: opened URLs against each app's page.tsx
-E2E (screens),Technician,,,,,100%,,,15 / 15 screens,2026-12-05,E2E #511 db1ead09: opened URLs against each app's page.tsx
-E2E (screens),Admin (HQ),,,,,100%,,,22 / 22 screens,2026-12-05,E2E #511 db1ead09: opened URLs against each app's page.tsx
-E2E (controls),Customer,,,,,,74.7%,,307 / 411 controls,2026-12-05,"E2E #511 db1ead09: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Partner,,,,,,88.4%,,129 / 146 controls,2026-12-05,"E2E #511 db1ead09: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Technician,,,,,,58.8%,,70 / 119 controls,2026-12-05,"E2E #511 db1ead09: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (controls),Admin (HQ),,,,,,76.4%,,530 / 694 controls,2026-12-05,"E2E #511 db1ead09: the shown buttons, links and fields that a test operated (E2E controls page)"
-E2E (requirements),Customer,,,,,,,100.0%,20 / 20 requirements (20 passed),2026-12-05,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Partner,,,,,,,100.0%,11 / 11 requirements (11 passed),2026-12-05,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Technician,,,,,,,100.0%,16 / 16 requirements (16 passed),2026-12-05,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Admin (HQ),,,,,,,100.0%,23 / 23 requirements (23 passed),2026-12-05,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-E2E (requirements),Shared (all apps),,,,,,,100.0%,7 / 7 requirements (7 passed),2026-12-05,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
-Mutation tests,web/shared,,,,,,,,86.6%: 18743 / 21647 changes noticed,2026-12-05,Mutation tests #12 13c6972a: changes made on purpose to code the unit tests run
-Mutation tests,internal/platform,,,,,,,,96.7%: 236 / 244 changes noticed,2026-12-05,Mutation tests #12 13c6972a: changes made on purpose to code the unit tests run
-Mutation tests,internal/ops,,,,,,,,89.8%: 229 / 255 changes noticed,2026-12-05,Mutation tests #12 13c6972a: changes made on purpose to code the unit tests run
-Mutation tests,internal/iotbridge,,,,,,,,100.0%: 102 / 102 changes noticed,2026-12-05,Mutation tests #12 13c6972a: changes made on purpose to code the unit tests run
-Mutation tests,internal/devicesim,,,,,,,,84.3%: 43 / 51 changes noticed,2026-12-05,Mutation tests #12 13c6972a: changes made on purpose to code the unit tests run
+E2E (screens),Customer,,,,,100%,,,20 / 20 screens,2026-12-06,E2E #541 77f3f56c: opened URLs against each app's page.tsx
+E2E (screens),Partner,,,,,100%,,,17 / 17 screens,2026-12-06,E2E #541 77f3f56c: opened URLs against each app's page.tsx
+E2E (screens),Technician,,,,,100%,,,15 / 15 screens,2026-12-06,E2E #541 77f3f56c: opened URLs against each app's page.tsx
+E2E (screens),Admin (HQ),,,,,100%,,,22 / 22 screens,2026-12-06,E2E #541 77f3f56c: opened URLs against each app's page.tsx
+E2E (controls),Customer,,,,,,74.3%,,307 / 413 controls,2026-12-06,"E2E #541 77f3f56c: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Partner,,,,,,89.0%,,129 / 145 controls,2026-12-06,"E2E #541 77f3f56c: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Technician,,,,,,59.3%,,70 / 118 controls,2026-12-06,"E2E #541 77f3f56c: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (controls),Admin (HQ),,,,,,76.7%,,530 / 691 controls,2026-12-06,"E2E #541 77f3f56c: the shown buttons, links and fields that a test operated (E2E controls page)"
+E2E (requirements),Customer,,,,,,,100.0%,20 / 20 requirements (20 passed),2026-12-06,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Partner,,,,,,,100.0%,11 / 11 requirements (8 passed),2026-12-06,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Technician,,,,,,,100.0%,16 / 16 requirements (16 passed),2026-12-06,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Admin (HQ),,,,,,,100.0%,23 / 23 requirements (23 passed),2026-12-06,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+E2E (requirements),Shared (all apps),,,,,,,100.0%,7 / 7 requirements (7 passed),2026-12-06,requirement IDs (FR-…) named by E2E test files. Passed: the test passed in the newest E2E run (E2E requirements page)
+Mutation tests,web/shared,,,,,,,,87.3%: 18979 / 21744 changes noticed,2026-12-06,Mutation tests #13 be025500: changes made on purpose to code the unit tests run
+Mutation tests,internal/platform,,,,,,,,97.5%: 238 / 244 changes noticed,2026-12-06,Mutation tests #13 be025500: changes made on purpose to code the unit tests run
+Mutation tests,internal/ops,,,,,,,,89.8%: 229 / 255 changes noticed,2026-12-06,Mutation tests #13 be025500: changes made on purpose to code the unit tests run
+Mutation tests,internal/iotbridge,,,,,,,,100.0%: 102 / 102 changes noticed,2026-12-06,Mutation tests #13 be025500: changes made on purpose to code the unit tests run
+Mutation tests,internal/devicesim,,,,,,,,94.1%: 48 / 51 changes noticed,2026-12-06,Mutation tests #13 be025500: changes made on purpose to code the unit tests run
