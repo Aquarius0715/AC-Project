@@ -931,22 +931,49 @@ def apply_static(cases: list[Case], ev: Evidence) -> None:
 
 
 DAST_RISKS = ["High", "Medium", "Low", "Informational"]
-# ZAP alerts of the sign-in server accepted after review (IR940): alert → (what each of its addresses holds, why). They stay
-# on the alerts sheet as accepted with the reason, and do not fail the target's check. The same alert on another page does.
-THIRD_PARTY = ("/3p-cookies/", "3p-cookies/step1.html and step2.html are check pages that Keycloak itself loads in another site's iframe; they have nothing to operate. "
-                               "Other pages have frame-ancestors 'self'")
-DAST_ACCEPTED: dict[str, tuple[str, str]] = {
-    "Absence of Anti-CSRF Tokens": ("/realms/", "Keycloak's sign-in form. The session_code / execution / tab_id of its URL and the AUTH_SESSION_ID cookie "
-                                                "tie it to the browser that opened the page (Keycloak's design)"),
+# ZAP alerts accepted after review (IR940, IR1030): alert → (the targets it is accepted on, a part every one of its addresses
+# holds, why). They stay on the alerts sheet as accepted with the reason, and do not fail the target's check. The same alert
+# on another target or page does.
+IDENTITY, APPS, ALL = ("identity",), ("customer", "partner", "technician", "admin"), ("customer", "partner", "technician", "admin", "portal", "identity")
+THIRD_PARTY = (IDENTITY, "/3p-cookies/", "3p-cookies/step1.html and step2.html are check pages that Keycloak itself loads in another site's "
+                                         "iframe; they have nothing to operate. Other pages have frame-ancestors 'self'")
+ACTIVE_XSS = "the active scan's Cross Site Scripting rules (40012, 40014, 40016, 40017, 40026) found nothing on these addresses"
+DAST_ACCEPTED: dict[str, tuple[tuple[str, ...], str, str]] = {
+    "Absence of Anti-CSRF Tokens": (IDENTITY, "/realms/", "Keycloak's sign-in form. The session_code / execution / tab_id of its URL and the "
+                                                          "AUTH_SESSION_ID cookie tie it to the browser that opened the page (Keycloak's design)"),
     "Missing Anti-clickjacking Header": THIRD_PARTY,
     "CSP: Failure to Define Directive with No Fallback": THIRD_PARTY,
+    # Low, the sign-in server's own
+    "Cookie No HttpOnly Flag": (IDENTITY, "/realms/", "KC_AUTH_SESSION_HASH is a hash of the sign-in session, which Keycloak's sign-in page reads "
+                                                      "in the browser to notice a sign-in in another tab; the session itself (AUTH_SESSION_ID) is HttpOnly"),
+    "Cookie with SameSite Attribute None": (IDENTITY, "/realms/", "Keycloak's sign-in cookies, Secure and SameSite=None by its design, so that "
+                                                                  "the sign-in returning from another site keeps them"),
+    "Strict-Transport-Security Header Not Set": (IDENTITY, "", "/realms and /sitemap.xml are Keycloak's not-found answers outside any realm; "
+                                                               "every page of the realm carries HSTS"),
+    # Informational: notes for a person testing by hand, each checked by the active scan or by design
+    "Modern Web Application": (ALL, "", "a note that the pages are built by scripts; the scan used the AJAX spider for them"),
+    "Re-examine Cache-control Directives": (ALL, "", "the BFF's answers are no-store (the strictest), Keycloak's pages no-cache, and the "
+                                                     "portal's API reference is public"),
+    "User Controllable HTML Element Attribute (Potential XSS)": (ALL, "", "React and Keycloak's templates escape the values; " + ACTIVE_XSS),
+    "User Agent Fuzzer": (ALL, "", "the answer differs by browser (Next.js streams less to bots); nothing is served that another browser "
+                                   "does not get"),
+    "Authentication Request Identified": (IDENTITY, "", "a note that ZAP found the sign-in form"),
+    "Session Management Response Identified": (ALL, "", "a note that ZAP found the session cookies: the apps' __Host-ac_session_* "
+                                                        "and __Secure-ac_oidc_* (HttpOnly, Secure, SameSite=Lax) and Keycloak's"),
+    "Cookie Poisoning": (IDENTITY, "", "Keycloak sets KEYCLOAK_LOCALE to a locale of the realm chosen with kc_locale; the active scan's CRLF "
+                                       "Injection rule (40003) found nothing"),
+    "Information Disclosure - Sensitive Information in URL": (IDENTITY, "", "the session_code of Keycloak's sign-in form, single use and tied "
+                                                                            "to the AUTH_SESSION_ID cookie (OIDC's design)"),
+    "Information Disclosure - Suspicious Comments": (IDENTITY, "", "words such as FROM, WHERE, USER or LATER in the comments of Keycloak's "
+                                                                  "third-party cookie check and of the sign-in theme's scripts; none holds a "
+                                                                  "secret, an address or a query"),
 }
 
 
 def dast_accepted(alert: dict[str, str]) -> str | None:
     """Why this alert (a row of dast_alerts) is accepted, or None."""
-    part, why = DAST_ACCEPTED.get(alert["Alert"], ("", ""))
-    return why if part and alert["name"] == "identity" and all(part in u for u in alert["addresses"].split("\n")) else None
+    targets, part, why = DAST_ACCEPTED.get(alert["Alert"], ((), "", ""))
+    return why if alert["name"] in targets and all(part in u for u in alert["addresses"].split("\n")) else None
 
 
 DAST_COLUMNS = ["ID", "Target", "Risk", "Alert", "CWE", "Count", "Example URL", "Result", "Evidence", "Assignee", "Notes"]

@@ -11933,6 +11933,21 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1033 The checklist accepts the DAST alerts that need no fix, each with its reason — 2026-12-06
+
+DAST #7 listed 36 alerts "To review". IR1029 and IR1030 fixed those of the web apps: HSTS on the static files, the redirects with a page, and the redirects without a Content-Type. DAST #9 (c14f6c1b) has no High, Medium or Low alert on the four apps and the portal. The rest no longer reads "To review". `scripts/test_checklist.py` (`DAST_ACCEPTED`) accepts each of them by alert name, target and address, with the reason the checklist shows:
+
+- The sign-in pages (Keycloak):
+  - the Medium alerts (anti-clickjacking, CSP, anti-CSRF tokens) on Keycloak's own pages and its third-party-cookie check pages;
+  - the Low alerts on its cookies (HttpOnly, SameSite=None);
+  - no HSTS on its not-found answers outside a realm.
+- Notes on every target (Informational):
+  - modern web application, cache-control, user-controllable attribute (the active XSS rules found nothing), user agent fuzzer;
+  - the session cookies: the apps' are HttpOnly, Secure and SameSite=Lax.
+- Notes on Keycloak only (Informational): authentication request, cookie poisoning (the CRLF rule found nothing), session code in the URL, suspicious comments.
+
+All 28 alerts of DAST #9 are accepted, and the 121 DAST rows pass. The checklist is rebuilt from the latest runs.
+
 ## IR1032 The E2E test of a Saturday without hours takes a Saturday no visit reaches — 2026-12-06
 
 The E2E run on main (47579283619, 77f3f56c) failed one test: `partner/team.e2e.ts` › a Saturday has no available hours. Since IR1006 the contractor's week shows a visit on a day without working hours. The seed's assignment of tech-external-a runs from 14 to 20 Sept, so on Sat 19 the day reads "09:00–17:00 assigned (41de64d5)", the visit cut to the working hours, as intended, instead of "No available hours set". The test now opens Sat 26 Sept, which no visit of the seed reaches; the other specs book weekdays only. The run's screen-look tests (42 of 42) passed, which confirms IR1028.

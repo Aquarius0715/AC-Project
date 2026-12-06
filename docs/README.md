@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.840.0 (2026-12-06): IR1033: the checklist accepts the DAST alerts that need no fix, each with its reason.
 0.839.0 (2026-12-06): IR1032: the E2E test of a Saturday without hours takes a Saturday no visit reaches.
 0.838.0 (2026-12-06): IR1031: the device simulator's tests check the kept setpoint's bounds and the readings' swing.
 0.837.0 (2026-12-06): IR1030: the proxy's redirects say their body's type, and a plain sign-in visit redirects without a page.

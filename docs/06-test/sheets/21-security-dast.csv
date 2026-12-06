@@ -9,25 +9,25 @@ DAST-0007,Security DAST (OWASP ZAP),Passive scan rules,2: Private IP Disclosure,
 DAST-0008,Security DAST (OWASP ZAP),Passive scan rules,3: Session ID in URL Rewrite,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0009,Security DAST (OWASP ZAP),Passive scan rules,10003: Vulnerable JS Library (Powered by Retire.js),Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0010,Security DAST (OWASP ZAP),Passive scan rules,10009: In Page Banner Information Leak,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0011,Security DAST (OWASP ZAP),Passive scan rules,10010: Cookie No HttpOnly Flag,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low,,,ZAP Passive
+DAST-0011,Security DAST (OWASP ZAP),Passive scan rules,10010: Cookie No HttpOnly Flag,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low accepted,,,ZAP Passive
 DAST-0012,Security DAST (OWASP ZAP),Passive scan rules,10011: Cookie Without Secure Flag,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0013,Security DAST (OWASP ZAP),Passive scan rules,10015: Re-examine Cache-control Directives,Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational, Customer app Informational, Partner app Informational, Portal (API reference) Informational, Sign-in pages (Keycloak) Informational, Technician app Informational",,,ZAP Passive
+DAST-0013,Security DAST (OWASP ZAP),Passive scan rules,10015: Re-examine Cache-control Directives,Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational accepted, Customer app Informational accepted, Partner app Informational accepted, Portal (API reference) Informational accepted, Sign-in pages (Keycloak) Informational accepted, Technician app Informational accepted",,,ZAP Passive
 DAST-0014,Security DAST (OWASP ZAP),Passive scan rules,10017: Cross-Domain JavaScript Source File Inclusion,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0015,Security DAST (OWASP ZAP),Passive scan rules,10019: Content-Type Header Missing,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0016,Security DAST (OWASP ZAP),Passive scan rules,10020: Anti-clickjacking Header,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Medium accepted,,,ZAP Passive
 DAST-0017,Security DAST (OWASP ZAP),Passive scan rules,10021: X-Content-Type-Options Header Missing,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0018,Security DAST (OWASP ZAP),Passive scan rules,10023: Information Disclosure - Debug Error Messages,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0019,Security DAST (OWASP ZAP),Passive scan rules,10024: Information Disclosure - Sensitive Information in URL,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational,,,ZAP Passive
+DAST-0019,Security DAST (OWASP ZAP),Passive scan rules,10024: Information Disclosure - Sensitive Information in URL,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational accepted,,,ZAP Passive
 DAST-0020,Security DAST (OWASP ZAP),Passive scan rules,10025: Information Disclosure - Sensitive Information in HTTP Referrer Header,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0021,Security DAST (OWASP ZAP),Passive scan rules,10027: Information Disclosure - Suspicious Comments,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational,,,ZAP Passive
+DAST-0021,Security DAST (OWASP ZAP),Passive scan rules,10027: Information Disclosure - Suspicious Comments,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational accepted,,,ZAP Passive
 DAST-0022,Security DAST (OWASP ZAP),Passive scan rules,10028: Off-site Redirect,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0023,Security DAST (OWASP ZAP),Passive scan rules,10029: Cookie Poisoning,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational,,,ZAP Passive
+DAST-0023,Security DAST (OWASP ZAP),Passive scan rules,10029: Cookie Poisoning,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Informational accepted,,,ZAP Passive
 DAST-0024,Security DAST (OWASP ZAP),Passive scan rules,10030: User Controllable Charset,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0025,Security DAST (OWASP ZAP),Passive scan rules,10031: User Controllable HTML Element Attribute (Potential XSS),Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational, Customer app Informational, Partner app Informational, Sign-in pages (Keycloak) Informational, Technician app Informational",,,ZAP Passive
+DAST-0025,Security DAST (OWASP ZAP),Passive scan rules,10031: User Controllable HTML Element Attribute (Potential XSS),Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational accepted, Customer app Informational accepted, Partner app Informational accepted, Sign-in pages (Keycloak) Informational accepted, Technician app Informational accepted",,,ZAP Passive
 DAST-0026,Security DAST (OWASP ZAP),Passive scan rules,10032: Viewstate,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0027,Security DAST (OWASP ZAP),Passive scan rules,10033: Directory Browsing,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0028,Security DAST (OWASP ZAP),Passive scan rules,10034: Heartbleed OpenSSL Vulnerability (Indicative),Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0029,Security DAST (OWASP ZAP),Passive scan rules,10035: Strict-Transport-Security Header,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low,,,ZAP Passive
+DAST-0029,Security DAST (OWASP ZAP),Passive scan rules,10035: Strict-Transport-Security Header,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low accepted,,,ZAP Passive
 DAST-0030,Security DAST (OWASP ZAP),Passive scan rules,10036: HTTP Server Response Header,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0031,Security DAST (OWASP ZAP),Passive scan rules,"10037: Server Leaks Information via ""X-Powered-By"" HTTP Response Header Field(s)",Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0032,Security DAST (OWASP ZAP),Passive scan rules,10038: Content Security Policy (CSP) Header Not Set,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
@@ -39,7 +39,7 @@ DAST-0037,Security DAST (OWASP ZAP),Passive scan rules,10043: User Controllable 
 DAST-0038,Security DAST (OWASP ZAP),Passive scan rules,10044: Big Redirect Detected (Potential Sensitive Information Leak),Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0039,Security DAST (OWASP ZAP),Passive scan rules,10050: Retrieved from Cache,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0040,Security DAST (OWASP ZAP),Passive scan rules,10052: X-ChromeLogger-Data (XCOLD) Header Information Leak,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0041,Security DAST (OWASP ZAP),Passive scan rules,10054: Cookie without SameSite Attribute,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low,,,ZAP Passive
+DAST-0041,Security DAST (OWASP ZAP),Passive scan rules,10054: Cookie without SameSite Attribute,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Low accepted,,,ZAP Passive
 DAST-0042,Security DAST (OWASP ZAP),Passive scan rules,10055: CSP,Passed,2026-12-06,DAST #9 c14f6c1b: Sign-in pages (Keycloak) Medium accepted,,,ZAP Passive
 DAST-0043,Security DAST (OWASP ZAP),Passive scan rules,10056: X-Debug-Token Information Leak,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0044,Security DAST (OWASP ZAP),Passive scan rules,10057: Username Hash Found,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
@@ -50,9 +50,9 @@ DAST-0048,Security DAST (OWASP ZAP),Passive scan rules,10097: Hash Disclosure,Pa
 DAST-0049,Security DAST (OWASP ZAP),Passive scan rules,10098: Cross-Domain Misconfiguration,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0050,Security DAST (OWASP ZAP),Passive scan rules,10105: Weak Authentication Method,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0051,Security DAST (OWASP ZAP),Passive scan rules,10108: Reverse Tabnabbing,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0052,Security DAST (OWASP ZAP),Passive scan rules,10109: Modern Web Application,Passed,2026-12-06,"DAST #9 c14f6c1b: Portal (API reference) Informational, Sign-in pages (Keycloak) Informational",,,ZAP Passive
+DAST-0052,Security DAST (OWASP ZAP),Passive scan rules,10109: Modern Web Application,Passed,2026-12-06,"DAST #9 c14f6c1b: Portal (API reference) Informational accepted, Sign-in pages (Keycloak) Informational accepted",,,ZAP Passive
 DAST-0053,Security DAST (OWASP ZAP),Passive scan rules,10111: Authentication Request Identified,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
-DAST-0054,Security DAST (OWASP ZAP),Passive scan rules,10112: Session Management Response Identified,Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational, Partner app Informational, Sign-in pages (Keycloak) Informational",,,ZAP Passive
+DAST-0054,Security DAST (OWASP ZAP),Passive scan rules,10112: Session Management Response Identified,Passed,2026-12-06,"DAST #9 c14f6c1b: Admin (HQ) app Informational accepted, Partner app Informational accepted, Sign-in pages (Keycloak) Informational accepted",,,ZAP Passive
 DAST-0055,Security DAST (OWASP ZAP),Passive scan rules,10113: Verification Request Identified,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0056,Security DAST (OWASP ZAP),Passive scan rules,10115: Script Served From Malicious Domain (polyfill),Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
 DAST-0057,Security DAST (OWASP ZAP),Passive scan rules,10116: ZAP is Out of Date,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Passive
@@ -74,7 +74,7 @@ DAST-0072,Security DAST (OWASP ZAP),Active scan rules,10045: Source Code Disclos
 DAST-0073,Security DAST (OWASP ZAP),Active scan rules,10047: HTTPS Content Available via HTTP,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
 DAST-0074,Security DAST (OWASP ZAP),Active scan rules,10048: Remote Code Execution - Shell Shock,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
 DAST-0075,Security DAST (OWASP ZAP),Active scan rules,10058: GET for POST,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
-DAST-0076,Security DAST (OWASP ZAP),Active scan rules,10104: User Agent Fuzzer,Passed,2026-12-06,"DAST #9 c14f6c1b: Partner app Informational, Portal (API reference) Informational, Technician app Informational",,,ZAP Active
+DAST-0076,Security DAST (OWASP ZAP),Active scan rules,10104: User Agent Fuzzer,Passed,2026-12-06,"DAST #9 c14f6c1b: Partner app Informational accepted, Portal (API reference) Informational accepted, Technician app Informational accepted",,,ZAP Active
 DAST-0077,Security DAST (OWASP ZAP),Active scan rules,10106: HTTP Only Site,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
 DAST-0078,Security DAST (OWASP ZAP),Active scan rules,20015: Heartbleed OpenSSL Vulnerability,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
 DAST-0079,Security DAST (OWASP ZAP),Active scan rules,20017: Source Code Disclosure - CVE-2012-1823,Passed,2026-12-06,DAST #9 c14f6c1b: nothing found,,,ZAP Active
