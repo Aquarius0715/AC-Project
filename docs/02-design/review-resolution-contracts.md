@@ -11933,6 +11933,14 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1034 The unit edit E2E test passes on WebKit — 2026-12-06
+
+The nightly browser run (`e2e-browsers.yml`) failed on WebKit on 5 and 6 December in one test, admin `unit-edit.e2e.ts` "a unit's warranty end is saved". The other 299 tests passed. The field showed 2031-12-31, but the form still read "No unsaved changes".
+
+A diagnostic run on WebKit found the cause. The unit's form sits in a part of the page that hydrates after the shell (`<html data-hydrated>`), and the test filled the date before that part hydrated. React then took the filled date as the field's own value. Filling the same date again, as IR1013 did, is no change to React, so the form never counts it. Once the form has hydrated, every way of setting the date works: `fill`, typing, and the native setter.
+
+The test now empties the field before it fills the date each time. The empty value always differs from what React holds, so the date reaches the form. The app is unchanged: a person picks a date after the page has loaded.
+
 ## IR1033 The checklist accepts the DAST alerts that need no fix, each with its reason — 2026-12-06
 
 DAST #7 listed 36 alerts "To review". IR1029 and IR1030 fixed those of the web apps: HSTS on the static files, the redirects with a page, and the redirects without a Content-Type. DAST #9 (c14f6c1b) has no High, Medium or Low alert on the four apps and the portal. The rest no longer reads "To review". `scripts/test_checklist.py` (`DAST_ACCEPTED`) accepts each of them by alert name, target and address, with the reason the checklist shows:
