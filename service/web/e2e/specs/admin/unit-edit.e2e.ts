@@ -10,9 +10,11 @@ test("a unit's warranty end is saved", async ({ page }) => {
   const warranty = main.getByLabel(/^Warranty end/);
   const before = await warranty.inputValue();
   for (const day of ["2031-12-31", before]) {
-    // the unit's form hydrates after the shell: a date filled just before is dropped (WebKit on a busy runner, IR1013),
-    // so it is filled again until the form counts the change
+    // the unit's form hydrates after the shell (data-hydrated): React then takes a date filled just before as the field's
+    // own value, and the same date filled again is no change to it (WebKit, IR1013, IR1034). Emptied first, the field
+    // reaches the form either way; filled again until the form counts the change
     await expect(async () => {
+      await warranty.fill("");
       await warranty.fill(day);
       await expect(main).toContainText("1 unsaved change", { timeout: 2000 });
     }).toPass({ timeout: 30_000 });
