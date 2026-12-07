@@ -11938,6 +11938,11 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 The nightly E2E on other browsers of 7 December (c2ab1b9e) failed one test of 300 on WebKit: `admin/billing.e2e.ts`, "the payouts filters live in the URL". It chose Demo Contractor A in the Contractor filter and waited 90 seconds for the URL to name it. The filters hydrate after the shell, and a choice made before that never reaches the URL. Edge passed, and the screen works when it is used by hand.
 
 The test now chooses the contractor and the status with `selectForURL` (`e2e/fixtures/select.ts`), which chooses again until the URL follows, as the alert-policies scope bar already does. The test stays about the filters, not the timing.
+## IR1036 The upgrade test counts only the readings the platform keeps — 2026-12-07
+
+The weekly upgrade test of 7 December (c2ab1b9e) failed on "no table loses a row": `monitoring.measurements` had 12 rows before the upgrade and none after it. The demo's sensor readings are older than 35 days by the real clock the test stack runs on, and the first housekeeping of the new version deletes them, as decided on 2026-12-05 (IR1023). That is the retention working, not a lost row.
+
+`deploy/test/upgrade-test.sh` now counts the tables the housekeeping thins out by age (`monitoring.measurements` after 35 days, `energy.ref_power_samples` after a year, `energy.power_hours` after seven years, with their partitions) only from one cut-off, set two hours after the start of the test. A reading that is old enough to go is in neither count, so its deletion is not counted as a loss; a newer reading that goes is still a failure. Every other table is counted whole, as before.
 
 ## IR1035 The look of the HQ energy screen is compared over a past period — 2026-12-06
 

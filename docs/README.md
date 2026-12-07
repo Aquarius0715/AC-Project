@@ -110,6 +110,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
 0.844.0 (2026-12-07): IR1037: the payouts filter E2E test passes on WebKit (it chooses again until the URL follows).
+0.843.0 (2026-12-07): IR1036: the upgrade test counts only the readings the platform keeps (the 35-day sensor readings no longer fail it).
 0.842.0 (2026-12-06): IR1035: the look of the HQ energy screen is compared over a past period; the checklist is rebuilt from the latest runs.
 0.841.0 (2026-12-06): IR1034: the unit edit E2E test passes on WebKit (the date is emptied before it is filled again).
 0.840.0 (2026-12-06): IR1033: the checklist accepts the DAST alerts that need no fix, each with its reason.
