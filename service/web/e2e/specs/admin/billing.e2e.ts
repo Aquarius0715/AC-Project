@@ -4,6 +4,7 @@
 // overdue), the cause of Demo Customer A's applied restriction. Nothing is paid, reminded or created.
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
+import { selectForURL } from "../../fixtures/select";
 
 test("billing months filter the invoices and the related restriction is locked for a role without Restrictions", async ({ page }) => {
   await page.goto("/admin/billing?from=2026-08&to=2026-08");
@@ -88,10 +89,9 @@ test("the payouts filters live in the URL and Generate drafts takes only an ende
   await page.goto("/admin/billing?tab=payouts");
   const main = page.getByRole("main");
   await expect(main.getByRole("tab", { name: /^Contractor payouts/ })).toHaveAttribute("aria-selected", "true");
-  await main.getByLabel("Contractor").selectOption({ label: "Demo Contractor A" });
-  await page.waitForURL(/contractorOrgId=[0-9a-f-]{36}/);
-  await main.getByLabel("Status").selectOption({ label: "Approved" });
-  await page.waitForURL(/status=approved/);
+  // the filters hydrate after the shell: a choice made before that never reaches the URL (WebKit, nightly 47733751767)
+  await selectForURL(page, main.getByLabel("Contractor"), { label: "Demo Contractor A" }, /contractorOrgId=[0-9a-f-]{36}/);
+  await selectForURL(page, main.getByLabel("Status"), { label: "Approved" }, /status=approved/);
   await expect(main.getByText("No statement matches these filters.")).toBeVisible();
   await main.getByRole("button", { name: "Clear the filters" }).click();
   await page.waitForURL((u) => !u.searchParams.has("contractorOrgId") && !u.searchParams.has("status"));

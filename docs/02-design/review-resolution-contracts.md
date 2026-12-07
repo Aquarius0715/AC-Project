@@ -11933,6 +11933,12 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1037 The payouts filter E2E test passes on WebKit — 2026-12-07
+
+The nightly E2E on other browsers of 7 December (c2ab1b9e) failed one test of 300 on WebKit: `admin/billing.e2e.ts`, "the payouts filters live in the URL". It chose Demo Contractor A in the Contractor filter and waited 90 seconds for the URL to name it. The filters hydrate after the shell, and a choice made before that never reaches the URL. Edge passed, and the screen works when it is used by hand.
+
+The test now chooses the contractor and the status with `selectForURL` (`e2e/fixtures/select.ts`), which chooses again until the URL follows, as the alert-policies scope bar already does. The test stays about the filters, not the timing.
+
 ## IR1035 The look of the HQ energy screen is compared over a past period — 2026-12-06
 
 The nightly E2E of 6 December (77f3f56c, after IR1028) compared the screens with the run before it on the same commit. Every screen looked as before except `/admin/energy`, which differed by 1704 pixels: the total, its coverage, the emissions, the cost and the order of the "Highest use" rows. The analysis opens on today, ending now, so the minutes the mock fleet measures during the run count in it. The ranking was right: the units' rounded figures were equal (1.2 kWh), but the order follows their exact use, which differs from run to run.
