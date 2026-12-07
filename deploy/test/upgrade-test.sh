@@ -74,11 +74,23 @@ sql() {
     psql -U postgres -d ac -v ON_ERROR_STOP=1 -tAF ' ' -c "$1"
 }
 
-# every table's rows, but for those the platform clears by itself
+# every table's rows, but for those the platform clears by itself. The readings the housekeeping deletes when they are
+# old (monitoring.measurements after 35 days, IR1023; energy.ref_power_samples after a year and energy.power_hours after
+# seven, IR1008) count only from a cut-off, in their partitions as well: the seed's readings age out by the real clock,
+# and the new version's first sweep deletes them. The cut-off is set once, two hours ahead, so a reading that ages out
+# between the two counts is in neither of them.
+cutoff=$(date -u -d '+2 hours' '+%Y-%m-%d %H:%M:%S+00')
 rows() {
-  sql "select schemaname || '.' || relname,
-      (xpath('/row/n/text()', query_to_xml(format('select count(*) n from %I.%I', schemaname, relname), false, true, '')))[1]::text
-      from pg_stat_user_tables where relname not in ('outbox', 'processed_events', 'event_failures', 'idempotency_keys', 'demo_clock') order by 1"
+  sql "select t.schemaname || '.' || t.relname,
+      (xpath('/row/n/text()', query_to_xml(format('select count(*) n from %I.%I %s', t.schemaname, t.relname,
+        coalesce(k.kept, '')), false, true, '')))[1]::text
+      from pg_stat_user_tables t
+      left join (values
+        ('monitoring.measurements', 'where observed_at >= timestamptz ''$cutoff'' - interval ''35 days'''),
+        ('energy.ref_power_samples', 'where observed_at >= timestamptz ''$cutoff'' - interval ''365 days'''),
+        ('energy.power_hours', 'where hour >= timestamptz ''$cutoff'' - interval ''2555 days''')
+      ) k(root, kept) on to_regclass(k.root) = pg_partition_root(t.relid)
+      where t.relname not in ('outbox', 'processed_events', 'event_failures', 'idempotency_keys', 'demo_clock') order by 1"
 }
 
 echo "== the version before: $old"
