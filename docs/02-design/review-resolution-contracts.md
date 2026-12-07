@@ -11933,6 +11933,12 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1036 The upgrade test counts only the readings the platform keeps — 2026-12-07
+
+The weekly upgrade test of 7 December (c2ab1b9e) failed on "no table loses a row": `monitoring.measurements` had 12 rows before the upgrade and none after it. The demo's sensor readings are older than 35 days by the real clock the test stack runs on, and the first housekeeping of the new version deletes them, as decided on 2026-12-05 (IR1023). That is the retention working, not a lost row.
+
+`deploy/test/upgrade-test.sh` now counts the tables the housekeeping thins out by age (`monitoring.measurements` after 35 days, `energy.ref_power_samples` after a year, `energy.power_hours` after seven years, with their partitions) only from one cut-off, set two hours after the start of the test. A reading that is old enough to go is in neither count, so its deletion is not counted as a loss; a newer reading that goes is still a failure. Every other table is counted whole, as before.
+
 ## IR1035 The look of the HQ energy screen is compared over a past period — 2026-12-06
 
 The nightly E2E of 6 December (77f3f56c, after IR1028) compared the screens with the run before it on the same commit. Every screen looked as before except `/admin/energy`, which differed by 1704 pixels: the total, its coverage, the emissions, the cost and the order of the "Highest use" rows. The analysis opens on today, ending now, so the minutes the mock fleet measures during the run count in it. The ranking was right: the units' rounded figures were equal (1.2 kWh), but the order follows their exact use, which differs from run to run.
