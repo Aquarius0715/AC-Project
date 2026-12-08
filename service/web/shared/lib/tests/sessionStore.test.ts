@@ -8,27 +8,30 @@ const kv = vi.hoisted(() => {
   const live = (k: string) => { const r = data.get(k); if (r && r.until <= Date.now()) { data.delete(k); } return data.get(k); };
   const api = {
     down: false,
+    isReady: true,
+    once: vi.fn((_: "ready", listener: () => void) => { kv.waiting.push(listener); }),
+    off: vi.fn((_: "ready", listener: () => void) => { const i = kv.waiting.indexOf(listener); if (i !== -1) kv.waiting.splice(i, 1); }),
     getEx: vi.fn((k: string, o: { value: number }) => {
-      if (api.down) return Promise.reject(new Error("connection lost"));
+      if (api.down || !api.isReady) return Promise.reject(new Error("connection lost")); // no offline queue
       const r = live(k);
       if (!r) return Promise.resolve(null);
       r.until = Date.now() + o.value * 1000;
       return Promise.resolve(r.value);
     }),
     set: vi.fn((k: string, v: string, o: { expiration: { value: number }; condition?: "XX" }) => {
-      if (api.down) return Promise.reject(new Error("connection lost"));
+      if (api.down || !api.isReady) return Promise.reject(new Error("connection lost")); // no offline queue
       if (o.condition === "XX" && !live(k)) return Promise.resolve(null);
       data.set(k, { value: v, until: Date.now() + o.expiration.value * 1000 });
       return Promise.resolve("OK");
     }),
     del: vi.fn((k: string) => Promise.resolve(data.delete(k) ? 1 : 0)),
   };
-  return { data, api };
+  return { data, api, waiting: [] as (() => void)[] };
 });
 vi.mock("server-only", () => ({}));
 const jar = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn<(name: string, value: string, options: { maxAge?: number }) => void>() }));
 vi.mock("next/headers", () => ({ cookies: () => Promise.resolve(jar) }));
-vi.mock("@redis/client", () => ({ createClient: () => { const c = { on: () => c, connect: () => Promise.resolve(c), ...kv.api }; return c; } }));
+vi.mock("@redis/client", () => ({ createClient: () => { const c = { on: () => c, connect: () => Promise.resolve(c), ...kv.api, get isReady() { return kv.api.isReady; } }; return c; } }));
 
 import { ABSOLUTE_SECONDS, SESSION_COOKIE, createSessionCookie, dropSession, loadSession, readSession, renewSessionCookie, seal, unsealAs, type Session } from "@ac/web/lib/session";
 import { z } from "zod";
@@ -48,6 +51,8 @@ beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   kv.data.clear();
   kv.api.down = false;
+  kv.api.isReady = true;
+  kv.waiting.length = 0;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -142,6 +147,27 @@ describe("the server-side session store", () => {
     const read = loadSession(cookie);
     await vi.advanceTimersByTimeAsync(2000);
     expect(await read).toBeNull();
+  });
+
+  // IR1040: a deployment that replaces the store leaves it away for about 2.5 seconds
+  it("waits for a lost connection to come back, and keeps the session", async () => {
+    const cookie = await createSessionCookie(session());
+    vi.useFakeTimers({ now: NOW, toFake: ["Date", "setTimeout", "clearTimeout"] });
+    kv.api.isReady = false;
+    const read = loadSession(cookie);
+    await vi.advanceTimersByTimeAsync(3000);
+    kv.api.isReady = true;
+    for (const back of kv.waiting) back();
+    expect([await read, kv.waiting.length]).toStrictEqual([session(), 0]);
+  });
+
+  it("gives up on a connection that is not back within 5 seconds", async () => {
+    const cookie = await createSessionCookie(session());
+    vi.useFakeTimers({ now: NOW, toFake: ["Date", "setTimeout", "clearTimeout"] });
+    kv.api.isReady = false;
+    const read = loadSession(cookie);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect([await read, kv.waiting.length]).toStrictEqual([null, 0]);
   });
 
   it("starts each sign-in with a new ID and deletes the browser's previous session", async () => {

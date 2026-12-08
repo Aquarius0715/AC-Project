@@ -468,6 +468,7 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:-local-valkey-only}"] # local only: the store refuses clients without the password (security loop, IR411)
+    volumes: ["valkey-data:/data"]   # the sessions outlive a new container: saved on shutdown, read at start (IR1038)
     ports: ["127.0.0.1:6379:6379"]   # this machine only (IR373): web apps run on the host reach the session store (IR382)
     networks: [app, data]
     profiles: [infra, backend, full]
@@ -582,7 +583,7 @@ services:
     profiles: [infra, backend, full]
 
   stripe-cli:
-    image: stripe/stripe-cli:v1.55.15@sha256:2f6ee3ee0c32ca496a92f3afef355d33db6424440c3929ad231baf715ec53cd6   # pinned (IR373)
+    image: stripe/stripe-cli:v1.56.0@sha256:099112e9c983d83b493e3fae60aa344e3a52e711df0a5ee963d714f77a375a28   # pinned (IR373)
     # through the gateway, as Stripe reaches it: the gateway passes /stripe to the billing service unchanged (IR827)
     # the events billing acts on (billing/stripe_events.go); this CLI version asks for them by name
     command: ["listen", "--forward-to", "http://gateway:8080/stripe", "--events", "checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.succeeded,payment_intent.payment_failed", "--api-key", "${STRIPE_TEST_SECRET_KEY:-${STRIPE_SECRET_KEY:-}}"]
@@ -621,3 +622,4 @@ volumes:
   mqtt-tls: {}         # the broker's certificate, which its clients trust (IR963)
   mqtt-tls-key: {}     # and its key, for the broker only
   blobs: {}            # maintenance-api local blob store (development; S3 in staging and production)
+  valkey-data: {}      # the session store's saved data (IR1038; ElastiCache keeps its own in production)
