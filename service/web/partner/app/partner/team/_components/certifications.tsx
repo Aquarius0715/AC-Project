@@ -3,7 +3,7 @@ const ADD_CERTIFICATE = "Add certificate";
 const TECHNICIAN = "Technician";
 
 import { useId, useState } from "react";
-import { Badge, Banner, Btn, Card, cx, DataTable, Field, Input, LinkButton, Modal, Select, SummaryList, Textarea } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, cx, DataTable, Field, Input, LinkButton, Modal, Select, SummaryList, Textarea, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { focusField } from "@ac/web/lib/focusField";
@@ -41,14 +41,9 @@ export function Certifications({ live }: Readonly<{ live: Live }>) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <Select aria-label={t(TECHNICIAN)} className="w-auto" value={q.membershipId ?? ""} onChange={(e) => { patch({ membershipId: e.target.value || null }); }}>
-          <option value="">{t("Technician: All")}</option>
-          {/* current members first; those whose access ended (eight "E2E Signer" in a row) in their own group (UI/UX loop R114) */}
-          {([true, false] as const).map((isActive) => {
-            const group = c.people.filter((p) => p.active === isActive).toSorted((x, y) => x.name.localeCompare(y.name));
-            return group.length > 0 && <optgroup key={String(isActive)} label={t(isActive ? "Active" : "Inactive")}>{group.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>;
-          })}
-        </Select>
+        {/* current members first; those whose access ended (eight "E2E Signer" in a row) in their own group (UI/UX loop R114) */}
+        <SearchSelect label={t(TECHNICIAN)} className="w-56" value={q.membershipId ?? ""} onChange={(v) => { patch({ membershipId: v || null }); }}
+          options={[{ id: "", label: t("Technician: All") }, ...([true, false] as const).flatMap((isActive) => c.people.filter((p) => p.active === isActive).toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => ({ id: p.id, label: p.name, group: t(isActive ? "Active" : "Inactive") })))]} />
         <Select aria-label={t("Status")} className="w-auto" value={q.status ?? ""} onChange={(e) => { patch({ status: e.target.value || null }); }}>
           <option value="">{t("Status: All")}</option>
           {c.statuses.map((s) => <option key={s.value} value={s.value}>{s.text}</option>)}
@@ -142,15 +137,11 @@ function CertificateModal({ live, kind, row, onClose }: Readonly<{ live: Live; k
       ) : (
         <>
           <Field label={t(TECHNICIAN)} error={fieldError("membershipId")}>
-            <Select id={ids.membershipId} value={form.membershipId} onChange={(e) => { set({ membershipId: e.target.value }); }}>
-              {c.people.filter((p) => p.active).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </Select>
+            <SearchSelect label={t(TECHNICIAN)} id={ids.membershipId} value={form.membershipId} onChange={(v) => { set({ membershipId: v }); }} options={c.people.filter((p) => p.active).map((p) => ({ id: p.id, label: p.name }))} />
           </Field>
           <div className="grid-fluid" style={{ ["--min" as string]: "200px" }}>
             <Field label={t("Qualification")} error={fieldError("code")}>
-              <Select value={form.code} onChange={(e) => { set({ code: e.target.value, name: c.codes.find((x) => x.code === e.target.value)?.text ?? form.name }); }}>
-                {c.codes.map((x) => <option key={x.code} value={x.code}>{x.text}</option>)}
-              </Select>
+              <SearchSelect label={t("Qualification")} value={form.code} onChange={(v) => { set({ code: v, name: c.codes.find((x) => x.code === v)?.text ?? form.name }); }} options={c.codes.map((x) => ({ id: x.code, label: x.text }))} />
             </Field>
             <Field label={t("Certificate name")} error={fieldError("name")}><Input id={ids.name} value={form.name} maxLength={120} onChange={(e) => { set({ name: e.target.value }); }} /></Field>
           </div>

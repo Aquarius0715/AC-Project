@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Job } from "@ac/web/lib/jobs";
@@ -147,7 +148,7 @@ describe("Job detail demo: a store job", () => {
     expect(toast).toHaveBeenCalledWith("Offer accepted");
   });
 
-  it("declines and proposes through the store with the trimmed reason and the picked slot", () => {
+  it("declines and proposes through the store with the trimmed reason and the picked slot", async () => {
     const decline = vi.spyOn(jobActions, "partnerDecline");
     const propose = vi.spyOn(jobActions, "partnerPropose");
     store.jobs = [job({ origin: "plan" })];
@@ -166,7 +167,7 @@ describe("Job detail demo: a store job", () => {
     click("Propose another time…");
     fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-10-03" } });
     fireEvent.change(screen.getByLabelText("Window"), { target: { value: "16:00–18:00" } });
-    fireEvent.change(screen.getByLabelText("Technician"), { target: { value: "tech-external-a2" } });
+    await pick(screen.getByLabelText("Technician"), "tech-external-a2");
     fireEvent.change(screen.getByLabelText("Reason (sent to HQ and the client) · required"), { target: { value: " course " } });
     click("Send to HQ");
     expect(propose).toHaveBeenCalledWith("job-x1", { date: "2026-10-03", win: "16:00–18:00" }, "tech-external-a2", "course");

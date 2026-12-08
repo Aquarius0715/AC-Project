@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -128,7 +129,7 @@ describe("Payouts view", () => {
     actions.askHq.mockResolvedValue({ ok: true, value: null });
     render(<PayoutsView live={live()} />);
     openAsk(0);
-    fireEvent.change(screen.getByRole("combobox", { name: "Line" }), { target: { value: "line-2" } });
+    await pick(screen.getByRole("combobox", { name: "Line" }), "line-2");
     fireEvent.change(question(), { target: { value: "Which part?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(actions.askHq).toHaveBeenCalledWith(statement.id, 4, "line-2", "amount", "Which part?");

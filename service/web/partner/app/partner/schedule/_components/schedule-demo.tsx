@@ -4,7 +4,7 @@ const TECH_EXTERNAL_A = "tech-external-a";
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Field, ListRow, Page, Select, Textarea, cx, useToast, type Tone } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Field, ListRow, Page, Textarea, cx, useToast, type Tone, SearchSelect } from "@ac/web/components/ui";
 import { OriginBadge } from "@ac/web/components/JobBits";
 import { fmt, jobActions, longDate, useJobs } from "@ac/web/lib/jobs";
 import { Icon } from "@ac/web/components/Icon";
@@ -72,7 +72,7 @@ export function ScheduleDemo({ jobId }: Readonly<{ jobId?: string }>) {
         <div className="flex min-w-0 flex-col gap-4">
           <Card title={`Assign — ${sel.id} · ${sel.unit}`} sub={`Delegation period: ${sel.win.replace(" → ", " – ")} — work must fit within this window.`}>
             <div className="grid-fluid" style={{ ["--min"as string]: "200px" }}>
-              <Field label="Technician (own company, active, qualified)"><Select value={tech} onChange={(e) => { setTech(e.target.value); }}><option value="tech-external-a">tech-external-a — refrigerant handling, active</option><option value="tech-external-a2">tech-external-a2 — general maintenance, active</option></Select></Field>
+              <Field label="Technician (own company, active, qualified)"><SearchSelect label="Technician (own company, active, qualified)" value={tech} onChange={setTech} options={[{ id: "tech-external-a", label: "tech-external-a — refrigerant handling, active" }, { id: "tech-external-a2", label: "tech-external-a2 — general maintenance, active" }]} /></Field>
               {lj ? <Field label="Visit time (agreed with the client)" hint="Fixed. A different time needs the client’s approval via HQ."><div className="rounded-control border border-line bg-surface2 px-3 py-2 text-[13px] font-semibold"><Icon name="locked" /> {lj.scheduled ? longDate(lj.scheduled) : "—"}</div></Field> : <>
               <Field label="Work start"><DateTimeSelect value={start} onChange={(v) => { setStart(v); }} /></Field>
               <Field label="Work end"><DateTimeSelect value={end} onChange={(v) => { setEnd(v); }} /></Field></>}

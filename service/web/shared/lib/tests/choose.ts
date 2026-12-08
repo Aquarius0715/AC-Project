@@ -39,3 +39,16 @@ export function chosen(control: HTMLElement): string {
   if (control instanceof HTMLSelectElement) return control.value;
   return control.dataset.value ?? (control instanceof HTMLInputElement ? control.value : "");
 }
+
+/** A search select's groups as its list shows them: each heading with the labels of its options. */
+export async function groupsOf(input: HTMLElement): Promise<[string, string[]][]> {
+  fireEvent.keyDown(input, { key: "ArrowDown" });
+  const name = input.getAttribute("aria-label");
+  const list = await screen.findByRole("listbox", name === null ? {} : { name });
+  const groups = within(list).getAllByRole("group").map((g): [string, string[]] => [
+    g.querySelector("[data-slot=combobox-label]")?.textContent ?? "",
+    within(g).getAllByRole("option").map((o) => o.querySelector(":scope .flex-col > span:first-child")?.textContent ?? o.textContent),
+  ]);
+  fireEvent.keyDown(input, { key: "Escape" });
+  return groups;
+}

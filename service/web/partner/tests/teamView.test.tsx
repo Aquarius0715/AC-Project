@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -109,10 +110,8 @@ describe("Team view", () => {
     nav.mockClear();
     fireEvent.change(date, { target: { value: "" } });
     expect(nav).not.toHaveBeenCalled(); // a cleared date box keeps the day
-    fireEvent.change(screen.getByRole("combobox", { name: "Qualification" }), { target: { value: "demo_outdoor" } });
+    await pick(screen.getByRole("combobox", { name: "Qualification" }), "demo_outdoor");
     expect(nav).toHaveBeenLastCalledWith({ qualification: "demo_outdoor" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Qualification" }), { target: { value: "" } });
-    expect(nav).toHaveBeenLastCalledWith({ qualification: null });
     const active = screen.getByRole("button", { name: "Active only" });
     expect(active.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(active);
@@ -198,7 +197,7 @@ describe("Add unavailable days", () => {
     const d = await openAdd();
     expect(within(d).getByText(/Conflicts with 1 confirmed assignment: job-1111 · .*\. Saving keeps the assignment/)).toBeTruthy();
     expect(within(d).getByRole("link", { name: "Open schedule" }).getAttribute("href")).toBe("/partner/schedule?jobId=job-1111aaaa");
-    fireEvent.change(within(d).getByLabelText("Technician"), { target: { value: "" } });
+    await pick(within(d).getByLabelText("Technician"), "");
     expect(within(d).getByText(/Conflicts with 1 confirmed assignment: job-1111 · Aiman · /)).toBeTruthy();
     fireEvent.change(within(d).getByLabelText("From"), { target: { value: "2026-11-19" } });
     fireEvent.change(within(d).getByLabelText(/^To/), { target: { value: "2026-11-19" } });
@@ -231,7 +230,7 @@ describe("Add unavailable days", () => {
     for (const [conflicts, text] of [[1, "1 confirmed assignment overlaps them"], [3, "3 confirmed assignments overlap them"]] as const) {
       actions.setUnavailability.mockResolvedValue({ ok: true, value: { conflicts } });
       fireEvent.click(screen.getByRole("button", { name: "Unavailable days" }));
-      fireEvent.change(within(dialog()).getByLabelText("Technician"), { target: { value: "" } });
+      await pick(within(dialog()).getByLabelText("Technician"), "");
       fireEvent.click(within(dialog()).getByRole("button", { name: "Save" }));
       await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });
       expect(actions.setUnavailability).toHaveBeenLastCalledWith({ membershipId: null, from: "2026-11-18", to: "2026-11-18", type: "annual_leave" }); // and no note

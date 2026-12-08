@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
@@ -28,11 +29,11 @@ describe("History demo", () => {
     expect(titles()).toStrictEqual(["Report v2 submitted", "Rework requested — missing evidence", "Report v1 submitted", "Technician assigned", "Job accepted", "Offer received from HQ"]);
   });
 
-  it("asks for a job when none is chosen", () => {
+  it("asks for a job when none is chosen", async () => {
     render(<HistoryDemo />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Job" }), { target: { value: "" } });
+    await pick(screen.getByRole("combobox", { name: "Job" }), "");
     expect(screen.getByText("Choose a job above to see its history.")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Job" }), { target: { value: "job-p04" } });
+    await pick(screen.getByRole("combobox", { name: "Job" }), "job-p04");
     expect(screen.getByText("Job history — job-p04")).toBeTruthy();
   });
 
