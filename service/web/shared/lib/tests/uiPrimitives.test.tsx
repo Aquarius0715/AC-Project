@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
-  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, SearchSelect, SeverityBadge, Stat, Steps,
+  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Field, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, SearchSelect, SeverityBadge, Stat, Steps,
+  matchOptions,
   SummaryList, Tabs, Timeline, type Col,
 } from "@ac/web/components/ui";
 import type { PickerOption } from "@ac/web/lib/pickerOption";
@@ -156,6 +157,53 @@ describe("the search selects", () => {
     fireEvent.change(input, { target: { value: "zzz" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
     expect(await screen.findByText("No match — try another name")).toBeDefined();
+  });
+
+  // IR1041: every list that grows with use is a search select
+  const units = [
+    { id: "", label: "Unit: All" },
+    { id: "u-a", label: "Living AC", detail: "Tan Family · Home", group: "Home" },
+    { id: "u-b", label: "Bedroom AC", detail: "Tan Family · Home", group: "Home" },
+    { id: "u-c", label: "Meeting room AC", detail: "Café Señor · Office", group: "Office", disabled: true },
+  ];
+
+  it("finds an option by its details or its group, without regard to case or accents", () => {
+    expect(matchOptions(units, "tan").map((o) => o.id)).toStrictEqual(["u-a", "u-b"]);
+    expect(matchOptions(units, "CAFE SENOR").map((o) => o.id)).toStrictEqual(["u-c"]);
+    expect(matchOptions(units, "office").map((o) => o.id)).toStrictEqual(["u-c"]);
+    expect(matchOptions(units, "  ").map((o) => o.id)).toStrictEqual(["", "u-a", "u-b", "u-c"]);
+  });
+
+  it("lists the options under their groups with their details, keeps the All choice and a disabled option, and sends the value with a form", async () => {
+    const onChange = vi.fn();
+    const { container } = render(<form><SearchSelect id="unit" name="unitId" value="" onChange={onChange} options={units} label="Unit" /></form>);
+    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Unit" });
+    expect([input.id, input.value]).toStrictEqual(["unit", "Unit: All"]);
+    expect(container.querySelector<HTMLInputElement>('input[type="hidden"][name="unitId"]')?.value).toBe("");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    const list = await screen.findByRole("listbox", { name: "Unit" });
+    expect(within(list).getAllByRole("group").map((g) => g.textContent)).toStrictEqual(["Unit: All", "HomeLiving ACTan Family · HomeBedroom ACTan Family · Home", "OfficeMeeting room ACCafé Señor · Office"]);
+    expect(screen.getByRole("option", { name: /Meeting room AC/ }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.change(input, { target: { value: "bed" } });
+    await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Bedroom ACTan Family · Home"]); });
+    fireEvent.click(screen.getByRole("option", { name: /Bedroom AC/ }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("u-b");
+  });
+
+  it("keeps what one types when the page renders again with an equal list", async () => {
+    const { rerender } = render(<SearchSelect value="u-a" onChange={vi.fn()} options={units.map((o) => ({ ...o }))} label="Unit" />);
+    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "bed" } });
+    rerender(<SearchSelect value="u-a" onChange={vi.fn()} options={units.map((o) => ({ ...o }))} label="Unit" />);
+    await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Bedroom ACTan Family · Home"]); });
+    expect(input.value).toBe("bed");
+  });
+
+  it("is the labelled control of a field, which marks it invalid with its error", () => {
+    render(<Field label="Unit" error="Choose a unit"><SearchSelect value="" onChange={vi.fn()} options={units.slice(1)} label="Unit" /></Field>);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    expect([input.getAttribute("aria-invalid"), input.closest("label") !== null]).toStrictEqual(["true", true]);
   });
 
   it("asks the server after a pause, shows each option's details or why it cannot be chosen, and says when the search failed", async () => {
