@@ -11933,6 +11933,18 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1043 Search selects, step 3: the other Admin screens — 2026-12-08
+
+The third step of IR1041 moves the selects over growing lists on the remaining Admin screens to `SearchSelect`; the short fixed choices (status, report version, plan type, target kind, channel, comparison, fact, period, scope kind) stay selects.
+
+- **Overview**: the Customer and Property of the scope bar.
+- **Energy & cost**: Customer, Property and Unit of the scope, and the Customer and Baseline of the analysis.
+- **MRV and offsets**: the Customer and Unit filters, a new report's customer organization, baseline version and emission factor version, and the customer filter and new record's customer of the offsets.
+- **Billing and contracts**: Customer, Property and Contract of the invoices, the contract of a new invoice, the reminder's recipient, the contractor of the statements, and the Customer and Unit filters and a new contract's customer.
+- **Restrictions, automation, access and audit**: the contract filter and a new restriction's eligible contract; the Customer, Property and Unit of the automation scope (units under "customer › property"), a policy's time zone and a simulated fact's unit; a membership's user and organization; the audit's actor and device.
+- The demo screens of MRV, restrictions and access show the same search selects (`MockSearchSelect` takes an `initial` choice).
+- A search select's input and options carry `data-value` (the option's id): unit tests choose by id (`pick`) and read the chosen id (`chosen`, `shared/lib/tests/choose.ts`), and an E2E spec reads it with `toHaveAttribute("data-value", …)`.
+
 ## IR1042 Search selects, step 2: the Admin units, jobs, devices and alerts screens — 2026-12-08
 
 The second step of IR1041 moves the selects over growing lists on these Admin screens to the shared `SearchSelect`; the short fixed choices (status, type, origin, sort, period, power, connection, coverage, kind, currency, metric, comparison, severity) stay selects.

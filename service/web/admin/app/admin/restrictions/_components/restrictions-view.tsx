@@ -4,7 +4,7 @@ const TEMPERATURE_LIMIT = "temperature_limit";
 import { anySet } from "@ac/web/lib/filters";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Check, DataTable, EmptyState, Field, Input, ListRow, Modal, Page, Select, Steps, SummaryList, Textarea, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, DataTable, EmptyState, Field, Input, ListRow, Modal, Page, Select, Steps, SummaryList, Textarea, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -79,7 +79,7 @@ function Manager({ live }: Readonly<{ live: NonNullable<RestrictionsLive> }>) {
       </div>
       {live.full && (
         <div className="flex flex-wrap items-end gap-3">
-          <Field label={t("Contract")}><Select value={live.scope.contractId ?? ""} onChange={(e) => { nav({ contractId: e.target.value || null, restrictionId: null }); }}><option value="">{t("All contracts")}</option>{live.contracts.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</Select></Field>
+          <Field label={t("Contract")}><SearchSelect label={t("Contract")} value={live.scope.contractId ?? ""} onChange={(v) => { nav({ contractId: v || null, restrictionId: null }); }} options={[{ id: "", label: t("All contracts") }, ...live.contracts.map((c) => ({ id: c.id, label: c.label }))]} /></Field>
           <Field label={t("Cause invoice")}><Select value={live.scope.invoiceId ?? ""} onChange={(e) => { nav({ invoiceId: e.target.value || null, restrictionId: null }); }}>
             <option value="">{t("All cause invoices")}</option>
             {live.causes.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
@@ -189,7 +189,7 @@ function ScheduleModal({ open, onClose, contracts, now, onDone }: Readonly<{ ope
   };
   return (
     <Modal open={open} onClose={onClose} title={t("Schedule restriction")} wide footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={save}>{t("restriction::Schedule")}</Btn></>}>
-      <Field label={t("Contract (eligible RTO)")} error={tried ? errors.contractId : undefined}><Select value={contractId} onChange={(e) => { setContractId(e.target.value); setUnitIds([]); }}><option value="">{t("Select…")}</option>{contracts.map((c) => <option key={c.id} value={c.id}>{c.label} · {t("rules {rules}", { rules: c.rulesVersion })}</option>)}</Select></Field>
+      <Field label={t("Contract (eligible RTO)")} error={tried ? errors.contractId : undefined}><SearchSelect label={t("Contract (eligible RTO)")} value={contractId} onChange={(v) => { setContractId(v); setUnitIds([]); }} options={contracts.map((c) => ({ id: c.id, label: `${c.label} · ${t("rules {rules}", { rules: c.rulesVersion })}` }))} /></Field>
       {k && <>
         <p className="text-xs">{t(k.recipients === 1 ? "Cause invoices (all overdue unpaid of the contract, fixed): {list} · notice to 1 active client" : "Cause invoices (all overdue unpaid of the contract, fixed): {list} · notice to {n} active clients", { list: k.invoices.length > 0 ? k.invoices.map((x) => x.number).join(", ") : t("none"), n: k.recipients })}</p>
         <div><p className="mb-1 text-[13px] font-semibold">{t("Units")}</p><div className="flex flex-col gap-1">{k.units.map((u) => <Check key={u.id} disabled={!!u.blocked} checked={unitIds.includes(u.id)} onChange={(on) => { setUnitIds(on ? [...unitIds, u.id] : unitIds.filter((x) => x !== u.id)); }} label={<span>{u.name} <span className="text-xs text-muted-foreground">{u.blocked ? `— ${u.blocked}` : null}{!u.blocked && u.temperature && `${String(u.temperature.min)}–${String(u.temperature.max)} °C`}{!u.blocked && !u.temperature && t("no temperature setpoint")}</span></span>} />)}</div>{tried && errors.unitIds && <p className="mt-1 text-xs text-crit">{errors.unitIds}</p>}</div>

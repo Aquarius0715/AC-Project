@@ -15,6 +15,7 @@
 // new-policy checks (IR303), and the audit log with its period in the display zone and the device events (IR304).
 // Nothing is saved. English and the earlier zone come back at the end, or in
 // afterEach when the test fails.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { displayZone, ENGLISH, MALAY, setDisplay } from "../../fixtures/display";
 import { expectAccessible } from "../../fixtures/a11y";
@@ -157,12 +158,12 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   const report = page.getByRole("dialog", { name: "Laporan Skop 2 baharu" });
   await report.getByRole("button", { name: "Pratonton", exact: true }).click();
   for (const text of ["Pilih organisasi pelanggan", "Pilih versi garis dasar", "Pilih versi faktor pelepasan"]) await expect(report).toContainText(text);
-  await report.getByLabel("Organisasi pelanggan").selectOption({ label: "Demo Customer A" });
+  await choose(report.getByRole("combobox", { name: "Organisasi pelanggan" }), "Demo Customer A");
   await report.getByRole("checkbox").first().check();
   await pickDateTime(report.getByRole("group", { name: "Mula (Kuala Lumpur)" }), "2026-09-01T00:00", MALAY_PICKER);
   await pickDateTime(report.getByRole("group", { name: "Tamat", exact: true }), "2026-09-08T00:00", MALAY_PICKER);
-  await report.getByLabel("Versi garis dasar").selectOption({ index: 1 });
-  await report.getByLabel("Versi faktor pelepasan").selectOption({ index: 1 });
+  await choose(report.getByRole("combobox", { name: "Versi garis dasar" }), /./);
+  await choose(report.getByRole("combobox", { name: "Versi faktor pelepasan" }), /./);
   await report.getByLabel("Penerangan sempadan").fill("AC input electricity (E2E preview)");
   await report.getByRole("button", { name: "Pratonton", exact: true }).click();
   await expect(report.getByText("Pratonton · tidak disimpan", { exact: true })).toBeVisible();
