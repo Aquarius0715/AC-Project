@@ -11933,6 +11933,18 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1041 Every dropdown over a list that grows is a search select — step 1, the shared component — 2026-12-08
+
+The user, 2026-12-08: the dropdowns that choose a unit, a customer and the like will grow with real use, and a plain list becomes unusable; every one of them needs a text search, and on HQ screens that span customers a unit or location list needs narrowing by customer. Decided with the user: the lists that grow with use (customers, properties and rooms, units, devices, people, contractors, contracts, models, baselines) become search selects, filters and form fields alike, in the four web apps; short fixed choices (status, period, sort, severity) stay native selects. A unit or location option shows its customer and place on a second line and the search matches them; where a screen spans customers, a searchable Customer dropdown before it narrows the list. The iOS pickers follow in a later round.
+
+This first step makes the shared `SearchSelect` (`shared/components/ui.tsx`) able to replace each such `Select`; the screens move to it app by app in the next steps.
+
+- An option has a second line (`detail`) and a group heading (`group`, as the `<optgroup>` of units by property), and may be disabled. The search matches the text, the details and the group, without regard to case or accents (`matchOptions`).
+- `id` (a field's error can focus it), `name` (a hidden input sends the value with a form) and `disabled`. Inside `Field` it is the labelled control, and the field's error marks it invalid, as for a `Select`.
+- A page that renders again with an equal list (a refresh of its data) keeps what the user is typing.
+- E2E: `choose` (`e2e/fixtures/select.ts`) types an option's text and clicks it in the list; `selectForURL` uses it for a search select.
+- `uiPrimitives.test.tsx` covers the search by details, groups and accents, the groups and details in the list, the All choice, a disabled option, the form value, the field's error and a render with an equal list during typing.
+
 ## IR1040 A web request waits for the session store while a deployment replaces it — 2026-12-08
 
 With the sessions kept (IR1038), the upgrade tests of #860 and #864 still failed on "people keep working during the upgrade, and stay signed in": 6 of 1386 and 7 of 996 answers, all within the 2.5 seconds between the old Valkey's stop and the new one's start (one round of the three apps sent to sign in, 307, or refused, 401). The sessions were all there afterwards. The client sends no command while its connection is down (no offline queue), so each read in that window failed at once and the session counted as absent.

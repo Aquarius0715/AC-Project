@@ -2,7 +2,7 @@
 
 import { hasContent } from "@ac/web/lib/hasContent";
 import Link from "next/link";
-import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Children, cloneElement, createContext, isValidElement, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@ac/web/components/I18n";
 import type { T as Translate } from "@ac/web/lib/i18n";
 import type { PickerOption } from "@ac/web/lib/pickerOption";
@@ -13,7 +13,7 @@ import { Button, buttonVariants } from "@ac/web/components/ui/button";
 import { Card as UICard, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@ac/web/components/ui/card";
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@ac/web/components/ui/chart";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
-import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@ac/web/components/ui/combobox";
+import { Combobox, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList } from "@ac/web/components/ui/combobox";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@ac/web/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ac/web/components/ui/dropdown-menu";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@ac/web/components/ui/empty";
@@ -327,7 +327,7 @@ export function Field({ label, hint, error, children, className, labelHidden }: 
   // read-only box — is a labelled group: inside a <label> a button takes the label as its name (IR230, IR238).
   // `labelHidden` keeps the label for assistive technology only, for a group that shows labels of its own.
   const element = isValidElement<{ "aria-invalid"?: boolean }>(children) ? children : null;
-  const isControl = element !== null && (element.type === Input || element.type === Select || element.type === Textarea || (typeof element.type === "string" && ["input", "select", "textarea"].includes(element.type)));
+  const isControl = element !== null && new Set<unknown>([Input, Select, SearchSelect, Textarea, "input", "select", "textarea"]).has(element.type);
   const isGroup = !isControl;
   const Tag = isGroup ? "div" : "label";
   // an error marks its control invalid, so assistive technology tells which field to fix; the error text is part of
@@ -445,29 +445,88 @@ export function Search({ placeholder, value, onChange }: Readonly<{ placeholder:
   );
 }
 
-/** A select for long lists (DD-A03 search-selects): the shadcn/ui Combobox. Typing narrows the options, the first
-`limit` matches are listed, the arrow keys and Enter choose one and Escape closes; closed, it shows the chosen
-option. `label` names the input and its list. */
-export function SearchSelect({ value, onChange, options, label, placeholder, limit = 20, className }: Readonly<{
-  value: string; onChange: (id: string) => void; options: { id: string; label: string }[]; label: string; placeholder?: string; limit?: number; className?: string;
+/** One choice of a search select: its text, a second line that tells two of the same name apart (customer · place,
+model, serial) and the heading of its group (the property of a unit, the team of a person). The search matches all three. */
+export interface SelectOption { id: string; label: string; detail?: string; group?: string; disabled?: boolean }
+type OptionGroup = Readonly<{ value: string; items: SelectOption[] }>; // a type, not an interface: Base UI's groups take any key
+
+/** Lower case without accents, so "Jose" finds "José" and "ac" finds "AC". */
+const folded = (text: string) => text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase();
+
+/** The options whose text, details or group hold the query, in their order. */
+export function matchOptions(options: readonly SelectOption[], query: string): SelectOption[] {
+  const needle = folded(query.trim());
+  return needle ? options.filter((o) => folded(`${o.label} ${o.detail ?? ""} ${o.group ?? ""}`).includes(needle)) : [...options];
+}
+
+/** The options under their group headings, the groups in the order they first appear. */
+function grouped(options: readonly SelectOption[]): OptionGroup[] {
+  const groups = new Map<string, SelectOption[]>();
+  for (const o of options) {
+    const key = o.group ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), o]);
+  }
+  return [...groups].map(([value, items]) => ({ value, items }));
+}
+
+const sameOption = (a: SelectOption, b: SelectOption | undefined) =>
+  a.id === b?.id && a.label === b.label && a.detail === b.detail && a.group === b.group && a.disabled === b.disabled;
+
+/** The options of the last render while they are equal to these: a parent that renders again (a refresh of its data)
+with a new but equal list does not make the input show the chosen option again in the middle of typing. */
+function useSameOptions(options: readonly SelectOption[]): readonly SelectOption[] {
+  const [kept, setKept] = useState(options);
+  const same = kept === options || (kept.length === options.length && options.every((o, i) => sameOption(o, kept[i])));
+  if (!same) setKept(options);
+  return same ? kept : options;
+}
+
+function OptionText({ o }: Readonly<{ o: SelectOption }>) {
+  return o.detail
+    ? <span className="flex min-w-0 flex-col"><span>{o.label}</span><span className="truncate text-[11px] text-muted-foreground">{o.detail}</span></span>
+    : o.label;
+}
+
+/** A select for a list that grows with use (DD-A03 search-selects, IR1041): the shadcn/ui Combobox. Typing narrows the
+options by their text, details and group, the first `limit` matches are listed (under their group headings), the arrow
+keys and Enter choose one and Escape closes; closed, it shows the chosen option. An option with the id "" is the
+"All" choice of a filter. `id` lets a field's error focus it, `name` sends the value with a form. Short fixed choices
+(status, period, sort) stay a `Select`. */
+export function SearchSelect({ value, onChange, options: given, label, placeholder, limit = 20, className, id, name, disabled, "aria-invalid": invalid }: Readonly<{
+  value: string; onChange: (id: string) => void; options: readonly SelectOption[]; label: string; placeholder?: string; limit?: number; className?: string;
+  id?: string; name?: string; disabled?: boolean; "aria-invalid"?: boolean;
 }>) {
   const t = useT();
+  const options = useSameOptions(given);
   const [query, setQuery] = useState("");
   const current = options.find((o) => o.id === value) ?? null;
-  const needle = query.trim().toLowerCase();
   // the chosen option's own label in the input lists everything, as an empty input does
-  const matches = !needle || needle === current?.label.toLowerCase() ? options : options.filter((o) => o.label.toLowerCase().includes(needle));
+  const matches = query.trim() === "" || query === current?.label ? [...options] : matchOptions(options, query);
+  const shown = matches.slice(0, limit);
+  const hasGroups = options.some((o) => o.group !== undefined);
+  // the same items while the options stay the same: new items make the input show the chosen option again
+  const items = useMemo(() => (hasGroups ? grouped(options) : options), [hasGroups, options]);
   return (
-    <Combobox items={options} filteredItems={matches} limit={limit} value={current} openOnInputClick
-      itemToStringLabel={(o: (typeof options)[number]) => o.label} isItemEqualToValue={(a: (typeof options)[number], b: (typeof options)[number]) => a.id === b.id}
+    <Combobox items={items} filteredItems={hasGroups ? grouped(shown) : shown} value={current} openOnInputClick disabled={disabled}
+      itemToStringLabel={(o: SelectOption) => o.label} isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.id === b.id}
       onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { if (o && o.id !== value) onChange(o.id); }}>
       {/* the input opens the list (a click, the arrow keys); the chevron only shows that it is a list */}
-      <ComboboxInput aria-label={label} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} className={cn("w-full min-w-0", className)}>
+      <ComboboxInput id={id} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
+      {name !== undefined && <input type="hidden" name={name} value={value} />}
       <ComboboxContent>
         <ComboboxEmpty>{t("No match — try another name")}</ComboboxEmpty>
-        <ComboboxList aria-label={label}>{(o: { id: string; label: string }) => <ComboboxItem key={o.id || "all"} value={o}>{o.label}</ComboboxItem>}</ComboboxList>
+        <ComboboxList aria-label={label}>
+          {hasGroups
+            ? (g: OptionGroup) => (
+              <ComboboxGroup key={g.value} items={g.items}>
+                {g.value && <ComboboxLabel>{g.value}</ComboboxLabel>}
+                <ComboboxCollection>{(o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}</ComboboxCollection>
+              </ComboboxGroup>
+            )
+            : (o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}
+        </ComboboxList>
         {matches.length > limit && <p className="px-3 py-1.5 text-[11px] text-muted-foreground">{t("{n} more — type to narrow the list", { n: matches.length - limit })}</p>}
       </ComboboxContent>
     </Combobox>
