@@ -302,12 +302,34 @@ keycloak_data() {
     done' sh "$KEYCLOAK_UID"
 }
 
+# The session store keeps the sessions when a deployment replaces it (IR1038): the running Valkey saves them, and one
+# from before its volume hands the saved file over to the volume, which the new container reads at its start. Before
+# IR1038 a new Valkey image signed everybody out.
+valkey_data() {
+  local tag=$1 old volume image password
+  old=$(docker ps -q --no-trunc --filter "label=com.docker.compose.project=$PROJECT" \
+    --filter "label=com.docker.compose.service=valkey" | head -n 1)
+  [ -n "$old" ] || return 0
+  password=$(setting VALKEY_PASSWORD)
+  docker exec "$old" valkey-cli --no-auth-warning -a "${password:-local-valkey-only}" SAVE >/dev/null || return 1
+  volume="${PROJECT}_valkey-data"
+  [ "$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$old")" != "$volume" ] || return 0
+  compose "$tag" config --volumes | grep -qxF valkey-data || return 0
+  image=$(docker inspect -f '{{.Config.Image}}' "$old") || return 1
+  docker volume create --label "com.docker.compose.project=$PROJECT" --label com.docker.compose.volume=valkey-data \
+    "$volume" >/dev/null || return 1
+  docker cp "$old:/data/dump.rdb" - | docker run --rm -i --user 0 --network none --entrypoint sh -v "$volume:/data" \
+    "$image" -c 'tar -x -C /data && chown 999:999 /data/dump.rdb' || return 1
+  log "the sessions are handed over to the volume $volume"
+}
+
 # starts the tag $1 from its checkout: the whole stack at once, or, when $2 is 1, the services that are not replaced
 # and then each of ROLLING one container at a time (IR855)
 start() {
   local tag=$1 rolling=$2 others
   edge_files "$tag" || return 1
   keycloak_data "$tag" || return 1
+  valkey_data "$tag" || return 1
   if [ "$rolling" != 1 ]; then
     step "starting the stack"
     compose "$tag" up -d --remove-orphans || return 1
