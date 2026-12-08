@@ -14,7 +14,7 @@ vi.mock("@redis/client", () => {
   return {
     createClient: () => {
       const c = {
-        on: () => c, connect: () => Promise.resolve(c),
+        on: () => c, connect: () => Promise.resolve(c), isReady: true,
         getEx: (k: string) => Promise.resolve(kv.get(k) ?? null),
         set: (k: string, v: string, o: { condition?: string }) => Promise.resolve(o.condition === "XX" && !kv.has(k) ? null : (kv.set(k, v), "OK")),
         del: (k: string) => Promise.resolve(kv.delete(k) ? 1 : 0),

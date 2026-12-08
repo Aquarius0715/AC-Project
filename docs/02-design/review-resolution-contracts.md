@@ -11933,6 +11933,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1040 A web request waits for the session store while a deployment replaces it — 2026-12-08
+
+With the sessions kept (IR1038), the upgrade tests of #860 and #864 still failed on "people keep working during the upgrade, and stay signed in": 6 of 1386 and 7 of 996 answers, all within the 2.5 seconds between the old Valkey's stop and the new one's start (one round of the three apps sent to sign in, 307, or refused, 401). The sessions were all there afterwards. The client sends no command while its connection is down (no offline queue), so each read in that window failed at once and the session counted as absent.
+
+- `shared/lib/session.ts` (`ready`): a call that finds the connection down waits for it to come back, up to 5 seconds, and then counts as unanswered as before (fail closed). The client tries a lost connection again every half second at most (it waited up to 2 seconds). A store that is connected but does not answer still gives up after 2 seconds, and commands are still never queued.
+- `sessionStore.test.ts` covers a connection back after 3 seconds (the session is kept) and one not back after 5 seconds (no session).
+
 ## IR1039 The web group update of 8 December: a test-file rule for test files, and charts measured by their layout size — 2026-12-08
 
 Dependabot's update of the web tools and libraries (#863: Next.js 16.5.0, Playwright 1.65.2, Recharts 3.11.3, lucide-react 1.87.0, maplibre-gl 6.21.0, knip, shadcn, globals, eslint-plugin-sonarjs 4.2.3 and two more) failed lint and the unit tests:
