@@ -11933,6 +11933,15 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1039 The web group update of 8 December: a test-file rule for test files, and charts measured by their layout size — 2026-12-08
+
+Dependabot's update of the web tools and libraries (#863: Next.js 16.5.0, Playwright 1.65.2, Recharts 3.11.3, lucide-react 1.87.0, maplibre-gl 6.21.0, knip, shadcn, globals, eslint-plugin-sonarjs 4.2.3 and two more) failed lint and the unit tests:
+
+- **eslint-plugin-sonarjs 4.2.3** brings back `no-empty-test-file` (S2187), which `eslint.base.mjs` turns on with every other Sonar rule. Sonar runs it on test files only (its scope is "Tests"); ESLint ran it on every file, so each page, route and configuration was "a test file without tests". The rule now holds for `*.test.ts(x)` and `*.e2e.ts` alone.
+- **Recharts 3.11.3** measures a chart's box by its layout size (`clientWidth`, `clientHeight`) instead of its bounding box. jsdom lays nothing out, so the unit tests that give the chart a size, as a browser would, now give both (`shared/lib/tests/charts.test.tsx`, the customer's air quality and the technician's unit view). The charts themselves are unchanged.
+
+Lint, typecheck and the 2,773 unit tests of the web apps pass.
+
 ## IR1037 The payouts filter E2E test passes on WebKit — 2026-12-07
 
 The nightly E2E on other browsers of 7 December (c2ab1b9e) failed one test of 300 on WebKit: `admin/billing.e2e.ts`, "the payouts filters live in the URL". It chose Demo Contractor A in the Contractor filter and waited 90 seconds for the URL to name it. The filters hydrate after the shell, and a choice made before that never reaches the URL. Edge passed, and the screen works when it is used by hand.
