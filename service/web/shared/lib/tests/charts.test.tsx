@@ -3,13 +3,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { BarChart, LineChart, UtilizationBar } from "@ac/web/components/ui";
 
-// jsdom lays nothing out: give the chart's box a size, as a browser would, so that Recharts draws (the legend stays 0 high)
+// jsdom lays nothing out: give the chart's box a size, as a browser would, so that Recharts draws (the legend stays 0 high).
+// Recharts 3.11.3 reads the layout size (clientWidth, clientHeight), the versions before it the bounding box.
 const box = (width: number, height: number) => ({ width, height, top: 0, left: 0, right: width, bottom: height, x: 0, y: 0, toJSON: () => ({}) });
+const isChart = (element: Element) => element.classList.contains("recharts-responsive-container");
 beforeAll(() => {
   vi.stubGlobal("ResizeObserver", class { observe = vi.fn(); unobserve = vi.fn(); disconnect = vi.fn(); }); // jsdom has none
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains("recharts-responsive-container") ? box(600, 200) : box(0, 0);
+    return isChart(this) ? box(600, 200) : box(0, 0);
   });
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) { return isChart(this) ? 600 : 0; });
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) { return isChart(this) ? 200 : 0; });
 });
 afterEach(cleanup);
 afterAll(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });

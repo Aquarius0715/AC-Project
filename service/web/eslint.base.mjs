@@ -66,6 +66,8 @@ export function webConfig(tsconfigRootDir) {
     },
     unicorn.configs.all,
     { plugins: { sonarjs }, rules: everyRule("sonarjs", sonarjs) },
+    // S2187 (no-empty-test-file, back in 4.2.3) is of Sonar's "Tests" scope: it holds for the test files alone
+    { ignores: ["**/*.test.{ts,tsx}", "**/*.e2e.ts"], rules: { "sonarjs/no-empty-test-file": "off" } },
     { plugins: { security }, rules: everyRule("security", security) },
     comments.recommended,
     { files: ["**/tests/**", "**/*.test.{ts,tsx}"], ...vitest.configs.recommended },

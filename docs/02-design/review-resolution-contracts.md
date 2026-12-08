@@ -11940,6 +11940,15 @@ With the sessions kept (IR1038), the upgrade tests of #860 and #864 still failed
 - `shared/lib/session.ts` (`ready`): a call that finds the connection down waits for it to come back, up to 5 seconds, and then counts as unanswered as before (fail closed). The client tries a lost connection again every half second at most (it waited up to 2 seconds). A store that is connected but does not answer still gives up after 2 seconds, and commands are still never queued.
 - `sessionStore.test.ts` covers a connection back after 3 seconds (the session is kept) and one not back after 5 seconds (no session).
 
+## IR1039 The web group update of 8 December: a test-file rule for test files, and charts measured by their layout size — 2026-12-08
+
+Dependabot's update of the web tools and libraries (#863: Next.js 16.5.0, Playwright 1.65.2, Recharts 3.11.3, lucide-react 1.87.0, maplibre-gl 6.21.0, knip, shadcn, globals, eslint-plugin-sonarjs 4.2.3 and two more) failed lint and the unit tests:
+
+- **eslint-plugin-sonarjs 4.2.3** brings back `no-empty-test-file` (S2187), which `eslint.base.mjs` turns on with every other Sonar rule. Sonar runs it on test files only (its scope is "Tests"); ESLint ran it on every file, so each page, route and configuration was "a test file without tests". The rule now holds for `*.test.ts(x)` and `*.e2e.ts` alone.
+- **Recharts 3.11.3** measures a chart's box by its layout size (`clientWidth`, `clientHeight`) instead of its bounding box. jsdom lays nothing out, so the unit tests that give the chart a size, as a browser would, now give both (`shared/lib/tests/charts.test.tsx`, the customer's air quality and the technician's unit view). The charts themselves are unchanged.
+
+Lint, typecheck and the 2,773 unit tests of the web apps pass.
+
 ## IR1038 The session store keeps the sessions when a deployment replaces it — 2026-12-08
 
 Dependabot's update of the Valkey image (#859, same tag 9, new digest) failed the upgrade test: from the moment the new Valkey started (03:28:33) every request of the three apps was sent to sign in (307) or refused (401), 396 of 1386 answers. Valkey holds the web apps' sessions (`shared/lib/session.ts`), and it had no volume: a new container started empty, so every update of its image would have signed everybody out of the shared test environment.
