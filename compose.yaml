@@ -468,6 +468,7 @@ services:
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     command: ["valkey-server", "--requirepass", "${VALKEY_PASSWORD:-local-valkey-only}"] # local only: the store refuses clients without the password (security loop, IR411)
+    volumes: ["valkey-data:/data"]   # the sessions outlive a new container: saved on shutdown, read at start (IR1038)
     ports: ["127.0.0.1:6379:6379"]   # this machine only (IR373): web apps run on the host reach the session store (IR382)
     networks: [app, data]
     profiles: [infra, backend, full]
@@ -621,3 +622,4 @@ volumes:
   mqtt-tls: {}         # the broker's certificate, which its clients trust (IR963)
   mqtt-tls-key: {}     # and its key, for the broker only
   blobs: {}            # maintenance-api local blob store (development; S3 in staging and production)
+  valkey-data: {}      # the session store's saved data (IR1038; ElastiCache keeps its own in production)

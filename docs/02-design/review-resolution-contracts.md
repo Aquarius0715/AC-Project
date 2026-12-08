@@ -11933,6 +11933,14 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1038 The session store keeps the sessions when a deployment replaces it — 2026-12-08
+
+Dependabot's update of the Valkey image (#859, same tag 9, new digest) failed the upgrade test: from the moment the new Valkey started (03:28:33) every request of the three apps was sent to sign in (307) or refused (401), 396 of 1386 answers. Valkey holds the web apps' sessions (`shared/lib/session.ts`), and it had no volume: a new container started empty, so every update of its image would have signed everybody out of the shared test environment.
+
+- `compose.yaml` gives Valkey the volume `valkey-data` at `/data`. Valkey saves its data there when it stops and reads it at its start.
+- `deploy/test/deploy.sh` (`valkey_data`) has the running Valkey save its data before the stack is started, and a Valkey from before the volume hands the saved file over to the new volume, so the first deployment with the volume keeps the sessions too.
+- Production uses ElastiCache, which keeps its data through its own updates.
+
 ## IR1037 The payouts filter E2E test passes on WebKit — 2026-12-07
 
 The nightly E2E on other browsers of 7 December (c2ab1b9e) failed one test of 300 on WebKit: `admin/billing.e2e.ts`, "the payouts filters live in the URL". It chose Demo Contractor A in the Contractor filter and waited 90 seconds for the URL to name it. The filters hydrate after the shell, and a choice made before that never reaches the URL. Edge passed, and the screen works when it is used by hand.
