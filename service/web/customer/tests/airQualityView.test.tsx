@@ -256,6 +256,10 @@ describe("AirQualityView chart tooltip", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       return this.classList.contains("recharts-responsive-container") ? box(600, 200) : box(0, 0);
     });
+    // Recharts 3.11.3 reads the layout size (clientWidth, clientHeight), the versions before it the bounding box
+    const isChart = (element: Element) => element.classList.contains("recharts-responsive-container");
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(function (this: Element) { return isChart(this) ? 600 : 0; });
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (this: Element) { return isChart(this) ? 200 : 0; });
   });
   afterAll(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
