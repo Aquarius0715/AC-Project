@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.851.0 (2026-12-08): IR1044: the Technician UI test waits for a chosen device filter instead of reading it at once.
 0.848.0 (2026-12-08): IR1041: every dropdown over a list that grows becomes a search select; step 1, the shared search select (groups, details, accents, forms).
 0.847.0 (2026-12-08): IR1040: a web request waits up to 5 seconds for the session store to come back while a deployment replaces it.
 0.846.0 (2026-12-08): IR1039: the web group update of 8 December (sonarjs' test-file rule for test files, charts measured by their layout size).
