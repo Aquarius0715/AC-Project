@@ -8,7 +8,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 const escaped = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 /** Chooses the option whose text starts with `label` in the search select `input`; its details may follow. */
-export async function choose(input: Locator, label: string): Promise<void> {
+async function choose(input: Locator, label: string): Promise<void> {
   await input.click();
   await input.fill(label);
   const name = await input.getAttribute("aria-label");
