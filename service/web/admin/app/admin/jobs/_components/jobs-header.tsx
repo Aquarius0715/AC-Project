@@ -2,7 +2,7 @@
 
 import { hasContent } from "@ac/web/lib/hasContent";
 import Link from "next/link";
-import { Select, cx } from "@ac/web/components/ui";
+import { SearchSelect, cx } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { setParams } from "@ac/web/lib/searchParams";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -40,9 +40,13 @@ export function ScopeBar({ scope, q, text, clear, children }: Readonly<{ scope: 
   return (
     <div className="flex flex-wrap items-center gap-2 text-[13px]">
       <span className="text-muted-foreground">{t("Scope")}</span>
-      <Select aria-label={t("Customer")} className="w-auto" value={q.customerId ?? ""} onChange={(e) => { patch({ customerId: e.target.value || null, propertyId: null, unitId: null, ...cleared }); }}><option value="">{t("Customer: All")}</option>{scope.customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-      <Select aria-label={t("Property")} className="w-auto" value={q.propertyId ?? ""} onChange={(e) => { patch({ propertyId: e.target.value || null, unitId: null, ...cleared }); }}><option value="">{t("Property: All")}</option>{scope.properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
-      <Select aria-label={t("Unit")} className="w-auto" value={q.unitId ?? ""} onChange={(e) => { patch({ unitId: e.target.value || null, ...cleared }); }}><option value="">{t("Unit: All")}</option>{scope.unitGroups.map((g) => <optgroup key={g.key} label={g.label}>{g.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</optgroup>)}</Select>
+      <SearchSelect className="w-52" label={t("Customer")} value={q.customerId ?? ""} onChange={(v) => { patch({ customerId: v || null, propertyId: null, unitId: null, ...cleared }); }}
+        options={[{ id: "", label: t("Customer: All") }, ...scope.customers.map((c) => ({ id: c.id, label: c.name }))]} />
+      <SearchSelect className="w-52" label={t("Property")} value={q.propertyId ?? ""} onChange={(v) => { patch({ propertyId: v || null, unitId: null, ...cleared }); }}
+        options={[{ id: "", label: t("Property: All") }, ...scope.properties.map((p) => ({ id: p.id, label: p.name, detail: p.customer }))]} />
+      {/* a unit's group is "customer › property": typing a customer or a place finds its units */}
+      <SearchSelect className="w-52" label={t("Unit")} value={q.unitId ?? ""} onChange={(v) => { patch({ unitId: v || null, ...cleared }); }}
+        options={[{ id: "", label: t("Unit: All") }, ...scope.unitGroups.flatMap((g) => g.units.map((u) => ({ id: u.id, label: u.name, group: g.label })))]} />
       <span className="ml-auto text-xs text-muted-foreground">{text}</span>
       {children}
     </div>

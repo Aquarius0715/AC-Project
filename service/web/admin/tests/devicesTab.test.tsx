@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { iotModelRows, type ApiCalibration, type ApiDevice, type ApiDeviceDetail, type ApiDeviceOperation, type ApiIoTModel } from "@ac/web/lib/devices";
@@ -183,10 +184,8 @@ describe("a bound device", () => {
     await flush();
     expect(actions.checkDevice).toHaveBeenCalledWith("d-1", 2);
     fireEvent.click(button(/^Update firmware/));
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Target version/).value).toBe("1.2.0"); // the newest by default
-    fireEvent.change(dialog().getByLabelText(/^Target version/), { target: { value: "" } });
-    expect(dialog().getByRole<HTMLButtonElement>("button", { name: "Queue update" }).disabled).toBe(true);
-    fireEvent.change(dialog().getByLabelText(/^Target version/), { target: { value: "1.2.0" } });
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Target version/).value).toBe("1.2.0"); // the newest by default
+    await choose(dialog().getByLabelText(/^Target version/), "1.2.0");
     fireEvent.click(dialog().getByRole("button", { name: "Queue update" }));
     await flush();
     expect(actions.updateFirmware).toHaveBeenCalledWith("d-1", 2, "1.2.0");
@@ -345,7 +344,7 @@ describe("registering a device", () => {
     for (const text of ["Serial is required", "Choose an IoT model"]) expect(dialog().getByText(text)).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: " AC-0009 " } });
     fireEvent.change(dialog().getByLabelText(/^MQTT node ID/), { target: { value: "bad id" } });
-    fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+    await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co n1");
     fireEvent.click(dialog().getByRole("checkbox", { name: "temperature (°C)" }));
     expect(dialog().getByText("No temperature sensor: temperature cannot be measured for this device.")).toBeDefined();
     fireEvent.click(dialog().getByRole("checkbox", { name: "temperature (°C)" }));
@@ -367,7 +366,7 @@ describe("registering a device", () => {
       fireEvent.click(button(/Register device/));
       fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: serial } });
       fireEvent.change(dialog().getByLabelText(/^MQTT node ID/), { target: { value: "node_4" } });
-      fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+      await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co n1");
       fireEvent.click(dialog().getByRole("button", { name: "Pick AC unit" }));
       await flush();
       fireEvent.click(dialog().getByRole("button", { name: "Register" }));
@@ -377,7 +376,6 @@ describe("registering a device", () => {
     expect(actions.searchUnits).toHaveBeenCalledWith("hall", true); // only units without a device
     expect(nav.toasts).toStrictEqual(["Device registered and connected to the unit", "Device registered, but not connected to the unit — connect it from its page"]);
     fireEvent.click(button(/Register device/));
-    fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "" } });
     fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

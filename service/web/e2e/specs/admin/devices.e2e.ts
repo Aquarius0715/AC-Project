@@ -3,6 +3,7 @@
 // with Calibrate, the operation and calibration history and the events. In the seed AC-DEMO-0003 (Meeting room AC)
 // is offline and AC-DEMO-0005 (Bedroom AC B) has no sensors; the state checks look at the seed's AC-DEMO devices, since
 // the IoT demo's mock fleet (AC-MOCK-…, SEED_MOCK_FLEET) adds a device for every state. Nothing is sent to a device.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 
@@ -98,7 +99,7 @@ test("a device is registered without a unit, and Bind searches the units on the 
   await main.getByRole("button", { name: "Register device" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(`AC-E2E-${String(Date.now())}`);
-  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
+  await choose(dialog.getByRole("combobox", { name: /^IoT model/ }), /./); // the first IoT model
   await dialog.getByRole("button", { name: "Register", exact: true }).click();
   await expect(page.getByText("Device registered — connect it to a unit when it is installed").first()).toBeVisible();
   await page.waitForURL(/deviceId=/);
@@ -120,7 +121,7 @@ test("a device is registered with its MQTT node ID, which Edit… changes and cl
   await main.getByRole("button", { name: "Register device" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(`AC-E2E-${stamp}`);
-  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
+  await choose(dialog.getByRole("combobox", { name: /^IoT model/ }), /./); // the first IoT model
   const nodeBox = dialog.getByRole("textbox", { name: /^MQTT node ID/ });
   await nodeBox.fill("bad node");
   await dialog.getByRole("button", { name: "Register", exact: true }).click();
@@ -151,7 +152,7 @@ test("a device registered by mistake is deleted, and a bound device must be unbo
   const serial = `AC-E2E-${String(Date.now())}`;
   await main.getByRole("button", { name: "Register device" }).click();
   await dialog.getByRole("textbox", { name: /^Device serial/ }).fill(serial);
-  await dialog.getByRole("combobox", { name: /^IoT model/ }).selectOption({ index: 1 });
+  await choose(dialog.getByRole("combobox", { name: /^IoT model/ }), /./); // the first IoT model
   await dialog.getByRole("button", { name: "Register", exact: true }).click();
   await page.waitForURL(/deviceId=/);
   await expect(main.getByRole("heading", { name: serial })).toBeVisible();

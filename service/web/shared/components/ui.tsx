@@ -533,6 +533,12 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
   );
 }
 
+/** A search select of a demo screen (the mock data of /demo): it keeps its own choice, the first option at the start. */
+export function MockSearchSelect({ label, options }: Readonly<{ label: string; options: readonly string[] }>) {
+  const [value, setValue] = useState(options[0] ?? "");
+  return <SearchSelect label={label} value={value} onChange={setValue} options={options.map((o) => ({ id: o, label: o }))} />;
+}
+
 /** A select for lists too long to read whole (units, devices): typing asks `search` on the server, so every record in
 scope can be found, not only the first page. Each option shows its label with a second line of details (customer, place,
 model, serial…) and one that cannot be chosen says why. Closed, it shows the chosen option. */

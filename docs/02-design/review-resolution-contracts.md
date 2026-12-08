@@ -11933,6 +11933,17 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1042 Search selects, step 2: the Admin units, jobs, devices and alerts screens — 2026-12-08
+
+The second step of IR1041 moves the selects over growing lists on these Admin screens to the shared `SearchSelect`; the short fixed choices (status, type, origin, sort, period, power, connection, coverage, kind, currency, metric, comparison, severity) stay selects.
+
+- **Scope bar** (Jobs, Plans, Alerts, Alert policies; `jobs-header.tsx`): Customer, Property and Unit. A property names its customer on its second line (`scopeLists`), and the units sit under "customer › property", so typing a customer or a place finds its units; the narrowing by the chosen customer and property stays.
+- **Units**: the customer filter of the warranty list, the customer of a CSV import, a unit's location and aircon model, a new unit's location, room and model, and a new location's property and parent (a space names its kind on its second line).
+- **Jobs**: the Delivery and Assignee filters (people under their organization), the technician of an assignment and of a reassignment, the contractor of an offer, the capacity held for a proposed time, the unit of a new job and of a new plan (under its customer, with its property on the second line: the jobs loader now gives each unit its place), the SLA contractor filter, a contractor profile's organization ("New company…" stays the last option) and the model of an installation request.
+- **Devices and alerts**: the IoT model of a device, the model and target version of a firmware campaign, a device's firmware target (its current version listed but not chosen), and the recipient a notification preview is shown as.
+- The demo screens show the same search selects (`MockSearchSelect`, which keeps its own choice).
+- Unit tests choose through the list (`choose` and `listed` in `shared/lib/tests/choose.ts`); the E2E specs of these screens use `choose` and `optionLabels` (`e2e/fixtures/select.ts`).
+
 ## IR1041 Every dropdown over a list that grows is a search select — step 1, the shared component — 2026-12-08
 
 The user, 2026-12-08: the dropdowns that choose a unit, a customer and the like will grow with real use, and a plain list becomes unusable; every one of them needs a text search, and on HQ screens that span customers a unit or location list needs narrowing by customer. Decided with the user: the lists that grow with use (customers, properties and rooms, units, devices, people, contractors, contracts, models, baselines) become search selects, filters and form fields alike, in the four web apps; short fixed choices (status, period, sort, severity) stay native selects. A unit or location option shows its customer and place on a second line and the search matches them; where a screen spans customers, a searchable Customer dropdown before it narrows the list. The iOS pickers follow in a later round.

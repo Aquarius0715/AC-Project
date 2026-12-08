@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Children, isValidElement, type ReactNode } from "react";
@@ -74,7 +75,7 @@ describe("the device of a new unit", () => {
     fireEvent.change(mode(), { target: { value: "new" } });
     expect(onChange).toHaveBeenLastCalledWith(null, true);
     fireEvent.change(screen.getByLabelText(/^Device serial/), { target: { value: " AC-0100 " } });
-    fireEvent.change(screen.getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+    await choose(screen.getByLabelText(/^IoT model/), "IoT-Co Node");
     expect(onChange).toHaveBeenLastCalledWith({ kind: "new", serial: "AC-0100", mqttNode: null, iotModelId: "i-1", sensorTypes: ["temperature", "humidity"] }, true);
     fireEvent.change(screen.getByLabelText(/^MQTT node ID/), { target: { value: "bad id" } });
     expect(onChange).toHaveBeenLastCalledWith(null, true); // an invalid node ID
@@ -152,7 +153,7 @@ describe("the unit's device panel", () => {
     fireEvent.click(dialog().getByRole("button", { name: "Replace" }));
     expect(dialog().getByText("Serial is required")).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: "AC-0200" } });
-    fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+    await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co Node");
     fireEvent.change(dialog().getByLabelText(/^MQTT node ID/), { target: { value: "bad id" } });
     fireEvent.click(dialog().getByRole("button", { name: "Replace" }));
     expect(actions.registerAndBind).not.toHaveBeenCalled();
@@ -167,7 +168,7 @@ describe("the unit's device panel", () => {
       fireEvent.click(button("Connect device…"));
       fireEvent.change(dialog().getByLabelText(/^Device$/), { target: { value: "new" } });
       fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: `AC-03${String(n)}` } });
-      fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+      await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co Node");
       fireEvent.change(dialog().getByLabelText(/^Reason/), { target: { value: "New" } });
       fireEvent.click(dialog().getByRole("button", { name: "Connect" }));
       await flush();

@@ -3,7 +3,7 @@ const HQ_OPERATOR = "hq-operator";
 
 import { useState } from "react";
 import { FirmwareCampaigns } from "@ac/web/components/Features";
-import { Badge, Btn, Card, Check, ConnBadge, Field, Input, ListRow, Modal, Page, Search, Select, Tabs, Textarea, Timeline, useToast } from "@ac/web/components/ui";
+import { Badge, Btn, Card, Check, ConnBadge, Field, Input, ListRow, Modal, Page, Search, Tabs, Textarea, Timeline, useToast, MockSearchSelect } from "@ac/web/components/ui";
 import { useUrlTab } from "@ac/web/lib/useUrlTab";
 import { Icon } from "@ac/web/components/Icon";
 import { nonEmpty } from "@ac/web/lib/lists";
@@ -81,7 +81,7 @@ export function DevicesDemo() {
           </div>
         </div>
       )}
-      <Modal open={modal === "register"} onClose={closeModal} title="Register device" footer={<><Btn onClick={closeModal}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!mf.serial.trim()) { return; } toast("Device registered"); setModal(null); setTried(false); }}>Register</Btn></>}><Field label="Serial" error={tried && !mf.serial.trim() ? "Serial is required" : undefined}><Input value={mf.serial} onChange={(e) => { setMf({ ...mf, serial: e.target.value }); }} /></Field><Field label="Model"><Select>{models.map((x) => <option key={x.id}>{x.name}</option>)}</Select></Field><Field label="Bind to unit"><Input placeholder="unit-…" /></Field></Modal>
+      <Modal open={modal === "register"} onClose={closeModal} title="Register device" footer={<><Btn onClick={closeModal}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!mf.serial.trim()) { return; } toast("Device registered"); setModal(null); setTried(false); }}>Register</Btn></>}><Field label="Serial" error={tried && !mf.serial.trim() ? "Serial is required" : undefined}><Input value={mf.serial} onChange={(e) => { setMf({ ...mf, serial: e.target.value }); }} /></Field><Field label="Model"><MockSearchSelect label="Model" options={models.map((x) => x.name)} /></Field><Field label="Bind to unit"><Input placeholder="unit-…" /></Field></Modal>
       <Modal open={modal === "calibrate"} onClose={() => { setModal(null); }} title="Calibrate sensor" footer={<><Btn onClick={() => { setModal(null); }}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Calibration recorded"); setModal(null); }}>Record</Btn></>}><div className="grid-fluid" style={{ ["--min"as string]: "140px" }}><Field label="Reference"><Input defaultValue="25.0" /></Field><Field label="Measured"><Input defaultValue="25.3" /></Field></div></Modal>
       <Modal open={modal === "rebind"} onClose={() => { setModal(null); }} title="Rebind device" footer={<><Btn onClick={() => { setModal(null); }}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Device rebound"); setModal(null); }}>Rebind</Btn></>}><Field label="New unit"><Input placeholder="unit-…" /></Field><Field label="Reason"><Textarea /></Field></Modal>
       <Modal open={modal === "history"} onClose={() => { setModal(null); }} title="Version history" footer={<Btn onClick={() => { setModal(null); }}>Close</Btn>}><Timeline items={[{ time: "2026-09-01", title: "v3 — ventilation levels added", detail: HQ_OPERATOR }, { time: "2026-07-12", title: "v2 — firmware candidate v2", detail: HQ_OPERATOR }, { time: "2026-05-02", title: "v1 — created", detail: HQ_OPERATOR }]} /></Modal>

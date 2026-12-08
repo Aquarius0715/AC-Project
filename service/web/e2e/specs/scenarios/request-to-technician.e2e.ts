@@ -5,6 +5,7 @@
 // so a run leaves one cancelled job. Starting the work needs the visit window, which only a jump of the
 // never-returning demo clock would reach, so the scenario stops here. The seed keeps tech-external-a on its own job
 // until 20 Sept (KL), so a visit before that would find them busy: the preferred times move after it (IR316).
+import { choose } from "../../fixtures/select";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { APPS, type App } from "../../fixtures/apps";
@@ -56,7 +57,7 @@ test("a customer request reaches the partner's technician", async ({ browser }) 
       const dialog = admin.getByRole("dialog");
       await dialog.getByRole("button", { name: "Offer to contractor" }).click();
       const org = dialog.getByLabel("Contractor organization");
-      await org.selectOption((await org.locator("option", { hasText: /Contractor A/ }).first().getAttribute("value")));
+      await choose(org, /Contractor A/);
       await dialog.getByRole("button", { name: "Send offer" }).click();
       await expect(admin.getByText(/pick one of these times when they assign a technician/)).toBeVisible();
     });

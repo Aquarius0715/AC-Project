@@ -3,6 +3,7 @@
 // contractor as a new person in Access & roles; the contractor sets a password from the set-up e-mail (Mailpit) and
 // signs in to the partner app, which shows their company and their own account. Each run leaves one company and one
 // person, under names of their own. Skipped on a stack without Mailpit.
+import { choose } from "../../fixtures/select";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { test, expect, FAILED_PAGE } from "../../fixtures/test";
 import { APPS, type App } from "../../fixtures/apps";
@@ -36,7 +37,7 @@ test("HQ adds a contractor company and its first contractor, who signs in to the
     await admin.goto("/admin/jobs?tab=contractors");
     await admin.getByRole("main").getByRole("button", { name: "Add contractor" }).click();
     const dialog = admin.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: /^Contractor organization/ }).selectOption({ label: "New company…" });
+    await choose(dialog.getByRole("combobox", { name: /^Contractor organization/ }), "New company…");
     await dialog.getByRole("textbox", { name: /^Company name/ }).fill(company);
     await dialog.getByRole("textbox", { name: /^Registration number/ }).fill("SSM 202609876543");
     await dialog.getByRole("textbox", { name: /^Service areas/ }).fill("Kuala Lumpur");

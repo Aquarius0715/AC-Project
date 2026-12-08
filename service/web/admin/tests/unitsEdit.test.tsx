@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Children, isValidElement, type ReactNode } from "react";
@@ -112,7 +113,7 @@ describe("the unit edit", () => {
     fireEvent.click(button(/back to Bedroom/));
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: null, locationId: "s-room" });
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Master AC" } });
-    fireEvent.change(screen.getByLabelText(/^Aircon model/), { target: { value: "m-2" } });
+    await choose(screen.getByLabelText(/^Aircon model/), "AC-Co Split 2");
     fireEvent.change(screen.getByLabelText(/^Warranty end/), { target: { value: "2027-01-10" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "electrical" }));
     expect(screen.getByText("4 unsaved changes · Name, Model, Warranty end, Service scope")).toBeDefined();
@@ -134,7 +135,7 @@ describe("the unit edit", () => {
   it("asks a reason to move the unit, and keeps a place or model it cannot list", async () => {
     actions.saveUnit.mockResolvedValue({ ok: true, value: "u-12345678" });
     const { rerender } = render(<UnitsView live={liveOf(customerOf())} />);
-    fireEvent.change(screen.getByRole("combobox", { name: /^Location/ }), { target: { value: "p-home|" } });
+    await choose(screen.getByRole("combobox", { name: /^Location/ }), "Home (no space)");
     fireEvent.click(button("Save changes"));
     expect(dialog().getByText("Home (no space)")).toBeDefined();
     fireEvent.click(dialog().getByRole("button", { name: "Save location" }));
@@ -148,9 +149,9 @@ describe("the unit edit", () => {
     expect(actions.saveUnit).toHaveBeenCalledWith(expect.objectContaining({ spaceId: null, changeReason: "Moved downstairs" }), 4);
     expect(nav.toasts).toStrictEqual(["Location changed — the old location stays in the history"]);
     rerender(<UnitsView live={liveOf(customerOf({ places: [], models: [], unit: unitLive({}, { version: 5, spaceId: null, installState: "planned", installedAt: null }) }))} />); // a newer version: the form starts again
-    expect(screen.getByRole("option", { name: "Home › Bedroom (current)" })).toBeDefined();
-    expect(screen.getByRole("option", { name: "AC-Co Split 1 · split" })).toBeDefined();
-    expect(screen.getByLabelText<HTMLSelectElement>(/^Aircon model/).disabled).toBe(true);
+    expect(screen.getByRole<HTMLInputElement>("combobox", { name: /^Location/ }).value).toBe("Home › Bedroom (current)");
+    expect(screen.getByLabelText<HTMLInputElement>(/^Aircon model/).value).toBe("AC-Co Split 1 · split");
+    expect(screen.getByLabelText<HTMLInputElement>(/^Aircon model/).disabled).toBe(true);
     expect(screen.getByText(/^Installation planned: the installation date is set/)).toBeDefined();
     expect(button("Save changes").disabled).toBe(true); // nothing changed yet
     fireEvent.click(button(/back to Bedroom/));

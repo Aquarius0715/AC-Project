@@ -8,7 +8,7 @@ const MAINTENANCE_CONTRACT = "Maintenance contract";
 
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Badge, Banner, Btn, Card, Check, Choice, ConnBadge, cx, DataTable, EmptyState, Field, Input, Kpi, LinkButton, Modal, Page, PowerBadge, Search, Select, SummaryList, Tabs, Textarea, TextLink, Toggle, ActionMenu, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, ConnBadge, cx, DataTable, EmptyState, Field, Input, Kpi, LinkButton, Modal, Page, PowerBadge, Search, SearchSelect, Select, SummaryList, Tabs, Textarea, TextLink, Toggle, ActionMenu, Plain } from "@ac/web/components/ui";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { oneOf } from "@ac/web/lib/oneOf";
@@ -441,16 +441,13 @@ function UnitEdit({ live, c, x, nav, run, pending }: Readonly<{ live: UnitsLive;
         <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
           <Field label={t("Name")} error={fieldError("displayName")}><Input value={d.displayName} disabled={isRo} onChange={(e) => { set({ displayName: e.target.value }); }} /></Field>
           <Field label={t("Location")} hint={t("Changing it relocates the unit — a reason is asked on save; the old location stays in the history.")} error={fieldError("propertyId")}>
-            <Select value={place} disabled={isRo} onChange={(e) => { const [propertyId, spaceId] = e.target.value.split("|", 2); set({ propertyId, spaceId }); }}>
-              {c.places.every((p) => `${p.propertyId}|${p.spaceId}` !== place) && <option value={place}>{t("{place} (current)", { place: x.path })}</option>}
-              {c.places.map((p) => <option key={`${p.propertyId}|${p.spaceId}`} value={`${p.propertyId}|${p.spaceId}`}>{p.label}</option>)}
-            </Select>
+            <SearchSelect label={t("Location")} value={place} disabled={isRo} onChange={(v) => { const [propertyId, spaceId] = v.split("|", 2); set({ propertyId, spaceId }); }}
+              options={[...(c.places.every((p) => `${p.propertyId}|${p.spaceId}` !== place) ? [{ id: place, label: t("{place} (current)", { place: x.path }) }] : []),
+                ...c.places.map((p) => ({ id: `${p.propertyId}|${p.spaceId}`, label: p.label }))]} />
           </Field>
           <Field label={t("Aircon model")} hint={t(c.models.length > 0 ? "Which controls the unit has · type split (fixed)" : "Models need “View devices & models” — the current model stays")} error={fieldError("modelId")}>
-            <Select value={d.modelId} disabled={isRo || c.models.length === 0} onChange={(e) => { set({ modelId: e.target.value }); }}>
-              {c.models.every((k) => k.id !== d.modelId) && <option value={d.modelId}>{x.model}</option>}
-              {c.models.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
-            </Select>
+            <SearchSelect label={t("Aircon model")} value={d.modelId} disabled={isRo || c.models.length === 0} onChange={(v) => { set({ modelId: v }); }}
+              options={[...(c.models.every((k) => k.id !== d.modelId) ? [{ id: d.modelId, label: x.model }] : []), ...c.models.map((k) => ({ id: k.id, label: k.label }))]} />
           </Field>
           {d.installState === "planned" && <Banner tone="primary">{t("Installation planned: the installation date is set when HQ accepts the technician’s installation report. Create the installation job in Jobs.")}</Banner>}
           <Field label={t("Installed at")} hint={t("A Kuala Lumpur day · leave empty for “Not registered”")} error={fieldError("installedAt")}><Input type="date" max={live.todayKL} value={d.installedAt} disabled={isRo || d.installState === "planned"} onChange={(e) => { set({ installedAt: e.target.value }); }} /></Field>
@@ -579,10 +576,11 @@ function SpaceModal({ c, init, pending, onClose, onSave }: Readonly<{ c: Custome
   return (
     <Modal open onClose={onClose} title={t("Add location")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={() => { setTried(true); if (!e) onSave({ propertyId, kind, parentSpaceId: parent || null, name: name.trim() }); }}>{t(kindAddLabel[kind])}</Btn></>}>
       <div className="flex flex-col gap-3">
-        <Field label={t("Property")}><Select value={propertyId} onChange={(x) => { setPropertyId(x.target.value); setParent(""); }}>{c.tree.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
+        <Field label={t("Property")}><SearchSelect label={t("Property")} value={propertyId} onChange={(v) => { setPropertyId(v); setParent(""); }} options={c.tree.map((x) => ({ id: x.id, label: x.name }))} /></Field>
         <Field label={t("Kind · required")} hint={t("floor · area · room · space (under the parent you pick)")}><Select value={kind} onChange={(x) => { setKind(oneOf(["floor", "area", "room", "space"] as const, x.target.value, kind)); }}>{(["floor", "area", "room", "space"] as const).map((k) => <option key={k} value={k}>{(textOf(kindLabel, k, t) ?? k)}</option>)}</Select></Field>
         <Field label={t("Parent")} hint={t("Same property only; floors and areas usually sit directly under the property")}>
-          <Select value={parent} onChange={(x) => { setParent(x.target.value); }}><option value="">{t("{name} (top level)", { name: p?.name ?? t("Property") })}</option>{parents.map((x) => <option key={x.id} value={x.id}>{x.name} ({(textOf(kindLabel, x.kind, t) ?? x.kind)})</option>)}</Select>
+          <SearchSelect label={t("Parent")} value={parent} onChange={setParent}
+            options={[{ id: "", label: t("{name} (top level)", { name: p?.name ?? t("Property") }) }, ...parents.map((x) => ({ id: x.id, label: x.name, detail: textOf(kindLabel, x.kind, t) ?? x.kind }))]} />
         </Field>
         <Field label={t("Name · required")} hint={t("1–120 characters, unique among its siblings")} error={tried ? e : undefined}><Input value={name} onChange={(x) => { setName(x.target.value); }} /></Field>
         <p className="text-[11px] text-muted-foreground">{t("A parent in another property, or a parent change that creates a cycle, is rejected with VALIDATION.")}</p>
@@ -662,12 +660,14 @@ function NewUnitModal({ live, c, init, pending, onClose, onSave }: Readonly<{ li
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
         <p className="text-[12px] text-muted-foreground sm:col-span-2">{t("The location and the model must belong to this customer.")}</p>
         <Field label={t("Customer · fixed")}><Input value={c.row.name} disabled /></Field>
-        <Field label={t("Location · required")} error={fieldError("propertyId")}><Select value={d.propertyId} onChange={(x) => { set({ propertyId: x.target.value, spaceId: "" }); }}>{c.tree.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>
+        <Field label={t("Location · required")} error={fieldError("propertyId")}><SearchSelect label={t("Location · required")} value={d.propertyId} onChange={(v) => { set({ propertyId: v, spaceId: "" }); }} options={c.tree.map((x) => ({ id: x.id, label: x.name }))} /></Field>
         <Field label={t("Room / space · optional")} hint={t("Same property only. Leave empty for no room or floor.")}>
-          <Select value={d.spaceId} onChange={(x) => { set({ spaceId: x.target.value }); }}><option value="">{t("— not assigned —")}</option>{(p ? flatten(p.spaces) : []).map((x) => <option key={x.id} value={x.id}>{x.name} ({(textOf(kindLabel, x.kind, t) ?? x.kind)})</option>)}</Select>
+          <SearchSelect label={t("Room / space · optional")} value={d.spaceId} onChange={(v) => { set({ spaceId: v }); }}
+            options={[{ id: "", label: t("— not assigned —") }, ...(p ? flatten(p.spaces) : []).map((x) => ({ id: x.id, label: x.name, detail: textOf(kindLabel, x.kind, t) ?? x.kind }))]} />
         </Field>
         <Field label={t("Aircon model · required")} hint={t(c.models.length > 0 ? "Which controls the unit has" : "Models need “View devices & models”")} error={fieldError("modelId")}>
-          <Select value={d.modelId} onChange={(x) => { set({ modelId: x.target.value }); }}>{c.models.length === 0 && <option value="">{t("no model available")}</option>}{c.models.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</Select>
+          <SearchSelect label={t("Aircon model · required")} value={d.modelId} onChange={(v) => { set({ modelId: v }); }} placeholder={c.models.length === 0 ? t("no model available") : undefined}
+            options={c.models.map((k) => ({ id: k.id, label: k.label }))} />
         </Field>
         <Field label={t("Display name · required")} hint={t("1–120 characters, unique in its room")} error={fieldError("displayName")}><Input value={d.displayName} onChange={(x) => { set({ displayName: x.target.value }); }} /></Field>
         <Field label={t("Installation")} hint={t("A planned unit is installed by a technician; HQ creates the installation job for it.")} className="sm:col-span-2">
@@ -893,9 +893,8 @@ function WarrantyTab({ live }: Readonly<{ live: UnitsLive }>) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <Select aria-label={t("Customer")} className="w-auto" value={f.customerId} onChange={(e) => { setF({ ...f, customerId: e.target.value }); }}>
-          <option value="">{t("Customer: All")}</option>{w.customers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-        </Select>
+        <SearchSelect label={t("Customer")} className="w-52" value={f.customerId} onChange={(v) => { setF({ ...f, customerId: v }); }}
+          options={[{ id: "", label: t("Customer: All") }, ...w.customers.map((x) => ({ id: x.id, label: x.name }))]} />
         <Select aria-label={t("Coverage")} className="w-auto" value={f.coverage} onChange={(e) => { setF({ ...f, coverage: oneOf(["", ...coverageStatuses], e.target.value, f.coverage) }); }}>
           <option value="">{t("Coverage: All")}</option><option value="contract">{t(MAINTENANCE_CONTRACT)}</option><option value="under_warranty">{t("Under warranty")}</option><option value="expiring">{t("Ending within 90 days")}</option><option value="no_coverage">{t("No coverage")}</option>
         </Select>
@@ -1038,7 +1037,7 @@ function ImportWizard({ live, onClose }: Readonly<{ live: UnitsLive; onClose: ()
     <Modal open wide onClose={onClose} title={t("Import units from CSV · 1 / 2")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={validate}>{t("Validate")} <Icon name="arrowRight" /></Btn></>}>
       <div className="flex flex-col gap-3">
         <Field label={t("Customer")} hint={t("Rows are created under this customer only. Properties, floors and rooms that do not exist yet are created.")} error={tried && !customerId ? t("Choose a customer") : undefined}>
-          <Select value={customerId} onChange={(v) => { setCustomerId(v.target.value); setPreview(null); }}>{live.activeCustomers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
+          <SearchSelect label={t("Customer")} value={customerId} onChange={(v) => { setCustomerId(v); setPreview(null); }} options={live.activeCustomers.map((x) => ({ id: x.id, label: x.name }))} />
         </Field>
         <div className="flex flex-wrap items-center gap-3">
           <Input aria-label={t("CSV file")} type="file" accept=".csv,text/csv" className="text-[13px]" onChange={(v) => { void pick(v.target.files?.[0]); }} />

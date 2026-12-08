@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Input, Modal, Page, Select, Textarea } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Input, Modal, Page, Select, Textarea, SearchSelect } from "@ac/web/components/ui";
 import { Icon } from "@ac/web/components/Icon";
 import { useI18n } from "@ac/web/components/I18n";
 import { showTime, type I18n, type T } from "@ac/web/lib/i18n";
@@ -96,7 +96,7 @@ function ApproveDialog({ live, row, count, onClose, onRefused }: Readonly<{ live
   return (
     <Modal open wide onClose={onClose} title={t("Make units and jobs for request {number}", { number: row.number })} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={submit}>{t("Make {n} units", { n: count })}</Btn></>}>
       <p className="text-[13px] text-muted-foreground">{row.customer} · {row.place} · {row.withIot ? t(WITH_IOT) : t("without an IoT device")}</p>
-      <Field label={t("Model")} error={tried && !modelId ? t("Choose a model") : undefined}><Select id={ids.model} value={modelId} onChange={(e) => { setModelId(e.target.value); }}><option value="">{t("Choose a model")}</option>{live.models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select></Field>
+      <Field label={t("Model")} error={tried && !modelId ? t("Choose a model") : undefined}><SearchSelect id={ids.model} label={t("Model")} value={modelId} onChange={setModelId} placeholder={t("Choose a model")} options={live.models.map((m) => ({ id: m.id, label: m.name }))} /></Field>
       <Field label={t("Unit names")} error={tried ? namesError ?? undefined : undefined}>
         <div className="flex flex-col gap-1.5">{names.map((n, k) => <Input key={k} id={k === 0 ? ids.names : undefined} aria-label={t("Unit {n}", { n: k + 1 })} value={n} maxLength={120} onChange={(e) => { setNames(names.map((x, j) => (j === k ? e.target.value : x))); }} />)}</div>
       </Field>

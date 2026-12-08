@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -232,7 +233,7 @@ describe("profiles and deletion", () => {
     actions.saveContractor.mockResolvedValueOnce({ ok: false, code: "VALIDATION", messageKey: "error.validation", fieldErrors: {} }).mockResolvedValueOnce({ ok: true, value: { id: "cp-new" } });
     render(<ContractorsView live={await liveOf({}, { orgs: [{ id: "org-c", version: 3, name: "Cool Partners", kind: "contractor", status: "active" }] })} />);
     fireEvent.click(button(/^Add contractor/));
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Contractor organization/).value).toBe("new"); // every company has a profile
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Contractor organization/).value).toBe("New company…"); // every company has a profile
     fireEvent.click(dialog().getByRole("button", { name: "Add contractor" }));
     expect(dialog().getByText("A company name of 1–120 characters")).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Company name/), { target: { value: "Lim Aircon" } });
@@ -242,7 +243,7 @@ describe("profiles and deletion", () => {
     fireEvent.click(dialog().getByRole("button", { name: "Add contractor" }));
     await flush();
     expect(nav.refresh).toHaveBeenCalledOnce(); // the company exists: the dialog stays to fix the profile
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Contractor organization/).value).toBe("org-new");
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Contractor organization/).value).toBe("Lim Aircon");
     fireEvent.click(dialog().getByRole("button", { name: "Add contractor" }));
     await flush();
     expect(actions.createContractorOrganization).toHaveBeenCalledExactlyOnceWith("Lim Aircon"); // not created twice
@@ -254,7 +255,7 @@ describe("profiles and deletion", () => {
     actions.deleteContractor.mockResolvedValue(ok);
     render(<ContractorsView live={await liveOf({ contractorId: "org-z" })} />);
     fireEvent.click(button(/^Add contractor/));
-    fireEvent.change(dialog().getByLabelText(/^Contractor organization/), { target: { value: "new" } });
+    await choose(dialog().getByLabelText(/^Contractor organization/), "New company…");
     fireEvent.change(dialog().getByLabelText(/^Company name/), { target: { value: "Cool Partners" } });
     fireEvent.change(dialog().getByLabelText(/^Registration number/), { target: { value: "SSM 7" } });
     fireEvent.change(dialog().getByLabelText(/^Service areas/), { target: { value: "KL" } });

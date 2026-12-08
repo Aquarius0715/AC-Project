@@ -3,6 +3,7 @@
 // and nothing else; an installed unit is never offered one. The job is cancelled and the unit deleted (archived) at the
 // end, so a run leaves one archived unit. The technician's part needs the visit window, which only a jump of the
 // never-returning demo clock would reach, so it is covered by the API's integration test and the Vitest cases.
+import { choose, optionLabels } from "../../fixtures/select";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
@@ -27,7 +28,7 @@ test("HQ plans a unit and creates its installation job", async ({ page }) => {
       const dialog = page.getByRole("dialog");
       await dialog.getByLabel(/Display name/).fill(name);
       const model = dialog.getByLabel(/Aircon model/);
-      await model.selectOption({ index: 0 });
+      await choose(model, /./); // the first model
       await dialog.getByRole("button", { name: "Installation planned" }).click();
       await expect(dialog.getByLabel(/Installed at/)).toBeDisabled();
       await expect(dialog.getByLabel(/Warranty end/)).toBeDisabled();
@@ -44,8 +45,7 @@ test("HQ plans a unit and creates its installation job", async ({ page }) => {
       await main.getByRole("button", { name: /^New job/ }).first().click();
       const dialog = page.getByRole("dialog");
       const units = unitSelect(page);
-      const option = await units.locator("option", { hasText: name }).first().innerText();
-      await units.selectOption({ label: option.trim() });
+      await choose(units, name);
       await expect(dialog).toContainText("Installation");
       await expect(dialog.getByRole("button", { name: "Repair" })).toHaveCount(0);
       await dialog.getByLabel(/Symptom/).fill("E2E: install a new split unit in the meeting room.");
@@ -62,9 +62,9 @@ test("HQ plans a unit and creates its installation job", async ({ page }) => {
       const dialog = page.getByRole("dialog");
       // an installed unit by name, not index 0: a planned E2E unit (this run's, or one a failed run left) can come first
       const units = unitSelect(page);
-      const labels = await units.locator("option").allInnerTexts();
-      const installed = must(labels.map((l) => l.trim()).find((l) => l !== "" && !l.includes("E2E planned AC")));
-      await units.selectOption({ label: installed });
+      const labels = await optionLabels(units);
+      const installed = must(labels.find((l) => l !== "" && !l.includes("E2E planned AC")));
+      await choose(units, installed);
       await expect(dialog.getByRole("button", { name: "Repair" })).toBeVisible();
       await expect(dialog.getByRole("button", { name: "Installation", exact: true })).toHaveCount(0);
       await dialog.getByRole("button", { name: "Cancel" }).click();
