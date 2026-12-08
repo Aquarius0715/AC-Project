@@ -217,6 +217,9 @@ export function isExpired(s: Session): boolean {
 /** The absolute lifetime of a stored session: 12 hours from its sign-in (backend architecture §6). */
 export const ABSOLUTE_SECONDS = 12 * 60 * 60;
 const STORE_TIMEOUT_MS = 2000;
+/** How long a call waits for the connection to come back: a deployment that replaces the store leaves it away for
+about 2.5 seconds (IR1040). */
+const RECONNECT_WAIT_MS = 5000;
 
 const sessionSchema = z.object({
   accessToken: z.string(), refreshToken: z.string().nullable(), tenantId: z.string(), membershipId: z.string(), role: roleSchema, expiresAt: z.number(),
@@ -228,6 +231,9 @@ interface StoreClient {
   getEx(key: string, options: { type: "EX"; value: number }): Promise<string | null>;
   set(key: string, value: string, options: { expiration: { type: "EX"; value: number }; condition?: "XX" }): Promise<string | null>;
   del(key: string): Promise<number>;
+  readonly isReady: boolean;
+  once(event: "ready", listener: () => void): unknown;
+  off(event: "ready", listener: () => void): unknown;
 }
 
 let client: Promise<StoreClient> | null = null;
@@ -244,12 +250,13 @@ async function connected(c: StoreClient & { connect: () => Promise<unknown> }): 
 }
 
 /** The store's client, connected once per process; null without SESSION_STORE_URL (the cookie carries the session). A
-failed connection is tried again by the next request; commands fail at once while it is down (no offline queue). */
+failed connection is tried again by the next request. A lost connection is tried again every half second at most, and
+a call waits for it (`ready`); commands are never queued while it is down (no offline queue). */
 function store(): Promise<StoreClient> | null {
   const url = process.env.SESSION_STORE_URL;
   if (!url) return null;
   if (!client) {
-    const c = createClient({ url, disableOfflineQueue: true, socket: { connectTimeout: STORE_TIMEOUT_MS, reconnectStrategy: (n: number) => Math.min(100 * 2 ** n, 2000) } });
+    const c = createClient({ url, disableOfflineQueue: true, socket: { connectTimeout: STORE_TIMEOUT_MS, reconnectStrategy: (n: number) => Math.min(100 * 2 ** n, 500) } });
     c.on("error", (e: Error) => { console.warn(`session store: ${e.message}`); });
     client = connected(c);
   }
@@ -262,6 +269,26 @@ const timed = <T,>(p: Promise<T>): Promise<T> => {
   const late = new Promise<never>((_, fail) => { timer = setTimeout(() => { fail(new Error("session store timeout")); }, STORE_TIMEOUT_MS); });
   return Promise.race([p, late]).finally(() => { clearTimeout(timer); });
 };
+
+/** The client, ready for a command: while a lost connection comes back (the store replaced by a deployment) a call
+waits for it up to 5 seconds, then counts as unanswered like a store that does not answer (IR1040). */
+async function ready(c: Promise<StoreClient>): Promise<StoreClient> {
+  const sc = await timed(c);
+  if (sc.isReady) return sc;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let back: (() => void) | undefined;
+  try {
+    await new Promise<void>((resolve, fail) => {
+      back = resolve;
+      sc.once("ready", resolve);
+      timer = setTimeout(() => { fail(new Error("session store not back")); }, RECONNECT_WAIT_MS);
+    });
+  } finally {
+    clearTimeout(timer);
+    if (back) sc.off("ready", back);
+  }
+  return sc;
+}
 const keyOf = (id: string) => `ac:session:${createHash("sha256").update(id).digest("hex")}`;
 const idOf = (cookie: string | undefined) => unsealAs(cookie, sealedId)?.sid ?? null;
 
@@ -276,7 +303,7 @@ export async function loadSession(cookie: string | undefined): Promise<Session |
   const id = idOf(cookie);
   if (!id) return null;
   try {
-    const opened = await timed(c);
+    const opened = await ready(c);
     const rec = unsealAs((await timed(opened.getEx(keyOf(id), { type: "EX", value: SESSION_MAX_AGE }))) ?? undefined, stored);
     if (!rec) return null;
     if (Date.now() / 1000 - rec.startedAt >= ABSOLUTE_SECONDS) {
@@ -296,7 +323,7 @@ export async function createSessionCookie(s: Session, previous?: string): Promis
   if (!c) return seal(s);
   const id = randomBytes(32).toString("base64url");
   const rec: Stored = { session: s, startedAt: Math.floor(Date.now() / 1000) };
-  const opened = await timed(c);
+  const opened = await ready(c);
   await timed(opened.set(keyOf(id), seal(rec), { expiration: { type: "EX", value: SESSION_MAX_AGE } }));
   await dropSession(previous);
   return seal({ sid: id });
@@ -309,7 +336,7 @@ export async function renewSessionCookie(cookie: string | undefined, s: Session)
   const id = idOf(cookie);
   if (!id || !cookie) return null;
   try {
-    const sc = await timed(c);
+    const sc = await ready(c);
     const rec = unsealAs((await timed(sc.getEx(keyOf(id), { type: "EX", value: SESSION_MAX_AGE }))) ?? undefined, stored);
     if (!rec) return null;
     const ok = await timed(sc.set(keyOf(id), seal({ session: s, startedAt: rec.startedAt } satisfies Stored), { expiration: { type: "EX", value: SESSION_MAX_AGE }, condition: "XX" }));
@@ -345,7 +372,7 @@ export async function dropSession(cookie: string | undefined): Promise<void> {
   const id = c ? idOf(cookie) : null;
   if (!c || !id) return;
   try {
-    const opened = await timed(c);
+    const opened = await ready(c);
     await timed(opened.del(keyOf(id)));
   } catch (error) {
     console.warn(`session store: ${Error.isError(error) ? error.message : String(error)}`);
