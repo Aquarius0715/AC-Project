@@ -11933,6 +11933,10 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
+
+The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
+
 ## IR1041 Every dropdown over a list that grows is a search select — step 1, the shared component — 2026-12-08
 
 The user, 2026-12-08: the dropdowns that choose a unit, a customer and the like will grow with real use, and a plain list becomes unusable; every one of them needs a text search, and on HQ screens that span customers a unit or location list needs narrowing by customer. Decided with the user: the lists that grow with use (customers, properties and rooms, units, devices, people, contractors, contracts, models, baselines) become search selects, filters and form fields alike, in the four web apps; short fixed choices (status, period, sort, severity) stay native selects. A unit or location option shows its customer and place on a second line and the search matches them; where a screen spans customers, a searchable Customer dropdown before it narrows the list. The iOS pickers follow in a later round.

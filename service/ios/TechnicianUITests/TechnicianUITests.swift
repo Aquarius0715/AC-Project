@@ -304,7 +304,9 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(all.isSelected, "the filter All is chosen at first")
         XCTAssertFalse(online.isSelected)
         online.tap()
-        XCTAssertTrue(online.isSelected, "the filter Online is chosen")
+        // the tap's state reaches the accessibility tree a moment later on a busy runner: wait for it
+        let chosen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: online)
+        XCTAssertEqual(XCTWaiter().wait(for: [chosen], timeout: 10), .completed, "the filter Online is chosen")
         XCTAssertFalse(all.isSelected)
         all.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 20))
