@@ -22,16 +22,20 @@ settings:
   configs:
     # the servers the sign-in screen offers (IR887), `kind=<Core API> <issuer>` separated by `;`, the first by default:
     # the dev stack on this Mac (the simulator shares its localhost; a phone leaves it out), then the shared test
-    # environment on the lab network's address and on its Tailscale address (deploy/test, PUBLIC_HOSTS, IR651)
+    # environment on the lab network's address and on its Tailscale address (deploy/test, PUBLIC_HOSTS, IR651), then
+    # staging on its domain (IR1059, deploy/test/staging.md): AC_STAGING_DOMAIN comes from the git-ignored
+    # Signing.local.xcconfig (Signing.xcconfig), and a build without it offers no staging
     Debug:
       AC_SERVERS: >-
         mac=http://127.0.0.1:8080 http://localhost:8081/realms/ac;
         lab=http://10.100.1.17:3205 http://10.100.1.17:8281/realms/ac;
-        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac
+        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac;
+        staging=https://api.$(AC_STAGING_DOMAIN) https://auth.$(AC_STAGING_DOMAIN)/realms/ac
     Release:
       AC_SERVERS: >-
         lab=http://10.100.1.17:3205 http://10.100.1.17:8281/realms/ac;
-        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac
+        tailnet=http://100.99.169.116:3205 http://100.99.169.116:8281/realms/ac;
+        staging=https://api.$(AC_STAGING_DOMAIN) https://auth.$(AC_STAGING_DOMAIN)/realms/ac
 configFiles:
   Debug: Signing.xcconfig
   Release: Signing.xcconfig

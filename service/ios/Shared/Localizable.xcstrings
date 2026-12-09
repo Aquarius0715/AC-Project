@@ -16538,6 +16538,29 @@
         }
       }
     },
+    "Staging": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staging"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステージング"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staging"
+          }
+        }
+      }
+    },
     "stale": {
       "extractionState": "manual",
       "localizations": {

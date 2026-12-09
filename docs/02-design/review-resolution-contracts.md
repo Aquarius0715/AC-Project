@@ -11933,6 +11933,15 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1059 The iOS apps on staging — 2026-12-09
+
+The user asked for the iOS apps on staging with the protection of IR1057 and IR1058.
+
+- **Where the apps go.** The apps call the Core API and three Keycloak endpoints with URLSession: the discovery document, the token endpoint (code and refresh grants) and the logout endpoint (`Authenticator.swift`). Cloudflare Access would answer those calls with its sign-in page. The sign-in page itself opens in `ASWebAuthenticationSession`, a browser, which can show Access's e-mail code.
+- **Staging.** The tunnel gets `api.<domain>` → `http://localhost:3205`, web-edge's `/v1/` port with its per-address limit. `deploy/test/staging.md` §8 adds two Access applications with a *Bypass* policy: `api.<domain>`, and the three Keycloak paths on `auth.<domain>`. A path application takes precedence over `AC staging` for its path. Every other path of `auth.<domain>` stays behind the e-mail list, so only people on the list can sign in, and the Core API takes only tokens of such a sign-in. §7.4's rate limiting rule already counts `/v1/` and the token endpoint. §8 lists curl checks for the bypassed paths and for the paths that must stay closed. `setup.sh` prints the seventh host name.
+- **The apps.** `Server.Kind.staging`, named "Staging" (ms/id "Staging", ja「ステージング」, in `strings.json`). `AC_SERVERS` in `project.yml` has `staging=https://api.$(AC_STAGING_DOMAIN) https://auth.$(AC_STAGING_DOMAIN)/realms/ac` in Debug and Release. `Signing.xcconfig` sets `AC_STAGING_DOMAIN` empty, then includes the git-ignored `Signing.local.xcconfig`, which names the domain: the repository is public and names none. Without the setting, the entry's host names end in a dot, and `AppConfiguration.servers` leaves such an entry out, so a build offers the other servers as before and the UI tests are unchanged. https needs no ATS exception.
+- **Tests.** `readsStagingAndLeavesItOutWithoutItsDomain` covers a staging entry, one without its domain, and a list with only that entry (refused). The iOS lint passed, and the unit tests reach 100 % of lines and functions. A simulator build of CustomerApp with no domain gives `staging=https://api. https://auth./realms/ac`; with `AC_STAGING_DOMAIN=example.com` it gives `staging=https://api.example.com https://auth.example.com/realms/ac`. Not tried yet: the dashboard steps and a sign-in on the real staging.
+
 ## IR1058 Staging: memory limits and the protection beyond Access — 2026-12-09
 
 The user found Cloudflare Access alone too little for staging (「ZeroTrustだけだとちょっと厳しい」) and took the recommendation: close the paths around Access, and limit what one container can take.

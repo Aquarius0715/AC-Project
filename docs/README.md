@@ -110,6 +110,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
 0.863.0 (2026-12-09): IR1056: a search starts empty: a press empties a search select (the choice stays its placeholder) and selects a search box's words.
+0.866.0 (2026-12-09): IR1059: the iOS apps on staging: `api.<domain>` and Keycloak's token endpoints behind Access Bypass applications, the sign-in page behind the e-mail list, and the server choice Staging from a git-ignored domain setting.
 0.865.0 (2026-12-09): IR1058: staging's containers have memory limits, and its runbook closes the paths around Access (SSH through the tunnel, Cloudflare's Free-plan rules).
 0.864.0 (2026-12-09): IR1057: reads are limited per member (1200 a minute) and the Core API for the iOS apps per address (20 a second).
 0.862.0 (2026-12-09): IR1055: search selects: the Admin energy demo's baseline, the last growing list on a native select.

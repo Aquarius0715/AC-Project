@@ -201,5 +201,7 @@ The tunnel's public host names (deploy/test/staging.md), each behind the Access 
   $(grep '^ADMIN_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3203
   $(grep '^PORTAL_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3204
   $(grep '^KEYCLOAK_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:8281
+and, for the iOS apps, behind Bypass applications (deploy/test/staging.md, section 8):
+  $(grep '^KEYCLOAK_URL=' "$SETTINGS" | cut -d/ -f3 | sed 's/^auth\./api./')  ->  http://localhost:3205
 EOF
 fi
