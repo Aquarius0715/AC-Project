@@ -144,6 +144,21 @@ import Testing
         #expect(throws: AppConfiguration.Invalid(key: "ACServers")) { try AppConfiguration(info: malformed, role: "client") }
     }
 
+    @Test func readsStagingAndLeavesItOutWithoutItsDomain() throws {
+        var staging = info
+        let lab = "lab=http://10.0.0.1:3205 http://10.0.0.1:8281/realms/ac"
+        staging["ACServers"] = "\(lab); staging=https://api.example.com https://auth.example.com/realms/ac"
+        let configuration = try AppConfiguration(info: staging, role: "client")
+        #expect(configuration.servers.map(\.kind) == [.lab, .staging])
+        #expect(configuration.servers[1].label == "Staging")
+        #expect(configuration.oidc(configuration.servers[1]).issuer.absoluteString == "https://auth.example.com/realms/ac")
+        // a build without AC_STAGING_DOMAIN: the entry's host names end in a dot
+        staging["ACServers"] = "\(lab); staging=https://api. https://auth./realms/ac"
+        #expect(try AppConfiguration(info: staging, role: "client").servers.map(\.kind) == [.lab])
+        staging["ACServers"] = "staging=https://api. https://auth./realms/ac"
+        #expect(throws: AppConfiguration.Invalid(key: "ACServers")) { try AppConfiguration(info: staging, role: "client") }
+    }
+
     @Test func choosesTheStoredServerElseTheFirst() throws {
         let configuration = try AppConfiguration(info: info, role: "client")
         #expect(configuration.server("tailnet").kind == .tailnet)

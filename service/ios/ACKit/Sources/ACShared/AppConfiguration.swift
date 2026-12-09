@@ -4,6 +4,7 @@ import Foundation
 /// One address set an app can sign in to (IR887): the Core API and the identity provider of the same stack, as the
 /// web apps are opened on the lab network's address or the Tailnet's (IR651). The shared test environment answers on
 /// both, and its Core API accepts the tokens of a sign-in on either; a session belongs to the address it signed in on.
+/// Staging is another stack, on its own domain behind Cloudflare (IR1059).
 public struct Server: Sendable, Equatable, Identifiable {
     public enum Kind: String, Sendable, CaseIterable {
         /// The dev stack on this Mac, which the simulator shares; a phone has no such address.
@@ -12,6 +13,8 @@ public struct Server: Sendable, Equatable, Identifiable {
         case lab
         /// The shared test environment on its Tailscale address.
         case tailnet
+        /// Staging, on its domain's host names behind Cloudflare (IR1059).
+        case staging
     }
 
     public let kind: Kind
@@ -32,6 +35,7 @@ public struct Server: Sendable, Equatable, Identifiable {
         case .mac: tr("This Mac")
         case .lab: tr("Lab network")
         case .tailnet: tr("Tailscale")
+        case .staging: tr("Staging")
         }
     }
 }
@@ -69,7 +73,9 @@ public struct AppConfiguration: Sendable, Equatable {
         self.role = role
     }
 
-    /// `ACServers`: `kind=<Core API> <issuer>` entries separated by `;`, each kind once, at least one entry.
+    /// `ACServers`: `kind=<Core API> <issuer>` entries separated by `;`, each kind once, at least one entry. An entry
+    /// whose host ends in a dot was built without its domain (`AC_STAGING_DOMAIN` left empty, service/ios/project.yml)
+    /// and is left out.
     static func servers(_ list: String) -> [Server]? {
         var servers: [Server] = []
         for entry in list.split(separator: ";") {
@@ -79,6 +85,7 @@ public struct AppConfiguration: Sendable, Equatable {
             else { return nil }
             let urls = parts[1].split(whereSeparator: \.isWhitespace).compactMap { URL(string: String($0)) }.filter { $0.scheme != nil }
             guard urls.count == 2 else { return nil }
+            if urls.contains(where: { $0.host()?.hasSuffix(".") == true }) { continue }
             servers.append(Server(kind: kind, coreAPI: urls[0], issuer: urls[1]))
         }
         return servers.isEmpty ? nil : servers

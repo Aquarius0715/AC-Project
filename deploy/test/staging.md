@@ -1,4 +1,4 @@
-# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052, IR1058)
+# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052, IR1058, IR1059)
 
 Staging is a second shared environment beside the lab server's test environment. It is the same stack, deployed the
 same way (`deploy.sh` and the workflow "Deployment") on a VPS (Biznet Gio Cloud). Only people on an e-mail list can
@@ -11,10 +11,12 @@ application that lets in the e-mail list with a one-time code. People need only 
 The VPS's public address publishes nothing of the stack; its ports are on `127.0.0.1` (`PUBLISH_ADDR`). The real broker
 stays in the lab. Its own tunnel publishes it as `mqtt.<domain>`, behind an Access application that admits one service
 token. The stack's `broker-link` signs in with that token, so the IoT bridge reaches the nodes without any port open in
-the lab or on the VPS.
+the lab or on the VPS. The iOS apps reach the Core API on `api.<domain>` with their own token, and sign in on
+Keycloak's page behind the same Access application (§8).
 
 ```
 browser ── https://customer.<domain> ── Cloudflare (Access: e-mail list) ── tunnel ac-staging ── VPS 127.0.0.1:3200
+iOS app ── https://api.<domain> ── Cloudflare (Access: Bypass; rate limit) ── tunnel ac-staging ── VPS 127.0.0.1:3205
 VPS broker-link ── mqtt.<domain> ── Cloudflare (Access: service token) ── tunnel ac-lab ── lab broker :1883
 ```
 
@@ -26,6 +28,7 @@ VPS broker-link ── mqtt.<domain> ── Cloudflare (Access: service token) �
 | `admin.<domain>` | `http://localhost:3203` | HQ app |
 | `portal.<domain>` | `http://localhost:3204` | Portal (every service address) |
 | `auth.<domain>` | `http://localhost:8281` | Keycloak (sign-in pages, e-mail links) |
+| `api.<domain>` | `http://localhost:3205` | Core API for the iOS apps (`/v1/` only, §8) |
 | `mqtt.<domain>` | `tcp://<broker address>:1883`, on the **lab's** tunnel | the real broker |
 
 The steps below are done once, by hand: in the Cloudflare dashboard, on the VPS, and on the lab server. Keep the real
@@ -75,10 +78,11 @@ Use Cloudflare Zero Trust's Free plan (up to 50 users), with a team name of your
 1. **Tunnel `ac-staging`**: Networks > Tunnels > Create a tunnel > Cloudflared.
    - Install the connector on the VPS with the command the page shows (Debian, 64-bit; it ends with
      `sudo cloudflared service install …`).
-   - Public hostnames: add the six host names of the apps and Keycloak, with the services in the table above.
+   - Public hostnames: add the seven host names of the apps, Keycloak and the Core API, with the services in the table
+     above.
 2. **Sign-in method**: Settings > Authentication: *One-time PIN* on.
 3. **Access application `AC staging`**: Access > Applications > Add an application > Self-hosted.
-   - Domains: the same six host names.
+   - Domains: the six host names of the apps and Keycloak (not `api.<domain>`, §8).
    - Policy: *Allow*, include *Emails* with the list of addresses.
    - One sign-in then opens all six host names.
 4. Check that `https://customer.<domain>` asks for the e-mail address before anything else, and that an address not on
@@ -207,8 +211,32 @@ use (Keycloak 1.5 GB, PostgreSQL 768 MB, a web app 512 MB, a Go service 384 MB, 
 grows past its limit, for example under a flood of requests, is killed and restarted, and the rest of the stack keeps
 running. If one restarts again and again, `docker stats` on the VPS shows which. Raise its limit in that file.
 
-## Later
+## 8. The iOS apps on staging (IR1059)
 
-- **The iOS apps** need a host name for the Core API (`api.<domain>` → `http://localhost:3205`). Access cannot sit in
-  front of it with an e-mail sign-in, because the apps send their own bearer token. It needs its own Access rule, for
-  example a bypass with rate limiting.
+The apps call the Core API and three of Keycloak's endpoints themselves, without a browser, so they cannot answer
+Access's e-mail code there. Those get Bypass applications. Keycloak's sign-in page stays behind `AC staging`: the
+app's sign-in sheet is a browser, and it asks for the e-mail code first. So only people on the list can sign in, and
+the Core API takes only the tokens of such a sign-in.
+
+1. **The host name.** Tunnel `ac-staging` has `api.<domain>` → `http://localhost:3205` (§3). web-edge answers there
+   with the gateway's `/v1/` routes only, at most 20 requests a second per address (IR1057).
+2. **Access application `AC staging API`**: Self-hosted, domain `api.<domain>`. Policy: action *Bypass*, include
+   *Everyone*. The Core API checks each request's token itself. The rate limiting rule of §7.4 also counts these
+   requests.
+3. **Access application `AC staging sign-in endpoints`**: Self-hosted, with three domains, each with its path:
+   - `auth.<domain>` path `realms/ac/.well-known/openid-configuration`
+   - `auth.<domain>` path `realms/ac/protocol/openid-connect/token`
+   - `auth.<domain>` path `realms/ac/protocol/openid-connect/logout`
+
+   Policy: action *Bypass*, include *Everyone*. An application with a path takes precedence over `AC staging` for that
+   path. Every other path of `auth.<domain>`, the sign-in page among them, stays behind `AC staging`.
+4. **Check** from a computer that is not signed in to Access:
+   - `curl -s https://auth.<domain>/realms/ac/.well-known/openid-configuration | head -c 80` shows Keycloak's JSON,
+     not Access's page;
+   - `curl -s -o /dev/null -w '%{http_code}\n' https://api.<domain>/v1/session` answers `401` (the Core API, no
+     token);
+   - `https://auth.<domain>/realms/ac/account` and `https://customer.<domain>` still ask for the e-mail address.
+5. **The apps.** The repository names no domain. In `service/ios/Signing.local.xcconfig` (git-ignored, next to
+   `DEVELOPMENT_TEAM`), add `AC_STAGING_DOMAIN = <domain>`. Build and install as for a phone (IR887). The sign-in
+   screen then offers *Staging*. The first sign-in asks for the Access code in the sign-in sheet, then for the demo
+   user's password (staging's `DEMO_USER_PASSWORD`). A build without the setting offers the other servers only.

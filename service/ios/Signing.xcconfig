@@ -1,3 +1,8 @@
 // The signing team of a build for a phone (IR887). The team is a person's or the company's and is not committed:
 // put DEVELOPMENT_TEAM = <team ID> in Signing.local.xcconfig next to this file (git ignores it). The simulator needs none.
+//
+// Staging's domain (IR1059), for the apps' server choice "Staging" (AC_SERVERS in project.yml): put
+// AC_STAGING_DOMAIN = <domain> (for example example.com, no scheme) in Signing.local.xcconfig too. The repository is
+// public and names no domain; without it a build offers the other servers only.
+AC_STAGING_DOMAIN =
 #include? "Signing.local.xcconfig"

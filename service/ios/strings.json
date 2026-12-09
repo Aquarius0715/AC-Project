@@ -114,6 +114,11 @@
     "ja": "このアカウントはこのアプリでは使えません — 別のアカウントでサインインしてください",
     "ms": "Akaun ini bukan untuk aplikasi ini — log masuk dengan akaun lain"
   },
+  "Staging": {
+    "id": "Staging",
+    "ja": "ステージング",
+    "ms": "Staging"
+  },
   "This Mac": {
     "id": "Mac ini",
     "ja": "この Mac",
