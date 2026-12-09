@@ -314,9 +314,20 @@ publish() {
     remote="$(registry)/${line#* }"
     step "pushing $remote"
     docker tag "${line#* }" "$remote" || return 1
-    docker push "$remote" || return 1
+    push "$remote" || return 1
   done
   end_step
+}
+
+# GitHub Container Registry refuses the first push of an image it has no package for yet ("denied"), once the layers
+# are up and the package is made; the same push goes through a moment later (IR1053)
+push() {
+  local tries
+  for tries in 1 2 3 4; do
+    docker push "$1" && return 0
+    [[ $tries == 4 ]] || sleep $((tries * 10))
+  done
+  return 1
 }
 
 # the realm with this environment's URLs and client secrets, and the stack's own broker logins in BROKER_LOGINS (a tag

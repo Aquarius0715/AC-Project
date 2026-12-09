@@ -11953,6 +11953,10 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
+## IR1053 Staging's first push of each image is tried again — 2026-12-09
+
+The first deployment of staging (`staging1.0.0r0`) stopped in the job `publish`: GitHub Container Registry answered `denied` to the first push of `ac-billing-api`, after its layers were up and its package was made. `ac-admin-web` just before had gone through, and the same push went through when the job ran again, which then stopped the same way at `ac-api`, the next image with no package yet. `deploy.sh publish` now pushes each image up to four times, 10, 20 and 30 seconds apart.
+
 ## IR1052 Staging on its own domain behind Cloudflare Access — 2026-12-09
 
 DEC-115. The user took a domain and moves its name servers to Cloudflare, so staging changes from WARP and the private address `10.250.0.1` (IR1050) to public host names behind Cloudflare Access.
