@@ -1,20 +1,22 @@
-# The shared test environment's deployment (DEC-93, DEC-94, IR631, IR792), on the lab server's self-hosted runner (label
-# ac-test), so the build and deploy logs show here. A tag test<major>.<minor>.<patch>r<n> on a commit of main deploys
-# that commit once its CI passed, all in this one run:
-# - job "gate" (a GitHub-hosted runner, so it never holds the lab server's runners): checks the tag is on main, starts
-#   the commit's CI when it has none (a merge by the Auto-merge workflow starts none on main), and waits for CI to pass;
-# - job "deploy" (the lab server): runs deploy/test/deploy.sh once the gate passed.
+# The deployment of a shared environment (DEC-93, DEC-94, IR631, IR792) on its server's self-hosted runner, so the
+# build and deploy logs show here: a tag test<major>.<minor>.<patch>r<n> deploys the test environment on the lab server
+# (label ac-test), a tag staging<major>.<minor>.<patch>r<n> deploys staging on the VPS (label ac-staging; DEC-114,
+# IR1050). The tag's commit must be on main, and it is deployed once its CI passed, all in this one run:
+# - job "gate" (a GitHub-hosted runner, so it never holds a server's runners): checks the tag is on main, starts the
+#   commit's CI when it has none (a merge by the Auto-merge workflow starts none on main), and waits for CI to pass;
+# - job "deploy" (the environment's server): runs deploy/test/deploy.sh once the gate passed.
 # The run therefore stays open and green only when the deployment was done; a CI that fails ends it red. Before IR792 the
 # tag's run ended at once while CI still ran and a second run, started by CI's completion, deployed: the first one looked
 # like a deployment that never happened. The job runs deploy/test/deploy.sh from the checkout with the environment file of
-# the Environment test's secret AC_TEST_ENV_FILE, written to the runner's temporary directory for the job and removed after
-# it (IR733); without that secret, with the server's ~/ac-test/env as before. Its passwords, secrets, tokens and keys are
-# masked in the log. One deployment runs at a time; a newer one waiting replaces an older one that waits.
-name: Test deployment
+# the GitHub Environment's secret (test: AC_TEST_ENV_FILE, staging: AC_STAGING_ENV_FILE), written to the runner's
+# temporary directory for the job and removed after it (IR733); without that secret, with the server's ~/ac-<environment>/env.
+# Its passwords, secrets, tokens and keys are masked in the log. One deployment per environment runs at a time; a newer
+# one waiting replaces an older one that waits.
+name: Deployment
 
 on:
   push:
-    tags: ["test[0-9]+.[0-9]+.[0-9]+r[0-9]+"]
+    tags: ["test[0-9]+.[0-9]+.[0-9]+r[0-9]+", "staging[0-9]+.[0-9]+.[0-9]+r[0-9]+"]
 
 permissions:
   contents: read
@@ -33,6 +35,7 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.pick.outputs.tag }}
+      environment: ${{ steps.pick.outputs.environment }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +47,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           tag=$GITHUB_REF_NAME sha=$GITHUB_SHA
+          case $tag in
+          staging*) environment="staging" ;;
+          *) environment="test" ;;
+          esac
           if ! git merge-base --is-ancestor "$sha" origin/main; then
             echo "::error::$tag is not on main: not deployed"
             exit 1
@@ -63,16 +70,20 @@ jobs:
           fi
           python3 deploy/test/ci_gate.py "$sha" 80 # passes at once when CI passed; waits while it runs; fails when it fails
           echo "tag=$tag" >>"$GITHUB_OUTPUT"
+          echo "environment=$environment" >>"$GITHUB_OUTPUT"
 
   deploy:
-    name: Deploy to the lab server
+    name: Deploy to ${{ needs.gate.outputs.environment }}
     needs: gate
-    # one deployment at a time; a newer one waiting replaces an older one that waits (not at the gate: waiting for CI is cheap)
+    # one deployment per environment at a time; a newer one waiting replaces an older one that waits (not at the gate:
+    # waiting for CI is cheap)
     concurrency:
-      group: test-deployment
+      group: ${{ needs.gate.outputs.environment }}-deployment
       cancel-in-progress: false
-    runs-on: [self-hosted, ac-test]
-    environment: test # its secrets, for main and the test tags only (repository settings, IR733)
+    # the environment's own server: the lab server (ac-test) or the VPS (ac-staging)
+    runs-on: [self-hosted, "ac-${{ needs.gate.outputs.environment }}"]
+    # its secrets, for main and that environment's tags only (repository settings, IR733)
+    environment: ${{ needs.gate.outputs.environment }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,8 +94,9 @@ jobs:
         id: pick
         env:
           TAG: ${{ needs.gate.outputs.tag }}
+          DEPLOY_ENV: ${{ needs.gate.outputs.environment }}
         run: |
-          if [ "$TAG" = "$(cat "$HOME/ac-test/state/deployed" 2>/dev/null || true)" ]; then
+          if [ "$TAG" = "$(cat "$HOME/ac-$DEPLOY_ENV/state/deployed" 2>/dev/null || true)" ]; then
             echo "$TAG is deployed already."
             exit 0
           fi
@@ -93,14 +105,18 @@ jobs:
         id: settings
         if: steps.pick.outputs.tag != ''
         env:
-          ENV_FILE: ${{ secrets.AC_TEST_ENV_FILE }}
+          # the environment's own secret only: an expression that is false gives '' (never the other environment's file)
+          ENV_FILE: >-
+            ${{ needs.gate.outputs.environment == 'test' && secrets.AC_TEST_ENV_FILE || '' }}${{
+            needs.gate.outputs.environment == 'staging' && secrets.AC_STAGING_ENV_FILE || '' }}
+          DEPLOY_ENV: ${{ needs.gate.outputs.environment }}
         run: |
           if [ -n "$ENV_FILE" ]; then
             umask 077
-            file=$RUNNER_TEMP/ac-test.env
+            file=$RUNNER_TEMP/ac-$DEPLOY_ENV.env
             printf '%s\n' "$ENV_FILE" >"$file"
           else
-            file=$HOME/ac-test/env # the server's own, until the secret is set
+            file=$HOME/ac-$DEPLOY_ENV/env # the server's own, until the secret is set
           fi
           echo "file=$file" >>"$GITHUB_OUTPUT"
       - name: keep the environment's secrets out of the log
@@ -121,10 +137,13 @@ jobs:
       - name: deploy ${{ steps.pick.outputs.tag }}
         if: steps.pick.outputs.tag != ''
         env:
+          AC_ENV: ${{ needs.gate.outputs.environment }}
           AC_TEST_REPO: ${{ github.workspace }}
           AC_TEST_ENV: ${{ steps.settings.outputs.file }}
           TAG: ${{ steps.pick.outputs.tag }}
         run: bash deploy/test/deploy.sh deploy "$TAG"
       - name: remove the written environment file
         if: always()
-        run: rm -f "$RUNNER_TEMP/ac-test.env"
+        env:
+          DEPLOY_ENV: ${{ needs.gate.outputs.environment }}
+        run: rm -f "$RUNNER_TEMP/ac-$DEPLOY_ENV.env"
