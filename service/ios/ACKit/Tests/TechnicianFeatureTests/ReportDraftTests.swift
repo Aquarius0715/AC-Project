@@ -282,8 +282,13 @@ func photo(_ id: String, status: AttachmentStatus = .ready, tag: AttachmentTag? 
     }
 
     @Test func aCatalogPartSaysItsVanStock() {
-        #expect(PartForm.label(catalog[0]) == "Filter F-200 · F200 · 4 in van")
-        #expect(PartForm.label(catalog[1]) == "Coil · X1")
+        #expect(
+            PartForm.options(catalog) == [
+                SearchOption(id: "", label: "Not in the catalog…"),
+                SearchOption(id: "F200", label: "Filter F-200", detail: "F200 · 4 in van"),
+                SearchOption(id: "X1", label: "Coil", detail: "X1"),
+            ]
+        )
     }
 
     @Test func aRefrigerantRecordNeedsItsCylinderAndKilograms() {
