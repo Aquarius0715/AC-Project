@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "82db731d6bbf40b7c0290ceb59655932910a873eb6c3bc92235bf76498c8981c",
+  "spec_baseline_id": "1e4d83b4583108c672dc370d9e0913dbeb6e8435efe44aebf44066529b7b4b81",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "d608f0e0be6efb77bd4b09dba5d82d137e4fc587b25756e8f8679940ee735cbf"
+      "sha256": "353f4af78dda56171f451e1f132ed333aada3697e4711e77c61cb8595b5870da"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -202,7 +202,7 @@
     },
     {
       "path": "03-uiux/ios-design-system.md",
-      "sha256": "449e6d3816a8522b91054f981d6549e3ad836b98e452e483232a3b9cc88c1a9d"
+      "sha256": "8fac5bd4ce8f85c527e1740bf7eaa94bf004aedefed167476f1f73bb3cd24978"
     },
     {
       "path": "03-uiux/screen-catalog.csv",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "869ddea3210d592c90098154771eddf867e3046ea9af1d37de848ab5aab1038e"
+      "sha256": "cf733641af7360958accb4394235c4d0b786e33903e01a7bcf1aa3ef66fe2195"
     },
     {
       "path": "tools/check_review_regressions.py",
