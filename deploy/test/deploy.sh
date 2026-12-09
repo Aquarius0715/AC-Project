@@ -69,6 +69,7 @@ STRIPE=stripe                      # the profile of the Stripe CLI, which forwar
 ROLLING_FILE=deploy/test/compose.rolling.yaml # replacing one container at a time (IR855); a tag before it has none
 HTTPS_FILE=deploy/test/compose.https.yaml # https host names behind Cloudflare (staging, IR1052)
 BROKER_LINK=deploy/test/compose.broker-link.yaml # the real broker through Cloudflare (staging, IR1052)
+MEMORY_FILE=deploy/test/compose.memory.yaml # staging's memory limits on its 3 GB VPS (IR1058); a tag before it has none
 EDGE=$ROOT/web-edge                # web-edge's nginx configuration, outside the checkout (its path changes with the runner)
 # the stack's broker logins (docker/mosquitto/passwd.sh), outside the checkout: the tree is a runner's workspace, and a
 # CI job checking it out again put the committed file back, which the broker read at its next start and then refused
@@ -149,6 +150,9 @@ compose() {
   fi
   if [[ "$(setting KEYCLOAK_URL)" == https://* ]] && [ -f "$REPO/$HTTPS_FILE" ]; then
     files+=(-f "$REPO/$HTTPS_FILE")
+  fi
+  if [ "$ENVIRONMENT" = staging ] && [ -f "$REPO/$MEMORY_FILE" ]; then
+    files+=(-f "$REPO/$MEMORY_FILE")
   fi
   # with its service token only: setup.sh lets the token come later, and the bridge waits for its broker meanwhile
   if [ -n "$(setting REAL_MQTT_ACCESS_HOST)" ] && [ -n "$(setting REAL_MQTT_ACCESS_ID)" ] && [ -f "$REPO/$BROKER_LINK" ]; then

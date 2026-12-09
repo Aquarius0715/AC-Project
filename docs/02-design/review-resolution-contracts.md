@@ -11933,6 +11933,14 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1058 Staging: memory limits and the protection beyond Access — 2026-12-09
+
+The user found Cloudflare Access alone too little for staging (「ZeroTrustだけだとちょっと厳しい」) and took the recommendation: close the paths around Access, and limit what one container can take.
+
+- **Memory limits.** `deploy/test/compose.memory.yaml`, which `deploy.sh` adds when `AC_ENV` is staging (a tag before it has none), gives each container of the stack a `mem_limit` well above its idle use measured on 2026-12-09: Keycloak 1536m (its JVM takes 70 % of the limit for its heap), PostgreSQL 768m, LocalStack 512m, WireMock 384m, the four apps 512m, the portal 256m, the gateway and the five services 384m, the bridge and the workers 192m, the small stores 128m, the brokers 64m. broker-link's 128m is in `compose.broker-link.yaml`, because an override of a service that no other file defines is refused. `docker compose config` with staging's files shows a limit on all 35 containers, and none on the test environment's.
+- **The runbook (`deploy/test/staging.md` §7).** In this order: rotate the tunnel's token; SSH with keys only and fail2ban, then SSH through the tunnel (`ssh.<domain>`, `cloudflared access ssh`) and port 22 closed in Biznet Gio's firewall and ufw; unattended security updates; Cloudflare's Free-plan settings (Always Use HTTPS, minimum TLS 1.2, the Free managed ruleset, a custom rule that blocks other countries, the one rate limiting rule on `/v1/` and the token endpoint at 150 requests per 10 seconds per IP); Bot Fight Mode stays off, because on Free no rule can skip it and it challenges the iOS apps and broker-link; Under Attack Mode only during an attack; DDoS alerts; an Access session of 24 hours, and a second factor through an identity provider later.
+- The dashboard and VPS steps are the user's; nothing here was tried on the VPS yet.
+
 ## IR1057 Reads per member and requests per address are limited — 2026-12-09
 
 Staging is open to the internet behind Cloudflare Access, and the iOS apps will reach its Core API without Access, so the limits that network architecture §6 lists as not built are added where this repository can add them.
