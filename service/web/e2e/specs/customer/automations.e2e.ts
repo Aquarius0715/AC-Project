@@ -3,6 +3,7 @@
 // the overview names its next run (automations.nextRuns, IR312); then it is deleted. A schedule left behind by a failed
 // run is deleted in afterEach. The editor shows each action's Setting and Value under their own labels and passes the
 // accessibility check (NFR-01).
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 import type { Page } from "@playwright/test";
@@ -31,7 +32,7 @@ test("a schedule previews its next runs, is saved off and deleted", async ({ pag
   await page.waitForURL(/automationId=new/);
   const name = `E2E schedule ${String(Date.now())}`;
   await page.getByLabel("Name").fill(name);
-  await page.getByRole("combobox", { name: /^Target AC/ }).selectOption({ index: 1 }); // no AC is preselected (UI/UX loop R10)
+  await choose(page.getByRole("combobox", { name: /^Target AC/ }), /./); // no AC is preselected (UI/UX loop R10)
   // the default schedule (weekdays 18:00 → 22:00) in the Preferences zone: each run with its end time
   const runs = page.getByText("Next runs", { exact: true }).locator("..");
   await expect(runs).toContainText(/\d{2}:\d{2} MYT · 22:00 MYT/);

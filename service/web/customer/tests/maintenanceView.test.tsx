@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, chosen, groupsOf } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -118,8 +119,8 @@ describe("MaintenanceView requests", () => {
     fireEvent.click(button("Submit request"));
     expect(within(dialog()).getByText("Choose the AC that needs service")).toBeDefined();
     expect(within(dialog()).getByText("Symptoms must be 10–2000 characters")).toBeDefined();
-    await waitFor(() => { expect(document.activeElement?.tagName).toBe("SELECT"); });
-    fireEvent.change(within(dialog()).getByRole("combobox", { name: /Unit/ }), { target: { value: "u-liv" } });
+    await waitFor(() => { expect(document.activeElement?.getAttribute("role")).toBe("combobox"); }); // the AC search select
+    await pick(within(dialog()).getByRole("combobox", { name: /Unit/ }), "u-liv");
     fireEvent.click(button("Submit request"));
     await waitFor(() => { expect(document.activeElement?.tagName).toBe("TEXTAREA"); });
     fireEvent.change(within(dialog()).getByRole("textbox", { name: /Symptoms/ }), { target: { value: "  Weak cold air today " } });
@@ -143,7 +144,7 @@ describe("MaintenanceView requests", () => {
   it("New request opens for the AC a link named, keeps the only AC chosen, and shows a refusal or a changed request", async () => {
     actions.createRequest.mockResolvedValueOnce(failure("VALIDATION", "error.validation", { symptom: "error.length" })).mockResolvedValueOnce(failure("CONFLICT", "error.versionConflict"));
     const { unmount } = render(<MaintenanceView live={live({ requestUnitId: "u-liv" })} />);
-    expect(within(dialog()).getByRole<HTMLSelectElement>("combobox", { name: /Unit/ }).value).toBe("u-liv");
+    expect(chosen(within(dialog()).getByRole("combobox", { name: /Unit/ }))).toBe("u-liv");
     fireEvent.change(within(dialog()).getByRole("textbox", { name: /Symptoms/ }), { target: { value: "The AC smells of burning" } });
     fireEvent.click(button("Submit request"));
     const refused = await banner("symptom: wrong length");
@@ -152,7 +153,7 @@ describe("MaintenanceView requests", () => {
     unmount();
     render(<MaintenanceView live={live({ units: units.slice(0, 1) })} />);
     fireEvent.click(button("New maintenance request"));
-    expect(within(dialog()).getByRole<HTMLSelectElement>("combobox", { name: /Unit/ }).value).toBe("u-bed");
+    expect(chosen(within(dialog()).getByRole("combobox", { name: /Unit/ }))).toBe("u-bed");
     fireEvent.change(within(dialog()).getByRole("textbox", { name: /Symptoms/ }), { target: { value: "The AC smells of burning" } });
     fireEvent.click(button("Submit request"));
     await banner("Not saved: the request changed meanwhile — the latest state is shown.");
@@ -369,7 +370,7 @@ describe("MaintenanceView requests", () => {
     expect([actions.createRequest, actions.respondProposal, actions.addNote, actions.cancelRequest, actions.requestReschedule, actions.rateJob, actions.reportProblem].map((fn) => fn.mock.calls.length)).toStrictEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 
-  it("shows round 1 times, a declined proposal, a report without parts or accepted time, and groups ACs without a property as Other", () => {
+  it("shows round 1 times, a declined proposal, a report without parts or accepted time, and groups ACs without a property as Other", async () => {
     const job = apiJob({ status: "completed" });
     const report = { version: 1, accepted: null, items: [], readings: [], parts: [], workText: "", photos: [] };
     render(<MaintenanceView live={live({ units: [...units, { id: "u-x", name: "Loose AC", place: "" }], detail: detail({ job, report, preferred: [{ text: "1st · Thu", note: null }], declined: "You declined the proposed time (too late). HQ is looking at your new times." }) })} />);
@@ -378,7 +379,8 @@ describe("MaintenanceView requests", () => {
     expect(screen.getByText("0 checks OK · no parts replaced")).toBeDefined();
     expect(screen.getByText("v1")).toBeDefined();
     fireEvent.click(button("New maintenance request"));
-    expect(within(dialog()).getByRole("group", { name: "Other" })).toBeDefined();
+    const groups = await groupsOf(within(dialog()).getByRole("combobox", { name: /Unit/ }));
+    expect(groups.map(([heading]) => heading)).toContain("Other");
   });
 
   it("New request takes focus to the times when one ends before it starts, and the contact window last", async () => {

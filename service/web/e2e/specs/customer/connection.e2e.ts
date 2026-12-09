@@ -1,5 +1,6 @@
 // A bad connection (IR985): a request whose answer is lost, or that is sent while offline, is made once, and what the user
 // typed stays until it is sent. The test counts the requests with its own text and cancels them.
+import { choose } from "../../fixtures/select";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
 import { test, expect } from "../../fixtures/test";
@@ -17,7 +18,7 @@ async function fillRequest(page: Page, symptom: string) {
   await page.goto("/customer/maintenance");
   await page.getByRole("button", { name: "New maintenance request" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: /^Unit/ }).selectOption({ index: 1 });
+  await choose(dialog.getByRole("combobox", { name: /^Unit/ }), /./);
   await dialog.getByLabel(/Symptoms/).fill(symptom);
   return dialog;
 }

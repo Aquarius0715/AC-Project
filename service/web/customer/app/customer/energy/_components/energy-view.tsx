@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, BarChart, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, Field, Kpi, LinkButton, Modal, Page, Select, SummaryList, Tabs, TextLink, Plain } from "@ac/web/components/ui";
+import { Badge, BarChart, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, Field, Kpi, LinkButton, Modal, Page, Select, SummaryList, Tabs, TextLink, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { klLocal, one, type SummaryView } from "@ac/web/lib/energy";
@@ -101,18 +101,14 @@ export function EnergyView({ live }: Readonly<{ live: EnergyLive }>) {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3 text-[13px]">
           <span className="text-xs text-muted-foreground">{t("Baseline")}</span>
-          <Select aria-label={t("Baseline")} className="w-auto" value={live.baselineId ?? "none"} onChange={(e) => { nav({ baselineId: e.target.value }); }}>
-            {live.baselines.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}<option value="none">{t("No baseline")}</option>
-          </Select>
+          <SearchSelect label={t("Baseline")} className="w-64" value={live.baselineId ?? "none"} onChange={(v) => { nav({ baselineId: v }); }} options={[...live.baselines.map((b) => ({ id: b.id, label: b.label })), { id: "none", label: t("No baseline") }]} />
           {live.baselines.length === 0 && <span className="text-[11px] text-muted-foreground">{t("No baseline covers exactly these units — actual energy stays viewable.")}</span>}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
           <span className="text-xs text-muted-foreground">{t("Units")}</span>
           {live.unitIds.map((u) => <Badge key={u} tone="primary">{names.get(u)}{live.unitIds.length > 1 && <Plain touch type="button" aria-label={t("Remove {name}", { name: names.get(u) ?? "" })} className="ml-1" onClick={() => { setUnits(live.unitIds.filter((x) => x !== u)); }}><Icon name="close" /></Plain>}</Badge>)}
           {live.unitIds.length < 4 && (
-            <Select aria-label={t("Compare unit")} className="w-auto" value="" onChange={(e) => { if (e.target.value) setUnits([...live.unitIds, e.target.value]); }}>
-              <option value="">{t("Add a unit to compare")}</option>{live.units.filter((u) => !live.unitIds.includes(u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-            </Select>
+            <SearchSelect label={t("Compare unit")} className="w-56" placeholder={t("Add a unit to compare")} value="" onChange={(v) => { if (v) setUnits([...live.unitIds, v]); }} options={live.units.filter((u) => !live.unitIds.includes(u.id)).map((u) => ({ id: u.id, label: u.name }))} />
           )}
           <span className="text-[11px] text-muted-foreground">{t(live.isTopDefault ? "Showing the AC that used the most in this period · up to 4 units" : "up to 4 units")}</span>
         </div>

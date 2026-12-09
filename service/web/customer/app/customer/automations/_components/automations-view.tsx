@@ -3,7 +3,7 @@ const BORDER_LINE_BG_SURFACE = "border-line bg-surface";
 const CREATE_AUTOMATION = "Create automation";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Badge, Banner, Btn, Card, Choice, cx, EmptyState, Field, Input, Modal, Page, PageHead, Select, Toggle, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, cx, EmptyState, Field, Input, Modal, Page, PageHead, Select, Toggle, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useAction } from "@ac/web/lib/useAction";
 import { useOp } from "@ac/web/lib/useOp";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -350,11 +350,9 @@ function Editor({ live, onDone, onCancel }: Readonly<{ live: AutomationsLive; on
             <OnlyIf draft={draft} errors={errors} set={set} />
             {step(3, t("Then …"), t(targets.length > 1 ? "Action for {n} ACs" : "Action for one AC", { n: targets.length }))}
             <Field label={t("Target AC")} error={errors.unitId}>
-              <Select value={draft.unitId} onChange={(e) => { set({ unitId: e.target.value }); }}>
-                {/* no AC is chosen for the user (one AC aside): a preselected first AC was easy to save unnoticed */}
-                <option value="" disabled>{t(live.acs.length === 0 ? "No AC available" : "Choose the AC to control…")}</option>
-                {live.acs.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.path}</option>)}
-              </Select>
+              {/* no AC is chosen for the user (one AC aside): a preselected first AC was easy to save unnoticed */}
+              <SearchSelect label={t("Target AC")} placeholder={t(live.acs.length === 0 ? "No AC available" : "Choose the AC to control…")} value={draft.unitId} onChange={(v) => { set({ unitId: v }); }}
+                options={live.acs.map((u) => ({ id: u.id, label: u.name, detail: u.path }))} />
             </Field>
             {draft.unitId && <OtherAcs acs={live.acs} primary={draft.unitId} others={draft.others} onChange={(others) => { set({ others }); }} />}
             {isSched ? (
