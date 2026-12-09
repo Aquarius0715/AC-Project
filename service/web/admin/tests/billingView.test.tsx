@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -71,15 +72,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("invoices in API mode", () => {
-  it("puts the scope, months and selection in the URL and filters the list by status", () => {
+  it("puts the scope, months and selection in the URL and filters the list by status", async () => {
     render(<BillingView live={liveOf({ scope: { customerId: "cust-a", overdueOnly: true, from: "2026-07", to: "2026-08" }, months: "Jul – Aug 2026" })} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Property").options].map((o) => o.textContent)).toStrictEqual(["All properties", "Home A"]); // the customer's
-    expect([...screen.getByLabelText<HTMLSelectElement>("Contract").options].map((o) => o.textContent)).toStrictEqual(["All contracts", "Demo Customer A · RTO · 120.00 MYR"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-b" } });
+    expect(await listed(screen.getByLabelText("Property"))).toStrictEqual(["All properties", "Home A"]); // the customer's
+    expect(await listed(screen.getByLabelText("Contract"))).toStrictEqual(["All contracts", "Demo Customer A · RTO · 120.00 MYR"]);
+    await pick(screen.getByLabelText("Customer"), "cust-b");
     expect(lastHref()).toBe("/admin/billing?customerId=cust-b");
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "p-1" } });
+    await pick(screen.getByLabelText("Property"), "p-1");
     expect(lastHref()).toBe("/admin/billing?propertyId=p-1");
-    fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "k-1" } });
+    await pick(screen.getByLabelText("Contract"), "k-1");
     expect(lastHref()).toBe("/admin/billing?contractId=k-1");
     fireEvent.click(button("Overdue only — show all invoices"));
     expect(nav.replace).toHaveBeenLastCalledWith("/admin/billing", { scroll: false });
@@ -159,7 +160,7 @@ describe("invoices in API mode", () => {
     await flush();
     expect(actions.sendReminder).toHaveBeenCalledWith("inv-o", 3, "m-a", "whatsapp", "Second notice");
     expect(nav.toasts.at(-1)).toBe("Reminder recorded (delivery simulated)");
-    fireEvent.change(screen.getByLabelText("Recipient"), { target: { value: "m-b" } });
+    await pick(screen.getByLabelText("Recipient"), "m-b");
     expect([...screen.getByLabelText<HTMLSelectElement>("Channel").options].map((o) => o.textContent)).toStrictEqual(["In-app"]);
   });
 
@@ -190,7 +191,7 @@ describe("invoices in API mode", () => {
     fireEvent.click(dialog.getByRole("button", { name: "Create" }));
     expect(dialog.getByText("After the start")).toBeDefined();
     fireEvent.change(dialog.getByLabelText(/^Billing period end/), { target: { value: "2026-10-01" } });
-    fireEvent.change(dialog.getByLabelText("Contract"), { target: { value: "k-1" } });
+    await pick(dialog.getByLabelText("Contract"), "k-1");
     fireEvent.click(dialog.getByRole("button", { name: "Create" }));
     await flush();
     expect(actions.createInvoice).toHaveBeenCalledWith({ contractId: "k-1", contractVersion: 2, from: "2026-09-01", to: "2026-10-01", dueAt: "2026-10-10", amountMinor: 12_000, currency: "MYR" });
@@ -241,7 +242,7 @@ describe("contractor payouts", () => {
   it("filters by period, contractor and status in the URL, and generates the drafts of a month that has ended", async () => {
     actions.generatePayouts.mockResolvedValue({ ok: true, value: 2 });
     render(<BillingView live={payoutsLive([statement("st-1")], statement("st-1"), { payouts: { period: "2026-08", status: "draft", lastClosed: "2026-08", contractors: [{ id: "org-p", name: "Partner P" }] } })} />);
-    fireEvent.change(screen.getByLabelText("Contractor"), { target: { value: "org-p" } });
+    await pick(screen.getByLabelText("Contractor"), "org-p");
     expect(lastHref()).toBe("/admin/billing?contractorOrgId=org-p");
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "paid" } });
     expect(lastHref()).toBe("/admin/billing?status=paid");
@@ -330,12 +331,12 @@ describe("the billing demo", () => {
 });
 
 describe("billing edge cases", () => {
-  it("clears each scope filter to its all-option, and follows new months from the URL", () => {
+  it("clears each scope filter to its all-option, and follows new months from the URL", async () => {
     const { rerender } = render(<BillingView live={liveOf({ scope: { customerId: "cust-a", propertyId: "p-1", contractId: "k-1", overdueOnly: false, from: "2026-07", to: "2026-08" } })} />);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer"), "");
     expect(lastHref()).toBe("/admin/billing");
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Property"), "");
+    await pick(screen.getByLabelText("Contract"), "");
     expect(lastHref()).toBe("/admin/billing");
     fireEvent.change(screen.getByLabelText(/^Billing months to/), { target: { value: "2026-09" } });
     expect(lastHref()).toBe("/admin/billing?from=2026-07&to=2026-09");
@@ -346,10 +347,10 @@ describe("billing edge cases", () => {
     expect(screen.getByLabelText<HTMLInputElement>(/^Billing months from/).value).toBe("");
   });
 
-  it("names Kuala Lumpur dates in another time zone, an unknown role, and an empty status tab", () => {
+  it("names Kuala Lumpur dates in another time zone, an unknown role, and an empty status tab", async () => {
     render(<I18nProvider display={{ locale: "en", timeZone: "Asia/Tokyo" }}><BillingView live={liveOf({ rows: invoiceRows([invoice("inv-o"), invoice("inv-paid", { status: "paid", paidAt: "2026-09-01T00:00:00Z" })], contracts, customers, NOW), recipients: [{ id: "m-x", role: "auditor", displayLabel: "Xu", allowedChannels: ["email"] }] })} /></I18nProvider>);
     expect(screen.getByText(/Billing periods and due dates are Kuala Lumpur dates/)).toBeDefined();
-    expect(screen.getByRole("option", { name: "Xu · auditor" })).toBeDefined();
+    expect(await listed(screen.getByLabelText("Recipient"))).toStrictEqual(["Xu · auditor"]);
     fireEvent.click(screen.getByRole("tab", { name: /^Processing/ }));
     expect(screen.getByText("No processing invoices")).toBeDefined();
   });
@@ -397,7 +398,7 @@ describe("billing edge cases", () => {
     render(<BillingView live={liveOf({ tab: "payouts", payouts: { contractorOrgId: "org-p", status: "draft", lastClosed: "2026-08", contractors: [{ id: "org-p", name: "Partner P" }] }, statements: statementRows([two], orgs), statement: statementDetail(two, orgs, NOW) })} />);
     expect(screen.getByText(/2 jobs/)).toBeDefined();
     expect(screen.getByText("Reply: Because")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Contractor"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Contractor"), "");
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "" } });
     expect(lastHref()).toBe("/admin/billing");
     fireEvent.change(screen.getByLabelText("Reply to the contractor"), { target: { value: "Rate card" } });

@@ -3,7 +3,7 @@ const HQ_OPERATOR = "hq-operator";
 const DEVICE_ONLINE_RTO = "device-online-rto";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Badge, Banner, Btn, Card, Choice, DataTable, EmptyState, Field, Input, ListRow, Page, Select, SummaryList, Tabs, TextLink, Timeline, Plain, type Tone } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, DataTable, EmptyState, Field, Input, ListRow, Page, SummaryList, Tabs, TextLink, Timeline, Plain, type Tone, SearchSelect, Select } from "@ac/web/components/ui";
 import { useI18n } from "@ac/web/components/I18n";
 import type { T } from "@ac/web/lib/i18n";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -130,7 +130,7 @@ export function AuditView({ live }: Readonly<{ live?: AuditLive }>) {
             <div className="grid-fluid" style={{ ["--min" as string]: "170px" }}>
               <Field label={t("From")} error={periodProblem} hint={periodProblem ? undefined : t("Days in {zone}", { zone })}><Input type="date" value={f.from} onChange={(e) => { changeDate("from", e.target.value); }} /></Field>
               <Field label={t("To")}><Input type="date" value={f.to} onChange={(e) => { changeDate("to", e.target.value); }} /></Field>
-              <Field label={t("Actor")}><Select value={f.actorId} onChange={(e) => { search({ actorId: e.target.value }); }}><option value="">{t("Actor: All")}</option>{actors.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
+              <Field label={t("Actor")}><SearchSelect label={t("Actor")} value={f.actorId} onChange={(v) => { search({ actorId: v }); }} options={[{ id: "", label: t("Actor: All") }, ...actors.map((a) => ({ id: a.id, label: a.name }))]} /></Field>
               <Field label={t("Target")}><Select value={f.targetKind} onChange={(e) => { search({ targetKind: e.target.value, targetId: "" }); }}><option value="">{t("Target: All")}</option>{kinds.map((k) => <option key={k} value={k}>{k}</option>)}</Select></Field>
               <Field label={t("Correlation ID")}><Input value={f.correlationId} onChange={(e) => { typeCorr(e.target.value); }} placeholder="corr-…" /></Field>
             </div>
@@ -261,7 +261,7 @@ function DeviceEvents({ device, f, periodErr, zone, live, onDate, onDevice, onEv
     <>
       <Card title={t("Filter")}>
         <div className="grid-fluid" style={{ ["--min" as string]: "200px" }}>
-          <Field label={t("Device")}><Select value={device.deviceId ?? ""} onChange={(e) => { onDevice(e.target.value); }}><option value="">{t("Select a device…")}</option>{device.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select></Field>
+          <Field label={t("Device")}><SearchSelect label={t("Device")} value={device.deviceId ?? ""} onChange={(v) => { onDevice(v); }} options={[{ id: "", label: t("Select a device…") }, ...device.options.map((o) => ({ id: o.id, label: o.label }))]} /></Field>
           <Field label={t("From")} error={periodErr} hint={periodErr ? undefined : t("Days in {zone}", { zone })}><Input type="date" value={f.from} onChange={(e) => { onDate("from", e.target.value); }} /></Field>
           <Field label={t("To")}><Input type="date" value={f.to} onChange={(e) => { onDate("to", e.target.value); }} /></Field>
         </div>

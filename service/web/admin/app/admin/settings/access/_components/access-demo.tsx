@@ -5,7 +5,7 @@ const HQ = "HQ (tenant)";
 const CONTRACTOR_A = "contractor-a";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, Field, Input, ListRow, Modal, Page, Search, Select, Textarea, useToast } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, Field, Input, ListRow, Modal, Page, Search, Textarea, useToast, MockSearchSelect } from "@ac/web/components/ui";
 import { Icon } from "@ac/web/components/Icon";
 import type { NonEmpty } from "@ac/web/lib/lists";
 import { allPermissions, type PermissionRow, permissionRows as rows } from "@ac/web/lib/members";
@@ -73,7 +73,7 @@ export function AccessDemo() {
               <p className="mb-2 text-xs text-muted-foreground">Choosing a role only pre-checks its typical permissions; every permission below stays editable.</p>
               <div className="grid-fluid" style={{ ["--min"as string]: "220px" }}>
                 {/* keyed by the person: uncontrolled fields start again from each pick (R843) */}
-                <Field label="Organization"><Select key={current?.id ?? "new"} defaultValue={current?.org}><option>HQ (tenant)</option><option>contractor-a</option></Select></Field>
+                <Field label="Organization"><MockSearchSelect key={current?.id ?? "new"} label="Organization" initial={current?.org} options={["HQ (tenant)", "contractor-a"]} /></Field>
                 <Field label="Person (email)"><Input key={current?.id ?? "new"} defaultValue={current?.email ?? ""} placeholder="name@example.com" /></Field>
               </div>
               <div className="mt-3"><div className="mb-1 text-xs font-semibold">Role</div><Choice value={role} onChange={choose} options={[{ id: "admin", label: "Admin" }, { id: CONTRACTOR, label: "Contractor" }, { id: TECHNICIAN, label: "Technician" }]} /><p className="mt-1 text-[11px] text-muted-foreground">Client role is not offered here (Customers & units › Users).</p></div>

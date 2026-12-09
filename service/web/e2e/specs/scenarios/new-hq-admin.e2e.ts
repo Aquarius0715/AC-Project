@@ -3,6 +3,7 @@
 // device — the realm asks for a code only once a device is set up, so an HQ account without one would sign in with a
 // password alone — and the admin app then asks for the password and a code. Each run leaves one person with a
 // membership, revoked at the end even when a step fails. Skipped on a stack without Mailpit.
+import { choose } from "../../fixtures/select";
 import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { test, expect, FAILED_PAGE } from "../../fixtures/test";
 import { APPS } from "../../fixtures/apps";
@@ -42,7 +43,7 @@ test("a new HQ administrator sets a password and a one-time-code device, then si
       await main.getByRole("textbox", { name: /^Name/ }).fill("E2E Second Admin");
       await main.getByRole("textbox", { name: /^Email/ }).fill(email);
       await main.getByRole("button", { name: "Admin", exact: true }).last().click(); // the role, after the role filter
-      await main.getByRole("combobox", { name: /^Organization/ }).selectOption({ label: "Demo HQ" });
+      await choose(main.getByRole("combobox", { name: /^Organization/ }), "Demo HQ");
       await pickDateTime(main.getByRole("group", { name: "Valid from" }), "2026-09-01T09:00"); // before the seed's demo clock
       await main.getByRole("textbox", { name: /^Change reason/ }).fill("E2E: a second administrator");
       await main.getByRole("button", { name: "Create membership" }).click();

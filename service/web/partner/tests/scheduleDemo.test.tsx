@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick as pickOption } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Job } from "@ac/web/lib/jobs";
@@ -110,12 +111,12 @@ describe("Schedule demo", () => {
     expect(alertText()).toBe("Assigned tech-external-a to job-p07. Notifications sent (preview).");
   });
 
-  it("shows the 09:00 overlap for tech-external-a only; picking another row clears the message", () => {
+  it("shows the 09:00 overlap for tech-external-a only; picking another row clears the message", async () => {
     render(<ScheduleDemo jobId="job-p12" />);
     setStartHour("09");
     save();
     expect(alertText()).toBe("Overlaps a confirmed schedule for tech-external-a (CONFLICT).");
-    fireEvent.change(screen.getByLabelText(/^Technician/), { target: { value: "tech-external-a2" } });
+    await pickOption(screen.getByLabelText(/^Technician/), "tech-external-a2");
     expect(screen.getByText("No overlapping confirmed schedule for tech-external-a2 in this window.")).toBeTruthy();
     save();
     expect(alertText()).toBe("Assigned tech-external-a2 to job-p12. Notifications sent (preview).");

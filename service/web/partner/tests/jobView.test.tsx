@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -270,7 +271,7 @@ describe("propose another time", () => {
     fireEvent.change(box("09:00"), { target: { value: "11:30" } });
     fireEvent.change(box("10:00"), { target: { value: "09:30" } });
     fireEvent.change(box("2026-09-17"), { target: { value: "2026-09-18" } });
-    fireEvent.change(screen.getByRole("combobox"), { target: { value: "m-2" } });
+    await pick(screen.getByRole("combobox", { name: /^Technician/ }), "m-2");
     fireEvent.change(screen.getByPlaceholderText("Our qualified technician is on a certificate course that morning."), { target: { value: "  course  " } });
     click("Send to HQ");
     await waitFor(() => { expect(screen.queryByRole("dialog")).toBeNull(); });

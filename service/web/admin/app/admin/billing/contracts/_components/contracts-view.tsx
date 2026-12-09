@@ -11,7 +11,7 @@ import { anySet } from "@ac/web/lib/filters";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Badge, Banner, Btn, Card, Check, EmptyState, Field, Input, ListRow, Page, Select, Tabs, useToast } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, EmptyState, Field, Input, ListRow, Page, Select, Tabs, useToast, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { actionMessage } from "@ac/web/lib/actionMessage";
 import { KL } from "@ac/web/lib/billing";
@@ -202,8 +202,8 @@ export function ContractsView({ live }: Readonly<{ live?: Live }>) {
       {live && (
         <div className="flex flex-wrap items-end gap-3">
           <span className="pb-2 text-xs font-semibold text-muted-foreground">{t("Scope")}</span>
-          <Field label={t("Customer")}><Select value={live.scope.customerId ?? ""} onChange={(e) => { nav({ customerId: e.target.value || null, unitId: null, contractId: null }); }}><option value="">{t("All customers")}</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-          <Field label={t("Unit")}><Select value={live.scope.unitId ?? ""} onChange={(e) => { nav({ unitId: e.target.value || null, contractId: null }); }}><option value="">{t("All units")}</option>{scopeUnits.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</Select></Field>
+          <Field label={t("Customer")}><SearchSelect label={t("Customer")} value={live.scope.customerId ?? ""} onChange={(v) => { nav({ customerId: v || null, unitId: null, contractId: null }); }} options={[{ id: "", label: t("All customers") }, ...customers.map((c) => ({ id: c.id, label: c.name }))]} /></Field>
+          <Field label={t("Unit")}><SearchSelect label={t("Unit")} value={live.scope.unitId ?? ""} onChange={(v) => { nav({ unitId: v || null, contractId: null }); }} options={[{ id: "", label: t("All units") }, ...scopeUnits.map((u) => ({ id: u.id, label: u.label }))]} /></Field>
           <span className="ml-auto pb-2 text-xs text-muted-foreground">{t(live.counts.all === 1 ? "1 contract in scope" : "{n} contracts in scope", { n: live.counts.all })}</span>
         </div>
       )}
@@ -221,7 +221,7 @@ export function ContractsView({ live }: Readonly<{ live?: Live }>) {
               <section>
                 <h3 className="mb-1 text-[13px] font-bold">{t("Customer & units")}</h3>
                 <p className="mb-2 text-xs text-muted-foreground">{t("Only this customer’s active units can be included. A unit on another contract is labelled, not hidden.")}</p>
-                <div className="mb-3 max-w-sm"><Field label={t("Customer")} error={tried ? errors.customerId : undefined} hint={t(creating ? "The units below must belong to this customer" : "Fixed after creation — the units below must belong to this customer")}><Select value={d.customerId} disabled={!creating || isBlocked} onChange={(e) => { set({ customerId: e.target.value, unitIds: [] }); }}><option value="">{t("Select…")}</option>{customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field></div>
+                <div className="mb-3 max-w-sm"><Field label={t("Customer")} error={tried ? errors.customerId : undefined} hint={t(creating ? "The units below must belong to this customer" : "Fixed after creation — the units below must belong to this customer")}><SearchSelect label={t("Customer")} value={d.customerId} disabled={!creating || isBlocked} onChange={(v) => { set({ customerId: v, unitIds: [] }); }} options={customers.map((c) => ({ id: c.id, label: c.name }))} /></Field></div>
                 {d.customerId && customerUnits.length === 0 ? <p className="text-xs text-muted-foreground">{t("This customer has no active units.")}</p> : null}
                 {/* read-only: only the contract's own units, not every unit of the customer unticked (21 rows for 3, IR926) */}
                 {isBlocked && <p className="mb-2 text-xs text-muted-foreground">{t("Only this contract's units are shown ({n}) — the customer's other units show once it can be edited.", { n: d.unitIds.length })}</p>}

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -125,13 +126,13 @@ describe("History detail", () => {
     expect(screen.getByRole("link", { name: "Back to the job history" }).getAttribute("href")).toBe("/partner/history");
   });
 
-  it("filters the events by who sees them and moves to another job through the dropdown", () => {
+  it("filters the events by who sees them and moves to another job through the dropdown", async () => {
     render(<HistoryView live={detail({ items: items.slice(0, 1) })} />);
     fireEvent.click(screen.getByRole("button", { name: "Customer-visible (0)" }));
     expect(screen.getByText("No events in this view.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Internal (1)" }));
     expect(screen.getByText("hello · today")).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: "Job" }), { target: { value: "job-b" } });
+    await pick(screen.getByRole("combobox", { name: "Job" }), "job-b");
     expect(nav).toHaveBeenCalledWith({ jobId: "job-b" });
   });
 

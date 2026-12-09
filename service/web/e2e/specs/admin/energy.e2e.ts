@@ -1,6 +1,7 @@
 // Energy-saving analysis (FR-A13, DD-A13, IR586): the analysis offers each baseline with its dates; a new baseline saved
 // with nothing filled in asks for both ends of the period and takes focus to the first field to fix — the units —
 // which stops below the sticky header. Nothing is saved.
+import { optionLabels } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { must } from "../../fixtures/must";
 
@@ -8,7 +9,7 @@ test("a baseline names its dates, and an empty new one takes focus to the first 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/admin/energy");
   const main = page.getByRole("main");
-  const options = await main.getByRole("combobox", { name: "Baseline" }).evaluate((s: HTMLSelectElement) => [...s.options].map((o) => o.text));
+  const options = await optionLabels(main.getByRole("combobox", { name: "Baseline" }));
   expect(options[0]).toBe("No baseline");
   for (const o of options.slice(1)) expect(o).toMatch(/^[0-9a-f]{8} · \d{4}-\d\d-\d\d → \d{4}-\d\d-\d\d · [\d,.]+ kWh · \d+ units?$/);
 

@@ -3,6 +3,7 @@
 // plan and eligibility sections, and Save disabled while its restriction is active (SR19), without a link to that
 // restriction for hq-operator (no restriction.* permission). The seed has two contracts of Demo Customer A: RTO
 // (eligible, demo-v1, restricted) and General. The last test saves the General contract's price and puts it back.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 
 test("the contract scope, plan counts, eligibility and the restricted contract's editor", async ({ page }) => {
@@ -26,7 +27,7 @@ test("the contract scope, plan counts, eligibility and the restricted contract's
   await expect(main.getByRole("link", { name: "Open restriction" })).toHaveCount(0);
 
   // a scope without contracts
-  await main.getByLabel("Customer").first().selectOption({ label: "Demo Customer B" });
+  await choose(main.getByRole("combobox", { name: "Customer" }).first(), "Demo Customer B");
   await page.waitForURL(/customerId=[0-9a-f-]{36}/);
   await expect(main).toContainText("0 contracts in scope");
   await expect(main.getByRole("heading", { name: "No contracts" })).toBeVisible();

@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ContractorPayouts } from "@ac/web/components/Features";
-import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Input, ListRow, Modal, Page, Select, SummaryList, Tabs, Textarea, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Input, ListRow, Modal, Page, Select, SummaryList, Tabs, Textarea, useToast, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useI18n } from "@ac/web/components/I18n";
 import type { T } from "@ac/web/lib/i18n";
 import { useUrlTab } from "@ac/web/lib/useUrlTab";
@@ -144,7 +144,7 @@ function ReminderCard({ live, recipients, recipient, reminder, setReminder, chan
   return (
       <Card title={t("Payment reminder")} sub={t("Only overdue unpaid invoices can be reminded. If payment arrives first, the reminder is stopped. Delivery is simulated.")}>
         {live && recipients.length === 0 ? <p className="text-xs text-muted-foreground">{t("No client of this customer can receive the reminder.")}</p> : <>
-          <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}><Field label={t("Recipient")}>{live ? <Select value={recipient?.id ?? ""} onChange={(e) => { setReminder({ ...reminder, recipient: e.target.value, preview: "" }); }}>{recipients.map((r) => <option key={r.id} value={r.id}>{r.displayLabel} · {t(ROLE_WORD[r.role] ?? r.role)}</option>)}</Select> : <Select><option>customer-a · Client</option></Select>}</Field><Field label={t("Channel")}><Select value={channel} onChange={(e) => { setReminder({ ...reminder, channel: e.target.value, preview: "" }); }}>{channels.map((c) => <option key={c} value={c}>{channelName(c)}</option>)}</Select></Field></div>
+          <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}><Field label={t("Recipient")}>{live ? <SearchSelect label={t("Recipient")} value={recipient?.id ?? ""} onChange={(v) => { setReminder({ ...reminder, recipient: v, preview: "" }); }} options={recipients.map((r) => ({ id: r.id, label: `${r.displayLabel} · ${t(ROLE_WORD[r.role] ?? r.role)}` }))} /> : <Select><option>customer-a · Client</option></Select>}</Field><Field label={t("Channel")}><Select value={channel} onChange={(e) => { setReminder({ ...reminder, channel: e.target.value, preview: "" }); }}>{channels.map((c) => <option key={c} value={c}>{channelName(c)}</option>)}</Select></Field></div>
           <Field label={t("Reason · e.g. “2nd reminder after due date”")}><Input value={reminder.reason} onChange={(e) => { setReminder({ ...reminder, reason: e.target.value, preview: "" }); }} /></Field>
           {message && <div className="my-3 rounded-xl bg-surface2 p-3 text-xs"><b>{t("Preview · {channel}", { channel: channelName(channel) })}</b> <span className="text-muted-foreground">{t("nothing is sent yet")}</span><br />{message.subject && <><b>{message.subject}</b><br /></>}{message.body}</div>}
           <div className="mt-3 flex flex-wrap items-center justify-end gap-2"><p aria-live="polite" className="mr-auto text-xs text-muted-foreground">{hintText(reminderHint(!!live, reminder), t)}</p>{live && <Btn disabled={pending || !reminder.reason.trim()} onClick={onPreview}>{t("Preview")}</Btn>}<Btn variant="primary" disabled={pending || !reminder.reason.trim() || (live && !reminder.preview)} onClick={onSend}>{t("Send reminder")}</Btn></div>
@@ -163,9 +163,9 @@ function ScopeBar({ live, nav }: Readonly<{ live: BillingLive; nav: (patch: Reco
   const { contracts } = live;
   return (
       <div className="flex flex-wrap items-end gap-3">
-        <Field label={t("Customer")}><Select value={live.scope.customerId ?? ""} onChange={(e) => { nav({ customerId: e.target.value || null, propertyId: null, contractId: null, invoiceId: null }); }}><option value="">{t("All customers")}</option>{live.customers.toSorted(byName).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-        <Field label={t("Property")}><Select value={live.scope.propertyId ?? ""} onChange={(e) => { nav({ propertyId: e.target.value || null, invoiceId: null }); }}><option value="">{t("All properties")}</option>{scopeProps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-        <Field label={t("Contract")}><Select value={live.scope.contractId ?? ""} onChange={(e) => { nav({ contractId: e.target.value || null, invoiceId: null }); }}><option value="">{t("All contracts")}</option>{scopeContracts.map((k) => <option key={k.id} value={k.id}>{contracts.find((c) => c.id === k.id)?.label ?? k.id}</option>)}</Select></Field>
+        <Field label={t("Customer")}><SearchSelect label={t("Customer")} value={live.scope.customerId ?? ""} onChange={(v) => { nav({ customerId: v || null, propertyId: null, contractId: null, invoiceId: null }); }} options={[{ id: "", label: t("All customers") }, ...live.customers.toSorted(byName).map((c) => ({ id: c.id, label: c.name }))]} /></Field>
+        <Field label={t("Property")}><SearchSelect label={t("Property")} value={live.scope.propertyId ?? ""} onChange={(v) => { nav({ propertyId: v || null, invoiceId: null }); }} options={[{ id: "", label: t("All properties") }, ...scopeProps.map((p) => ({ id: p.id, label: p.name }))]} /></Field>
+        <Field label={t("Contract")}><SearchSelect label={t("Contract")} value={live.scope.contractId ?? ""} onChange={(v) => { nav({ contractId: v || null, invoiceId: null }); }} options={[{ id: "", label: t("All contracts") }, ...scopeContracts.map((k) => ({ id: k.id, label: contracts.find((c) => c.id === k.id)?.label ?? k.id }))]} /></Field>
         <BillingMonths from={live.scope.from} to={live.scope.to} onChange={(from, to) => { nav({ from, to, invoiceId: null }); }} />
         {live.scope.overdueOnly && <Btn size="sm" onClick={() => { nav({ overdueOnly: null, invoiceId: null }); }} aria-label={t("Overdue only — show all invoices")}>{t("Overdue only")} <Icon name="close" /></Btn>}
       </div>
@@ -182,7 +182,7 @@ function CreateInvoiceModal({ open, close, create, pending, tried, nw, setNw, co
   const { t } = useI18n();
   return (
     <Modal open={open} onClose={close} title={t("Create invoice")} footer={<><Btn onClick={close}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={create}>{t("Create")}</Btn></>}>
-      <Field label={t("Contract")}><Select value={contract?.id ?? ""} onChange={(e) => { setNw({ ...nw, contractId: e.target.value }); }}>{contracts.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}</Select></Field>
+      <Field label={t("Contract")}><SearchSelect label={t("Contract")} value={contract?.id ?? ""} onChange={(v) => { setNw({ ...nw, contractId: v }); }} options={contracts.map((k) => ({ id: k.id, label: k.label }))} /></Field>
       <div className="grid-fluid" style={{ ["--min" as string]: "150px" }}><Field label={t("Billing period start")} error={tried && !nw.from ? t("Required") : undefined}><Input type="date" value={nw.from} onChange={(e) => { setNw({ ...nw, from: e.target.value }); }} /></Field><Field label={t("Billing period end")} error={tried && (!nw.to || !isBefore(nw.from, nw.to)) ? t("After the start") : undefined}><Input type="date" value={nw.to} onChange={(e) => { setNw({ ...nw, to: e.target.value }); }} /></Field><Field label={t("Due date")} error={tried && !nw.dueAt ? t("Required") : undefined}><Input type="date" value={nw.dueAt} onChange={(e) => { setNw({ ...nw, dueAt: e.target.value }); }} /></Field></div>
       <p className="text-xs text-muted-foreground">{t("Dates are Kuala Lumpur days ({zone}).", { zone: KL })}</p>
       {contract && <p className="text-xs text-muted-foreground">{t("Amount from the contract version: {amount}", { amount: money(contract.priceMinor, contract.currency) })}</p>}
@@ -458,7 +458,7 @@ function PayoutsTab({ live, nav, act, pending }: Readonly<{ live: BillingLive; n
     <>
       <div className="flex flex-wrap items-end gap-3">
         <Field label={t("Period")}><Input type="month" value={p.period ?? ""} onChange={(e) => { nav({ period: e.target.value || null, statementId: null }); }} /></Field>
-        <Field label={t("Contractor")}><Select value={p.contractorOrgId ?? ""} onChange={(e) => { nav({ contractorOrgId: e.target.value || null, statementId: null }); }}><option value="">{t("All contractors")}</option>{p.contractors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
+        <Field label={t("Contractor")}><SearchSelect label={t("Contractor")} value={p.contractorOrgId ?? ""} onChange={(v) => { nav({ contractorOrgId: v || null, statementId: null }); }} options={[{ id: "", label: t("All contractors") }, ...p.contractors.map((c) => ({ id: c.id, label: c.name }))]} /></Field>
         <Field label={t("Status")}><Select value={p.status ?? ""} onChange={(e) => { nav({ status: e.target.value || null, statementId: null }); }}><option value="">{t("All statuses")}</option>{(["draft", "approved", "paid"] as const).map((x) => <option key={x} value={x}>{statementWord(STATEMENT_WORD.get(x) ?? "Paid", t)}</option>)}</Select></Field>
         {isFiltered && <Btn size="sm" onClick={() => { nav({ period: null, contractorOrgId: null, status: null, statementId: null }); }}>{t("Clear the filters")}</Btn>}
       </div>

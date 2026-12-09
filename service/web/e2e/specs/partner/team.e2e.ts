@@ -4,6 +4,7 @@
 // unavailable days are listed and removed again (IR612); the Certifications tab shows the KPIs, one row per technician
 // and qualification and the certificate form's checks. Unavailable days added here are removed by the same test;
 // certificates are never sent (they have no undo).
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 
@@ -13,7 +14,7 @@ test("the team shows the technicians, the week and the qualifications", async ({
   await expect(main.getByRole("heading", { name: /^Technicians — .+ · \d+ active$/ })).toBeVisible();
   await expect(main.getByRole("heading", { name: /^Week of \d{1,2} \S+ — assigned \/ available hours$/ })).toBeVisible();
   await expect(main.getByRole("heading", { name: "Qualifications", exact: true })).toBeVisible();
-  await expect(main.getByRole("combobox", { name: "Qualification" })).toContainText("All qualifications");
+  await expect(main.getByRole("combobox", { name: "Qualification" })).toHaveValue("All qualifications");
   await expect(main.getByRole("button", { name: "Active only" })).toHaveAttribute("aria-pressed", "true");
   // accounts are the contractor's own, in Users (FR-P11); qualifications come from HQ; no API names (IR579)
   await expect(main).toContainText("Accounts are managed in Users.");
@@ -66,7 +67,7 @@ test("unavailable days are listed, shortened and removed", async ({ page }) => {
   const main = page.getByRole("main");
   await page.getByRole("button", { name: "Unavailable days", exact: true }).click();
   const add = page.getByRole("dialog", { name: "Add unavailable days" });
-  await add.getByRole("combobox").first().selectOption({ label: "tech-external-a" });
+  await choose(add.getByRole("combobox", { name: "Technician" }), /^tech-external-a$/);
   const from = await add.getByLabel(/^From/).inputValue(); // today in Kuala Lumpur
   const day = (n: number) => new Date(Date.parse(`${from}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   await add.getByLabel(/^To/).fill(day(2));
