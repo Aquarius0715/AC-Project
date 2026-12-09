@@ -1,4 +1,4 @@
-# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052)
+# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052, IR1058)
 
 Staging is a second shared environment beside the lab server's test environment. It is the same stack, deployed the
 same way (`deploy.sh` and the workflow "Deployment") on a VPS (Biznet Gio Cloud). Only people on an e-mail list can
@@ -53,7 +53,8 @@ records for them by hand.
    - Add 4 GB of swap for the peaks:
      `sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab`.
 2. Firewall: allow SSH only, with `sudo ufw allow OpenSSH && sudo ufw enable` and the same rule in Biznet Gio's own
-   firewall. Docker bypasses ufw for the ports it publishes, so staging publishes its ports on `127.0.0.1` only.
+   firewall. Docker bypasses ufw for the ports it publishes, so staging publishes its ports on `127.0.0.1` only. Step
+   7.2 closes SSH too, once it goes through the tunnel.
 3. As the deploying user, run `bash deploy/test/setup.sh staging` from a checkout. It asks for:
    - the domain (for example `example.com`);
    - the Access service token for `mqtt.<domain>` (step 5; press Enter to add it later in `~/ac-staging/env` as
@@ -120,10 +121,94 @@ does, so both environments send commands to the same air conditioner. To make st
 
 On the VPS: `AC_ENV=staging bash ~/ac-staging/deploy.sh status | reset`.
 
+## 7. Protection beyond Access (IR1058)
+
+Access keeps out everyone not on the list, and Cloudflare's DDoS protection covers every host name it proxies, also
+on the Free plan. These steps close the paths around them: the VPS's public address, the requests that Access lets
+through (a session on the list, or a path with a Bypass policy) and the VPS itself. Do them in this order.
+
+### 7.1 Rotate the tunnel's token
+
+The token of `ac-staging` was pasted in a chat once. On its page in Networks > Tunnels, refresh (rotate) its token, then
+on the VPS install the connector again with the new token:
+`sudo cloudflared service uninstall && sudo cloudflared service install <new token>`. Check that
+`https://customer.<domain>` still opens.
+
+### 7.2 SSH through Cloudflare, and no open port
+
+While the VPS publishes SSH, its public address can be attacked directly, past Cloudflare. Once SSH goes through the
+tunnel, the address publishes nothing.
+
+1. Until then, on the VPS, allow SSH keys only and ban repeated failures:
+   - `/etc/ssh/sshd_config.d/00-ac.conf` with `PasswordAuthentication no`, `KbdInteractiveAuthentication no` and
+     `PermitRootLogin no`, then `sudo systemctl reload ssh`. Keep the current session open and check a new login with
+     your key first.
+   - `sudo apt install fail2ban` (its `sshd` jail is on by default on Ubuntu).
+2. Tunnel `ac-staging` > Public hostnames: add `ssh.<domain>`, service **SSH**, URL `localhost:22`.
+3. Access > Applications: a self-hosted application `AC staging SSH`, domain `ssh.<domain>`, policy *Allow* with only
+   the addresses of the people who run the server.
+4. On your computer: install `cloudflared`, and add to `~/.ssh/config`:
+
+   ```
+   Host ssh.<domain>
+     ProxyCommand cloudflared access ssh --hostname %h
+     User <the deploying user>
+   ```
+
+   `ssh ssh.<domain>` opens the browser for the Access code once, then logs in with your key as before.
+5. When that works, remove port 22 from Biznet Gio's firewall and from ufw (`sudo ufw delete allow OpenSSH`). The
+   connector reaches `localhost:22` on the loopback, which ufw does not block. If the tunnel is down, Biznet Gio's
+   web console still opens the VPS.
+6. The VPS then accepts no connection from outside. The deployments are not affected, because the runner and the
+   connector open their connections outward.
+
+### 7.3 Security updates
+
+`sudo apt install unattended-upgrades && sudo dpkg-reconfigure -plow unattended-upgrades` (answer *Yes*). Ubuntu then
+installs its security updates every day. The VPS does not restart on its own. After a kernel update,
+`/var/run/reboot-required` exists: restart it at a quiet time. The unit `ac-staging-boot` starts the stack again.
+
+### 7.4 Cloudflare's settings for the domain (Free plan)
+
+- **SSL/TLS > Edge Certificates**: *Always Use HTTPS* on, *Minimum TLS Version* 1.2. Leave HSTS off here: the apps
+  send their own (IR354).
+- **Security > WAF > Managed rules**: the *Cloudflare Free Managed Ruleset* is deployed. Leave it on.
+- **Security > WAF > Custom rules** (5 on Free): one rule *Block* when the country is not one of yours, for example
+  `(not ip.src.country in {"ID" "MY" "JP"})`. It covers every host name, also the paths Access lets through without a
+  sign-in. Keep the VPS's own country in the list: broker-link reaches `mqtt.<domain>` through this zone from the
+  VPS. Add a country before someone travels.
+- **Security > WAF > Rate limiting rules** (1 on Free, counted per IP over 10 seconds, on the URI path only): for the
+  Core API and the token endpoint, which the iOS apps reach without an Access sign-in:
+  - when *URI Path* starts with `/v1/`, or equals `/realms/ac/protocol/openid-connect/token`;
+  - 150 requests per 10 seconds, then *Block* for 10 seconds.
+
+  The web apps' paths do not match it: their BFF calls the Core API on the VPS, not through Cloudflare. Behind it,
+  web-edge limits each address to 20 requests a second, and the services limit each member's reads and writes a
+  minute (IR1057).
+- **Do not turn on *Bot Fight Mode***. On Free, no rule can skip it, and it challenges callers that are not browsers:
+  the iOS apps and broker-link.
+- **Under Attack Mode** (Overview > Quick Actions) is for an attack in progress only: it challenges every request, so
+  the iOS apps and broker-link stop until it is off again.
+- **Notifications**: add the DDoS attack alerts that the dashboard offers on the Free plan, to the people who run the
+  server.
+
+### 7.5 Access
+
+- **Session duration**: in the application `AC staging`, 24 hours, so a lost laptop's session ends within a day.
+- **Second factor**: the one-time code proves the e-mail address only. When everyone on the list has an account with
+  a second factor (Google, Microsoft or GitHub), add it as an identity provider in Settings > Authentication and allow
+  it in the application instead of the one-time PIN.
+- **Logs**: Logs > Access shows each sign-in and each refusal. Look there after an alert.
+
+### 7.6 Memory (as built)
+
+A deployment to staging adds `deploy/test/compose.memory.yaml`: each container has a memory limit well above its own
+use (Keycloak 1.5 GB, PostgreSQL 768 MB, a web app 512 MB, a Go service 384 MB, a worker 192 MB). A container that
+grows past its limit, for example under a flood of requests, is killed and restarted, and the rest of the stack keeps
+running. If one restarts again and again, `docker stats` on the VPS shows which. Raise its limit in that file.
+
 ## Later
 
 - **The iOS apps** need a host name for the Core API (`api.<domain>` → `http://localhost:3205`). Access cannot sit in
   front of it with an e-mail sign-in, because the apps send their own bearer token. It needs its own Access rule, for
   example a bypass with rate limiting.
-- **SSH through Cloudflare**: once the tunnel works, SSH can go through Access (`ssh.<domain>`, `cloudflared access
-  ssh`). The public SSH port can then close in Biznet Gio's firewall.

@@ -11,6 +11,7 @@ services:
       TUNNEL_SERVICE_TOKEN_ID: ${REAL_MQTT_ACCESS_ID:?REAL_MQTT_ACCESS_ID is the Access service token's Client ID}
       TUNNEL_SERVICE_TOKEN_SECRET: ${REAL_MQTT_ACCESS_SECRET:?REAL_MQTT_ACCESS_SECRET is the Access service token's Client Secret}
     restart: unless-stopped
+    mem_limit: 128m   # staging's memory limits (IR1058, compose.memory.yaml), here because only this file has the service
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

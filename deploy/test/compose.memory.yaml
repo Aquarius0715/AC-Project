@@ -1,0 +1,48 @@
+# Staging's memory limits (IR1058): deploy.sh adds this file when AC_ENV is staging. The VPS has 3 GB of memory and 4 GB
+# of swap, and the stack takes about 2.7 GB (deploy/test/staging.md), so one container that grows without bound, a web
+# app or a service under a flood of requests, would push the others into swap or have the kernel kill one of them. Each
+# limit is a ceiling well above the container's own use (idle on 2026-12-09: Keycloak 0.8 GB, PostgreSQL 0.3 GB, a web
+# app 0.15 GB, a Go service under 0.04 GB), not a share of the 3 GB, so their sum is more than the VPS has. A container
+# over its limit is killed and restarted (restart: unless-stopped) instead of taking the VPS with it.
+#
+# Keycloak's JVM sizes its heap to 70 % of its container's limit (the image's default), so its limit leaves room for the
+# memory outside the heap. Node.js and the Go services read the limit too.
+x-app: &app { mem_limit: 512m }
+x-api: &api { mem_limit: 384m }
+x-worker: &worker { mem_limit: 192m }
+x-small: &small { mem_limit: 128m }
+services:
+  keycloak: { mem_limit: 1536m }
+  keycloak-config: { mem_limit: 512m }
+  postgres: { mem_limit: 768m }
+  localstack: { mem_limit: 512m }
+  weather-mock: { mem_limit: 384m }
+  migrate: { mem_limit: 256m }
+  customer-web-api: *app
+  partner-web-api: *app
+  technician-web-api: *app
+  admin-web-api: *app
+  portal-web: { mem_limit: 256m }
+  gateway: *api
+  identity-api: *api
+  equipment-api: *api
+  maintenance-api: *api
+  billing-api: *api
+  energy-api: *api
+  iot-bridge: *worker
+  worker-automation: *worker
+  worker-importexport: *worker
+  worker-iot: *worker
+  worker-notification: *worker
+  worker-outbox: *worker
+  worker-rollup: *worker
+  worker-scheduler-billing: *worker
+  worker-scheduler-equipment: *worker
+  worker-scheduler-maintenance: *worker
+  worker-telemetry: *worker
+  valkey: *small
+  mailpit: *small
+  stripe-mock: *small
+  web-edge: *small
+  mosquitto: { mem_limit: 64m }
+  mosquitto-tls: { mem_limit: 64m }
