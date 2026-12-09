@@ -2,7 +2,7 @@
 const OPEN_SCHEDULE = "Open schedule";
 
 import { useRef, useState } from "react";
-import { Badge, Banner, Btn, Card, cx, EmptyState, Field, Input, LinkButton, Modal, Page, Select, Tabs, TextLink, UtilizationBar, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, cx, EmptyState, Field, Input, LinkButton, Modal, Page, Select, Tabs, TextLink, UtilizationBar, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useLocale, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -60,10 +60,8 @@ function Team({ live, tab, tabs, onCerts }: Readonly<{ live: Live; tab: "members
       {tabs}
       <div className="flex flex-wrap items-center gap-2">
         <Input type="date" aria-label={t("Date")} className="w-auto" value={q.date} onChange={(e) => { if (e.target.value) patch({ date: e.target.value === q.today ? null : e.target.value }); }} />
-        <Select aria-label={t("Qualification")} className="w-auto" value={q.qualification ?? ""} onChange={(e) => { patch({ qualification: e.target.value || null }); }}>
-          <option value="">{t("All qualifications")}</option>
-          {live.qualifications.map((x) => <option key={x.code} value={x.code}>{x.text}</option>)}
-        </Select>
+        <SearchSelect label={t("Qualification")} className="w-56" value={q.qualification ?? ""} onChange={(v) => { patch({ qualification: v || null }); }}
+          options={[{ id: "", label: t("All qualifications") }, ...live.qualifications.map((x) => ({ id: x.code, label: x.text }))]} />
         <Btn size="sm" aria-pressed={q.activeOnly} className={cx(q.activeOnly && "border-primary bg-primary-soft text-primary")} onClick={() => { patch({ activeOnly: q.activeOnly ? "false" : null }); }}>
           {q.activeOnly ? <><Icon name="check" />{t("Active only")}</> : t("Include expired")}
         </Btn>
@@ -241,10 +239,8 @@ function UnavailableDays({ live, onClose }: Readonly<{ live: Live; onClose: () =
       <Btn variant="primary" disabled={pending} onClick={save}>{t("Save")}</Btn>
     </>}>
       <Field label={t("Technician")}>
-        <Select value={form.membershipId} onChange={(e) => { set({ membershipId: e.target.value }); }}>
-          {live.technicians.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-          <option value="">{t("All technicians (public holiday)")}</option>
-        </Select>
+        <SearchSelect label={t("Technician")} value={form.membershipId} onChange={(v) => { set({ membershipId: v }); }}
+          options={[...live.technicians.map((x) => ({ id: x.id, label: x.name })), { id: "", label: t("All technicians (public holiday)") }]} />
       </Field>
       <div className="grid-fluid" style={{ ["--min" as string]: "150px" }}>
         <Field label={t("From")} error={fieldError("from")}><Input type="date" value={form.from} onChange={(e) => { set({ from: e.target.value }); }} /></Field>

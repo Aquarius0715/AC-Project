@@ -11944,6 +11944,16 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 ## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
 
 The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
+## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
+
+The fourth step of IR1041 moves the selects over growing lists of the Partner app to `SearchSelect`; the short fixed choices (sort, period, status, expiring window, role, template, recipient role, channel, topic, unavailability type) stay selects.
+
+- **Team**: the qualification filter and the technician of new unavailable days ("All technicians (public holiday)" stays the last option); on the Certifications tab the technician filter (current members under "Active", those whose access ended under "Inactive"), and a new certificate's technician and qualification.
+- **Jobs and history**: the technician of a proposed time, and the job switcher of a job's history.
+- **Payouts**: the statement line a question is about.
+- The demo screens of the schedule, job detail, history and team show the same search selects.
+- Unit tests read a search select's groups with `groupsOf` (`shared/lib/tests/choose.ts`).
+
 ## IR1043 Search selects, step 3: the other Admin screens — 2026-12-08
 
 The third step of IR1041 moves the selects over growing lists on the remaining Admin screens to `SearchSelect`; the short fixed choices (status, report version, plan type, target kind, channel, comparison, fact, period, scope kind) stay selects.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Kpi, ListRow, Modal, Page, Select, SummaryList, Textarea, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, EmptyState, Field, Kpi, ListRow, Modal, Page, Select, SummaryList, Textarea, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useLocale, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -112,7 +112,7 @@ export function PayoutsView({ live }: Readonly<{ live: PayoutsLive }>) {
       </div>
       </>}
       <Modal open={!!ask} onClose={() => { setAsk(null); }} title={t("Ask HQ about this line")} footer={<><Btn onClick={() => { setAsk(null); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={send}>{t("Send")}</Btn></>}>
-        <Field label={t("Line")}><Select value={ask?.lineId ?? ""} onChange={(e) => { setAsk({ lineId: e.target.value }); }}>{askable.map((r) => <option key={r.lineId} value={r.lineId}>{r.job} · {r.work} · {r.amount} {sel?.statement.currency}</option>)}</Select></Field>
+        <Field label={t("Line")}><SearchSelect label={t("Line")} value={ask?.lineId ?? ""} onChange={(v) => { setAsk({ lineId: v }); }} options={askable.map((r) => ({ id: r.lineId, label: `${r.job} · ${r.work} · ${r.amount} ${sel?.statement.currency ?? ""}` }))} /></Field>
         <Field label={t("Topic")}><Select value={topic} onChange={(e) => { setTopic(oneOf(live.topics.map((x) => x.id), e.target.value, topic)); }}>{live.topics.map((x) => <option key={x.id} value={x.id}>{x.text}</option>)}</Select></Field>
         <Field label={t("Question (required, 1–2000 characters)")} error={error ?? undefined}><Textarea value={notice} maxLength={2000} onChange={(e) => { setNotice(e.target.value); }} placeholder={t("The 2nd return was caused by a missing part from HQ stock.")} /></Field>
         <Banner>{t("HQ answers on the statement and in the job’s history. If HQ agrees, an adjustment line is added to your next statement; this statement stays approved.")}</Banner>
