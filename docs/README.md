@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.862.0 (2026-12-09): IR1055: search selects: the Admin energy demo's baseline, the last growing list on a native select.
 0.855.0 (2026-12-09): IR1048: search selects, step 6: the Technician devices and parts, and the Preferences time zone.
 0.854.0 (2026-12-09): IR1047: Escape on a search select with its list closed keeps the choice and closes the dialog.
 0.861.0 (2026-12-09): IR1054: the images from other registries are pulled in a step of their own before the stack starts, and every pull and push is tried again when it fails.
