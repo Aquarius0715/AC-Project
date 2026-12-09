@@ -436,11 +436,17 @@ export function Choice<T extends string>({ options, value, onChange, disabled }:
     </ToggleGroup>
   );
 }
+/** A list's search box. Pressed, its words are selected, so typing replaces them without deleting them first; they are
+not emptied, as that would change the list at a press (IR1056). A press on a box that has the focus places the caret. */
 export function Search({ placeholder, value, onChange }: Readonly<{ placeholder: string; value: string; onChange: (v: string) => void }>) {
+  const focusing = useRef(false); // the press that gave the focus: its mouseup would undo the selection
   return (
     <span className="relative flex w-full min-w-0 items-center">
       <Icon name="search" className="pointer-events-none absolute left-3 text-muted-foreground" />
-      <Input type="search" placeholder={placeholder} value={value} onChange={(e) => { onChange(e.target.value); }} className="pl-8" />
+      <Input type="search" placeholder={placeholder} value={value} onChange={(e) => { onChange(e.target.value); }} className="pl-8"
+        onMouseDown={(e) => { focusing.current = document.activeElement !== e.currentTarget; }}
+        onFocus={(e) => { e.currentTarget.select(); }}
+        onMouseUp={(e) => { if (focusing.current) { e.preventDefault(); } focusing.current = false; }} />
     </span>
   );
 }
@@ -493,6 +499,18 @@ const escapeWhenClosed: NonNullable<React.ComponentProps<typeof ComboboxInput>["
   if (event.key === "Escape" && event.currentTarget.getAttribute("aria-expanded") !== "true") event.preventBaseUIHandler();
 };
 
+/** The text of a search select's input (IR1056): pressing it (or opening its list with the keys) empties it, so a search
+starts without deleting the chosen option's words first; the chosen option stays the placeholder. Closed without a new
+choice (Escape, a press outside), it shows the chosen option again. Typing into a closed input opens it with what was typed. */
+function useSearchText(chosen: string | undefined) {
+  const [text, setText] = useState<string | null>(null); // null: the chosen option's words
+  type Root = React.ComponentProps<typeof Combobox>;
+  const onInputValueChange: NonNullable<Root["onInputValueChange"]> = (q) => { setText(q); };
+  // opened while it still shows the chosen option: empty; opened by typing, or after typing, it keeps what was typed
+  const onOpenChange: NonNullable<Root["onOpenChange"]> = (open) => { setText(open ? (text ?? "") : null); };
+  return { inputValue: text ?? chosen ?? "", query: text ?? "", onInputValueChange, onOpenChange };
+}
+
 /** A select for a list that grows with use (DD-A03 search-selects, IR1041): the shadcn/ui Combobox. Typing narrows the
 options by their text, details and group, the first `limit` matches are listed (under their group headings), the arrow
 keys and Enter choose one and Escape closes; closed, it shows the chosen option. An option with the id "" is the
@@ -504,8 +522,8 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
 }>) {
   const t = useT();
   const options = useSameOptions(given);
-  const [query, setQuery] = useState("");
   const current = options.find((o) => o.id === value) ?? null;
+  const { query, ...text } = useSearchText(current?.label);
   // the chosen option's own label in the input lists everything, as an empty input does
   const matches = query.trim() === "" || query === current?.label ? [...options] : matchOptions(options, query);
   const shown = matches.slice(0, limit);
@@ -515,9 +533,9 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
   return (
     <Combobox items={items} filteredItems={hasGroups ? grouped(shown) : shown} value={current} openOnInputClick disabled={disabled}
       itemToStringLabel={(o: SelectOption) => o.label} isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.id === b.id}
-      onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { if (o && o.id !== value) onChange(o.id); }}>
+      {...text} onValueChange={(o) => { if (o && o.id !== value) onChange(o.id); }}>
       {/* the input opens the list (a click, the arrow keys); the chevron only shows that it is a list */}
-      <ComboboxInput id={id} data-value={value} onKeyDown={escapeWhenClosed} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
+      <ComboboxInput id={id} data-value={value} onKeyDown={escapeWhenClosed} aria-label={label} aria-invalid={invalid} placeholder={current?.label ?? placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
       {name !== undefined && <input type="hidden" name={name} value={value} />}
@@ -552,7 +570,7 @@ export function AsyncSearchSelect({ value, onChange, search, label, placeholder,
   value: PickerOption | null; onChange: (o: PickerOption | null) => void; search: (query: string) => Promise<PickerOption[]>; label: string; placeholder?: string; className?: string;
 }>) {
   const t = useT();
-  const [query, setQuery] = useState("");
+  const { query, ...text } = useSearchText(value?.label);
   const [options, setOptions] = useState<PickerOption[]>([]);
   const [failed, setFailed] = useState(false);
   // a new query asks after a short pause, and an answer that comes after a newer query is dropped
@@ -570,8 +588,8 @@ export function AsyncSearchSelect({ value, onChange, search, label, placeholder,
   return (
     <Combobox items={options} filteredItems={options} value={value} openOnInputClick
       itemToStringLabel={(o: PickerOption) => o.label} isItemEqualToValue={(a: PickerOption, b: PickerOption) => a.id === b.id}
-      onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { onChange(o); }}>
-      <ComboboxInput onKeyDown={escapeWhenClosed} aria-label={label} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} className={cn("w-full min-w-0", className)}>
+      {...text} onValueChange={(o) => { onChange(o); }}>
+      <ComboboxInput onKeyDown={escapeWhenClosed} aria-label={label} placeholder={value?.label ?? placeholder ?? t("Type to search…")} showTrigger={false} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
       <ComboboxContent>
