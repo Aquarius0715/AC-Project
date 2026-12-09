@@ -5,7 +5,7 @@
 // keeps its input on a refusal and says why; the server decides (owner only, siblings' names, history, open requests).
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Banner, Btn, Field, Input, Modal, Select, SummaryList } from "@ac/web/components/ui";
+import { Banner, Btn, Field, Input, Modal, Select, SummaryList, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { nameError } from "@ac/web/lib/assets";
@@ -106,7 +106,7 @@ export function AddUnitModal({ place, models, onClose }: Readonly<{ place: Place
       <div className="flex flex-col gap-3">
         <SummaryList items={[[t("In"), place.where]]} />
         <Field label={t("Name")} hint={t("1–120 characters, unique in this place.")} error={nameText}><Input value={name} onChange={(e) => { setName(e.target.value); setNameText(undefined); }} /></Field>
-        <Field label={t("Model")} hint={t("Not in the list? Choose the closest one or ask HQ to add it.")} error={modelText}><Select value={modelId} onChange={(e) => { setModelId(e.target.value); setModelText(undefined); }}><option value="">{t("Choose a model")}</option>{models.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field>
+        <Field label={t("Model")} hint={t("Not in the list? Choose the closest one or ask HQ to add it.")} error={modelText}><SearchSelect label={t("Model")} placeholder={t("Choose a model")} value={modelId} onChange={(v) => { setModelId(v); setModelText(undefined); }} options={models} /></Field>
         <Banner>{t("The aircon is listed for your records. To control it from the app, request an installation: HQ fits an IoT device and a contract covers it.")}</Banner>
       </div>
     </Modal>

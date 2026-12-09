@@ -5,7 +5,7 @@ import { unitsByProperty } from "@ac/web/lib/clientBilling";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, Field, Input, ListRow, Modal, Page, PageHead, Select, SummaryList, Tabs, Textarea, Timeline, cx, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, Field, Input, ListRow, Modal, Page, PageHead, Select, SummaryList, Tabs, Textarea, Timeline, cx, Plain, SearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge, OriginBadge } from "@ac/web/components/JobBits";
 import { useAction } from "@ac/web/lib/useAction";
 import { showTime, zonedInstant, zonedParts } from "@ac/web/lib/i18n";
@@ -265,7 +265,7 @@ function NewRequest({ live, prefill, onClose, onFail }: ModalProps & { live: Mai
   };
   return (
     <Modal open wide onClose={() => { onClose(); }} title={t("New maintenance request")} footer={<><Btn onClick={() => { onClose(); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={submit}>{t("Submit request")}</Btn></>}>
-      <Field label={t("Unit")} error={tried ? unitError ?? undefined : undefined}><Select id={ids.unit} value={unitId} onChange={(e) => { setUnitId(e.target.value); }}><option value="" disabled>{t("Choose an AC…")}</option>{unitsByProperty(live.units).map((g) => <optgroup key={g.property} label={g.property || t("Other")}>{g.units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</optgroup>)}</Select></Field>
+      <Field label={t("Unit")} error={tried ? unitError ?? undefined : undefined}><SearchSelect label={t("Unit")} id={ids.unit} placeholder={t("Choose an AC…")} value={unitId} onChange={setUnitId} options={unitsByProperty(live.units).flatMap((g) => g.units.map((u) => ({ id: u.id, label: u.label, group: g.property || t("Other") })))} /></Field>
       <Field label={t("Type")}><Choice value={type} onChange={setType} options={[{ id: "reactive", label: t("Repair") }, { id: "preventive", label: t("Preventive") }]} /></Field>
       <Field label={t("Symptoms (10–2000 characters)")} error={tried ? symError ?? undefined : undefined} hint={`${String(symptomLength(sym))} / 2000`}><Textarea id={ids.sym} value={sym} onChange={(e) => { setSym(e.target.value); }} placeholder={t("Cold air is weak and there is water dripping from the indoor unit.")} /></Field>
       <TimesInput rows={rows} onChange={setRows} error={tried ? slotError : null} firstId={ids.times} />

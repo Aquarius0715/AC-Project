@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
@@ -72,13 +73,13 @@ describe("AutomationsDemo", () => {
     expect(screen.queryByText("Paused — consent withdrawn")).toBeNull();
   });
 
-  it("edits a rule's temperature and AC, and switches a rule on", () => {
+  it("edits a rule's temperature and AC, and switches a rule on", async () => {
     render(<AutomationsDemo />);
     fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0] ?? document.body);
     expect(within(dialog()).getByText("Edit automation")).toBeTruthy();
     expect(within(dialog()).getByRole("textbox", { name: "Name" })).toHaveProperty("value", "Weekday pre-cool");
     expect(within(dialog()).getByRole("combobox", { name: "Air conditioner" })).toHaveProperty("value", "Bedroom AC");
-    fireEvent.change(within(dialog()).getByRole("combobox", { name: "Air conditioner" }), { target: { value: "Kitchen AC" } });
+    await pick(within(dialog()).getByRole("combobox", { name: "Air conditioner" }), "Kitchen AC");
     fireEvent.change(within(dialog()).getByRole("spinbutton", { name: /^Set temperature/ }), { target: { value: "27" } });
     press("Review");
     press("Save automation");

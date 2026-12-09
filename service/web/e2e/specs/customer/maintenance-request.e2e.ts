@@ -1,6 +1,7 @@
 // Customer maintenance request (FR-C09, DD-C09, IR113, IR237): New request refuses short symptoms and contact details in
 // the contact window — each time focusing the field to fix (IR573) — is sent with three preferred times, takes a note to the coordinator, and is cancelled with a
 // reason. Whatever happens, the request this test sent is cancelled at the end.
+import { choose } from "../../fixtures/select";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
@@ -27,7 +28,7 @@ test("a request is validated, sent with three preferred times, noted and cancell
     // no AC is chosen for the user (UI/UX loop R8): the unit is the first field to fix
     await expect(dialog).toContainText("Choose the AC that needs service");
     await expect(dialog.getByRole("combobox", { name: /^Unit/ })).toBeFocused();
-    await dialog.getByRole("combobox", { name: /^Unit/ }).selectOption({ index: 1 });
+    await choose(dialog.getByRole("combobox", { name: /^Unit/ }), /./);
     await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toContainText("Symptoms must be 10–2000 characters");
     // a failed submit takes focus to the first field to fix and marks it invalid (IR573)

@@ -11933,6 +11933,19 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1046 Search selects, step 5: the Customer screens — 2026-12-09
+
+The fifth step of IR1041 moves the selects over growing lists of the Customer app to `SearchSelect`; the short fixed choices (period, sort, severity, sensor, method, duration, month, type, operator, duration unit, role, origin, trigger settings) stay selects.
+
+- **Overview**: the Property and Unit of the scope bar.
+- **Energy**: the baseline ("No baseline" stays the last option) and the unit to add to a comparison (it stays empty after a choice, so the next unit can be added).
+- **Air quality**: the room.
+- **Alerts**: the unit filter, with the unit's place on its second line.
+- **Maintenance**: the AC of a new request, under its property ("Other" for an AC without one).
+- **Automations**: the target AC, with its place on the second line.
+- **Installations and Units & locations**: a request's property, space and model, and the model of a new aircon.
+- The demo screens of the overview, energy, air quality, maintenance and automations show the same search selects.
+
 ## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
 
 The fourth step of IR1041 moves the selects over growing lists of the Partner app to `SearchSelect`; the short fixed choices (sort, period, status, expiring window, role, template, recipient role, channel, topic, unavailability type) stay selects.

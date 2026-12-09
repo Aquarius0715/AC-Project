@@ -2,6 +2,7 @@
 // it, a room on the floor and an aircon in the room (model from HQ's register); the room cannot be removed while the
 // aircon is in it; Request installation opens the new request at the room; then everything is removed from the inside
 // out and the property leaves the tree. A run leaves nothing behind (the property and spaces are archived).
+import { choose } from "../../fixtures/select";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
@@ -64,8 +65,7 @@ test("the owner adds a property with a floor, a room and an aircon, then removes
   await test.step("add an aircon in the room; the room then stays", async () => {
     await addIn(page, "Add aircon", async (d) => {
       await d.getByLabel(/^Name/).fill("Study AC");
-      const model = must(await d.getByLabel(/^Model/).locator("option").nth(1).getAttribute("value"));
-      await d.getByLabel(/^Model/).selectOption(model);
+      await choose(d.getByRole("combobox", { name: /^Model/ }), /./);
     });
     await expect(page.getByRole("link", { name: /Study AC/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Remove", exact: true })).toBeDisabled();
@@ -75,8 +75,8 @@ test("the owner adds a property with a floor, a room and an aircon, then removes
   await test.step("Request installation opens the new request at the room", async () => {
     await page.getByRole("link", { name: "Request installation" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByLabel(/^Property/).locator("option:checked")).toHaveText(villa);
-    await expect(dialog.getByLabel(/^Space/).locator("option:checked")).toHaveText("1F › Study");
+    await expect(dialog.getByRole("combobox", { name: /^Property/ })).toHaveValue(villa);
+    await expect(dialog.getByRole("combobox", { name: /^Space/ })).toHaveValue("1F › Study");
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await page.goBack();
     await selected(page, "Study");

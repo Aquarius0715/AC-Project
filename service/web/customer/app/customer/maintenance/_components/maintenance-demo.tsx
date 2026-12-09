@@ -5,7 +5,7 @@ const TEXT_09_00_11_00 = "09:00–11:00";
 const CONTRACTOR = "contractor";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, ListRow, Modal, Page, PageHead, Select, SummaryList, Tabs, Textarea, Timeline, UtilizationBar, cx, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, ListRow, Modal, Page, PageHead, Select, SummaryList, Tabs, Textarea, Timeline, UtilizationBar, cx, useToast, Plain, SearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge, OriginBadge, PreferredSlotsInput, SlotLine, preferredError } from "@ac/web/components/JobBits";
 import { type Job, type JobStatus, type Slot, fitFor, fmt, jobActions, longDate, useJobs } from "@ac/web/lib/jobs";
 import { units } from "@ac/web/lib/client";
@@ -182,7 +182,7 @@ function NewRequest({ open, onClose, onDone }: Readonly<{ open: boolean; onClose
   };
   return (
     <Modal open={open} onClose={onClose} title="New maintenance request" footer={<><Btn onClick={onClose}>Cancel</Btn><Btn variant="primary" onClick={submit}>Submit request</Btn></>}>
-      <Field label="Unit"><Select value={unitId} onChange={(e) => { setUnitId(e.target.value); }}>{units.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.loc}</option>)}</Select></Field>
+      <Field label="Unit"><SearchSelect label="Unit" value={unitId} onChange={setUnitId} options={units.map((u) => ({ id: u.id, label: u.name, detail: u.loc }))} /></Field>
       <Field label="Type"><Choice value={type} onChange={setType} options={[{ id: "Reactive", label: "Reactive" }, { id: "Preventive", label: "Preventive" }]} /></Field>
       <Field label="Symptoms (10–2000 characters)" error={symError} hint={`${String(symptomLength(sym))} / 2000`}><Textarea value={sym} onChange={(e) => { setSym(e.target.value); }} placeholder="Cold air is weak and there is water dripping from the indoor unit." /></Field>
       <PreferredSlotsInput value={slots} onChange={setSlots} error={slotError} />
