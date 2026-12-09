@@ -55,9 +55,10 @@ sees the two real units, and there is no demo data or mock fleet (DEC-96). The s
 runner's registration (container design §6).
 
 Staging (DEC-114): the same stack on a VPS, deployed by a tag such as `staging1.0.0r0` on the VPS's runner (label
-`ac-staging`). It has no public address: the people on an e-mail list reach it at `http://10.250.0.1:3200`… through
-Cloudflare Zero Trust (WARP and a tunnel), and its IoT bridge reaches the lab's broker through a second tunnel. The
-one-time steps are in [deploy/test/staging.md](deploy/test/staging.md); the server's set-up is
+`ac-staging`; its images are built on GitHub, IR1051). It opens at `https://customer.<domain>`, `partner.`, `technician.`,
+`admin.` and `portal.`, through a Cloudflare Tunnel and behind Cloudflare Access, which lets in an e-mail list; the VPS
+publishes nothing else. Its IoT bridge reaches the lab's broker through a second tunnel, as `mqtt.<domain>` with a
+service token (IR1052). The one-time steps are in [deploy/test/staging.md](deploy/test/staging.md); the server's set-up is
 `bash deploy/test/setup.sh staging`.
 
 Profiles: `infra` (PostgreSQL, Valkey, LocalStack, Mosquitto, Keycloak, Mailpit, mocks), `backend` (+ API services and

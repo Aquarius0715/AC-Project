@@ -1,0 +1,8 @@
+# A shared environment on https host names (staging, IR1052): deploy.sh adds this file when the environment file's
+# KEYCLOAK_URL is https. Cloudflare ends TLS and its tunnel reaches Keycloak over plain HTTP on the loopback, so
+# Keycloak takes the scheme from X-Forwarded-Proto, which Cloudflare sets: its cookies are then Secure, as the browser
+# expects on https. Its host name stays KC_HOSTNAME (KEYCLOAK_URL) for every link it builds.
+services:
+  keycloak:
+    environment:
+      KC_PROXY_HEADERS: xforwarded
