@@ -296,7 +296,7 @@ fetch() {
       log "$image is here already"
       continue
     fi
-    docker pull "$remote" || return 1
+    retry docker pull "$remote" || return 1
     docker tag "$remote" "$image" || return 1
     docker image rm "$remote" >/dev/null || return 1 # the name only: the local name keeps the image
   done
@@ -314,17 +314,18 @@ publish() {
     remote="$(registry)/${line#* }"
     step "pushing $remote"
     docker tag "${line#* }" "$remote" || return 1
-    push "$remote" || return 1
+    retry docker push "$remote" || return 1
   done
   end_step
 }
 
-# GitHub Container Registry refuses the first push of an image it has no package for yet ("denied"), once the layers
-# are up and the package is made; the same push goes through a moment later (IR1053)
-push() {
+# runs "$@" up to four times, 10, 20 and 30 seconds apart. GitHub Container Registry refuses the first push of an image
+# it has no package for yet ("denied"), once the layers are up and the package is made (IR1053), and staging's VPS
+# loses a TLS handshake to a registry now and then (IR1054); the same push or pull goes through a moment later.
+retry() {
   local tries
   for tries in 1 2 3 4; do
-    docker push "$1" && return 0
+    "$@" && return 0
     [[ $tries == 4 ]] || sleep $((tries * 10))
   done
   return 1
@@ -391,6 +392,8 @@ deploy() {
   step "writing the realm and the broker logins"
   prepare || return 1
   build "$tag" || return 1
+  step "pulling the images that are not built here"
+  retry compose "$tag" pull --ignore-buildable --policy missing --quiet || return 1
   step "removing the services this environment leaves out"
   leave_out "$tag" || return 1
   if [ "$fresh" != 1 ] && pg_moves "$tag"; then

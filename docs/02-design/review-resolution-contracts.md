@@ -11953,6 +11953,10 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
+## IR1054 The images from other registries are pulled before the stack starts, and tried again — 2026-12-09
+
+`staging1.0.0r1` pulled its 14 images from GitHub Container Registry, then stopped while starting the stack: the VPS lost the TLS handshake to `quay.io` (Keycloak's image, `net/http: TLS handshake timeout`). The job run again got past it and stopped the same way at Docker Hub (Mailpit). `deploy.sh` now pulls the images that are not built here (`compose pull --ignore-buildable --policy missing`) in a step of its own before the stack starts, and the pulls and pushes of IR1051 and IR1053 go through one `retry`: up to four times, 10, 20 and 30 seconds apart. An image that is there already is not pulled again, so the lab's deployments are as before.
+
 ## IR1053 Staging's first push of each image is tried again — 2026-12-09
 
 The first deployment of staging (`staging1.0.0r0`) stopped in the job `publish`: GitHub Container Registry answered `denied` to the first push of `ac-billing-api`, after its layers were up and its package was made. `ac-admin-web` just before had gone through, and the same push went through when the job ran again, which then stopped the same way at `ac-api`, the next image with no package yet. `deploy.sh publish` now pushes each image up to four times, 10, 20 and 30 seconds apart.
