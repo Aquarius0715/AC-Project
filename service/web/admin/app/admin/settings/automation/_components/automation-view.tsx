@@ -2,7 +2,7 @@
 
 import { zoneOptions } from "@ac/web/lib/preferences";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, EmptyState, Field, Input, ListRow, Page, Select, Plain, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, DataTable, DemoBadge, EmptyState, Field, Input, ListRow, Page, Select, Plain, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -121,9 +121,10 @@ export function AutomationView({ live }: Readonly<{ live: Live }>) {
   return (
     <Page>
       <div className="flex flex-wrap items-end gap-3">
-        <Field label={t("Customer")}><Select value={live.scope.customerId ?? ""} onChange={(e) => { nav({ customerId: e.target.value || null, propertyId: null, unitId: null, policyId: null }); }}><option value="">{t("All customers")}</option>{live.customers.toSorted((a, b) => a.name.localeCompare(b.name)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-        <Field label={t("Property")}><Select value={live.scope.propertyId ?? ""} onChange={(e) => { nav({ propertyId: e.target.value || null, unitId: null, policyId: null }); }}><option value="">{t("All properties")}</option>{scopeProps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-        <Field label={t("Unit")}><Select value={live.scope.unitId ?? ""} onChange={(e) => { nav({ unitId: e.target.value || null, policyId: null }); }}><option value="">{t("All units")}</option>{/* grouped by customer › property as the policy's Units are, so same-named units stay apart (UI/UX loop R126) */}{unitGroups({ ...live, units: scopeUnits }).map((g) => <optgroup key={g.key} label={g.label}>{g.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</optgroup>)}</Select></Field>
+        <Field label={t("Customer")}><SearchSelect label={t("Customer")} value={live.scope.customerId ?? ""} onChange={(v) => { nav({ customerId: v || null, propertyId: null, unitId: null, policyId: null }); }} options={[{ id: "", label: t("All customers") }, ...live.customers.toSorted((a, b) => a.name.localeCompare(b.name)).map((c) => ({ id: c.id, label: c.name }))]} /></Field>
+        <Field label={t("Property")}><SearchSelect label={t("Property")} value={live.scope.propertyId ?? ""} onChange={(v) => { nav({ propertyId: v || null, unitId: null, policyId: null }); }} options={[{ id: "", label: t("All properties") }, ...scopeProps.map((p) => ({ id: p.id, label: p.name }))]} /></Field>
+        <Field label={t("Unit")}>{/* grouped by customer › property as the policy's Units are, so same-named units stay apart (UI/UX loop R126); typing a customer or a place finds its units */}
+          <SearchSelect label={t("Unit")} value={live.scope.unitId ?? ""} onChange={(v) => { nav({ unitId: v || null, policyId: null }); }} options={[{ id: "", label: t("All units") }, ...unitGroups({ ...live, units: scopeUnits }).flatMap((g) => g.units.map((u) => ({ id: u.id, label: u.name, group: g.label })))]} /></Field>
         <div className="pb-2"><Check label={t("Show disabled")} checked={showOff} onChange={setShowOff} /></div>
       </div>
       <div className="split-rev">
@@ -141,7 +142,7 @@ export function AutomationView({ live }: Readonly<{ live: Live }>) {
                 <Field label={t("Name")} error={fieldError("name")}><Input value={d.name} maxLength={120} onChange={(e) => { set({ name: e.target.value }); }} /></Field>
                 <Field label={t("Priority")} hint={t("0–100 · higher wins in its tier")} error={fieldError("priority")}><Input type="number" value={d.priority} onChange={(e) => { set({ priority: e.target.value }); }} /></Field>
                 {/* a list of zones, as Preferences offers, instead of free text a typo turns into an error (UI/UX loop R111) */}
-                <Field label={t("Timezone")} error={fieldError("timezone")}><Select value={d.timezone} onChange={(e) => { set({ timezone: e.target.value }); }}>{zoneOptions(d.timezone, new Date(live.now)).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}</Select></Field>
+                <Field label={t("Timezone")} error={fieldError("timezone")}><SearchSelect label={t("Timezone")} value={d.timezone} onChange={(v) => { set({ timezone: v }); }} options={zoneOptions(d.timezone, new Date(live.now))} /></Field>
                 <div className="self-end pb-2"><Check label={t("Enabled")} checked={d.enabled} onChange={(v) => { set({ enabled: v }); }} /></div>
               </section>
               <section>
@@ -194,7 +195,7 @@ export function AutomationView({ live }: Readonly<{ live: Live }>) {
                 const fact = factOf[f.kind ?? d.type];
                 return (
                   <tr key={i} className="border-t border-line">
-                    <td className="py-2 pr-2"><Select aria-label={t("Unit")} value={f.unitId} onChange={(e) => { editFact(i, { unitId: e.target.value }); }}>{sel.unitIds.map((u) => <option key={u} value={u}>{name(u)}</option>)}</Select></td>
+                    <td className="py-2 pr-2"><SearchSelect label={t("Unit")} value={f.unitId} onChange={(v) => { editFact(i, { unitId: v }); }} options={sel.unitIds.map((u) => ({ id: u, label: name(u) }))} /></td>
                     <td className="pr-2"><Select aria-label={t("Fact")} value={f.kind ?? d.type} onChange={(e) => { editFact(i, { kind: oneOf(kinds.map((k) => k.id), e.target.value, f.kind ?? d.type), value: "" }); }}>{kinds.map((k) => <option key={k.id} value={k.id}>{k.label} · {factOf[k.id].metric}</option>)}</Select></td>
                     <td className="pr-2">{fact.boolean ? <Select aria-label={t("Value")} value={f.value} onChange={(e) => { editFact(i, { value: e.target.value }); }}><option value="">{t("— no reading")}</option><option value="true">{t("true")}</option><option value="false">{t("false")}</option></Select> : <Input aria-label={t("Value")} type="number" step="0.1" value={f.value} placeholder={t("— no reading")} onChange={(e) => { editFact(i, { value: e.target.value }); }} />}</td>
                     <td className="pr-2"><Select aria-label={t("Quality")} value={f.quality} onChange={(e) => { editFact(i, { quality: oneOf(factQualities, e.target.value, f.quality) }); }}><option value="valid">{t("valid")}</option><option value="stale">{t("stale")}</option><option value="suspect">{t("suspect")}</option><option value="missing">{t("missing")}</option></Select></td>

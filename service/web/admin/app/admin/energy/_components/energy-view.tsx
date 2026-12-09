@@ -4,7 +4,7 @@ const DEMO_FIXED = "demo_fixed";
 import { anySet } from "@ac/web/lib/filters";
 import { byName } from "@ac/web/lib/text";
 import { useId, useState } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, DataTable, EmptyState, Field, Input, ListRow, Page, Select, SummaryList, Tabs, Textarea, TextLink } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Choice, DataTable, EmptyState, Field, Input, ListRow, Page, SummaryList, Tabs, Textarea, TextLink, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -68,8 +68,8 @@ function Analysis({ live, a }: Readonly<{ live: EnergyLive; a: NonNullable<Energ
     <>
       <Card title={t("Scope")}>
         <div className="flex flex-wrap items-end gap-3">
-          <Field label={t("Customer")}><Select value={live.scope.customerId ?? ""} onChange={(e) => { nav({ customerId: e.target.value || null, unitIds: null, baselineId: null }); }}><option value="">{t("All customers")}</option>{live.customers.toSorted(byName).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-          <Field label={t("Baseline")}><Select value={a.baselineId ?? ""} onChange={(e) => { nav({ baselineId: e.target.value || null, unitIds: null, from: null, to: null }); }}><option value="">{t("No baseline")}</option>{live.baselines.map((b) => <option key={b.id} value={b.id}>{b.id.slice(0, 8)} · {b.dates} · {b.value} · {b.units}</option>)}</Select></Field>
+          <Field label={t("Customer")}><SearchSelect label={t("Customer")} value={live.scope.customerId ?? ""} onChange={(v) => { nav({ customerId: v || null, unitIds: null, baselineId: null }); }} options={[{ id: "", label: t("All customers") }, ...live.customers.toSorted(byName).map((c) => ({ id: c.id, label: c.name }))]} /></Field>
+          <Field label={t("Baseline")}><SearchSelect label={t("Baseline")} value={a.baselineId ?? ""} onChange={(v) => { nav({ baselineId: v || null, unitIds: null, from: null, to: null }); }} options={[{ id: "", label: t("No baseline") }, ...live.baselines.map((b) => ({ id: b.id, label: `${b.id.slice(0, 8)} · ${b.dates} · ${b.value} · ${b.units}` }))]} /></Field>
           <Field label={t("From (Kuala Lumpur)")}><DateTimeSelect value={from} onChange={(v) => { setFrom(v); }} /></Field>
           <Field label={t("To")}><DateTimeSelect value={to} onChange={(v) => { setTo(v); }} /></Field>
           <Btn size="sm" disabled={!from || !to || (from === a.from && to === a.to)} onClick={() => { nav({ from, to }); }}>{t("Apply period")}</Btn>
@@ -141,9 +141,9 @@ function Baselines({ live, l }: Readonly<{ live: EnergyLive; l: NonNullable<Ener
     <>
       <div className="flex flex-wrap items-end gap-3">
         <span className="pb-2 text-xs font-semibold text-muted-foreground">{t("Scope")}</span>
-        <Field label={t("Customer")}><Select value={live.scope.customerId ?? ""} onChange={(e) => { nav({ customerId: e.target.value || null, propertyId: null, unitId: null, baselineId: null }); }}><option value="">{t("All customers")}</option>{live.customers.toSorted(byName).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-        <Field label={t("Property")}><Select value={live.scope.propertyId ?? ""} onChange={(e) => { nav({ propertyId: e.target.value || null, unitId: null, baselineId: null }); }}><option value="">{t("All properties")}</option>{props.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-        <Field label={t("Unit")}><Select value={live.scope.unitId ?? ""} onChange={(e) => { nav({ unitId: e.target.value || null, baselineId: null }); }}><option value="">{t("All units")}</option>{scopeUnits.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</Select></Field>
+        <Field label={t("Customer")}><SearchSelect label={t("Customer")} value={live.scope.customerId ?? ""} onChange={(v) => { nav({ customerId: v || null, propertyId: null, unitId: null, baselineId: null }); }} options={[{ id: "", label: t("All customers") }, ...live.customers.toSorted(byName).map((c) => ({ id: c.id, label: c.name }))]} /></Field>
+        <Field label={t("Property")}><SearchSelect label={t("Property")} value={live.scope.propertyId ?? ""} onChange={(v) => { nav({ propertyId: v || null, unitId: null, baselineId: null }); }} options={[{ id: "", label: t("All properties") }, ...props.map((p) => ({ id: p.id, label: p.name }))]} /></Field>
+        <Field label={t("Unit")}><SearchSelect label={t("Unit")} value={live.scope.unitId ?? ""} onChange={(v) => { nav({ unitId: v || null, baselineId: null }); }} options={[{ id: "", label: t("All units") }, ...scopeUnits.map((u) => ({ id: u.id, label: u.label }))]} /></Field>
         <Field label={t("Period starts from (Kuala Lumpur)")}><DateTimeSelect value={from} onChange={(v) => { setFrom(v); }} /></Field>
         <Field label={t("Period starts before")}><DateTimeSelect value={to} onChange={(v) => { setTo(v); }} /></Field>
         <Btn size="sm" disabled={from === l.from && to === l.to} onClick={() => { nav({ from: from || null, to: to || null, baselineId: null }); }}>{t("Apply")}</Btn>

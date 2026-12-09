@@ -4,7 +4,7 @@ const OPEN_UNITS = "Open units";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Banner, Btn, Card, Kpi, Page, Select, TextLink, cx } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Kpi, Page, Select, TextLink, cx, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -47,14 +47,12 @@ export function AdminOverviewView({ live }: Readonly<{ live: Live }>) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {live.customers && (
-            <Select aria-label={t("Customer")} className="w-auto text-xs font-semibold" value={live.customerId ?? ""} onChange={(e) => { patch({ customerId: e.target.value || null, propertyId: null }); }}>
-              <option value="">{t("Customer: All")}</option>{live.customers.toSorted((x, y) => x.name.localeCompare(y.name)).map((c) => <option key={c.id} value={c.id}>{t("Customer: {name}", { name: c.name })}</option>)}
-            </Select>
+            <SearchSelect label={t("Customer")} className="w-56 text-xs font-semibold" value={live.customerId ?? ""} onChange={(v) => { patch({ customerId: v || null, propertyId: null }); }}
+              options={[{ id: "", label: t("Customer: All") }, ...live.customers.toSorted((x, y) => x.name.localeCompare(y.name)).map((c) => ({ id: c.id, label: t("Customer: {name}", { name: c.name }) }))]} />
           )}
           {live.customers && (
-            <Select aria-label={t("Property")} className="w-auto text-xs font-semibold" disabled={!live.properties} value={live.propertyId ?? ""} onChange={(e) => { patch({ propertyId: e.target.value || null }); }}>
-              <option value="">{t("Property: All")}</option>{(live.properties ?? []).toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => <option key={p.id} value={p.id}>{t("Property: {name}", { name: p.name })}</option>)}
-            </Select>
+            <SearchSelect label={t("Property")} className="w-56 text-xs font-semibold" disabled={!live.properties} value={live.propertyId ?? ""} onChange={(v) => { patch({ propertyId: v || null }); }}
+              options={[{ id: "", label: t("Property: All") }, ...(live.properties ?? []).toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => ({ id: p.id, label: t("Property: {name}", { name: p.name }) }))]} />
           )}
           <Select aria-label={t("Period")} className="w-auto text-xs font-semibold" value={live.period.kind} onChange={(e) => { patch({ period: e.target.value === "today" ? null : e.target.value, ...(e.target.value !== "custom" && { from: null, to: null }) }); }}>
             {PERIODS.map((p) => <option key={p.id} value={p.id}>{t("Period: {period}", { period: t(p.label) })}</option>)}

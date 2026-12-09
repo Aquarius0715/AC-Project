@@ -5,6 +5,7 @@
 // records' own screens. The device events tab reads events only for a
 // picked device — no fallback — and links an event's audit trail. Nothing is written, except a display-zone round trip
 // that gives an empty log (a fresh seed) its first entries and leaves the preferences as they were.
+import { choose } from "../../fixtures/select";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { displayZone, ENGLISH, setDisplay } from "../../fixtures/display";
@@ -69,7 +70,7 @@ test("the audit log keeps its filters and the open entry in the URL", async ({ p
   await open.getByRole("button", { name: "Filter by actor" }).click();
   await page.waitForURL(/actorId=/);
   const actor = must(new URL(page.url()).searchParams.get("actorId"));
-  await expect(main.getByRole("combobox", { name: "Actor" })).toHaveValue(actor);
+  await expect(main.getByRole("combobox", { name: "Actor" })).toHaveAttribute("data-value", actor);
   await open.getByRole("button", { name: "Filter by ID" }).click();
   await page.waitForURL(/correlationId=/);
   const corr = must(new URL(page.url()).searchParams.get("correlationId"));
@@ -102,7 +103,7 @@ test("device events load only for a picked device and link the event's audit tra
 
   // the demo device AC-DEMO-0001 (Bedroom AC); a year of events so the seed's are in the period
   await page.goto("/admin/audit?tab=devices&from=2026-01-01&to=2026-12-31");
-  await main.getByRole("combobox", { name: "Device" }).selectOption({ label: "AC-DEMO-0001 · Bedroom AC" });
+  await choose(main.getByRole("combobox", { name: "Device" }), "AC-DEMO-0001 · Bedroom AC");
   await page.waitForURL(/deviceId=[0-9a-f-]{36}/);
   const list = card(page, "Device events · newest first");
   await expect(list).toBeVisible();

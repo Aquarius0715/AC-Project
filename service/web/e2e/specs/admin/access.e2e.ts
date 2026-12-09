@@ -3,6 +3,7 @@
 // hold says so instead of opening another membership. Nothing is saved, except by the last two tests: one signs
 // hq-override-only out everywhere (IR384, IR385), which is no project's shared user; the other adds a new person and
 // revokes the membership again (IR461).
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { inboxAvailable, messageCount } from "../../fixtures/mailpit";
 import { pickDateTime } from "../../fixtures/time";
@@ -82,7 +83,7 @@ test("HQ adds a new person with a membership, and revoking it ends the membershi
   await main.getByRole("textbox", { name: /^Name/ }).fill("E2E Colleague");
   await main.getByRole("textbox", { name: /^Email/ }).fill(email);
   await main.getByRole("button", { name: "Admin", exact: true }).last().click(); // the role, after the role filter
-  await main.getByRole("combobox", { name: /^Organization/ }).selectOption({ label: "Demo HQ" });
+  await choose(main.getByRole("combobox", { name: /^Organization/ }), "Demo HQ");
   await pickDateTime(main.getByRole("group", { name: "Valid from" }), "2026-09-01T09:00"); // before the seed's demo clock
   await main.getByRole("textbox", { name: /^Change reason/ }).fill("E2E: a new colleague");
   await main.getByRole("button", { name: "Create membership" }).click();

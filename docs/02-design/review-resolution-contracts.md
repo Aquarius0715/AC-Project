@@ -11944,6 +11944,18 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 ## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
 
 The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
+## IR1043 Search selects, step 3: the other Admin screens — 2026-12-08
+
+The third step of IR1041 moves the selects over growing lists on the remaining Admin screens to `SearchSelect`; the short fixed choices (status, report version, plan type, target kind, channel, comparison, fact, period, scope kind) stay selects.
+
+- **Overview**: the Customer and Property of the scope bar.
+- **Energy & cost**: Customer, Property and Unit of the scope, and the Customer and Baseline of the analysis.
+- **MRV and offsets**: the Customer and Unit filters, a new report's customer organization, baseline version and emission factor version, and the customer filter and new record's customer of the offsets.
+- **Billing and contracts**: Customer, Property and Contract of the invoices, the contract of a new invoice, the reminder's recipient, the contractor of the statements, and the Customer and Unit filters and a new contract's customer.
+- **Restrictions, automation, access and audit**: the contract filter and a new restriction's eligible contract; the Customer, Property and Unit of the automation scope (units under "customer › property"), a policy's time zone and a simulated fact's unit; a membership's user and organization; the audit's actor and device.
+- The demo screens of MRV, restrictions and access show the same search selects (`MockSearchSelect` takes an `initial` choice).
+- A search select's input and options carry `data-value` (the option's id): unit tests choose by id (`pick`) and read the chosen id (`chosen`, `shared/lib/tests/choose.ts`), and an E2E spec reads it with `toHaveAttribute("data-value", …)`.
+
 ## IR1042 Search selects, step 2: the Admin units, jobs, devices and alerts screens — 2026-12-08
 
 The second step of IR1041 moves the selects over growing lists on these Admin screens to the shared `SearchSelect`; the short fixed choices (status, type, origin, sort, period, power, connection, coverage, kind, currency, metric, comparison, severity) stay selects.

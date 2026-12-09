@@ -4,7 +4,7 @@ const RELEASE_REQUESTED = "Release requested";
 import { useOpenedAt } from "@ac/web/lib/useOpenedAt";
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Btn, Card, DataTable, Field, ListRow, Modal, Page, Select, Steps, SummaryList, useToast } from "@ac/web/components/ui";
+import { Badge, Btn, Card, DataTable, Field, ListRow, Modal, Page, Select, Steps, SummaryList, useToast, SearchSelect } from "@ac/web/components/ui";
 import { Icon } from "@ac/web/components/Icon";
 import type { NonEmpty } from "@ac/web/lib/lists";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
@@ -50,7 +50,7 @@ export function RestrictionsDemo() {
         </div>
       </div>
       <Modal open={modal} onClose={() => { setModal(false); setTried(false); }} title="Schedule restriction" footer={<><Btn onClick={() => { setModal(false); setTried(false); }}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!f.contract || execProblem) { return; } setList((l) => [...l, { id: `restriction-new-${String(scheduled + 1)}`, meta: `${f.contract} · customer-a`, policy: f.policy + " · 1 unit", st: "Scheduled", prog: "scheduled", tone: "primary" }]); toast("Restriction scheduled; notice sent"); setScheduled((n) => n + 1); setF({ contract: "", policy: "Temperature limit", exec: "", notice: "" }); setModal(false); setTried(false); }}>Schedule</Btn></>}>
-        <Field label="Contract" error={tried && !f.contract ? "No client can view every unit (IR05) — pick an eligible contract" : undefined}><Select value={f.contract} onChange={(e) => { setF({ ...f, contract: e.target.value }); }}><option value="">Select eligible contract…</option><option>contract-rto-a</option><option>contract-rto-b</option></Select></Field>
+        <Field label="Contract" error={tried && !f.contract ? "No client can view every unit (IR05) — pick an eligible contract" : undefined}><SearchSelect label="Contract" value={f.contract} onChange={(v) => { setF({ ...f, contract: v }); }} options={["contract-rto-a", "contract-rto-b"].map((o) => ({ id: o, label: o }))} /></Field>
         <Field label="Policy"><Select value={f.policy} onChange={(e) => { setF({ ...f, policy: e.target.value }); }}><option>Temperature limit</option><option>Power off</option></Select></Field>
         <Field label="Execute after (≥ 24 h from notice)" error={execError}><DateTimeSelect value={f.exec} onChange={(v) => { setF({ ...f, exec: v }); }} /></Field>
       </Modal>

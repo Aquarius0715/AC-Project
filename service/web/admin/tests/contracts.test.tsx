@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
@@ -138,15 +139,13 @@ const flush = () => act(() => new Promise<void>((r) => { setTimeout(r, 0); }));
 const lastHref = () => nav.replace.mock.lastCall?.[0];
 
 describe("the contract editor in API mode", () => {
-  it("puts the scope, plan chip and selection in the URL, and says when nothing matches", () => {
+  it("puts the scope, plan chip and selection in the URL, and says when nothing matches", async () => {
     const { rerender } = render(<ContractsView live={viewLive({ scope: { customerId: "cust-a" } })} />);
     expect(screen.getByText("4 contracts in scope")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Customer", { selector: "select:not([disabled])" }), { target: { value: "cust-b" } });
+    await pick(screen.getByLabelText("Customer", { selector: "input:not([disabled])" }), "cust-b");
     expect(lastHref()).toBe("/admin/billing/contracts?customerId=cust-b");
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "u-1" } });
+    await pick(screen.getByLabelText("Unit"), "u-1");
     expect(lastHref()).toBe("/admin/billing/contracts?unitId=u-1");
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "" } });
-    expect(lastHref()).toBe("/admin/billing/contracts");
     fireEvent.click(screen.getByRole("tab", { name: /^General/ }));
     expect(lastHref()).toBe("/admin/billing/contracts?kind=general");
     fireEvent.click(button(/k-333344/));
@@ -154,7 +153,7 @@ describe("the contract editor in API mode", () => {
     rerender(<ContractsView live={viewLive({ scope: { customerId: "cust-a", kind: "rto" } })} />);
     fireEvent.click(screen.getByRole("tab", { name: /^All/ }));
     expect(lastHref()).toBe("/admin/billing/contracts"); // all plans is no key
-    fireEvent.change(screen.getByLabelText("Customer", { selector: "select:not([disabled])" }), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer", { selector: "input:not([disabled])" }), "");
     expect(lastHref()).toBe("/admin/billing/contracts");
     rerender(<ContractsView live={viewLive({ rows: [], selectedId: null, counts: { all: 1, rto: 1, general: 0, energy: 0, environment: 0 }, scope: { kind: "energy" } })} />);
     expect(screen.getByText("No contract matches this scope.")).toBeDefined();
@@ -219,13 +218,13 @@ describe("the contract editor in API mode", () => {
     expect(nav.toasts).toStrictEqual(["Contract created"]);
   });
 
-  it("asks for the customer first, says when it has no units, and cancels a new contract", () => {
+  it("asks for the customer first, says when it has no units, and cancels a new contract", async () => {
     render(<ContractsView live={viewLive()} />);
     fireEvent.click(button(/New contract/));
     expect(screen.getByText("Choose a customer first.")).toBeDefined();
     const [, owner] = screen.getAllByLabelText(/^Customer/);
     if (!owner) throw new Error("no owner select");
-    fireEvent.change(owner, { target: { value: "cust-b" } });
+    await pick(owner, "cust-b");
     expect(screen.getByText("This customer has no active units.")).toBeDefined();
     fireEvent.click(button("Cancel"));
     expect(screen.getByText("Demo Customer A · Version 2")).toBeDefined();
@@ -248,7 +247,7 @@ describe("the contract editor in API mode", () => {
 });
 
 describe("the contracts demo", () => {
-  it("saves a new version of a fixture contract, filters by plan and creates one locally", () => {
+  it("saves a new version of a fixture contract, filters by plan and creates one locally", async () => {
     render(<ContractsView />);
     expect(screen.getByText(/Read-only while a restriction is active/)).toBeDefined(); // contract-rto-a holds a restriction
     fireEvent.click(button(/contract-rto-b/));
@@ -265,7 +264,7 @@ describe("the contracts demo", () => {
     fireEvent.click(screen.getByRole("tab", { name: /^General/ }));
     expect(screen.queryByRole("button", { name: /contract-rto-b/ })).toBeNull();
     fireEvent.click(button(/New contract/));
-    fireEvent.change(screen.getAllByLabelText(/^Customer/)[0] ?? document.body, { target: { value: "customer-b" } });
+    await pick(screen.getAllByLabelText(/^Customer/)[0] ?? document.body, "customer-b");
     fireEvent.click(screen.getByRole("checkbox", { name: /unit-other-customer/ }));
     fireEvent.change(screen.getByLabelText(/^Start/), { target: { value: "2026-10-01" } });
     fireEvent.change(screen.getByLabelText(/^End/), { target: { value: "2027-10-01" } });

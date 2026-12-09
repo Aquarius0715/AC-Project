@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -66,10 +67,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the offsets view in API mode", () => {
-  it("puts the filters and the selection in the URL, and offers to clear filters that match nothing", () => {
+  it("puts the filters and the selection in the URL, and offers to clear filters that match nothing", async () => {
     const { rerender } = render(<OffsetsView live={liveOf([record("rec-11112222"), record("rec-33334444", { state: "demo_retired", currentAttemptId: null, demoCertificateRef: "DEMO-0007" })])} />);
-    expect(within(screen.getByLabelText("Customer")).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["All customers", "Beta Hotel", "Demo Customer A"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-a" } });
+    expect(await listed(screen.getByLabelText("Customer"))).toStrictEqual(["All customers", "Beta Hotel", "Demo Customer A"]);
+    await pick(screen.getByLabelText("Customer"), "cust-a");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "cust-a", recordId: null });
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "failed" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ status: "failed", recordId: null });
@@ -82,7 +83,7 @@ describe("the offsets view in API mode", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Market concept/ }));
     expect(nav.patch).toHaveBeenLastCalledWith({ tab: "market" });
     rerender(<OffsetsView live={liveOf([record("rec-11112222")], { scope: { customerId: "cust-a", status: "failed", created: "30d" } })} />);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: null, recordId: null }); // All customers is no key
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ status: null, recordId: null });
@@ -165,7 +166,7 @@ describe("the offsets view in API mode", () => {
     expect(dialog.getByText("Choose a customer")).toBeDefined();
     expect(dialog.getByText("Choose 1–100 units")).toBeDefined();
     expect(actions.quoteOffset).not.toHaveBeenCalled();
-    fireEvent.change(dialog.getByLabelText(/^Customer/), { target: { value: "cust-a" } });
+    await pick(dialog.getByLabelText(/^Customer/), "cust-a");
     expect(dialog.queryByRole("checkbox", { name: "Hotel AC" })).toBeNull(); // only the chosen customer's units
     fireEvent.click(dialog.getByRole("checkbox", { name: "Lobby AC" }));
     fireEvent.click(dialog.getByRole("checkbox", { name: "Office AC" }));
@@ -198,7 +199,7 @@ describe("the offsets view in API mode", () => {
     render(<OffsetsView live={liveOf([])} />);
     fireEvent.click(button(/New demo quote/));
     const dialog = within(screen.getByRole("dialog"));
-    fireEvent.change(dialog.getByLabelText(/^Customer/), { target: { value: "cust-a" } });
+    await pick(dialog.getByLabelText(/^Customer/), "cust-a");
     fireEvent.click(dialog.getByRole("checkbox", { name: "Lobby AC" }));
     fireEvent.change(dialog.getByLabelText(/Amount/), { target: { value: "2" } });
     const [from, to] = dialog.getAllByLabelText("date and time");
@@ -217,7 +218,7 @@ describe("the offsets view in API mode", () => {
 });
 
 describe("the offsets demo", () => {
-  it("moves a fixture record from purchase to retirement, retries a failed one and adds a quote", () => {
+  it("moves a fixture record from purchase to retirement, retries a failed one and adds a quote", async () => {
     render(<OffsetsDemo />);
     // offset-0198 opens at the retirement step
     const retire = screen.getByRole<HTMLButtonElement>("button", { name: "Retire (demo)" });
@@ -239,7 +240,7 @@ describe("the offsets demo", () => {
     expect(dialog.getByText("Positive numbers only")).toBeDefined();
     expect(dialog.getByRole<HTMLButtonElement>("button", { name: "Create quote" }).disabled).toBe(true);
     fireEvent.change(dialog.getByLabelText(/Amount/), { target: { value: "2.5" } });
-    fireEvent.change(dialog.getByLabelText(/^Customer/), { target: { value: "customer-c" } });
+    await pick(dialog.getByLabelText(/^Customer/), "customer-c");
     fireEvent.click(dialog.getByRole("button", { name: "Create quote" }));
     expect(screen.getByText("customer-c · Demo offset · 2.500 kgCO₂e")).toBeDefined();
     expect(screen.getByRole("tab", { name: /Demo records/ }).textContent).toBe("Demo records5");

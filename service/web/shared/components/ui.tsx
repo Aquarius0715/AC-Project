@@ -496,8 +496,8 @@ const escapeWhenClosed: NonNullable<React.ComponentProps<typeof ComboboxInput>["
 /** A select for a list that grows with use (DD-A03 search-selects, IR1041): the shadcn/ui Combobox. Typing narrows the
 options by their text, details and group, the first `limit` matches are listed (under their group headings), the arrow
 keys and Enter choose one and Escape closes; closed, it shows the chosen option. An option with the id "" is the
-"All" choice of a filter. `id` lets a field's error focus it, `name` sends the value with a form. Short fixed choices
-(status, period, sort) stay a `Select`. */
+"All" choice of a filter. `id` lets a field's error focus it, `name` sends the value with a form; `data-value` on the
+input and on each option holds its id. Short fixed choices (status, period, sort) stay a `Select`. */
 export function SearchSelect({ value, onChange, options: given, label, placeholder, limit = 20, className, id, name, disabled, "aria-invalid": invalid }: Readonly<{
   value: string; onChange: (id: string) => void; options: readonly SelectOption[]; label: string; placeholder?: string; limit?: number; className?: string;
   id?: string; name?: string; disabled?: boolean; "aria-invalid"?: boolean;
@@ -517,7 +517,7 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
       itemToStringLabel={(o: SelectOption) => o.label} isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.id === b.id}
       onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { if (o && o.id !== value) onChange(o.id); }}>
       {/* the input opens the list (a click, the arrow keys); the chevron only shows that it is a list */}
-      <ComboboxInput id={id} onKeyDown={escapeWhenClosed} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
+      <ComboboxInput id={id} data-value={value} onKeyDown={escapeWhenClosed} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
       {name !== undefined && <input type="hidden" name={name} value={value} />}
@@ -528,10 +528,10 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
             ? (g: OptionGroup) => (
               <ComboboxGroup key={g.value} items={g.items}>
                 {g.value && <ComboboxLabel>{g.value}</ComboboxLabel>}
-                <ComboboxCollection>{(o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}</ComboboxCollection>
+                <ComboboxCollection>{(o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} data-value={o.id} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}</ComboboxCollection>
               </ComboboxGroup>
             )
-            : (o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}
+            : (o: SelectOption) => <ComboboxItem key={o.id || "all"} value={o} data-value={o.id} disabled={o.disabled}><OptionText o={o} /></ComboboxItem>}
         </ComboboxList>
         {matches.length > limit && <p className="px-3 py-1.5 text-[11px] text-muted-foreground">{t("{n} more — type to narrow the list", { n: matches.length - limit })}</p>}
       </ComboboxContent>
@@ -539,9 +539,9 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
   );
 }
 
-/** A search select of a demo screen (the mock data of /demo): it keeps its own choice, the first option at the start. */
-export function MockSearchSelect({ label, options }: Readonly<{ label: string; options: readonly string[] }>) {
-  const [value, setValue] = useState(options[0] ?? "");
+/** A search select of a demo screen (the mock data of /demo): it keeps its own choice, `initial` or the first option at the start. */
+export function MockSearchSelect({ label, options, initial }: Readonly<{ label: string; options: readonly string[]; initial?: string }>) {
+  const [value, setValue] = useState(initial ?? options[0] ?? "");
   return <SearchSelect label={label} value={value} onChange={setValue} options={options.map((o) => ({ id: o, label: o }))} />;
 }
 
