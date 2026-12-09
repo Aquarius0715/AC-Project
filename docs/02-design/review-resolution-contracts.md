@@ -11933,6 +11933,10 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1055 Search selects: the Admin energy demo's baseline — 2026-12-09
+
+The last growing list left a native select after IR1043–IR1048: the Baseline of the Admin energy demo (`energy-demo.tsx`) is a search select like the live analysis's, each baseline with its units and value on the second line. Every other native select left in the web apps is a short fixed choice (state, comparison, kind, a file's columns, the six display time zones). `energyView.test.tsx` chooses the baseline with `pick`.
+
 ## IR1048 Search selects, step 6: the Technician screens and Preferences — 2026-12-09
 
 The last web step of IR1041 moves the remaining selects over growing lists to `SearchSelect`; the short fixed choices (sort, metric, linked item, next action, result, window, source, old part, refrigerant, leak check, sensor, job of a unit, control settings) stay selects.
