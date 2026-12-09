@@ -11,7 +11,7 @@ app on a Go Core API split into business-domain services. The specification live
 | `service/device` | the ESP32 firmware of the real sensor nodes ([device firmware requirements](docs/02-design/device-firmware.md)) |
 | `docs` | requirements, design, catalogs, validators (`docs/tools`) |
 | `docker` | Keycloak realm and themes, Mosquitto, LocalStack, WireMock, the OpenTelemetry collector, IoT demo script |
-| `deploy` | the shared test environment (`deploy/test`) and the load test (`deploy/load`) |
+| `deploy` | the shared test and staging environments (`deploy/test`) and the load test (`deploy/load`) |
 | `compose.yaml` | the local stack (profiles below) |
 | `AC_Project_Overview.pptx` | the overview deck as of docs 0.21.0 (2026-10-01): historical — it predates the implementation; the current state is in [docs/README.md](docs/README.md) |
 
@@ -44,7 +44,7 @@ demo data's end of access (DEC-86, DEC-89, DEC-92, DEC-104; what the nodes must 
 [device firmware requirements](docs/02-design/device-firmware.md)).
 
 Shared test environment (DEC-93, DEC-94): pushing a tag such as `test1.0.0r2` on a commit of `main` runs the workflow
-"Test deployment" on the lab server, the real nodes' broker's machine, which is the repository's self-hosted runner. Once
+"Deployment" on the lab server, the real nodes' broker's machine, which is the repository's self-hosted runner. Once
 the commit's CI passed it builds the images there and starts them, with the build and deploy logs on the Actions tab. CI
 runs on GitHub-hosted runners (IR732); the lab server's runners run E2E every night and by hand, the load test by hand,
 and the deployments (DEC-95).
@@ -53,6 +53,12 @@ at `:3204`, behind `web-edge` (IR855, IR857), and Keycloak at `:8281`; Mailpit (
 read through an SSH tunnel (IR720). Its data are the default users and the real devices only, on the real clock: `customer-a`
 sees the two real units, and there is no demo data or mock fleet (DEC-96). The server's one-time set-up is `bash deploy/test/setup.sh` from a checkout, then the
 runner's registration (container design §6).
+
+Staging (DEC-114): the same stack on a VPS, deployed by a tag such as `staging1.0.0r0` on the VPS's runner (label
+`ac-staging`). It has no public address: the people on an e-mail list reach it at `http://10.250.0.1:3200`… through
+Cloudflare Zero Trust (WARP and a tunnel), and its IoT bridge reaches the lab's broker through a second tunnel. The
+one-time steps are in [deploy/test/staging.md](deploy/test/staging.md); the server's set-up is
+`bash deploy/test/setup.sh staging`.
 
 Profiles: `infra` (PostgreSQL, Valkey, LocalStack, Mosquitto, Keycloak, Mailpit, mocks), `backend` (+ API services and
 workers), `full` (+ the four apps and the portal), `iot` (bridge, simulator, mock history), `obs`, `stripe`, `planned` (the webhook

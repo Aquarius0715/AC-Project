@@ -11953,7 +11953,18 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
-## IR1049 Search pickers in the iOS apps — 2026-12-09
+## IR1050 Staging on a VPS behind Cloudflare Zero Trust — 2026-12-09
+
+DEC-114. The test environment's deployment, for a second environment. `AC_ENV` (`test` by default, or `staging`) names it in `deploy/test/deploy.sh` and `setup.sh`: the compose project `ac-<environment>`, the directory `~/ac-<environment>`, the boot unit `ac-<environment>-boot`, and the images it keeps (its own tags only). Nothing changes for the test environment.
+
+- `.github/workflows/deploy-test.yml` ("Deployment") also takes the tags `staging<x.y.z>r<n>`. The gate tells the environment from the tag. The job `deploy` runs on the runner `ac-<environment>`, in the GitHub Environment of that name, with that environment's secret only (`AC_TEST_ENV_FILE` or `AC_STAGING_ENV_FILE`; an expression for the other one gives an empty string). It has one concurrency group per environment. actionlint knows the label `ac-staging`.
+- `setup.sh staging` asks for a private address (`10.250.0.1` by default) instead of the server's and publishes on it (`PUBLISH_ADDR`). The unit `ac-staging-address` puts that address on a dummy interface before Docker starts. setup.sh asks for the real broker's address separately, because the broker is not on the VPS.
+- `deploy/test/staging.md` lists the one-time steps done by hand, as Cloudflare has no domain to work with yet:
+  - the tunnel `ac-staging` with the private route of that address;
+  - the WARP enrolment by e-mail list and one-time PIN, and the Include split tunnel;
+  - the lab's tunnel to the broker, and the VPS's WARP enrolment by service token;
+  - the GitHub Environment `staging`.
+
 
 The iOS side of IR1041 (the user, 2026-12-08: web first, iOS next). The Technician app's pickers over lists that grow with use become search pickers: a row with the chosen option that opens the list with a search field, as the web's search select does. Short fixed choices (result, metric, source, refrigerant, leak check, sensor, window, settings) stay pickers. The Customer app has no picker over a growing list: its units and locations are lists that open a screen.
 

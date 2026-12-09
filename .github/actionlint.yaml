@@ -1,3 +1,3 @@
-# actionlint (docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint): the lab server's self-hosted runner label (DEC-94)
+# actionlint (docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint): the self-hosted runner labels: the lab server (DEC-94) and the staging VPS (DEC-114)
 self-hosted-runner:
-  labels: [ac-test]
+  labels: [ac-test, ac-staging]

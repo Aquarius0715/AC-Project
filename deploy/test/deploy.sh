@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Deploys the shared test environment (DEC-93, DEC-94). A tag test<major>.<minor>.<patch>r<n> runs the workflow
-# .github/workflows/deploy-test.yml on the lab server's self-hosted runner: it checks the tag out, waits until the
-# tag's commit is on main and its CI passed (deploy/test/ci_gate.py), and runs "deploy.sh deploy TAG" from that
-# checkout, so the build and deploy logs show on the Actions tab.
+# Deploys a shared environment (DEC-93, DEC-94): the test environment on the lab server, or staging on the VPS (DEC-114,
+# IR1050). AC_ENV names it (test by default, or staging); it is the compose project ac-AC_ENV, kept in ~/ac-AC_ENV, and
+# its tags are AC_ENV<major>.<minor>.<patch>r<n>. Such a tag runs the workflow .github/workflows/deploy-test.yml on that
+# server's self-hosted runner (label ac-AC_ENV): it checks the tag out, waits until the tag's commit is on main and its
+# CI passed (deploy/test/ci_gate.py), and runs "AC_ENV=… deploy.sh deploy TAG" from that checkout, so the build and
+# deploy logs show on the Actions tab. Below, ac-test stands for either.
 #
 # A deployment builds the tag's images one at a time, with the tag as the image tag (the images of the last KEEP
 # deployed tags stay; untagged images go and the build cache is trimmed to CACHE_LIMIT), and starts the compose
@@ -37,11 +39,19 @@
 # inside a function called as a condition.
 set -euo pipefail
 
-ROOT=${AC_TEST_ROOT:-$HOME/ac-test}
-SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment test's file (IR733); the boot unit and by hand: the server's
+ENVIRONMENT=${AC_ENV:-test}
+case $ENVIRONMENT in
+test | staging) ;;
+*)
+  echo "deploy.sh: AC_ENV is test or staging, not $ENVIRONMENT" >&2
+  exit 2
+  ;;
+esac
+ROOT=${AC_TEST_ROOT:-$HOME/ac-$ENVIRONMENT}
+SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment's file (IR733); the boot unit and by hand: the server's
 STATE=$ROOT/state
 REPO=${AC_TEST_REPO:-$(cat "$STATE/repo" 2>/dev/null || echo "$ROOT/repo")}
-PROJECT=ac-test
+PROJECT=ac-$ENVIRONMENT
 # Keycloak runs as this user, who alone reads the realm it writes (0600: it holds the secrets, IR945)
 KEYCLOAK_UID=$(id -u)
 KEEP=3
@@ -485,7 +495,7 @@ prune() {
   keep=$(tail -n "$KEEP" "$STATE/history")
   for image in $(docker image ls --format '{{.Repository}}:{{.Tag}}'); do
     case $image in
-    ac-*:test*) grep -qxF "${image##*:}" <<<"$keep" || docker image rm "$image" >/dev/null 2>&1 || true ;;
+    ac-*:"$ENVIRONMENT"[0-9]*) grep -qxF "${image##*:}" <<<"$keep" || docker image rm "$image" >/dev/null 2>&1 || true ;;
     esac
   done
   docker image prune -f >/dev/null 2>&1 || true
