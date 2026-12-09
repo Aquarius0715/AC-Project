@@ -11953,7 +11953,15 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
-## IR1050 Staging on a VPS behind Cloudflare Zero Trust — 2026-12-09
+## IR1051 Staging pulls its images, built on GitHub — 2026-12-09
+
+The staging VPS (DEC-114) has 3 GB of memory and 4 cores. The running stack takes about 2.7 GB (measured on the local stack: Keycloak 820 MB, PostgreSQL 400 MB, LocalStack 300 MB, the four apps about 580 MB). A Next.js build needs several GB more, so the VPS cannot build the images. The user chose to keep the VPS and build elsewhere (option B, 2026-12-09).
+
+- The workflow "Deployment" has a job `publish` for staging tags only. It runs on a GitHub-hosted runner with `packages: write` and runs `deploy.sh publish TAG`, which builds the tag's images one at a time, as `build_here` does on the lab server, and pushes them to `ghcr.io/aquarius0715`. The build takes only `APP`, `SERVICE` and `APP_VERSION`, so the environment file it reads holds only the two broker keys compose requires, with placeholder values.
+- The job `deploy` needs `publish` (for the test environment, a skipped `publish`). It has `packages: read`, signs in to the registry for staging, and signs out when it ends, whatever the result.
+- On staging, `deploy.sh` pulls the images instead of building them (`fetch`). An image that is there already is not pulled again. A pulled image keeps its local name only, so `prune` keeps the last three tags, and going back, `reset` and `boot` work without the registry. `IMAGE_REGISTRY` in the environment file overrides the registry.
+- `deploy/test/staging.md`: Ubuntu's Docker packages, and 4 GB of swap.
+
 
 DEC-114. The test environment's deployment, for a second environment. `AC_ENV` (`test` by default, or `staging`) names it in `deploy/test/deploy.sh` and `setup.sh`: the compose project `ac-<environment>`, the directory `~/ac-<environment>`, the boot unit `ac-<environment>-boot`, and the images it keeps (its own tags only). Nothing changes for the test environment.
 
