@@ -109,6 +109,8 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.854.0 (2026-12-09): IR1047: Escape on a search select with its list closed keeps the choice and closes the dialog.
+0.851.0 (2026-12-08): IR1044: the Technician UI test waits for a chosen device filter instead of reading it at once.
 0.852.0 (2026-12-08): IR1045: search selects, step 4: the Partner screens (team, certifications, jobs, history, payouts).
 0.850.0 (2026-12-08): IR1043: search selects, step 3: the other Admin screens (overview, energy, MRV, offsets, billing, contracts, restrictions, automation, access, audit).
 0.849.0 (2026-12-08): IR1042: search selects, step 2: the Admin units, jobs, devices and alerts screens.

@@ -11933,6 +11933,17 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1047 Escape closes a dialog from a search select and keeps its choice — 2026-12-09
+
+The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New unit, Add room, Add floor, Import CSV, Add contractor, Add profile, Update firmware) that Escape no longer closed. Their first field is now a search select, and the Base UI combobox treats Escape on a closed list as "clear the choice": it emptied the field and kept the key from the dialog. A native select lets Escape through.
+
+- On a search select whose list is closed, Escape keeps the choice and closes the dialog around it (`SearchSelect` and `AsyncSearchSelect`, `shared/components/ui.tsx`). On an open list, Escape still closes the list first.
+- `uiPrimitives.test.tsx` checks both cases.
+- The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
+
+## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
+
+The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
 ## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
 
 The fourth step of IR1041 moves the selects over growing lists of the Partner app to `SearchSelect`; the short fixed choices (sort, period, status, expiring window, role, template, recipient role, channel, topic, unavailability type) stay selects.
