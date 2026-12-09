@@ -3461,6 +3461,8 @@ export const ja: Record<string, string> = {
   "Planned unit": "計画中のユニット",
   "Registering reserves the device for this unit; Bind connects it once it is installed.": "登録すると、このユニットのためにデバイスが確保されます。設置したら「紐づけ」で接続します。",
   "Not bound yet": "まだ紐づけられていません",
+  "Installed in": "設置先",
+  "Planned for": "設置予定先",
   "Bind device": "デバイスを紐づけ",
   "Bind": "紐づけ",
   "The device's sensors start reporting for this unit.": "デバイスのセンサーが、このユニットの測定値の報告を始めます。",

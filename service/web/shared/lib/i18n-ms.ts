@@ -3546,6 +3546,8 @@ export const ms: Record<string, string> = {
   "Planned unit": "Unit yang dirancang",
   "Registering reserves the device for this unit; Bind connects it once it is installed.": "Pendaftaran menempah peranti untuk unit ini; Ikat menyambungkannya setelah dipasang.",
   "Not bound yet": "Belum diikat",
+  "Installed in": "Dipasang di",
+  "Planned for": "Dirancang untuk",
   "Bind device": "Ikat peranti",
   "Bind": "Ikat",
   "The device's sensors start reporting for this unit.": "Penderia peranti mula melapor untuk unit ini.",

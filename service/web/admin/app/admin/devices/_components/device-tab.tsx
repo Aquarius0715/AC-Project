@@ -11,9 +11,48 @@ import { calibrateSensor, checkDevice, deleteDevice, setMqttNode, unbindDevice, 
 import type { DevicesLive } from "./devices-view";
 import { BindDeviceModal } from "./bind-device-modal";
 import { RegisterDeviceModal } from "./register-device-modal";
+import { placeHref, type DeviceModels, type DevicePlace } from "../_lib/placement";
 import { Icon } from "@ac/web/components/Icon";
 
+const NO_IOT_MODEL = "No IoT model";
 const dot: Record<string, string> = { ok: "bg-ok", crit: "bg-crit", warn: "bg-warn", primary: "bg-primary", muted: "bg-line" };
+
+/** One labelled line of a device's detail: its name, linked to its screen when it has one. */
+function LinkLine({ label, text, href }: Readonly<{ label: string; text: string; href: string | null }>) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-2"><span className="w-28 shrink-0 text-xs text-muted-foreground">{label}</span>
+      {href ? <TextLink href={href} className="font-semibold">{text} <Icon name="arrowRight" /></TextLink> : <b>{text}</b>}</div>
+  );
+}
+
+/** Where a device is installed, or planned to be (IR1057): customer, property, room and AC unit, each opening the units
+page there. Without the customer's id (customers not readable) the unit link alone finds its customer (IR320). */
+function PlaceRows({ place }: Readonly<{ place: DevicePlace }>) {
+  const t = useT();
+  const c = place.customer?.id;
+  return (
+    <div className="mt-1 flex flex-col gap-1">
+      <div className="text-xs font-semibold text-muted-foreground">{t(place.planned ? "Planned for" : "Installed in")}</div>
+      {place.customer && <LinkLine label={t("Customer")} text={place.customer.name} href={c ? placeHref(c) : null} />}
+      <LinkLine label={t("Property")} text={place.property.name} href={c ? placeHref(c, "propertyId", place.property.id) : null} />
+      {place.space && <LinkLine label={t("Room")} text={place.space.path} href={c ? placeHref(c, "locationId", place.space.id) : null} />}
+      <LinkLine label={t("AC unit")} text={place.unit.name} href={c ? placeHref(c, "unitId", place.unit.id) : `/admin/units?unitId=${encodeURIComponent(place.unit.id)}`} />
+    </div>
+  );
+}
+
+/** A device's two models, labelled apart (IR1057): the IoT model it was registered with and its unit's aircon model,
+each opening its tab with that model chosen. */
+function ModelRows({ models }: Readonly<{ models: DeviceModels }>) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-1 rounded-xl border border-line p-3 text-[13px]">
+      <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t("Models")}</div>
+      <LinkLine label={t("IoT model")} text={models.iot?.label ?? t(NO_IOT_MODEL)} href={models.iot ? `/admin/devices?tab=iot&iotModelId=${encodeURIComponent(models.iot.id)}` : null} />
+      {models.ac && <LinkLine label={t("Aircon model")} text={models.ac.label} href={`/admin/devices?modelId=${encodeURIComponent(models.ac.id)}`} />}
+    </div>
+  );
+}
 
 /** IoT devices (DD-A04, Figma Admin 246:2): the list sorted by serial with the state chips and the search, and the
 deviceId detail as the technician's device screen draws it — tiles, the bound unit, the actions, the firmware card,
@@ -88,6 +127,7 @@ export function DeviceTab({ live }: Readonly<{ live: DevicesLive }>) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2"><b className="whitespace-nowrap text-[13px]">{x.serial}</b><span className="flex flex-wrap items-center justify-end gap-1"><ConnBadge s={x.conn} />{x.tamper && <Badge tone="warn">{t("Tamper")}</Badge>}{x.connText && <span className="text-[10px] text-muted-foreground">{x.connText}</span>}</span></div>
                   <div className="flex justify-between gap-2 text-[11px] text-muted-foreground"><span className="truncate">{x.unit}</span><span>{t(x.sensors ? "fw {version}" : "fw {version} · no sensors", { version: x.fw })}</span></div>
+                  <div className="truncate text-[11px] text-muted-foreground">{t("IoT model")}: {x.iotModel ?? t(NO_IOT_MODEL)}</div>
                 </div>
               </ListRow>
             ))}</div>
@@ -97,7 +137,7 @@ export function DeviceTab({ live }: Readonly<{ live: DevicesLive }>) {
         {dv ? (
           <Card>
             <div className="flex flex-col gap-4">
-              <div><h2 className="text-lg font-bold">{dv.row.serial}</h2><p className="text-xs text-muted-foreground">{dv.detail.id.slice(0, 8)} · {dv.row.unit} · {t("Device v{v}", { v: dv.detail.version })}</p></div>
+              <div><h2 className="text-lg font-bold">{dv.row.serial}</h2><p className="text-xs text-muted-foreground">{dv.detail.id.slice(0, 8)} · {dv.row.unit} · {dv.models.iot?.label ?? t(NO_IOT_MODEL)} · {t("Device v{v}", { v: dv.detail.version })}</p></div>
               <div className="grid-fluid" style={{ ["--min" as string]: "150px" }}>
                 {dv.tiles.map((x) => (
                   <div key={x.label} className={cx("rounded-xl border p-3", x.warn ? "border-[#fdba74] bg-warn-soft/50" : "border-line")}>
@@ -109,14 +149,15 @@ export function DeviceTab({ live }: Readonly<{ live: DevicesLive }>) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3">
                 <div className="text-[13px]"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t(isFirst ? "Not bound yet" : "Bound to unit")}</div>
-                  {/* the unit opens under its customer (IR320): answering an offline device goes on there (IR925) */}
-                  {dv.unit ? <>{dv.row.unitId ? <TextLink href={`/admin/units?unitId=${dv.row.unitId}`} className="font-bold">{dv.unit.name} <Icon name="arrowRight" /></TextLink> : <b>{dv.unit.name}</b>}<div className="text-xs text-muted-foreground">{dv.unit.place} · {t("model {model}", { model: dv.unit.model })}</div></> : <b>{dv.row.unit}</b>}
+                  {/* where it is installed (IR1057): each part opens its screen; the unit under its customer (IR320), where answering an offline device goes on (IR925) */}
+                  {dv.place ? <PlaceRows place={dv.place} /> : <b>{dv.row.unit}</b>}
                   {isFirst && <div className="text-xs text-muted-foreground">{t("Registered only: bind it once it is installed, then the unit's data and controls use it.")}</div>}</div>
                 {live.canWrite && (isFirst
                   ? <Btn size="sm" variant="primary" disabled={pending} onClick={() => { setModal("bind"); }}>{t("Bind…")}</Btn>
                   : <span className="flex flex-wrap gap-2"><Btn size="sm" disabled={pending} onClick={() => { setModal("bind"); }}>{t("Rebind…")}</Btn>
                     <Btn size="sm" disabled={pending || isBusy} onClick={() => { setWhy(""); setModal("unbind"); }}>{t("Unbind…")}</Btn></span>)}
               </div>
+              <ModelRows models={dv.models} />
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3">
                 <div className="text-[13px]"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t("MQTT node ID")}</div>
                   {dv.row.mqttNode ? <b>{dv.row.mqttNode}</b> : <b className="text-muted-foreground">{t("Not set")}</b>}

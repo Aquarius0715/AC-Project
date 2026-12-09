@@ -57,6 +57,7 @@ export interface ApiDevice {
   targetUnitId?: string | null; // the unit chosen at registration: devices.bind connects it (D05)
   mqttNode?: string | null; // the node ID the device's ESP32 sends in its MQTT topics: the IoT bridge feeds the device by it (IR635)
   iotModelId?: string | null; // the IoT model the device was registered with (DEC-105)
+  iotModelVersion?: number | null; // the version of that IoT model at the registration
   powerSignal: "unknown" | "on" | "off"; tamper: "clear" | "detected"; sensors: { id: string; metric: Metric; unit: UnitSymbol; staleAfterSeconds: number; calibratedAt: string | null }[];
 }
 export interface ApiDeviceOperation { id: string; kind: "check" | "calibrate" | "firmware"; status: "queued" | "running" | "succeeded" | "failed"; targetVersion: string | null; failureCode: string | null; createdAt: string; finishedAt: string | null }

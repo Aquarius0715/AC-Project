@@ -174,6 +174,8 @@ const campaign = (id: string): ApiCampaign => ({
   autoPauseFailurePercent: 20, startAt: "2026-09-15T17:00:00Z", state: "scheduled", checksum: "sha256:x", createdAt: "2026-09-14T00:00:00Z", createdByMembershipId: "m-1",
   progress: { succeeded: 0, installing: 0, pending: 1, failed: 0, skipped: 0 }, results: [], reason: null,
 });
+// the active customers: one, whose organization owns the units
+const customersOf = (input: unknown) => (JSON.stringify(input).includes('"active"') ? [{ id: "cust-a", version: 1, name: "Demo A", status: "active", organizationId: "org-a" }] : []);
 function core(ops: Record<string, (input: unknown) => unknown>) {
   const op = new Map(Object.entries(ops));
   dal.coreOp.mockImplementation((name, input) => Promise.try(() => (op.get(name) ?? (() => ({ items: [], total: 0 })))(input)));
@@ -183,7 +185,11 @@ function core(ops: Record<string, (input: unknown) => unknown>) {
     ["units.list", [{ id: "u-1", displayName: "Lobby AC", modelId: "m-1", iotModelId: "i-1", customerOrgId: "org-a", archived: false }, { id: "u-old", displayName: "Old", modelId: "m-1", customerOrgId: "org-a", archived: true }, { id: "u-2", displayName: "Hall AC", modelId: "m-1", customerOrgId: "org-a", archived: false }]],
   ]);
   dal.coreAllPage.mockImplementation((name) => Promise.resolve({ items: pages.get(name) ?? [], total: 0 }));
-  dal.coreAll.mockImplementation((name) => Promise.resolve(name === "devices.list" ? [device("d-1"), device("d-2", { unitId: null })] : [{ id: "m-1", displayName: "HQ Ops" }]));
+  dal.coreAll.mockImplementation((name, input) => {
+    if (name === "devices.list") return Promise.resolve([device("d-1"), device("d-2", { unitId: null })]);
+    if (name === "customers.list") return Promise.resolve(customersOf(input));
+    return Promise.resolve([{ id: "m-1", displayName: "HQ Ops" }]);
+  });
 }
 const props = (sp: Record<string, string> = {}) => ({ searchParams: Promise.resolve(sp), params: Promise.resolve({}) });
 type Live = ComponentProps<typeof DevicesView>["live"];
@@ -225,23 +231,48 @@ describe("the devices page (Server Component)", () => {
       "devices.operations": () => ({ items: [{ id: "op-1", kind: "firmware", status: "succeeded", targetVersion: "1.0.0", failureCode: null, createdAt: "2026-09-10T00:00:00Z", finishedAt: "2026-09-10T00:10:00Z" }], total: 1 }),
       "devices.calibrations": () => ({ items: [{ id: "c-1", sensorId: "s-1", metric: "temperature", unit: "°C", referenceValue: 24, measuredValue: 24.4, calibratedAt: "2026-09-12T00:00:00Z", actorId: "tech-1" }], total: 1 }),
       "devices.events": () => ({ items: [{ id: "e-1", version: 1, deviceId: "d-2", eventType: "tamper", evidenceSource: "tamper_signal", occurredAt: "2026-09-13T00:00:00Z", restoredAt: null, alertIds: ["al-1", "al-gone"], recovery: null, responseNotes: [] }], total: 1 }),
-      "units.get": () => unitDetail({ id: "u-1", displayName: "Lobby AC", location: { pathLabels: ["Home A", "1F"], address: null, accessInstructions: null }, capabilityVersion: 3 }),
+      "units.get": () => ({ ...unitDetail({ id: "u-1", displayName: "Lobby AC", spaceId: "s-1", modelId: "m-1", location: { pathLabels: ["Home A", "1F", "Study"], address: null, accessInstructions: null }, capabilityVersion: 3 }), customerOrgId: "org-a", propertyId: "p-1" }),
       "alerts.get": (q) => (JSON.stringify(q).includes("al-gone") ? Promise.reject(refused("NOT_FOUND")) : { id: "al-1", version: 1, status: "open", type: "tamper", severity: "warning" }),
     });
     const live = await liveOf({ tab: "devices", q: " AC ", cursor: "cur-1", deviceId: "d-2" });
     expect(registry.registryPage).toHaveBeenCalledWith("AC", "cur-1", "d-2");
     expect([live.deviceTotal, live.page, live.rows?.map((r) => r.id), live.device?.row.id]).toStrictEqual([42, { q: "AC", next: "cur-2", cursor: "cur-1" }, ["d-1", "d-2"], "d-2"]);
-    expect(live.device?.unit).toStrictEqual({ name: "Lobby AC", place: "Home A › 1F", model: "AC-Co m1 v3" });
+    // where it is installed and its two models (IR1057); each row says its IoT model
+    expect(live.device?.place).toStrictEqual({ customer: { id: "cust-a", name: "Demo A" }, property: { id: "p-1", name: "Home A" }, space: { id: "s-1", path: "1F › Study" }, unit: { id: "u-1", name: "Lobby AC" }, planned: false });
+    expect(live.device?.models).toStrictEqual({ iot: { id: "i-1", label: "IoT-Co n1 v1" }, ac: { id: "m-1", label: "AC-Co m1 v3" } });
+    expect(live.rows?.map((r) => r.iotModel)).toStrictEqual(["IoT-Co n1 v1", "IoT-Co n1 v1"]);
     expect(live.device?.firmware).toStrictEqual(["1.1.0", "1.2.0"]);
     expect(live.device?.events[0]?.alerts.map((a) => a.id)).toStrictEqual(["al-1"]); // an alert HQ cannot read is left out
     expect(callsOf("devices.operations")[0]).toStrictEqual({ deviceId: "d-2", query: { limit: 20, sort: { field: "createdAt", direction: "desc" } } });
+  });
+
+  it("opens a planned device at its planned unit, a customer it may not read without a link, and no IoT model by its version", async () => {
+    registry.registryPage.mockResolvedValue({ items: [device("d-8", { unitId: null, targetUnitId: "u-2", iotModelVersion: 4 })], total: 1, next: null });
+    core({
+      "devices.get": () => ({ ...device("d-8", { unitId: null, targetUnitId: "u-2", iotModelVersion: 4 }), calibrationRefs: [], activeOperation: null }),
+      "units.get": () => ({ ...unitDetail({ id: "u-2", displayName: "Hall AC", location: { pathLabels: ["Home B"], address: null, accessInstructions: null } }), customerOrgId: "org-z", propertyId: "p-2" }),
+    });
+    const live = await liveOf({ tab: "devices" });
+    expect(callsOf("units.get")).toStrictEqual([{ id: "u-2" }]);
+    expect(live.device?.place).toStrictEqual({ customer: null, property: { id: "p-2", name: "Home B" }, space: null, unit: { id: "u-2", name: "Hall AC" }, planned: true });
+    expect(live.device?.models.iot).toStrictEqual({ id: "i-1", label: "IoT-Co n1 v4" }); // the version it was registered with
+    dal.coreAll.mockImplementation((name) => (name === "customers.list" ? Promise.reject(refused("FORBIDDEN")) : Promise.resolve([])));
+    const unread = await liveOf({ tab: "devices" });
+    expect(unread.device?.place?.customer).toBeNull();
+  });
+
+  it("opens a linked model on its tab", async () => {
+    core({});
+    const lives = await Promise.all([liveOf({ tab: "iot", iotModelId: "i-1" }), liveOf({ modelId: "m-1" }), liveOf({})]);
+    expect(lives.map((l) => l.chosenModel)).toStrictEqual(["i-1", "m-1", null]);
   });
 
   it("opens an unbound device without reading a unit, and nothing without devices", async () => {
     registry.registryPage.mockResolvedValue({ items: [device("d-9", { unitId: null, iotModelId: "i-unknown" })], total: 1, next: null });
     core({ "devices.get": () => ({ ...device("d-9", { unitId: null, iotModelId: "i-unknown" }), calibrationRefs: [], activeOperation: null }) });
     const live = await liveOf({ tab: "devices" });
-    expect([live.device?.unit, live.device?.firmware, live.page]).toStrictEqual([null, [], { q: "", next: null, cursor: null }]);
+    expect([live.device?.place, live.device?.models, live.device?.firmware, live.page]).toStrictEqual([null, { iot: null, ac: null }, [], { q: "", next: null, cursor: null }]);
+    expect(live.rows?.[0]?.iotModel).toBeNull();
     expect(callsOf("units.get")).toStrictEqual([]);
     registry.registryPage.mockResolvedValue({ items: [], total: 0, next: null });
     const empty = await liveOf({ tab: "devices" });

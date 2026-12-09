@@ -21,7 +21,7 @@ it; the version history is audit.list of the capability, read on explicit open. 
 export function ModelsTab({ live }: Readonly<{ live: DevicesLive }>) {
   const i = useI18n(), { t } = i;
   const [pending, run] = useAction();
-  const [selId, setSelId] = useState<string>(live.models[0]?.id ?? "new");
+  const [selId, setSelId] = useState<string>(live.models.find((m) => m.id === live.chosenModel)?.id ?? live.models[0]?.id ?? "new"); // a device's link names its model (IR1057)
   const sel = selId === "new" ? null : live.models.find((m) => m.id === selId) ?? live.models[0] ?? null;
   const key = sel ? `${sel.id}:${String(sel.version)}` : "new";
   const [source, setSource] = useState(key);

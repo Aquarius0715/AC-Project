@@ -11933,6 +11933,21 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1057 An IoT device says its IoT model, its aircon model and where it is installed — 2026-12-09
+
+The user's review of HQ `/admin/devices`:
+1. The list and the detail did not say which IoT model a device is registered as.
+2. The detail's "model" was the aircon model, which was confusing.
+3. A device could not open its IoT model.
+4. Its install location was hard to see.
+
+- List: each row says "IoT model: Manufacturer Model v{n}" (`iotModelId`/`iotModelVersion` of the device, the version it was registered with) or "No IoT model"; the header of the detail says it too.
+- Detail: the bound-unit box shows **Installed in** (or **Planned for**, read from `targetUnitId` while the device is not bound): Customer, Property, Room and AC unit, each a link to `/admin/units` there (`customerId`, `propertyId`, `locationId`, `unitId`). The customer comes from `customers.list` by the unit's organization; without that read it is plain text, and the unit link alone finds its customer (IR320).
+- A **Models** card labels the two models apart: IoT model → `/admin/devices?tab=iot&iotModelId=…`, Aircon model → `/admin/devices?modelId=…`; both tabs open the model the URL names (`chosenModel`) instead of the first. The ambiguous "model …" line is gone.
+- Web only: the API already returned the fields. The demo screen shows the same blocks. Texts: "Installed in" and "Planned for" in ms, ja and id; the rest existed.
+- Tests: `devicesTab`, `devicesPage`, `devicesModels`; E2E `devices.e2e.ts` follows the model and property links. Figma unchanged in this round.
+- Also: after #879 merged, its E2E failed once on "every filter of /customer can be chosen": the customer overview drew its Unit list again under the click until the timeout. `e2e/fixtures/tabs.ts` now closes and reopens the list when a click does not land within 10 s, three times at most.
+
 ## IR1056 A search starts empty — 2026-12-09
 
 The user (2026-12-09): when one starts a search, the words already in the field have to be deleted first; a press on a search field should empty it, in every search field.
