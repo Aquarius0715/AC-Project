@@ -111,6 +111,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
 0.855.0 (2026-12-09): IR1048: search selects, step 6: the Technician devices and parts, and the Preferences time zone.
 0.854.0 (2026-12-09): IR1047: Escape on a search select with its list closed keeps the choice and closes the dialog.
+0.861.0 (2026-12-09): IR1054: the images from other registries are pulled in a step of their own before the stack starts, and every pull and push is tried again when it fails.
 0.860.0 (2026-12-09): IR1053: staging's job `publish` tries the push of an image again when the registry refuses the first push of a new image.
 0.859.0 (2026-12-09): IR1052 (DEC-115): staging on its own domain: https host names through a Cloudflare Tunnel behind Cloudflare Access (an e-mail list), and the lab's broker through a second tunnel with an Access service token (broker-link).
 0.858.0 (2026-12-09): IR1051: staging's images are built on GitHub and pulled from GitHub Container Registry, as its VPS (3 GB) cannot build them.
