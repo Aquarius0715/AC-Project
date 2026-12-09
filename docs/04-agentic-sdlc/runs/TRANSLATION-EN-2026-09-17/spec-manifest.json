@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "d630ff642fa9368d87e0eeb2c85b2dfb6f53a6c6302f6c571937c9c03eaa0588",
+  "spec_baseline_id": "510d5bb9a9af48c2091215bc14c7147e83ff2100f261c6aba378373e8399fc4c",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -98,7 +98,7 @@
     },
     {
       "path": "02-design/admin.md",
-      "sha256": "e4547cf13ea488f587f3a35ca05cfdfce327694661ceecff843df682d73a7c72"
+      "sha256": "4cfc5c0a7f19247e6c2096415b5a012a4758ed1f039d5fd25499b1196bb1da87"
     },
     {
       "path": "02-design/api/swagger.json",
@@ -122,7 +122,7 @@
     },
     {
       "path": "02-design/container-design.md",
-      "sha256": "7e19ffc979081f8862ea1dab260ef426994ff856ad5c3824c14da8ba5316a8f5"
+      "sha256": "7cfe6e689d7fa2b2976ae93df2ba98a092eb77f3c91a855b930745d7089f7baf"
     },
     {
       "path": "02-design/contractor.md",
@@ -158,7 +158,7 @@
     },
     {
       "path": "02-design/network-architecture.md",
-      "sha256": "aa3ff4cb7f6056a8d66fe97ba16ba6338349fbaafcfc0d0ccbca2ff834cd9599"
+      "sha256": "d87a489850a9cb3c0e64a8c18f95697e686dd0a1b422ab898ae856b543b1ae0c"
     },
     {
       "path": "02-design/operation-catalog.csv",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "1cffd6dec91648d5ef1f3ed58cebaba6e1e48e7db130de66f1710e89c8682a0b"
+      "sha256": "4e10e1b8c1ca0cdfa07837ddc6099e4b03ed592c7c7e16d761547f4ca77667e9"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "23cb1ce1cbde5b156ca4a7c0b48e560fedaf4d38f9836c2d186d7cdfe81d7d00"
+      "sha256": "53765adf772345695d25976311baed5fb1488f152e127e6bf0a26357f4a7eefa"
     },
     {
       "path": "tools/check_review_regressions.py",

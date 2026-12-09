@@ -159,7 +159,7 @@ describe("a bound device", () => {
     const cals: ApiCalibration[] = [{ id: "c-1", sensorId: "s-1", metric: "temperature", unit: "°C", referenceValue: 24, measuredValue: 24.4, calibratedAt: "2026-09-12T00:00:00Z", actorId: "tech-1" }];
     render(<DeviceTab live={liveOf([bound], bound, { ops, cals, events: Array.from({ length: 12 }, (_, n) => event(n)) })} />);
     expect(screen.getByText("Bound to unit")).toBeDefined();
-    // where it is installed, each part opening the units page there, and its two models labelled apart (IR1057; the unit under its customer, IR925)
+    // where it is installed, each part opening the units page there, and its two models labelled apart (IR1058; the unit under its customer, IR925)
     const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
     expect(screen.getByText("Installed in")).toBeDefined();
     expect([href("Demo A"), href("Home A"), href("1F"), href("Lobby AC")]).toStrictEqual([
@@ -398,7 +398,7 @@ describe("registering a device", () => {
   });
 });
 
-describe("a device's place and models (IR1057)", () => {
+describe("a device's place and models (IR1058)", () => {
   it("says a planned place, a customer it may not open, and no IoT model; the list rows say their IoT model", () => {
     const spare = device("d-5", { unitId: null, targetUnitId: "u-9" });
     const rows = techDeviceRows([spare], names, NOW).map((r) => ({ ...r, iotModel: null }));

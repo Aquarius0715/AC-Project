@@ -1991,6 +1991,8 @@ export const ms: Record<string, string> = {
   "Your session ended — sign in again": "Sesi anda telah tamat — log masuk semula",
   "Too many changes in a short time — try again in {s} s": "Terlalu banyak perubahan dalam masa yang singkat — cuba lagi dalam {s} saat",
   "Too many changes in a short time — try again shortly": "Terlalu banyak perubahan dalam masa yang singkat — cuba lagi sebentar lagi",
+  "Too many requests in a short time — try again in {s} s": "Terlalu banyak permintaan dalam masa yang singkat — cuba lagi dalam {s} saat",
+  "Too many requests in a short time — try again shortly": "Terlalu banyak permintaan dalam masa yang singkat — cuba lagi sebentar lagi",
   "Write limit reached — sending again in {s} s": "Had perubahan dicapai — dihantar semula dalam {s} saat",
   "Sign out everywhere…": "Log keluar di semua tempat…",
   "Sign out everywhere": "Log keluar di semua tempat",

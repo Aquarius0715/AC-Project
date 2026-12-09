@@ -237,7 +237,7 @@ describe("the devices page (Server Component)", () => {
     const live = await liveOf({ tab: "devices", q: " AC ", cursor: "cur-1", deviceId: "d-2" });
     expect(registry.registryPage).toHaveBeenCalledWith("AC", "cur-1", "d-2");
     expect([live.deviceTotal, live.page, live.rows?.map((r) => r.id), live.device?.row.id]).toStrictEqual([42, { q: "AC", next: "cur-2", cursor: "cur-1" }, ["d-1", "d-2"], "d-2"]);
-    // where it is installed and its two models (IR1057); each row says its IoT model
+    // where it is installed and its two models (IR1058); each row says its IoT model
     expect(live.device?.place).toStrictEqual({ customer: { id: "cust-a", name: "Demo A" }, property: { id: "p-1", name: "Home A" }, space: { id: "s-1", path: "1F › Study" }, unit: { id: "u-1", name: "Lobby AC" }, planned: false });
     expect(live.device?.models).toStrictEqual({ iot: { id: "i-1", label: "IoT-Co n1 v1" }, ac: { id: "m-1", label: "AC-Co m1 v3" } });
     expect(live.rows?.map((r) => r.iotModel)).toStrictEqual(["IoT-Co n1 v1", "IoT-Co n1 v1"]);

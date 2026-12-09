@@ -2,7 +2,18 @@
 # KEYCLOAK_URL is https. Cloudflare ends TLS and its tunnel reaches Keycloak over plain HTTP on the loopback, so
 # Keycloak takes the scheme from X-Forwarded-Proto, which Cloudflare sets: its cookies are then Secure, as the browser
 # expects on https. Its host name stays KC_HOSTNAME (KEYCLOAK_URL) for every link it builds.
+#
+# The services read at most 1200 times a minute per member, the services' own default (IR1057): staging is open to the
+# internet, the lab's test environment runs the E2E suite and keeps compose.yaml's 6000.
+x-read-limit: &read-limit
+  environment:
+    READ_LIMIT_PER_MINUTE: ${READ_LIMIT_PER_MINUTE:-1200}
 services:
+  identity-api: *read-limit
+  equipment-api: *read-limit
+  maintenance-api: *read-limit
+  billing-api: *read-limit
+  energy-api: *read-limit
   keycloak:
     environment:
       KC_PROXY_HEADERS: xforwarded

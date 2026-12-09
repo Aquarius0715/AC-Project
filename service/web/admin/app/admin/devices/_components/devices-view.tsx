@@ -16,7 +16,7 @@ export interface DevicesLive {
   /** the air conditioner models and the IoT models are two registers (DEC-105) */
   models: ModelRow[]; iotModels: IoTModelRow[]; devices: DeviceRow[]; units: { id: string; label: string; modelId: string; iotModelId: string | null }[];
   /** how many devices the registry holds, and on the devices tab the page of it (server search, cursor, IR723) */
-  /** the model a link opens its tab on (modelId on the aircon models, iotModelId on the IoT models, IR1057) */
+  /** the model a link opens its tab on (modelId on the aircon models, iotModelId on the IoT models, IR1058) */
   chosenModel?: string | null;
   deviceTotal: number; /** the campaigns when another tab is open; null when not read */ campaignTotal?: number | null; page?: { q: string; next: string | null; cursor: string | null };
   /** the devices tab's list (Figma Admin 246:2): sorted by serial, with the state of each */
@@ -24,7 +24,7 @@ export interface DevicesLive {
   device?: {
     detail: ApiDeviceDetail; row: TechDeviceRow;
     tiles: ReturnType<typeof deviceTiles>; sensors: ReturnType<typeof sensorRows>;
-    /** where it is installed and its two models (IR1057) */
+    /** where it is installed and its two models (IR1058) */
     place: DevicePlace | null; models: DeviceModels; firmware: string[]; firmwareCard: ReturnType<typeof firmwareCard>;
     operations: OperationRow[]; calibrations: string[]; events: EventRow[];
   };

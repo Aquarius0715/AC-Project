@@ -25,7 +25,7 @@ function LinkLine({ label, text, href }: Readonly<{ label: string; text: string;
   );
 }
 
-/** Where a device is installed, or planned to be (IR1057): customer, property, room and AC unit, each opening the units
+/** Where a device is installed, or planned to be (IR1058): customer, property, room and AC unit, each opening the units
 page there. Without the customer's id (customers not readable) the unit link alone finds its customer (IR320). */
 function PlaceRows({ place }: Readonly<{ place: DevicePlace }>) {
   const t = useT();
@@ -41,7 +41,7 @@ function PlaceRows({ place }: Readonly<{ place: DevicePlace }>) {
   );
 }
 
-/** A device's two models, labelled apart (IR1057): the IoT model it was registered with and its unit's aircon model,
+/** A device's two models, labelled apart (IR1058): the IoT model it was registered with and its unit's aircon model,
 each opening its tab with that model chosen. */
 function ModelRows({ models }: Readonly<{ models: DeviceModels }>) {
   const t = useT();
@@ -149,7 +149,7 @@ export function DeviceTab({ live }: Readonly<{ live: DevicesLive }>) {
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line p-3">
                 <div className="text-[13px]"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t(isFirst ? "Not bound yet" : "Bound to unit")}</div>
-                  {/* where it is installed (IR1057): each part opens its screen; the unit under its customer (IR320), where answering an offline device goes on (IR925) */}
+                  {/* where it is installed (IR1058): each part opens its screen; the unit under its customer (IR320), where answering an offline device goes on (IR925) */}
                   {dv.place ? <PlaceRows place={dv.place} /> : <b>{dv.row.unit}</b>}
                   {isFirst && <div className="text-xs text-muted-foreground">{t("Registered only: bind it once it is installed, then the unit's data and controls use it.")}</div>}</div>
                 {live.canWrite && (isFirst

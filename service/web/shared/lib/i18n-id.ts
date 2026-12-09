@@ -1938,6 +1938,8 @@ export const id: Record<string, string> = {
   "Your session ended — sign in again": "Sesi Anda berakhir — masuk lagi",
   "Too many changes in a short time — try again in {s} s": "Terlalu banyak perubahan dalam waktu singkat — coba lagi dalam {s} dtk",
   "Too many changes in a short time — try again shortly": "Terlalu banyak perubahan dalam waktu singkat — coba lagi sebentar lagi",
+  "Too many requests in a short time — try again in {s} s": "Terlalu banyak permintaan dalam waktu singkat — coba lagi dalam {s} dtk",
+  "Too many requests in a short time — try again shortly": "Terlalu banyak permintaan dalam waktu singkat — coba lagi sebentar lagi",
   "Write limit reached — sending again in {s} s": "Batas penulisan tercapai — mengirim lagi dalam {s} dtk",
   "Sign out everywhere…": "Keluar di mana-mana…",
   "Sign out everywhere": "Keluar di mana-mana",

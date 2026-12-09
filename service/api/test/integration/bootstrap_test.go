@@ -175,6 +175,7 @@ func TestBootstrapAdmin(t *testing.T) {
 			PrincipalTTL:      0,
 			DemoClock:         nil,
 			WriteLimit:        nil,
+			ReadLimit:         nil,
 			DenyLimit:         nil,
 			AccountApps: identity.AccountApps{
 				Customer:   "",

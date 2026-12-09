@@ -47,7 +47,7 @@ test("the device list filters by state and the detail shows the device as Figma 
   await expect(dialog).toHaveCount(0);
 });
 
-// A device says where it is installed and its two models, labelled apart, each opening its screen (IR1057).
+// A device says where it is installed and its two models, labelled apart, each opening its screen (IR1058).
 test("a device shows its customer, property, room and unit, its IoT model and aircon model, each linked", async ({ page }) => {
   await page.goto("/admin/devices?tab=devices");
   const main = page.getByRole("main");

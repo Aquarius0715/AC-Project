@@ -82,7 +82,7 @@ describe("the device screen's tabs", () => {
     expect(screen.getByRole("tab", { name: /Firmware campaigns/ }).textContent).toContain("0"); // the list read on that tab
   });
 
-  // IR1057: a device's model links open that model, not the first one
+  // IR1058: a device's model links open that model, not the first one
   it("opens the model a link names on its tab", () => {
     render(<DevicesView live={liveOf([cap("m-one"), cap("m-used")], [], { chosenModel: "m-used" })} />);
     expect(screen.getByRole("heading", { name: /m-used/ })).toBeDefined();

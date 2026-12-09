@@ -4,7 +4,7 @@ import type { ApiUnitDetail } from "@ac/web/lib/units";
 /** The unit a device is on or planned for, as units.get answers it: with its customer organization and property. */
 export type PlacedUnit = ApiUnitDetail & { customerOrgId: string; propertyId: string };
 
-/** Where a device is installed (IR1057): the customer, the property, the room (the spaces under the property, "1F ›
+/** Where a device is installed (IR1058): the customer, the property, the room (the spaces under the property, "1F ›
 Study") and the AC unit, each with the id its screen opens by; planned while the device is not bound yet. The customer
 id is null when the session may not read the customers (the name then stays a plain text). */
 export interface DevicePlace {
@@ -15,7 +15,7 @@ export interface DevicePlace {
   planned: boolean;
 }
 
-/** A device's two models, labelled apart (IR1057): the IoT model it was registered with, and the aircon model of its unit. */
+/** A device's two models, labelled apart (IR1058): the IoT model it was registered with, and the aircon model of its unit. */
 export interface DeviceModels {
   iot: { id: string; label: string } | null;
   ac: { id: string; label: string } | null;

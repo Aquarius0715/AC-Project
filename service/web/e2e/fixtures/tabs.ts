@@ -56,7 +56,7 @@ async function chooseEach(page: Page, name: string) {
 }
 
 // Opens the list and clicks the option. A screen that refreshes its data can draw the list again under the click (the
-// customer overview, IR1057: "element was detached from the DOM" until the timeout), so a click that does not land in a
+// customer overview, IR1058: "element was detached from the DOM" until the timeout), so a click that does not land in a
 // few seconds closes the list and opens it again, three times at most.
 async function pickOnce(input: Locator, option: Locator) {
   for (let attempt = 1; ; attempt++) {

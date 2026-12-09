@@ -67,7 +67,7 @@ async function AdminDevicesPageContent({ searchParams }: Readonly<PageProps<"/ad
     // state chips, tiles, the bound unit, the actions, sensors with Calibrate…, the operation and calibration
     // history and the events (IR319)
     const names = new Map(units.items.map((u) => [u.id, u.displayName]));
-    // each row says its IoT model (IR1057)
+    // each row says its IoT model (IR1058)
     const byId = new Map(devices.items.map((d) => [d.id, d]));
     live.rows = techDeviceRows(devices.items, names, now.getTime(), i.t).map((r) => ({ ...r, iotModel: iotModelLabel(iot.items, byId.get(r.id)?.iotModelId, byId.get(r.id)?.iotModelVersion) }));
     const row = live.rows.find((r) => r.id === one("deviceId")) ?? live.rows.at(0);
@@ -81,7 +81,7 @@ async function AdminDevicesPageContent({ searchParams }: Readonly<PageProps<"/ad
         coreOp<Page<ApiCalibration>>("devices.calibrations", { deviceId: id, query: { ...q, sort: { field: "createdAt", direction: "desc" } } }),
         coreOp<Page<ApiDeviceEventFull>>("devices.events", { id, query: { limit: 50 } }),
       ]);
-      // the unit it is on, or the one it is planned for, with its customer (IR1057)
+      // the unit it is on, or the one it is planned for, with its customer (IR1058)
       const unitId = d.unitId ?? d.targetUnitId ?? null;
       const [unit, alerts, customers] = await Promise.all([
         unitId ? absent(coreOp<PlacedUnit>("units.get", { id: unitId })) : null,

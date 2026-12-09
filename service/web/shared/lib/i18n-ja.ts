@@ -1938,6 +1938,8 @@ export const ja: Record<string, string> = {
   "Your session ended — sign in again": "セッションが終了しました — もう一度ログインしてください",
   "Too many changes in a short time — try again in {s} s": "短時間に変更が多すぎます — {s} 秒後にもう一度お試しください",
   "Too many changes in a short time — try again shortly": "短時間に変更が多すぎます — しばらくしてからもう一度お試しください",
+  "Too many requests in a short time — try again in {s} s": "短時間にリクエストが多すぎます — {s} 秒後にもう一度お試しください",
+  "Too many requests in a short time — try again shortly": "短時間にリクエストが多すぎます — しばらくしてからもう一度お試しください",
   "Write limit reached — sending again in {s} s": "書き込みの上限に達しました — {s} 秒後に再送します",
   "Sign out everywhere…": "すべての端末でログアウト…",
   "Sign out everywhere": "すべての端末でログアウト",
