@@ -2,7 +2,7 @@
 // (Malay puts the shell and the screen in Malay), a client's location consent and monthly report e-mail too, and
 // two-step verification turns on (setup QR, six code boxes, recovery codes once) and off. Every change is put back.
 import { test, expect } from "../../fixtures/test";
-import { displayZone, ENGLISH, INDONESIAN, JAPANESE, savePreferences as save, setDisplay } from "../../fixtures/display";
+import { chooseZone, displayZone, ENGLISH, INDONESIAN, JAPANESE, savePreferences as save, setDisplay, zoneField } from "../../fixtures/display";
 import { expectAccessible } from "../../fixtures/a11y";
 
 // English and the earlier zone come back at the end of the language test, or here when it fails (also on a timeout)
@@ -30,11 +30,11 @@ test("language and time zone are saved and read back", async ({ page }) => {
   const before = await displayZone(page);
   const target = before === "Asia/Tokyo" ? "Asia/Singapore" : "Asia/Tokyo";
   zoneBefore = before;
-  await page.locator("main select").first().selectOption(target);
+  await chooseZone(page, target);
   await page.getByRole("button", { name: "Bahasa Melayu" }).click();
   await save(page);
   await page.reload();
-  await expect(page.locator("main select").first()).toHaveValue(target);
+  await expect(zoneField(page)).toHaveAttribute("data-value", target);
   await expect(page.getByRole("button", { name: "Bahasa Melayu" })).toHaveAttribute("aria-pressed", "true");
   // the shell and the screen read the saved language (a text without a Malay entry stays English)
   await expect(page.getByRole("button", { name: "Log keluar" })).toBeVisible();
@@ -47,7 +47,7 @@ test("language and time zone are saved and read back", async ({ page }) => {
   await setDisplay(page, ENGLISH, before);
   zoneBefore = null;
   await page.reload();
-  await expect(page.locator("main select").first()).toHaveValue(before);
+  await expect(zoneField(page)).toHaveAttribute("data-value", before);
   await expect(page.getByRole("button", { name: ENGLISH })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
 });

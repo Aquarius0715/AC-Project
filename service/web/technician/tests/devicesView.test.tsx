@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { chosen, listed, pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -62,7 +63,7 @@ const live = (over: Partial<TechDevicesLive> = {}): TechDevicesLive => ({
   device: shown(), ...over,
 });
 const button = (name: string | RegExp, root: HTMLElement = document.body) => within(root).getByRole<HTMLButtonElement>("button", { name });
-const select = (name: RegExp) => screen.getByRole<HTMLSelectElement>("combobox", { name });
+const select = (name: RegExp) => screen.getByRole<HTMLSelectElement | HTMLInputElement>("combobox", { name });
 const dialog = () => screen.getByRole("dialog");
 const refused = (code: string, messageKey: string, fieldErrors: Record<string, string> = {}): Answer => ({ ok: false, code, messageKey, fieldErrors });
 
@@ -216,8 +217,8 @@ describe("TechDevicesView device writes", () => {
     store.next = refused("OFFLINE", "errors.offline");
     render(<TechDevicesView live={live()} />);
     fireEvent.click(button(/Update firmware/));
-    expect(select(/^Target version/).value).toBe("1.2.0");
-    fireEvent.change(select(/^Target version/), { target: { value: "1.1.0" } });
+    expect(chosen(select(/^Target version/))).toBe("1.2.0");
+    await pick(select(/^Target version/), "1.1.0");
     fireEvent.click(button("Start update"));
     await waitFor(() => { expect(screen.getByText(/The device is not reachable/)).toBeDefined(); });
     expect(updateFirmware).toHaveBeenCalledWith("dev-11111111aaaa", 4, "1.1.0", "job-12345678abcd");
@@ -288,18 +289,18 @@ describe("TechDevicesView register", () => {
   it("opens on the first free unit, checks the serial, unit and job, and sends the trimmed serial with the picked sensors", async () => {
     render(<TechDevicesView live={live()} />);
     fireEvent.click(button(/Register device/));
-    expect(select(/^Planned unit/).value).toBe("unit-3");
+    expect(chosen(select(/^Planned unit/))).toBe("unit-3");
     expect(select(/^Job · required/).value).toBe("job-3a");
     fireEvent.click(button("Register"));
     expect(screen.getByText("3–64 letters, digits or hyphens")).toBeDefined();
     expect(registerDevice).not.toHaveBeenCalled();
-    fireEvent.change(select(/^Planned unit/), { target: { value: "unit-4" } });
+    await pick(select(/^Planned unit/), "unit-4");
     expect(screen.getByText("The model defines no sensors.")).toBeDefined();
     fireEvent.change(screen.getByRole("textbox", { name: /^Serial number/ }), { target: { value: " ac-009 " } });
     fireEvent.click(button("Register"));
     expect(screen.getByText("Choose the job")).toBeDefined(); // the unit has no job
     expect(screen.getByText(/→ AC-009\./)).toBeDefined(); // the hint is back once the serial is valid
-    fireEvent.change(select(/^Planned unit/), { target: { value: "unit-3" } });
+    await pick(select(/^Planned unit/), "unit-3");
     fireEvent.change(select(/^Job · required/), { target: { value: "job-3b" } });
     fireEvent.click(within(dialog()).getByRole("checkbox", { name: "CO₂ (ppm)" }));
     fireEvent.click(within(dialog()).getByRole("checkbox", { name: "Temperature" }));
@@ -313,7 +314,7 @@ describe("TechDevicesView register", () => {
     fireEvent.click(button(/Register device/));
     fireEvent.change(screen.getByRole("textbox", { name: /^Serial number/ }), { target: { value: "AC-010" } });
     rerender(<TechDevicesView live={live({ register: [] })} />);
-    expect(select(/^Planned unit/).textContent).toBe("No unit without a device");
+    expect(select(/^Planned unit/).getAttribute("placeholder")).toBe("No unit without a device");
     fireEvent.click(button("Register"));
     expect(within(dialog()).getByText("Choose a unit")).toBeDefined();
     expect(within(dialog()).getByText("Choose the job")).toBeDefined();
@@ -340,7 +341,7 @@ describe("TechDevicesView bind and rebind", () => {
     expect(screen.getByText("Not bound yet")).toBeDefined();
     expect(button(/Check connection/).disabled).toBe(true); // the device writes wait for the binding
     fireEvent.click(button("Bind…"));
-    expect(select(/^Planned unit/).value).toBe("unit-2");
+    expect(chosen(select(/^Planned unit/))).toBe("unit-2");
     expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^Reason/ }).value).toBe("Installed on site");
     fireEvent.click(button("Bind"));
     await waitFor(() => { expect(store.toasts).toStrictEqual(["Device bound to the unit — it is connected now"]); });
@@ -350,16 +351,16 @@ describe("TechDevicesView bind and rebind", () => {
     const row = deviceRow({ unitId: null, targetUnitId: null });
     render(<TechDevicesView live={live({ rows: [row], device: shown({ row }) })} />);
     fireEvent.click(button("Bind…"));
-    expect(select(/^Planned unit/).value).toBe("");
+    expect(chosen(select(/^Planned unit/))).toBe("");
   });
   it("a rebind offers only the other units and needs a unit and a reason of 1–1000 characters", async () => {
     render(<TechDevicesView live={live()} />);
     fireEvent.click(button("Rebind…"));
-    expect([...select(/^New unit/).options].map((o) => o.value)).toStrictEqual(["", "unit-2"]);
+    expect(await listed(select(/^New unit/))).toStrictEqual(["Office AC"]); // not the bound unit
     fireEvent.click(button("Rebind"));
     expect(screen.getByText("Choose a unit")).toBeDefined();
     expect(screen.getByText("A reason is required (1–1000 characters)")).toBeDefined();
-    fireEvent.change(select(/^New unit/), { target: { value: "unit-2" } });
+    await pick(select(/^New unit/), "unit-2");
     fireEvent.change(screen.getByRole("textbox", { name: /^Reason/ }), { target: { value: "x".repeat(1001) } });
     fireEvent.click(button("Rebind"));
     expect(screen.getByText("A reason is required (1–1000 characters)")).toBeDefined();

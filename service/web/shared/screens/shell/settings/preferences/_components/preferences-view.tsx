@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Choice, CodeInput, Field, Modal, Page, QrCode, Select, Toggle } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, CodeInput, Field, Modal, Page, QrCode, Toggle, SearchSelect } from "@ac/web/components/ui";
 import { useAction } from "@ac/web/lib/useAction";
 import { actionMessage } from "@ac/web/lib/actionMessage";
 import { consentNote, type Consent } from "@ac/web/lib/preferences";
@@ -51,7 +51,7 @@ export function PreferencesView({ live }: Readonly<{ live: PreferencesLive }>) {
         </Field>
         <div className="my-4 border-t border-line" />
         <Field label={t("Display timezone")} hint={t("Booked times keep their meaning across timezone changes.")}>
-          <Select value={zone} onChange={(e) => { setZone(e.target.value); }}>{live.zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}</Select>
+          <SearchSelect label={t("Display timezone")} value={zone} onChange={setZone} options={live.zones} />
         </Field>
         <div className="mt-4"><Field label={t("Currency")} hint={t("Invoices keep their own currency — nothing is converted.")}><div className="flex items-center justify-between rounded-control border border-line bg-surface2 px-3 py-2 text-[13px] text-muted-foreground">{t("MYR — Malaysian Ringgit")} <span className="text-[11px]">{t("read-only demo")}</span></div></Field></div>
         <div className="my-4 border-t border-line" />
