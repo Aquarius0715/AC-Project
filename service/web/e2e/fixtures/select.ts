@@ -7,14 +7,31 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 const escaped = (text: string) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
-/** Chooses the option whose text starts with `label` in the search select `input`; its details may follow. */
-async function choose(input: Locator, label: string): Promise<void> {
+/** The list of the search select `input`, opened. */
+async function opened(input: Locator): Promise<Locator> {
   await input.click();
-  await input.fill(label);
   const name = await input.getAttribute("aria-label");
   const list = input.page().getByRole("listbox", name === null ? undefined : { name, exact: true });
-  await list.getByRole("option", { name: new RegExp(`^${escaped(label)}`) }).first().click();
-  await expect(input).toHaveValue(label);
+  await expect(list).toBeVisible();
+  return list;
+}
+
+/** Chooses the option whose text starts with `label` (its details may follow), or matches it, in the search select
+`input`. A text is typed first, so the option is found also beyond the first 20. */
+export async function choose(input: Locator, label: string | RegExp): Promise<void> {
+  const list = await opened(input);
+  if (typeof label === "string") await input.fill(label);
+  await list.getByRole("option", { name: typeof label === "string" ? new RegExp(`^${escaped(label)}`) : label }).first().click();
+  if (typeof label === "string") await expect(input).toHaveValue(label);
+}
+
+/** The labels a search select lists first (up to 20), without their details. */
+export async function optionLabels(input: Locator): Promise<string[]> {
+  const list = await opened(input);
+  await input.fill("");
+  const labels = await list.getByRole("option").evaluateAll((els) => els.map((o) => (o.querySelector(":scope .flex-col > span:first-child") ?? o).textContent.trim()));
+  await input.press("Escape");
+  return labels;
 }
 
 /** Whether `select` is a native select (a short fixed list), not a search select. */

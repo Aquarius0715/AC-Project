@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { campaignRows, iotModelRows, type ApiCampaign, type ApiIoTModel, type DeviceRow } from "@ac/web/lib/devices";
@@ -163,7 +164,7 @@ describe("scheduling a campaign", () => {
     }
     expect(dialog().queryByRole("checkbox", { name: /AC-3/ })).toBeNull(); // not bound to a unit
     expect(dialog().getByText(/tamper \(skipped\)/)).toBeDefined();
-    fireEvent.change(dialog().getByLabelText(/^Target version/), { target: { value: "1.2.0" } });
+    await choose(dialog().getByLabelText(/^Target version/), "1.2.0");
     fireEvent.click(dialog().getByRole("checkbox", { name: /AC-1/ }));
     fireEvent.click(dialog().getByRole("checkbox", { name: /AC-2/ }));
     fireEvent.click(dialog().getByRole("checkbox", { name: /AC-2/ }));
@@ -180,13 +181,13 @@ describe("scheduling a campaign", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("starts the device choice again for another model, and says when it has no bound device", () => {
+  it("starts the device choice again for another model, and says when it has no bound device", async () => {
     render(<FirmwareTab live={liveOf([], null)} />);
     fireEvent.click(button(/New campaign/));
     fireEvent.click(dialog().getByRole("checkbox", { name: /AC-1/ }));
-    fireEvent.change(dialog().getByLabelText(/^Model/), { target: { value: "i-2" } });
+    await choose(dialog().getByLabelText(/^Model/), "IoT-Co i-2");
     expect(dialog().getByText("No device of this IoT model is bound to a unit.")).toBeDefined();
-    expect([...dialog().getByLabelText<HTMLSelectElement>(/^Target version/).options].map((o) => o.value)).toStrictEqual([""]);
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Target version/).value).toBe(""); // the model has no firmware candidate
     fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

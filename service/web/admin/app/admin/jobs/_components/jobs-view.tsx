@@ -5,10 +5,11 @@ const CONTRACTOR = "contractor";
 const REASON_REQUIRED_1_1000 = "Reason · required (1–1000)";
 const A_REASON_IS_REQUIRED = "A reason is required";
 
+import { unitOptions } from "../_lib/unitOptions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Input, ListRow, Modal, Page, Select, SummaryList, Textarea, cx, Plain, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Input, ListRow, Modal, Page, Select, SummaryList, Textarea, cx, Plain, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge, OriginBadge } from "@ac/web/components/JobBits";
 import { originOf } from "@ac/web/lib/origin";
 import { useI18n, useT } from "@ac/web/components/I18n";
@@ -81,8 +82,9 @@ function JobsTab({ live, patch, fresh, onFresh }: Readonly<{ live: JobsLive; pat
       <div className="flex flex-wrap items-center gap-2">
         <Select aria-label={t("Type")} className="w-auto" value={q.type ?? ""} onChange={(e) => { patch({ type: e.target.value || null }); }}>{TYPES.map((x) => <option key={x.id} value={x.id}>{t("Type: {value}", { value: t(x.label) })}</option>)}</Select>
         <Select aria-label={t("Origin")} className="w-auto" value={q.origin ?? ""} onChange={(e) => { patch({ origin: e.target.value || null }); }}><option value="">{t("Origin: All")}</option><option value="client_request">{t("Origin: Client request")}</option><option value="periodic_plan">{t("Origin: Periodic plan")}</option></Select>
-        <Select aria-label={t("Delivery")} className="w-auto" value={q.delivery ?? ""} onChange={(e) => { patch({ delivery: e.target.value || null }); }}><option value="">{t("Delivery: All")}</option>{live.deliveries.map((d) => <option key={d.id} value={d.id}>{t("Delivery: {name}", { name: d.name })}</option>)}</Select>
-        <Select aria-label={t("Assignee")} className="w-auto" value={q.assignee ?? ""} onChange={(e) => { patch({ assignee: e.target.value || null }); }}><option value="">{t("Assignee: All")}</option>{live.assignees.map((g) => <optgroup key={g.org} label={g.org || t("Other")}>{g.people.map((a) => <option key={a.id} value={a.id}>{t("Assignee: {name}", { name: a.name })}</option>)}</optgroup>)}</Select>
+        <SearchSelect label={t("Delivery")} className="w-48" value={q.delivery ?? ""} onChange={(v) => { patch({ delivery: v || null }); }} options={[{ id: "", label: t("Delivery: All") }, ...live.deliveries.map((d) => ({ id: d.id, label: t("Delivery: {name}", { name: d.name }) }))]} />
+        <SearchSelect label={t("Assignee")} className="w-48" value={q.assignee ?? ""} onChange={(v) => { patch({ assignee: v || null }); }}
+          options={[{ id: "", label: t("Assignee: All") }, ...live.assignees.flatMap((g) => g.people.map((a) => ({ id: a.id, label: t("Assignee: {name}", { name: a.name }), group: g.org || t("Other") })))]} />
         <Select aria-label={t("Sort")} className="w-auto" value={live.sort} onChange={(e) => { patch({ sort: e.target.value === "status" ? null : e.target.value }); }}>{live.sorts.map((s) => <option key={s.id} value={s.id}>{t("Sort: {sort}", { sort: s.text })}</option>)}</Select>
         <label className="flex items-center gap-1.5 rounded-control border border-line bg-surface px-3 py-1.5 text-[13px]"><Checkbox checked={q.overdue === "1"} onCheckedChange={(v) => { patch({ overdue: v ? "1" : null }); }} /> {t("Overdue only")}</label>
         {live.periodChip && <Plain type="button" touch onClick={() => { patch({ from: null, to: null, jobId: null }); }} className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary" aria-label={t("{period} — clear the requested-time period", { period: live.periodChip })}>{live.periodChip} <Icon name="close" /></Plain>}
@@ -356,11 +358,11 @@ function BookModal({ d, live, row: first, fresh, onClose, onFail }: ModalProps &
       {visitField}
       <Field label={t("Who does the work")} hint={row.people.length > 0 ? undefined : t("No qualified HQ technician is free at this time — offer it to a contractor.")}><Choice value={who} onChange={setWho} options={[...(row.people.length > 0 ? [{ id: "internal" as const, label: t("Assign internally") }] : []), { id: "contractor" as const, label: t("Offer to contractor") }]} /></Field>
       {who === "internal" ? (
-        <Field label={t("Technician")} hint={t("Free and qualified for the whole slot")}><Select value={tech} onChange={(e) => { setTech(e.target.value); }}>{row.people.map((p) => <option key={p.id} value={p.id}>{p.displayName}</option>)}</Select></Field>
+        <Field label={t("Technician")} hint={t("Free and qualified for the whole slot")}><SearchSelect label={t("Technician")} value={tech} onChange={setTech} options={row.people.map((p) => ({ id: p.id, label: p.displayName }))} /></Field>
       ) : (
         <>
           <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}>
-            <Field label={t("Contractor organization")}><Select value={org} onChange={(e) => { setOrg(e.target.value); }}>{active.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
+            <Field label={t("Contractor organization")}><SearchSelect label={t("Contractor organization")} value={org} onChange={setOrg} options={active.map((c) => ({ id: c.id, label: c.name }))} /></Field>
             <Field label={t("Terms version")}><Input value={terms} onChange={(e) => { setTerms(e.target.value); }} /></Field>
           </div>
           <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}>
@@ -409,7 +411,7 @@ function ProposeModal({ d, live, onClose, onFail }: Readonly<ModalProps>) {
         <Field label={t("To")} error={tried && !isBefore(from, to) ? t("The end must be after the start") : undefined}><TimeSelect value={to} onChange={(v) => { setTo(v); }} /></Field>
       </div>
       {isPreferred && <p className="flex items-center gap-1 text-xs text-crit"><Icon name="error" />{t("This is one of the client’s own times — book it directly instead.")}</p>}
-      <Field label={t("Capacity held for the time")}><Select value={who} onChange={(e) => { setWho(e.target.value); }}>{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select></Field>
+      <Field label={t("Capacity held for the time")}><SearchSelect label={t("Capacity held for the time")} value={who} onChange={setWho} options={options} /></Field>
       <Field label={t("Message to the client · required (1–1000)")} error={tried && !notice.trim() ? t("A message is required") : undefined}><Textarea value={notice} maxLength={1000} onChange={(e) => { setNotice(e.target.value); }} placeholder={t("All qualified technicians are booked on your times. The earliest free slot is Thursday morning.")} /></Field>
       <Field label={t("Reply by")}><Select value={reply} onChange={(e) => { setReply(e.target.value); }}>{["24", "48", "72"].map((h) => <option key={h} value={h}>{t("{n} h", { n: h })}</option>)}</Select></Field>
       <Banner>{t("The client sees “Time proposed” with Accept / Decline. Accept → booked with the held capacity. Decline → the client sends new times.")}</Banner>
@@ -442,7 +444,7 @@ function ReasonModal({ d, live, what, onClose, onFail }: ModalProps & { what: "h
   };
   return (
     <Modal open onClose={() => { onClose(); }} title={title} footer={<><Btn onClick={() => { onClose(); }}>{t("Back")}</Btn><Btn variant={what === "cancel" ? "danger" : "primary"} disabled={pending} onClick={confirm}>{t("Confirm")}</Btn></>}>
-      {what === "reassign" && <Field label={t("New technician (same agreed time)")}><Select value={tech} onChange={(e) => { setTech(e.target.value); }}>{others.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field>}
+      {what === "reassign" && <Field label={t("New technician (same agreed time)")}><SearchSelect label={t("New technician (same agreed time)")} value={tech} onChange={setTech} options={others.map((x) => ({ id: x.id, label: x.name }))} /></Field>}
       <Field label={t(REASON_REQUIRED_1_1000)} error={tried && !r.trim() ? t(A_REASON_IS_REQUIRED) : undefined}><Textarea value={r} maxLength={1000} onChange={(e) => { setR(e.target.value); }} /></Field>
       {what === "cancel" && <Banner tone="warn">{t("Open offers are withdrawn and active assignments revoked. The client is notified.")}</Banner>}
     </Modal>
@@ -624,12 +626,11 @@ export function NewJobModal({ live, initial, onClose, onCreated }: Readonly<{ li
         router.push(`/admin/jobs?jobId=${v.id}&created=${book ? "book" : "requested"}`);
       }, (f) => { setRefusal(hqRefusal(f, t)); });
   };
-  const groups = [...new Set(live.units.map((u) => u.customer))];
   return (
     <Modal open wide onClose={onClose} title={t("New maintenance job · step 1 of 2")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn disabled={pending} onClick={() => { save(false); }}>{t("Save as requested")}</Btn><Btn variant="primary" disabled={pending} onClick={() => { save(true); }}>{t("Next: choose delivery")} <Icon name="arrowRight" /></Btn></>}>
       {refusal && <Banner tone="crit">{refusal}</Banner>}
       <div className="grid-fluid" style={{ ["--min" as string]: "220px" }}>
-        <Field label={t("Unit · required")} error={tried ? errors.unitId : undefined}><Select value={unitId} onChange={(e) => { setUnitId(e.target.value); }}>{groups.map((g) => <optgroup key={g} label={g}>{live.units.filter((u) => u.customer === g).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</optgroup>)}</Select></Field>
+        <Field label={t("Unit · required")} error={tried ? errors.unitId : undefined}><SearchSelect label={t("Unit · required")} value={unitId} onChange={setUnitId} options={unitOptions(live.units)} /></Field>
         <Field label={t("Type")}>{isPlanned ? <Badge tone="primary">{t("Installation")}</Badge> : <Choice value={chosenType} onChange={setChosenType} options={JOB_TYPES.map((x) => ({ id: x.id, label: t(x.label) }))} />}</Field>
       </div>
       <Field label={t("Symptom · required (10–2000)")} error={tried ? errors.symptom : undefined}><Textarea value={symptom} maxLength={2000} onChange={(e) => { setSymptom(e.target.value); }} placeholder={t("Unit shows offline since 08:12; the customer reports no cooling.")} /></Field>

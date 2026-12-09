@@ -487,6 +487,12 @@ function OptionText({ o }: Readonly<{ o: SelectOption }>) {
     : o.label;
 }
 
+/** Escape on a search select whose list is closed: Base UI clears the choice and keeps the key from the dialog around it;
+here the choice stays and the key closes the dialog, as on a native select (IR1047). An open list still closes first. */
+const escapeWhenClosed: NonNullable<React.ComponentProps<typeof ComboboxInput>["onKeyDown"]> = (event) => {
+  if (event.key === "Escape" && event.currentTarget.getAttribute("aria-expanded") !== "true") event.preventBaseUIHandler();
+};
+
 /** A select for a list that grows with use (DD-A03 search-selects, IR1041): the shadcn/ui Combobox. Typing narrows the
 options by their text, details and group, the first `limit` matches are listed (under their group headings), the arrow
 keys and Enter choose one and Escape closes; closed, it shows the chosen option. An option with the id "" is the
@@ -511,7 +517,7 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
       itemToStringLabel={(o: SelectOption) => o.label} isItemEqualToValue={(a: SelectOption, b: SelectOption) => a.id === b.id}
       onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { if (o && o.id !== value) onChange(o.id); }}>
       {/* the input opens the list (a click, the arrow keys); the chevron only shows that it is a list */}
-      <ComboboxInput id={id} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
+      <ComboboxInput id={id} onKeyDown={escapeWhenClosed} aria-label={label} aria-invalid={invalid} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} disabled={disabled} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
       {name !== undefined && <input type="hidden" name={name} value={value} />}
@@ -531,6 +537,12 @@ export function SearchSelect({ value, onChange, options: given, label, placehold
       </ComboboxContent>
     </Combobox>
   );
+}
+
+/** A search select of a demo screen (the mock data of /demo): it keeps its own choice, the first option at the start. */
+export function MockSearchSelect({ label, options }: Readonly<{ label: string; options: readonly string[] }>) {
+  const [value, setValue] = useState(options[0] ?? "");
+  return <SearchSelect label={label} value={value} onChange={setValue} options={options.map((o) => ({ id: o, label: o }))} />;
 }
 
 /** A select for lists too long to read whole (units, devices): typing asks `search` on the server, so every record in
@@ -559,7 +571,7 @@ export function AsyncSearchSelect({ value, onChange, search, label, placeholder,
     <Combobox items={options} filteredItems={options} value={value} openOnInputClick
       itemToStringLabel={(o: PickerOption) => o.label} isItemEqualToValue={(a: PickerOption, b: PickerOption) => a.id === b.id}
       onInputValueChange={(q) => { setQuery(q); }} onValueChange={(o) => { onChange(o); }}>
-      <ComboboxInput aria-label={label} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} className={cn("w-full min-w-0", className)}>
+      <ComboboxInput onKeyDown={escapeWhenClosed} aria-label={label} placeholder={placeholder ?? t("Type to search…")} showTrigger={false} className={cn("w-full min-w-0", className)}>
         <InputGroupAddon align="inline-end" aria-hidden><Icon name="chevronDown" className="text-muted-foreground" /></InputGroupAddon>
       </ComboboxInput>
       <ComboboxContent>

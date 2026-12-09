@@ -1,6 +1,7 @@
 // HQ contractor register (FR-A21, DD-A21, IR465): Add contractor creates a new contractor company and its profile in one
 // dialog — no organization has to exist first — and opens it; a second company with the same name is refused and
 // nothing else is created. A company added by mistake is deleted with its profile (DEC-103); the first test's company stays, under a name of its own per run.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 
@@ -11,7 +12,7 @@ test("HQ adds a new contractor company with its profile; the same name again is 
   const add = async () => {
     await main.getByRole("button", { name: "Add contractor" }).click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("combobox", { name: /^Contractor organization/ }).selectOption({ label: "New company…" });
+    await choose(dialog.getByRole("combobox", { name: /^Contractor organization/ }), "New company…");
     await dialog.getByRole("textbox", { name: /^Company name/ }).fill(company);
     await dialog.getByRole("textbox", { name: /^Registration number/ }).fill("SSM 202601234567");
     await dialog.getByRole("textbox", { name: /^Service areas/ }).fill("Kuala Lumpur, Selangor");
@@ -47,7 +48,7 @@ test("a contractor company added by mistake is deleted with its profile", async 
   const company = `E2E Mistake ${String(Date.now())}`;
   await main.getByRole("button", { name: "Add contractor" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("combobox", { name: /^Contractor organization/ }).selectOption({ label: "New company…" });
+  await choose(dialog.getByRole("combobox", { name: /^Contractor organization/ }), "New company…");
   await dialog.getByRole("textbox", { name: /^Company name/ }).fill(company);
   await dialog.getByRole("textbox", { name: /^Registration number/ }).fill("SSM 202601234568");
   await dialog.getByRole("textbox", { name: /^Service areas/ }).fill("Kuala Lumpur");

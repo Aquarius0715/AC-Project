@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Btn, Input, Select, SeverityBadge, useToast, cx } from "@ac/web/components/ui";
+import { Btn, Input, SeverityBadge, useToast, cx, SearchSelect } from "@ac/web/components/ui";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { actionMessage } from "@ac/web/lib/actionMessage";
 import { useOp } from "@ac/web/lib/useOp";
@@ -45,9 +45,7 @@ export function NotificationPreview({ recipients, severity, customerName, unit, 
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[13px] font-bold">{t("Notification preview")}</h3>
         {recipients.length > 1 && (
-          <Select aria-label={t("Preview as")} className="w-auto" value={who?.id ?? ""} onChange={(e) => { setAs(e.target.value); }}>
-            {recipients.map((r) => <option key={r.id} value={r.id}>{t("Preview as {name}", { name: r.label })}</option>)}
-          </Select>
+          <SearchSelect label={t("Preview as")} className="w-60" value={who?.id ?? ""} onChange={setAs} options={recipients.map((r) => ({ id: r.id, label: t("Preview as {name}", { name: r.label }) }))} />
         )}
       </div>
       {unit && who ? <PreviewResult preview={preview} row={row} who={who} unit={unit} /> : null}

@@ -11933,9 +11933,27 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1047 Escape closes a dialog from a search select and keeps its choice — 2026-12-09
+
+The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New unit, Add room, Add floor, Import CSV, Add contractor, Add profile, Update firmware) that Escape no longer closed. Their first field is now a search select, and the Base UI combobox treats Escape on a closed list as "clear the choice": it emptied the field and kept the key from the dialog. A native select lets Escape through.
+
+- On a search select whose list is closed, Escape keeps the choice and closes the dialog around it (`SearchSelect` and `AsyncSearchSelect`, `shared/components/ui.tsx`). On an open list, Escape still closes the list first.
+- `uiPrimitives.test.tsx` checks both cases.
+- The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
+
 ## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
 
 The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
+## IR1042 Search selects, step 2: the Admin units, jobs, devices and alerts screens — 2026-12-08
+
+The second step of IR1041 moves the selects over growing lists on these Admin screens to the shared `SearchSelect`; the short fixed choices (status, type, origin, sort, period, power, connection, coverage, kind, currency, metric, comparison, severity) stay selects.
+
+- **Scope bar** (Jobs, Plans, Alerts, Alert policies; `jobs-header.tsx`): Customer, Property and Unit. A property names its customer on its second line (`scopeLists`), and the units sit under "customer › property", so typing a customer or a place finds its units; the narrowing by the chosen customer and property stays.
+- **Units**: the customer filter of the warranty list, the customer of a CSV import, a unit's location and aircon model, a new unit's location, room and model, and a new location's property and parent (a space names its kind on its second line).
+- **Jobs**: the Delivery and Assignee filters (people under their organization), the technician of an assignment and of a reassignment, the contractor of an offer, the capacity held for a proposed time, the unit of a new job and of a new plan (under its customer, with its property on the second line: the jobs loader now gives each unit its place), the SLA contractor filter, a contractor profile's organization ("New company…" stays the last option) and the model of an installation request.
+- **Devices and alerts**: the IoT model of a device, the model and target version of a firmware campaign, a device's firmware target (its current version listed but not chosen), and the recipient a notification preview is shown as.
+- The demo screens show the same search selects (`MockSearchSelect`, which keeps its own choice).
+- Unit tests choose through the list (`choose` and `listed` in `shared/lib/tests/choose.ts`); the E2E specs of these screens use `choose` and `optionLabels` (`e2e/fixtures/select.ts`).
 
 ## IR1041 Every dropdown over a list that grows is a search select — step 1, the shared component — 2026-12-08
 
