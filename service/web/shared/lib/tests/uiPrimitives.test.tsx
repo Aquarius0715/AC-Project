@@ -229,6 +229,23 @@ describe("the search selects", () => {
     expect(await screen.findByText("The search failed — try again")).toBeDefined();
   });
 
+  it("lets Escape on a closed list reach the dialog around it and keeps the choice; an open list closes first", async () => {
+    const onKey = vi.fn();
+    const onChange = vi.fn();
+    render(<div role="presentation" onKeyDown={(e) => { onKey(e.key); }}><SearchSelect label="Unit" value="u-1" onChange={onChange} options={[{ id: "u-1", label: "Bedroom AC" }, { id: "u-2", label: "Hall AC" }]} /></div>);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onKey).toHaveBeenCalledWith("Escape"); // the dialog would close
+    expect(input).toHaveProperty("value", "Bedroom AC");
+    expect(onChange).not.toHaveBeenCalled();
+    onKey.mockClear();
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    await screen.findByRole("listbox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => { expect(screen.queryByRole("listbox", { name: "Unit" })).toBeNull(); });
+    expect(onKey).not.toHaveBeenCalledWith("Escape"); // the open list took it
+  });
+
   it("searches for everything while the input shows the chosen option", async () => {
     const search = vi.fn(() => Promise.resolve<PickerOption[]>([]));
     render(<AsyncSearchSelect value={{ id: "d-1", label: "AC-001", detail: "", version: 1, unitId: null, blocked: null }} onChange={vi.fn()} search={search} label="Device" />);
