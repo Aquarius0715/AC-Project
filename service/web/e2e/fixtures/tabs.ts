@@ -55,6 +55,26 @@ async function chooseEach(page: Page, name: string) {
   }
 }
 
+// Opens the list and clicks the option. A screen that refreshes its data can draw the list again under the click (the
+// customer overview, IR1058: "element was detached from the DOM" until the timeout), so a click that does not land in a
+// few seconds closes the list and opens it again, three times at most.
+async function pickOnce(input: Locator, option: Locator) {
+  for (let attempt = 1; ; attempt++) {
+    await input.click();
+    if ((await option.count()) === 0) {
+      await input.press("Escape");
+      return;
+    }
+    try {
+      await option.click({ timeout: 10_000 });
+      return;
+    } catch (error) {
+      if (attempt === 3) throw error;
+      await input.press("Escape");
+    }
+  }
+}
+
 // A search select (IR1041): its list is opened and each of its first options clicked by its id. An option a choice took
 // away (a unit added to a comparison) is skipped.
 async function chooseEachSearched(page: Page, input: Locator) {
@@ -65,9 +85,7 @@ async function chooseEachSearched(page: Page, input: Locator) {
   await input.press("Escape");
   for (const id of [...ids.slice(0, OPTIONS), ids[0]]) {
     if (id === undefined || (await input.count()) === 0) return;
-    await input.click();
-    if ((await option(id).count()) === 0) await input.press("Escape");
-    else await option(id).click();
+    await pickOnce(input, option(id));
     await expect(main).not.toContainText("This page isn’t available");
   }
 }

@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "613d021c8f8f06f45442046b60e6acfc745fc7761a172cc4d8bb17240cace3be",
+  "spec_baseline_id": "72334dd3edec3bd761f11dbf27f4274fd198f7a14ca64e72990025bde3c4565e",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -98,11 +98,11 @@
     },
     {
       "path": "02-design/admin.md",
-      "sha256": "1713bfba2774b2efa725adde2751dd63a0bb3c543d71fd3055aaf23e2b7cf0c6"
+      "sha256": "4cfc5c0a7f19247e6c2096415b5a012a4758ed1f039d5fd25499b1196bb1da87"
     },
     {
       "path": "02-design/api/swagger.json",
-      "sha256": "6656b77b83aca2c8ddb4c0802eace91b2da2b2086a06718f0dc895afba150884"
+      "sha256": "fe52013b144f426445efcb533a1fb22da2a47783a09a30a6a9c90f46566b6a01"
     },
     {
       "path": "02-design/backend-architecture.md",
@@ -162,7 +162,7 @@
     },
     {
       "path": "02-design/operation-catalog.csv",
-      "sha256": "9c76fd5ee8c83b4f4d51a5f30520e7a43e1cdcbc46375db7673268086a99025a"
+      "sha256": "537b513e6185a4420adc375a1b49f1962adcb07b467f181dc9639a159443be76"
     },
     {
       "path": "02-design/operation-persistence-map.csv",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "d7a5301a05bcf12ac7e16dd342eb1fd0fb350e3d2381b166db00ca24a30e0fe9"
+      "sha256": "4e10e1b8c1ca0cdfa07837ddc6099e4b03ed592c7c7e16d761547f4ca77667e9"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "b3e52ce92f8169e1bc4e3c5412addfa44b3640c1d2c231c51acbb55e13035212"
+      "sha256": "53765adf772345695d25976311baed5fb1488f152e127e6bf0a26357f4a7eefa"
     },
     {
       "path": "tools/check_review_regressions.py",

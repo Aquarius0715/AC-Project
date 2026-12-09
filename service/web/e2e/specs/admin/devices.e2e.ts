@@ -47,6 +47,31 @@ test("the device list filters by state and the detail shows the device as Figma 
   await expect(dialog).toHaveCount(0);
 });
 
+// A device says where it is installed and its two models, labelled apart, each opening its screen (IR1058).
+test("a device shows its customer, property, room and unit, its IoT model and aircon model, each linked", async ({ page }) => {
+  await page.goto("/admin/devices?tab=devices");
+  const main = page.getByRole("main");
+  await main.getByRole("button", { name: /AC-DEMO-0001/ }).first().click();
+  await page.waitForURL(/deviceId=/);
+  await expect(main.getByText("Installed in", { exact: true })).toBeVisible();
+  for (const label of ["Customer", "Property", "AC unit", "IoT model", "Aircon model"]) await expect(main.getByText(label, { exact: true }).first()).toBeVisible();
+  const lineLink = (label: string) => main.getByText(label, { exact: true }).locator("xpath=following-sibling::a[1]");
+  const back = page.url();
+  if (await lineLink("IoT model").count()) {
+    await lineLink("IoT model").click();
+    await page.waitForURL(/tab=iot&iotModelId=/);
+    await expect(main.getByRole("tab", { name: /^IoT models/ })).toHaveAttribute("aria-selected", "true");
+    await page.goto(back);
+  }
+  await lineLink("Aircon model").click();
+  await page.waitForURL(/[?&]modelId=/);
+  await expect(main.getByRole("tab", { name: /^Aircon models/ })).toHaveAttribute("aria-selected", "true");
+  await page.goto(back);
+  await lineLink("Property").click();
+  await page.waitForURL(/\/admin\/units\?customerId=[^&]+&propertyId=/);
+  await expect(main).not.toContainText("This page isn’t available");
+});
+
 // The aircon model editor (DD-A04, DEC-105): a saved model shows its capability version and only the controls of the
 // air conditioner; the sensors and firmware are in the IoT models. Nothing is saved.
 test("the aircon model editor has the controls and no sensors or firmware", async ({ page }) => {

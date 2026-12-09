@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.865.0 (2026-12-09): IR1058: an HQ IoT device says its IoT model, its aircon model and where it is installed (customer, property, room, unit), each linked.
 0.863.0 (2026-12-09): IR1056: a search starts empty: a press empties a search select (the choice stays its placeholder) and selects a search box's words.
 0.864.0 (2026-12-09): IR1057: reads are limited per member (1200 a minute) and the Core API for the iOS apps per address (20 a second).
 0.862.0 (2026-12-09): IR1055: search selects: the Admin energy demo's baseline, the last growing list on a native select.
