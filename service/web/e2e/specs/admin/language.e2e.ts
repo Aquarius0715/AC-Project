@@ -46,7 +46,14 @@ test("the HQ overview in Malay keeps the period in Kuala Lumpur days", async ({ 
   await page.goto("/admin/jobs");
   for (const name of ["Kerja", "Pelan", "Kontraktor", "SLA mengikut pelanggan"]) await expect(main.getByRole("tab", { name: new RegExp(`^${name}`) })).toBeVisible();
   await expect(main.getByRole("tab", { name: /^Kerja/ })).toHaveAttribute("aria-selected", "true");
-  await expect(main.getByRole("combobox", { name: "Pelanggan" })).toHaveValue("Pelanggan: Semua");
+  const customer = main.getByRole("combobox", { name: "Pelanggan" });
+  await expect(customer).toHaveValue("Pelanggan: Semua");
+  // a press empties the search, the choice stays its placeholder and comes back when closed (IR1056)
+  await customer.click();
+  await expect(customer).toHaveValue("");
+  await expect(customer).toHaveAttribute("placeholder", "Pelanggan: Semua");
+  await customer.press("Escape");
+  await expect(customer).toHaveValue("Pelanggan: Semua");
   await expect(main.getByRole("combobox", { name: "Isih" })).toContainText("Isih: Status, peringkat terawal dahulu");
   await expect(main.getByRole("heading", { name: "Kerja · semua pelanggan", exact: true })).toBeVisible();
   await expect(main).toContainText(/\d+ kerja dalam skop/);

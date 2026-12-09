@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
-  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Field, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, SearchSelect, SeverityBadge, Stat, Steps,
+  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Field, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, Search, SearchSelect, SeverityBadge, Stat, Steps,
   matchOptions,
   SummaryList, Tabs, Timeline, type Col,
 } from "@ac/web/components/ui";
@@ -154,9 +154,42 @@ describe("the search selects", () => {
     await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Unit 20", "Unit 21", "Unit 22", "Unit 23", "Unit 24"]); });
     fireEvent.click(screen.getByRole("option", { name: "Unit 21" }));
     expect(onChange).toHaveBeenCalledExactlyOnceWith("u-21");
-    fireEvent.change(input, { target: { value: "zzz" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "zzz" } });
     expect(await screen.findByText("No match — try another name")).toBeDefined();
+  });
+
+  // IR1056: a list's search box selects its words when pressed, so typing replaces them; a second press places the caret
+  it("selects a search box's words when it takes the focus, and keeps them", () => {
+    const onChange = vi.fn();
+    render(<Search placeholder="Search…" value="Bedroom" onChange={onChange} />);
+    const box = screen.getByRole("searchbox");
+    if (!(box instanceof HTMLInputElement)) throw new TypeError("no search box");
+    fireEvent.mouseDown(box);
+    box.focus();
+    expect([box.selectionStart, box.selectionEnd]).toStrictEqual([0, 7]);
+    expect(fireEvent.mouseUp(box)).toBe(false); // the press that focused it keeps the selection
+    fireEvent.mouseDown(box);
+    expect(fireEvent.mouseUp(box)).toBe(true); // a later press places the caret
+    expect(box.value).toBe("Bedroom");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // IR1056: a search starts empty, without deleting the chosen option's words first
+  it("empties its input when pressed, keeps the choice as the placeholder, and shows it again when closed without a new one", async () => {
+    const onChange = vi.fn();
+    render(<SearchSelect value="u-1" onChange={onChange} options={options} label="Unit" limit={5} />);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    expect(input).toHaveProperty("value", "Unit 01");
+    fireEvent.keyDown(input, { key: "ArrowDown" }); // as a press does (jsdom has no pointer events for Base UI's press)
+    await screen.findByRole("listbox", { name: "Unit" });
+    expect(input).toHaveProperty("value", "");
+    expect(input.getAttribute("placeholder")).toBe("Unit 01");
+    fireEvent.change(input, { target: { value: "unit 2" } });
+    expect(input).toHaveProperty("value", "unit 2"); // what is typed stays
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => { expect(input).toHaveProperty("value", "Unit 01"); });
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   // IR1041: every list that grows with use is a search select

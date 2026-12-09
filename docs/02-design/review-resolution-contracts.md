@@ -11933,6 +11933,15 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1056 A search starts empty — 2026-12-09
+
+The user (2026-12-09): when one starts a search, the words already in the field have to be deleted first; a press on a search field should empty it, in every search field.
+
+- Search selects (`SearchSelect`, `AsyncSearchSelect` in `shared/components/ui.tsx`, `useSearchText`): opening the list while it shows the chosen option (a press, the arrow keys) empties the input, and the chosen option becomes its placeholder. Text typed into a closed input stays when the list opens. Closed without a new choice (Escape, a press outside), the input shows the chosen option again; a choice shows the new one.
+- A list's search box (`Search`): pressed, its words are selected, so typing replaces them; it is not emptied, as that would change the list at a press. A second press places the caret.
+- iOS: the search pickers (IR1049) already open their list with an empty search.
+- Tests: `uiPrimitives.test.tsx` (the input empties, keeps the placeholder, comes back on Escape; the search box selects its words); `language.e2e.ts` presses the Jobs Customer filter in a browser.
+
 ## IR1055 Search selects: the Admin energy demo's baseline — 2026-12-09
 
 The last growing list left a native select after IR1043–IR1048: the Baseline of the Admin energy demo (`energy-demo.tsx`) is a search select like the live analysis's, each baseline with its units and value on the second line. Every other native select left in the web apps is a short fixed choice (state, comparison, kind, a file's columns, the six display time zones). `energyView.test.tsx` chooses the baseline with `pick`.
