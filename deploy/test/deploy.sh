@@ -7,7 +7,8 @@
 # deploy logs show on the Actions tab. Below, ac-test stands for either.
 #
 # A deployment builds the tag's images one at a time, with the tag as the image tag (the images of the last KEEP
-# deployed tags stay; untagged images go and the build cache is trimmed to CACHE_LIMIT), and starts the compose
+# deployed tags stay; untagged images go and the build cache is trimmed to CACHE_LIMIT); staging pulls them instead,
+# built on GitHub by the workflow and pushed to GitHub Container Registry (IR1051). It then starts the compose
 # project ac-test: compose.yaml with deploy/test/compose.test.yaml and deploy/test/compose.live.yaml on top and the
 # server's environment file ~/ac-test/env (deploy/test/setup.sh writes it). The data are the fixture's accounts and
 # the real devices at customer-a, on the real clock (DEC-96). They stay from one deployment to the next: a new
@@ -33,6 +34,7 @@
 #                          runs it
 #   deploy.sh status       the deployed tag, the last failures and the containers
 #   deploy.sh reset        the data again from the seed, on the deployed tag
+#   deploy.sh publish TAG  builds the tag's images and pushes them to the registry (staging's images, on GitHub; IR1051)
 #
 # The tree is AC_TEST_REPO (the workflow's checkout), else the one the last deployment used. Everything runs inside
 # main, which bash reads whole before it starts. The steps check their own results (|| return 1): bash ignores set -e
@@ -81,6 +83,7 @@ BREAKING_MARKER='-- migrate:breaking' # a migration the code before it cannot ru
 PG_FROM=${PROJECT}_pgdata18 # the PostgreSQL 18 data, and the volume of 19 that scripts/pg-upgrade.sh fills (IR886)
 PG_TO=pgdata19
 PG_MOVED=0
+REGISTRY=ghcr.io/aquarius0715 # staging's images (IR1051): the workflow pushes them, the VPS pulls them
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
@@ -195,24 +198,87 @@ ready() {
   done
 }
 
-# the images of the tag, one at a time: the server serves other projects too, and the four Next.js builds at once need
-# several GB
-build() {
-  local tag=$1 services service total i=0
-  services=$(compose "$tag" config --format json | python3 -c '
+# the services of the tag $1 that build an image, one line "service image" per image
+built_images() {
+  compose "$1" config --format json | python3 -c '
 import json, sys
 seen = set()
 for name, service in sorted(json.load(sys.stdin)["services"].items()):
-    if "build" in service and service.get("image") not in seen:
-        seen.add(service.get("image"))
-        print(name)
-') || return 1
-  total=$(wc -w <<<"$services" | tr -d ' ')
-  for service in $services; do
+    image = service.get("image")
+    if "build" in service and image not in seen:
+        seen.add(image)
+        print(name, image)
+'
+}
+
+# where staging's images come from: GitHub Container Registry, unless the environment file names IMAGE_REGISTRY
+registry() {
+  local value
+  value=$(setting IMAGE_REGISTRY)
+  printf '%s' "${value:-$REGISTRY}"
+}
+
+# the images of the tag $1: staging pulls them (fetch), the test environment builds them (build_here)
+build() {
+  if [ "$ENVIRONMENT" = staging ]; then
+    fetch "$1"
+  else
+    build_here "$1"
+  fi
+}
+
+# builds the images of the tag $1 here, one at a time: the server serves other projects too, and the four Next.js builds
+# at once need several GB
+build_here() {
+  local tag=$1 list line lines total i=0
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  total=${#lines[@]}
+  for line in "${lines[@]}"; do
     i=$((i + 1))
-    step "building the images ($i/$total): $service"
-    compose "$tag" build "$service" || return 1
+    step "building the images ($i/$total): ${line%% *}"
+    compose "$tag" build "${line%% *}" || return 1
   done
+}
+
+# pulls the images of the tag $1 from the registry (IR1051): the staging VPS is too small to build them (3 GB), so the
+# workflow builds them on GitHub with "deploy.sh publish" and pushes them there. Each keeps its local name only, as a
+# build here leaves it, so prune finds it; an image that is here already is not pulled again (a reset, a deployment of
+# the same tag again).
+fetch() {
+  local tag=$1 list line lines image remote total i=0
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  total=${#lines[@]}
+  for line in "${lines[@]}"; do
+    i=$((i + 1))
+    image=${line#* } remote="$(registry)/${line#* }"
+    step "pulling the images ($i/$total): ${line%% *}"
+    if docker image inspect "$image" >/dev/null 2>&1; then
+      log "$image is here already"
+      continue
+    fi
+    docker pull "$remote" || return 1
+    docker tag "$remote" "$image" || return 1
+    docker image rm "$remote" >/dev/null || return 1 # the name only: the local name keeps the image
+  done
+}
+
+# builds the images of the tag $1 and pushes them to the registry, for staging to pull (IR1051); the workflow runs it on
+# a GitHub-hosted runner, signed in to the registry, with an environment file that holds only what compose requires
+publish() {
+  local tag=$1 list line lines remote
+  checkout "$tag" || return 1
+  build_here "$tag" || return 1
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  for line in "${lines[@]}"; do
+    remote="$(registry)/${line#* }"
+    step "pushing $remote"
+    docker tag "${line#* }" "$remote" || return 1
+    docker push "$remote" || return 1
+  done
+  end_step
 }
 
 # the realm with this environment's URLs and client secrets, and the stack's own broker logins in BROKER_LOGINS (a tag
@@ -618,6 +684,13 @@ main() {
     git -C "$REPO" fetch --quiet --force --tags origin 2>/dev/null || true # the workflow's checkout has them already
     release "$2"
     ;;
+  publish)
+    if [ -z "${2:-}" ]; then
+      echo "usage: deploy.sh publish TAG" >&2
+      return 2
+    fi
+    publish "$2"
+    ;;
   boot) boot ;;
   status) status ;;
   reset)
@@ -629,7 +702,7 @@ main() {
     deploy "$(state deployed)" 1
     ;;
   *)
-    echo "usage: deploy.sh deploy TAG | boot | status | reset" >&2
+    echo "usage: deploy.sh deploy TAG | publish TAG | boot | status | reset" >&2
     return 2
     ;;
   esac

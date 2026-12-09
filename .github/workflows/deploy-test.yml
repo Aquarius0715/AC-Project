@@ -72,9 +72,53 @@ jobs:
           echo "tag=$tag" >>"$GITHUB_OUTPUT"
           echo "environment=$environment" >>"$GITHUB_OUTPUT"
 
+  publish:
+    # staging's images (IR1051): the VPS has 3 GB, too little to build the Next.js apps, so they are built here, on a
+    # GitHub-hosted runner, and pushed to GitHub Container Registry; the deploy job pulls them. The test environment's
+    # server builds its own.
+    name: Build the staging images
+    needs: gate
+    if: needs.gate.outputs.environment == 'staging'
+    concurrency: # one build per tag
+      group: staging-publish-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write # push the images (this job only)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # no later step pushes or fetches with the job's token
+          fetch-depth: 0 # the tag
+      - name: sign in to GitHub Container Registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: build and push ${{ needs.gate.outputs.tag }}
+        env:
+          AC_ENV: staging
+          AC_TEST_REPO: ${{ github.workspace }}
+          TAG: ${{ needs.gate.outputs.tag }}
+        run: |
+          # no secrets: the build takes none (only APP, SERVICE and APP_VERSION); compose requires these to read the file
+          printf 'MQTT_DEVICE_SIM_KEY=build\nMQTT_IOT_BRIDGE_KEY=build\n' >"$RUNNER_TEMP/build.env"
+          AC_TEST_ROOT=$RUNNER_TEMP/ac-staging AC_TEST_ENV=$RUNNER_TEMP/build.env bash deploy/test/deploy.sh publish "$TAG"
+      - name: sign out
+        if: always()
+        run: docker logout ghcr.io
+
   deploy:
     name: Deploy to ${{ needs.gate.outputs.environment }}
-    needs: gate
+    needs: [gate, publish]
+    # publish runs for staging only: skipped for the test environment, it must have passed for staging
+    if: >-
+      !cancelled() && needs.gate.result == 'success' &&
+      (needs.publish.result == 'success' || (needs.publish.result == 'skipped' && needs.gate.outputs.environment == 'test'))
+    permissions:
+      contents: read
+      packages: read # staging pulls its images (IR1051)
     # one deployment per environment at a time; a newer one waiting replaces an older one that waits (not at the gate:
     # waiting for CI is cheap)
     concurrency:
@@ -134,6 +178,11 @@ jobs:
               ;;
             esac
           done <"$SETTINGS_FILE"
+      - name: sign in to GitHub Container Registry
+        if: steps.pick.outputs.tag != '' && needs.gate.outputs.environment == 'staging'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
       - name: deploy ${{ steps.pick.outputs.tag }}
         if: steps.pick.outputs.tag != ''
         env:
@@ -142,8 +191,10 @@ jobs:
           AC_TEST_ENV: ${{ steps.settings.outputs.file }}
           TAG: ${{ steps.pick.outputs.tag }}
         run: bash deploy/test/deploy.sh deploy "$TAG"
-      - name: remove the written environment file
+      - name: remove the written environment file and the registry sign-in
         if: always()
         env:
           DEPLOY_ENV: ${{ needs.gate.outputs.environment }}
-        run: rm -f "$RUNNER_TEMP/ac-$DEPLOY_ENV.env"
+        run: |
+          rm -f "$RUNNER_TEMP/ac-$DEPLOY_ENV.env"
+          if [ "$DEPLOY_ENV" = staging ]; then docker logout ghcr.io; fi

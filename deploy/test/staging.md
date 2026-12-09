@@ -20,9 +20,15 @@ They are not in the repository's automation. Keep the real broker's address and 
 
 ## 1. The VPS
 
-1. Ubuntu (22.04 or later), x86_64. Allow about 16 GB of memory: the images are built on the server, one at a time,
-   as on the lab server. Install Docker with the Compose plugin, `git`, `python3` and `openssl`. Add the deploying user
-   to the group `docker`.
+1. Ubuntu (22.04 or later), x86_64. Install Docker with the Compose plugin (2.24 or later; Ubuntu's `docker.io` with
+   `docker-compose-v2` and `docker-buildx` will do), `git`, `python3` and `openssl`. Add the deploying user to the
+   group `docker`.
+   - The VPS has 3 GB of memory, and the running stack takes about 2.7 GB. So the images are not built there.
+     The workflow builds them on a GitHub-hosted runner and pushes them to GitHub Container Registry
+     (`ghcr.io/aquarius0715/ac-*`), and the deployment on the VPS pulls them with the job's own token (IR1051).
+   - Add 4 GB of swap for the peaks:
+     `sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab`.
+     With more memory later, nothing changes.
 2. Firewall: allow SSH only (`sudo ufw allow OpenSSH && sudo ufw enable`, and the same in Biznet Gio's own firewall).
    Docker bypasses ufw for the ports it publishes, so nothing of the stack is published on `0.0.0.0`. Staging
    publishes its ports on the private address, and Mailpit on `127.0.0.1`.
