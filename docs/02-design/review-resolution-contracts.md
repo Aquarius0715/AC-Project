@@ -11953,6 +11953,14 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
+## IR1049 Search pickers in the iOS apps — 2026-12-09
+
+The iOS side of IR1041 (the user, 2026-12-08: web first, iOS next). The Technician app's pickers over lists that grow with use become search pickers: a row with the chosen option that opens the list with a search field, as the web's search select does. Short fixed choices (result, metric, source, refrigerant, leak check, sensor, window, settings) stay pickers. The Customer app has no picker over a growing list: its units and locations are lists that open a screen.
+
+- `SearchPicker` (`ACShared/DesignSystem/SearchPickerView.swift`): the title and the chosen option; its list matches the words and the second line without regard to case or accents (`SearchOption`, `matching`, `SearchOptions.swift`), says "No match — try another name" when nothing matches, and marks the chosen option (symbol `chosen`, selected trait).
+- The catalog part of a new part (its code and van stock on the second line), the unit a new device is registered on, and the unit of a rebind.
+- `DesignSystemTests` and `ReportDraftTests` cover the matching and the catalog's options; the report UI test types a part code into the search and runs the accessibility audit on the list.
+
 ## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
 
 The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
@@ -11968,6 +11976,7 @@ The fifth step of IR1041 moves the selects over growing lists of the Customer ap
 - **Automations**: the target AC, with its place on the second line.
 - **Installations and Units & locations**: a request's property, space and model, and the model of a new aircon.
 - The demo screens of the overview, energy, air quality, maintenance and automations show the same search selects.
+- E2E: the test that chooses every filter of a screen (`e2e/fixtures/tabs.ts`) also chooses in search selects (by each option's id), so the Customer overview and energy and the Partner team, whose filters are all search selects now, are still covered; the filter-care spec reads the AC from the search select.
 
 ## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
 

@@ -10765,6 +10765,29 @@
         }
       }
     },
+    "No match — try another name": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiada padanan — cuba nama lain"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一致なし — 別の名前をお試しください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang cocok — coba nama lain"
+          }
+        }
+      }
+    },
     "No measurements yet": {
       "extractionState": "manual",
       "localizations": {
@@ -15687,6 +15710,29 @@
         }
       }
     },
+    "Select…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih…"
+          }
+        }
+      }
+    },
     "Send to coordinator": {
       "extractionState": "manual",
       "localizations": {
@@ -20375,6 +20421,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verifikasi dua langkah sudah aktif"
+          }
+        }
+      }
+    },
+    "Type to search…": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taip untuk mencari…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力して検索…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketik untuk mencari…"
           }
         }
       }
