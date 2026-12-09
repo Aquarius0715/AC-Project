@@ -11964,6 +11964,7 @@ The fifth step of IR1041 moves the selects over growing lists of the Customer ap
 - **Automations**: the target AC, with its place on the second line.
 - **Installations and Units & locations**: a request's property, space and model, and the model of a new aircon.
 - The demo screens of the overview, energy, air quality, maintenance and automations show the same search selects.
+- E2E: the test that chooses every filter of a screen (`e2e/fixtures/tabs.ts`) also chooses in search selects (by each option's id), so the Customer overview and energy and the Partner team, whose filters are all search selects now, are still covered; the filter-care spec reads the AC from the search select.
 
 ## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
 
