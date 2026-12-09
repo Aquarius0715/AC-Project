@@ -17,6 +17,7 @@ import (
 const (
 	envRateLimit  = "RATE_LIMIT_URL"
 	envWriteLimit = "WRITE_LIMIT_PER_MINUTE"
+	envReadLimit  = "READ_LIMIT_PER_MINUTE"
 	unusedRedis   = "redis://127.0.0.1:1/0"
 )
 
@@ -36,7 +37,7 @@ func clearEnv(t *testing.T) {
 
 	for _, k := range append(
 		[]string{
-			envRateLimit, envWriteLimit, "DEMO_OPS", "DEMO_CLOCK_START", "ADDR", "ENERGY_API_URL",
+			envRateLimit, envWriteLimit, envReadLimit, "DEMO_OPS", "DEMO_CLOCK_START", "ADDR", "ENERGY_API_URL",
 			"INTERNAL_API_TOKEN",
 		}, idpEnv()...) {
 		t.Setenv(k, "")
@@ -51,7 +52,8 @@ func TestConfigFromEnvDefaults(t *testing.T) {
 	clearEnv(t)
 
 	cfg, err := server.ConfigFromEnv(nil, []string{"identity"})
-	if err != nil || cfg.WriteLimit != nil || cfg.Addr != ":8080" || len(cfg.Domains) != 1 ||
+	if err != nil || cfg.WriteLimit != nil || cfg.ReadLimit != nil || cfg.Addr != ":8080" ||
+		len(cfg.Domains) != 1 ||
 		len(cfg.ServiceURLs) != 0 ||
 		cfg.IdentityProvider != nil {
 		t.Fatalf("defaults: %+v %v", cfg, err)
@@ -119,6 +121,37 @@ func TestConfigFromEnvWriteLimit(t *testing.T) {
 	}
 }
 
+// The read limit (IR1057) is on with RATE_LIMIT_URL, 1200 a minute unless READ_LIMIT_PER_MINUTE sets another; 0 turns
+// it off.
+func TestConfigFromEnvReadLimit(t *testing.T) {
+	clearEnv(t)
+	t.Setenv(envRateLimit, unusedRedis)
+
+	cfg, err := server.ConfigFromEnv(nil, nil)
+
+	window, matched := cfg.ReadLimit.(*ratelimit.Window)
+	if err != nil || !matched || window.Limit != 1200 || window.Window != time.Minute ||
+		window.Prefix != "ac:rl:read:" {
+		t.Fatalf("read limit on: %+v %v", cfg.ReadLimit, err)
+	}
+
+	t.Setenv(envReadLimit, "30")
+
+	cfg, err = server.ConfigFromEnv(nil, nil)
+
+	window, matched = cfg.ReadLimit.(*ratelimit.Window)
+	if err != nil || !matched || window.Limit != 30 {
+		t.Fatalf("read limit 30: %+v %v", cfg.ReadLimit, err)
+	}
+
+	t.Setenv(envReadLimit, "0")
+
+	cfg, err = server.ConfigFromEnv(nil, nil)
+	if err != nil || cfg.ReadLimit != nil || cfg.WriteLimit == nil {
+		t.Fatalf("read limit off: %+v %v", cfg.ReadLimit, err)
+	}
+}
+
 // A bad write limit, a RATE_LIMIT_URL that is not redis:// or a bad DEMO_CLOCK_START stops the start instead of
 // running unlimited or on the wrong clock.
 //
@@ -128,6 +161,8 @@ func TestConfigFromEnvRefusesBadSettings(t *testing.T) {
 		{envRateLimit: unusedRedis, envWriteLimit: "0"},
 		{envRateLimit: unusedRedis, envWriteLimit: "-1"},
 		{envRateLimit: unusedRedis, envWriteLimit: "sixty"},
+		{envRateLimit: unusedRedis, envReadLimit: "-1"},
+		{envRateLimit: unusedRedis, envReadLimit: "many"},
 		{envRateLimit: "http://valkey:6379"},
 		{"DEMO_OPS": "1", "DEMO_CLOCK_START": "yesterday"},
 	} {

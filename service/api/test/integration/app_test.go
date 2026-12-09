@@ -161,6 +161,7 @@ func serverCfg(t *testing.T, opt func(*apiserver.Config)) *apiserver.Server {
 		PrincipalTTL:      0,
 		DemoClock:         nil,
 		WriteLimit:        nil,
+		ReadLimit:         nil,
 		DenyLimit:         nil,
 		IdentityProvider:  nil,
 		AccountApps: identity.AccountApps{

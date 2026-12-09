@@ -551,7 +551,7 @@ func (f *fakeLimiter) Allow(_ context.Context, key string) (int, error) {
 var errLimitStoreDown = errors.New("limit store down")
 
 // TestWriteLimit: a membership over its write limit gets RATE_LIMITED with Retry-After and nothing runs; a limit store
-// that does not answer lets the write through (IR375); reads are never counted.
+// that does not answer lets the write through (IR375); reads are not counted by it.
 func TestWriteLimit(t *testing.T) {
 	t.Parallel()
 
@@ -582,7 +582,7 @@ func TestWriteLimit(t *testing.T) {
 
 	read := do(t, testRig.app, clientPrincipal(), opUnitsGet, `{"id":"mine"}`, "")
 	if read.Code != 200 || len(limiter.keys) != 1 {
-		t.Fatalf("reads are not limited: %d keys=%v", read.Code, limiter.keys)
+		t.Fatalf("reads are not counted by the write limit: %d keys=%v", read.Code, limiter.keys)
 	}
 
 	limiter.wait, limiter.err = 0, errLimitStoreDown
@@ -591,6 +591,50 @@ func TestWriteLimit(t *testing.T) {
 	if passed.Code != 200 || testRig.rec.n != 1 {
 		t.Fatalf(
 			"a store that does not answer lets the write through: %d %s",
+			passed.Code,
+			passed.Body.String(),
+		)
+	}
+}
+
+// TestReadLimit: a membership over its read limit gets RATE_LIMITED error.tooManyRequests with Retry-After; writes are
+// not counted by it, and a limit store that does not answer lets the read through (IR1057).
+func TestReadLimit(t *testing.T) {
+	t.Parallel()
+
+	testRig := setup(t)
+	limiter := &fakeLimiter{wait: 4, err: nil, keys: nil}
+	testRig.reg.ReadLimit = limiter
+
+	limited := do(t, testRig.app, clientPrincipal(), opUnitsGet, `{"id":"mine"}`, "")
+	if limited.Code != 429 || errCode(t, limited) != apperr.RateLimited ||
+		limited.Header().Get("Retry-After") != "4" ||
+		!strings.Contains(limited.Body.String(), `"messageKey":"error.tooManyRequests"`) ||
+		!strings.Contains(limited.Body.String(), `"retryAfterSeconds":4`) {
+		t.Fatalf(
+			"over the read limit: %d %v %s",
+			limited.Code,
+			limited.Header(),
+			limited.Body.String(),
+		)
+	}
+
+	wantKey := uuid.UUID{}.String() + ":" + uuid.UUID{}.String()
+	if len(limiter.keys) != 1 || limiter.keys[0] != wantKey {
+		t.Fatalf("read limit key: %v", limiter.keys)
+	}
+
+	written := do(t, testRig.app, adminPrincipal(), opUnitsSave, bodyNameA, "key-read-limit1")
+	if written.Code != 200 || len(limiter.keys) != 1 {
+		t.Fatalf("writes are not counted by the read limit: %d keys=%v", written.Code, limiter.keys)
+	}
+
+	limiter.wait, limiter.err = 0, errLimitStoreDown
+
+	passed := do(t, testRig.app, clientPrincipal(), opUnitsGet, `{"id":"mine"}`, "")
+	if passed.Code != 200 {
+		t.Fatalf(
+			"a store that does not answer lets the read through: %d %s",
 			passed.Code,
 			passed.Body.String(),
 		)

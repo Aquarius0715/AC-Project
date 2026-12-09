@@ -74,6 +74,10 @@ import Testing
             ErrorText.of(refusal(.rateLimited, "error.rateLimited", retry: 12)) == "Too many changes in a short time — try again in 12 s"
         )
         #expect(ErrorText.of(refusal(.rateLimited, "error.rateLimited")) == "Too many changes in a short time — try again shortly")
+        #expect(
+            ErrorText.of(refusal(.rateLimited, "error.tooManyRequests", retry: 3)) == "Too many requests in a short time — try again in 3 s"
+        )
+        #expect(ErrorText.of(refusal(.rateLimited, "error.tooManyRequests")) == "Too many requests in a short time — try again shortly")
         #expect(ErrorText.of(refusal(.offline, "ios.noConnection")) == "No connection — check the network and try again")
         #expect(ErrorText.of(refusal(.offline, "error.offline")) == "The device is offline — try again when it is back online")
         #expect(ErrorText.of(refusal(.conflict, "errors.some_new_rule")) == "Some new rule")

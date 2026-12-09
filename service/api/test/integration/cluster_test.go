@@ -157,6 +157,7 @@ func newClusterWith(t *testing.T, connParams string) splitCluster {
 			PrincipalTTL:      0,
 			DemoClock:         nil,
 			WriteLimit:        nil,
+			ReadLimit:         nil,
 			DenyLimit:         nil,
 			IdentityProvider:  nil,
 			AccountApps: identity.AccountApps{
