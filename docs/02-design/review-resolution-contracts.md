@@ -11933,6 +11933,15 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1057 Reads per member and requests per address are limited — 2026-12-09
+
+Staging is open to the internet behind Cloudflare Access, and the iOS apps will reach its Core API without Access, so the limits that network architecture §6 lists as not built are added where this repository can add them.
+
+- **Reads per membership.** The registry counts each read of a membership in the shared store, as the writes of IR375, under the prefix `ac:rl:read:`. `READ_LIMIT_PER_MINUTE` sets the limit, 1200 by default, and 0 turns it off. A read over the limit is RATE_LIMITED `error.tooManyRequests` with `Retry-After`. A store that does not answer lets the read through. `claim` and the write limit now share `admit`. compose.yaml allows 6000 for the local stack, E2E and the lab's test environment; `deploy/test/compose.https.yaml` sets 1200 on staging; the load stack sets 0.
+- **Requests per address on port 3205.** web-edge limits each client address to 20 requests a second, with bursts of 60 (`limit_req`), keyed on `CF-Connecting-IP` behind Cloudflare and the connecting address otherwise. Its 429 is a DomainError, so the iOS apps decode it.
+- **The texts.** The web's `actionMessage` and the iOS `ErrorText` word `error.tooManyRequests` as "Too many requests in a short time — try again in {s} s" (or "… shortly"), in four languages. The write limit keeps its "Too many changes" text.
+- **Tests.** `TestReadLimit` in `internal/ops` and in the integration suite; `TestConfigFromEnvReadLimit` and the bad settings; `actionMessage.test.ts`; `ACSharedTests`. nginx was checked with `nginx -t` and 100 requests at once: 62 passed and 38 got the 429 body.
+
 ## IR1056 A search starts empty — 2026-12-09
 
 The user (2026-12-09): when one starts a search, the words already in the field have to be deleted first; a press on a search field should empty it, in every search field.

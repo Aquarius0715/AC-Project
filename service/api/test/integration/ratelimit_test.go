@@ -116,3 +116,42 @@ func TestWriteLimit(t *testing.T) {
 		}
 	}
 }
+
+// TestReadLimit: one membership's reads per minute are bounded too, across every operation (IR1057). The read over the
+// limit is RATE_LIMITED error.tooManyRequests with the seconds to wait; other members and writes are not held up.
+//
+//nolint:paralleltest // the integration tests share one server and the seeded test database
+func TestReadLimit(t *testing.T) {
+	now := time.Date(2026, 10, 11, 9, 0, 50, 0, time.UTC)
+	srv := serverCfg(t, func(c *apiserver.Config) {
+		c.Domains = ops.Domains // one process for every domain, as TestWriteLimit
+		c.ReadLimit = &ratelimit.Window{
+			Store:  &ratelimit.Memory{},
+			Limit:  2,
+			Window: time.Minute,
+			Prefix: "test:" + uuid.NewString() + ":",
+			Now:    func() time.Time { return now },
+		}
+	})
+
+	for i := 1; i <= 2; i++ {
+		if code, m := post(srv, customerB(), "session.get", `{}`); code != 200 {
+			t.Fatalf("read %d: %d %v", i, code, m)
+		}
+	}
+	// the third read of the minute, of any operation, waits until the minute ends (10 s after 09:00:50)
+	if code, res := post(srv, customerB(), "notifications.list", `{}`); code != 429 ||
+		res["code"] != "RATE_LIMITED" || res["messageKey"] != "error.tooManyRequests" ||
+		res["retryAfterSeconds"] != float64(10) {
+		t.Errorf("over the read limit: %d %v", code, res)
+	}
+	// writes and other members go on
+	prefs := `{"locale":"ms","timezone":"Asia/Singapore","monthlyReportEmail":true}`
+	if code, m := write(srv, customerB(), "preferences.update", prefs, 0); code != 200 {
+		t.Errorf("write while reads are limited: %d %v", code, m)
+	}
+
+	if code, m := post(srv, customerA(), "session.get", `{}`); code != 200 {
+		t.Errorf("another member: %d %v", code, m)
+	}
+}

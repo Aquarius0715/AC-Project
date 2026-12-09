@@ -20356,6 +20356,52 @@
         }
       }
     },
+    "Too many requests in a short time — try again in {s} s": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak permintaan dalam masa yang singkat — cuba lagi dalam {s} saat"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短時間にリクエストが多すぎます — {s} 秒後にもう一度お試しください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak permintaan dalam waktu singkat — coba lagi dalam {s} dtk"
+          }
+        }
+      }
+    },
+    "Too many requests in a short time — try again shortly": {
+      "extractionState": "manual",
+      "localizations": {
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak permintaan dalam masa yang singkat — cuba lagi sebentar lagi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短時間にリクエストが多すぎます — しばらくしてからもう一度お試しください"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terlalu banyak permintaan dalam waktu singkat — coba lagi sebentar lagi"
+          }
+        }
+      }
+    },
     "Try again": {
       "extractionState": "manual",
       "localizations": {

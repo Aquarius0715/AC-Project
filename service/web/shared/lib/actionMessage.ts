@@ -183,6 +183,10 @@ export function actionMessage(r: ActionFailure, t: T = translator("en")): string
     if (r.messageKey === "errors.invite_recently_sent") {
       return t("The set-up e-mail was sent a moment ago — send it again in {m} min", { m: Math.max(1, Math.ceil((r.retryAfterSeconds ?? 300) / 60)) });
     }
+    // the read limit per member (IR1057)
+    if (r.messageKey === "error.tooManyRequests") {
+      return r.retryAfterSeconds ? t("Too many requests in a short time — try again in {s} s", { s: r.retryAfterSeconds }) : t("Too many requests in a short time — try again shortly");
+    }
     return r.retryAfterSeconds ? t("Too many changes in a short time — try again in {s} s", { s: r.retryAfterSeconds }) : t("Too many changes in a short time — try again shortly");
   }
   const known = keyText[r.messageKey];
