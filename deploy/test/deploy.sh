@@ -67,6 +67,8 @@ LEFT_OUT=mock-fleet                # the profile compose.live.yaml moves the moc
 MULTIHOST=deploy/test/compose.multihost.yaml # more than one address (IR651); a tag before it has none
 STRIPE=stripe                      # the profile of the Stripe CLI, which forwards test-mode webhooks to the gateway
 ROLLING_FILE=deploy/test/compose.rolling.yaml # replacing one container at a time (IR855); a tag before it has none
+HTTPS_FILE=deploy/test/compose.https.yaml # https host names behind Cloudflare (staging, IR1052)
+BROKER_LINK=deploy/test/compose.broker-link.yaml # the real broker through Cloudflare (staging, IR1052)
 EDGE=$ROOT/web-edge                # web-edge's nginx configuration, outside the checkout (its path changes with the runner)
 # the stack's broker logins (docker/mosquitto/passwd.sh), outside the checkout: the tree is a runner's workspace, and a
 # CI job checking it out again put the committed file back, which the broker read at its next start and then refused
@@ -145,6 +147,13 @@ compose() {
   if [ -f "$REPO/$ROLLING_FILE" ]; then
     files+=(-f "$REPO/$ROLLING_FILE")
   fi
+  if [[ "$(setting KEYCLOAK_URL)" == https://* ]] && [ -f "$REPO/$HTTPS_FILE" ]; then
+    files+=(-f "$REPO/$HTTPS_FILE")
+  fi
+  # with its service token only: setup.sh lets the token come later, and the bridge waits for its broker meanwhile
+  if [ -n "$(setting REAL_MQTT_ACCESS_HOST)" ] && [ -n "$(setting REAL_MQTT_ACCESS_ID)" ] && [ -f "$REPO/$BROKER_LINK" ]; then
+    files+=(-f "$REPO/$BROKER_LINK")
+  fi
   env "${env[@]}" docker compose -p "$PROJECT" --progress plain --env-file "$SETTINGS" \
     "${files[@]}" "${profiles[@]}" "$@"
 }
@@ -180,14 +189,43 @@ portal_url() {
   printf '%s' "$url"
 }
 
+# the HTTP status of the address $1 people open, whose port on this server is $2. An https address is Cloudflare's
+# (staging, IR1052), behind Access, which would answer for the app: it is asked on its port here instead, with the host
+# and the scheme the tunnel passes on.
+probe() {
+  local url=$1 port=$2 rest host path=/ address
+  case $url in
+  https://*)
+    rest=${url#https://} host=${url#https://}
+    host=${host%%/*}
+    [[ "$rest" != */* ]] || path=/${rest#*/}
+    address=$(setting PUBLISH_ADDR)
+    [ -n "$address" ] && [ "$address" != 0.0.0.0 ] || address=127.0.0.1
+    curl -s -o /dev/null --max-time 10 -w '%{http_code}' -H "Host: $host" -H 'X-Forwarded-Proto: https' \
+      "http://$address:$port$path"
+    ;;
+  *) curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$url" ;;
+  esac
+}
+
+# a port of the environment file, or compose's default
+port_of() {
+  local value
+  value=$(setting "$1")
+  printf '%s' "${value:-$2}"
+}
+
 # the apps and the identity provider answer on the addresses people open, within $1 seconds
 ready() {
-  local deadline=$((SECONDS + $1)) url
-  for url in "$(setting KEYCLOAK_URL)/realms/ac/.well-known/openid-configuration" \
-    "$(setting CUSTOMER_WEB_URL)/login" "$(setting PARTNER_WEB_URL)/login" \
-    "$(setting TECHNICIAN_WEB_URL)/login" "$(setting ADMIN_WEB_URL)/login" "$(portal_url)"; do
+  local deadline=$((SECONDS + $1)) entry url port
+  for entry in "$(setting KEYCLOAK_URL)/realms/ac/.well-known/openid-configuration $(port_of KEYCLOAK_PORT 8081)" \
+    "$(setting CUSTOMER_WEB_URL)/login $(port_of CUSTOMER_WEB_PORT 3000)" \
+    "$(setting PARTNER_WEB_URL)/login $(port_of PARTNER_WEB_PORT 3001)" \
+    "$(setting TECHNICIAN_WEB_URL)/login $(port_of TECHNICIAN_WEB_PORT 3002)" \
+    "$(setting ADMIN_WEB_URL)/login $(port_of ADMIN_WEB_PORT 3003)" "$(portal_url) $(port_of PORTAL_WEB_PORT 3204)"; do
+    url=${entry% *} port=${entry##* }
     # /login of an app answers 307 to the identity provider (IR790): up is any answer below 400
-    until code=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$url") && [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; do
+    until code=$(probe "$url" "$port") && [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; do
       if [ "$SECONDS" -ge "$deadline" ]; then
         log "not ready: $url"
         return 1

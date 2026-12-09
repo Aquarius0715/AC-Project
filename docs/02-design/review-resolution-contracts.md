@@ -11953,7 +11953,23 @@ The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New uni
 - `uiPrimitives.test.tsx` checks both cases.
 - The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
 
-## IR1051 Staging pulls its images, built on GitHub — 2026-12-09
+## IR1052 Staging on its own domain behind Cloudflare Access — 2026-12-09
+
+DEC-115. The user took a domain and moves its name servers to Cloudflare, so staging changes from WARP and the private address `10.250.0.1` (IR1050) to public host names behind Cloudflare Access.
+
+- `setup.sh staging` asks for the domain and writes the `https://` URLs `customer.`, `partner.`, `technician.`, `admin.`, `portal.` and `auth.` (Keycloak), with `PUBLISH_ADDR=127.0.0.1`. It also asks for the Access service token of `mqtt.<domain>`, or leaves it for later. The real broker is `tcp://broker-link:1883`. The unit `ac-staging-address` of IR1050 is removed.
+- `deploy/test/compose.https.yaml` is added by deploy.sh when `KEYCLOAK_URL` is https. It sets `KC_PROXY_HEADERS=xforwarded`. Checked on Keycloak 26.8 with `KC_HOSTNAME=https://auth.example.com`:
+  - with `X-Forwarded-Proto: https`, the sign-in cookies are `Secure; SameSite=None`;
+  - without it, they are `SameSite=Lax` and not Secure;
+  - the issuer and the browser endpoints stay on `KC_HOSTNAME` even with a forged `X-Forwarded-Host`, which changes only the back-channel endpoints in that one answer (the BFFs and the APIs read Keycloak at `keycloak:8080`).
+- `deploy/test/compose.broker-link.yaml` is added when `REAL_MQTT_ACCESS_HOST` and `REAL_MQTT_ACCESS_ID` are set. It runs cloudflared 2026.12.0, pinned by digest, as `access tcp` with the service token: read-only, no capabilities, user 65532, on the data network only.
+- `deploy.sh ready` asks an https address on its local port, with the `Host` and `X-Forwarded-Proto` that the tunnel passes on, because Access would answer for the public address. http addresses (the lab) are asked as before.
+- `deploy/test/staging.md` gives the steps:
+  - the domain's name servers;
+  - the tunnel's six public host names;
+  - one Access application with the e-mail list and one-time PIN;
+  - the lab's tunnel publishing `mqtt.<domain>` as TCP, behind an Access application for the service token only.
+
 
 The staging VPS (DEC-114) has 3 GB of memory and 4 cores. The running stack takes about 2.7 GB (measured on the local stack: Keycloak 820 MB, PostgreSQL 400 MB, LocalStack 300 MB, the four apps about 580 MB). A Next.js build needs several GB more, so the VPS cannot build the images. The user chose to keep the VPS and build elsewhere (option B, 2026-12-09).
 

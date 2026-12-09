@@ -4,19 +4,18 @@
 # run the GitHub Actions runner; that user needs Docker without sudo, and sudo is asked once, for the systemd units:
 #
 #   bash deploy/test/setup.sh            the test environment (~/ac-test, unit ac-test-boot, runner label ac-test)
-#   bash deploy/test/setup.sh staging    staging (~/ac-staging, units ac-staging-boot and ac-staging-address,
-#                                        runner label ac-staging)
+#   bash deploy/test/setup.sh staging    staging (~/ac-staging, unit ac-staging-boot, runner label ac-staging)
 #
-# It asks for the address others open and the real broker's login, writes ~/ac-<environment>/env (this user only) with
-# its own random secrets, and installs the unit ac-<environment>-boot, which starts the deployed tag again after a
-# reboot. The deployments themselves run on the runner (.github/workflows/deploy-test.yml): the steps to register it
-# come at the end. Running it again keeps the environment file, puts the units back and removes the timer of the first
-# version (IR629), which pulled the tags itself.
+# It asks for the address others open (staging: its domain) and the real broker's login, writes ~/ac-<environment>/env
+# (this user only) with its own random secrets, and installs the unit ac-<environment>-boot, which starts the deployed
+# tag again after a reboot. The deployments themselves run on the runner (.github/workflows/deploy-test.yml): the steps
+# to register it come at the end. Running it again keeps the environment file, puts the unit back and removes the timer
+# of the first version (IR629), which pulled the tags itself.
 #
-# Staging is reached only through Cloudflare Zero Trust (deploy/test/staging.md): its apps, Keycloak and the iOS apps'
-# API are published on a private address of its own (10.250.0.1 by default), which the unit ac-staging-address puts on
-# a dummy interface before Docker starts. Cloudflare's tunnel connector on the VPS reaches that address, and WARP sends
-# the enrolled people's requests for it through the tunnel; the VPS's public address publishes nothing of the stack.
+# Staging is reached only through Cloudflare (deploy/test/staging.md, IR1052): each app and Keycloak has a host name of
+# the domain (customer.<domain>, …, auth.<domain>), which a Cloudflare Tunnel sends to its port on the VPS's loopback,
+# behind a Cloudflare Access application that lets in an e-mail list. The VPS's public address publishes nothing of the
+# stack. The real broker is reached the same way, as mqtt.<domain> with an Access service token (broker-link).
 set -euo pipefail
 
 ENVIRONMENT=${1:-test}
@@ -31,8 +30,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=${AC_TEST_ROOT:-$HOME/ac-$ENVIRONMENT}
 SETTINGS=$ROOT/env
 UNIT=ac-$ENVIRONMENT-boot
-ADDRESS_UNIT=ac-staging-address # staging's private address, on the dummy interface ADDRESS_IF
-ADDRESS_IF=ac-staging           # an interface name has at most 15 characters
+ADDRESS_UNIT=ac-staging-address # the private address of IR1050, which the domain replaced (IR1052): removed
 
 fail() {
   echo "setup: $*" >&2
@@ -50,19 +48,32 @@ chmod 700 "$ROOT"
 
 if [ ! -f "$SETTINGS" ]; then
   if [ "$ENVIRONMENT" = staging ]; then
-    # not the VPS's public address: a private one that only the tunnel reaches (WARP routes it, deploy/test/staging.md)
-    default_host=10.250.0.1
-    read -rp "Private address the apps are published on, routed by the Cloudflare tunnel [$default_host]: " host
-    host=${host:-$default_host}
-    publish=$host
-    # the lab's broker, which the VPS reaches through Cloudflare (deploy/test/staging.md); never committed
-    read -rp "Real broker address, as the VPS reaches it (host or IP; port 1883): " broker
-    [ -n "$broker" ] || fail "the real broker's address is needed"
+    # the apps' host names; the tunnel reaches their ports on the loopback (deploy/test/staging.md)
+    read -rp "Staging's domain, on Cloudflare (for example example.com): " domain
+    domain=${domain#https://}
+    domain=$(printf '%s' "${domain%/}" | tr '[:upper:]' '[:lower:]')
+    case $domain in
+    "" | *[!a-z0-9.-]* | .* | *.) fail "a domain such as example.com is needed" ;;
+    esac
+    publish=127.0.0.1
+    customer_url=https://customer.$domain partner_url=https://partner.$domain
+    technician_url=https://technician.$domain admin_url=https://admin.$domain portal_url=https://portal.$domain
+    keycloak_url=https://auth.$domain
+    # the lab's broker, through the lab's tunnel as mqtt.<domain>, for the service token (deploy/test/staging.md)
+    broker="broker-link"
+    read -rp "Access service token Client ID for mqtt.$domain (Enter: add it later): " token_id
+    read -rsp "Access service token Client Secret (Enter: add it later): " token_secret
+    echo
+    case "$token_id$token_secret" in
+    *"'"*) fail "a token with a single quote cannot be written here; write $SETTINGS by hand" ;;
+    esac
   else
-    default_host=$(hostname -I | awk '{print $1}')
-    read -rp "Address others open the apps at [$default_host]: " host
-    host=${host:-$default_host}
+    host=$(hostname -I | awk '{print $1}')
+    read -rp "Address others open the apps at [$host]: " answer
+    host=${answer:-$host}
     publish=0.0.0.0
+    customer_url=http://$host:3200 partner_url=http://$host:3201 technician_url=http://$host:3202
+    admin_url=http://$host:3203 portal_url=http://$host:3204 keycloak_url=http://$host:8281
     broker=$host
   fi
   read -rp "Real broker user (REAL_MQTT_USER): " mqtt_user
@@ -84,12 +95,12 @@ ADMIN_WEB_PORT=3203
 PORTAL_WEB_PORT=3204
 KEYCLOAK_PORT=8281
 MAILPIT_PORT=8225
-CUSTOMER_WEB_URL=http://$host:3200
-PARTNER_WEB_URL=http://$host:3201
-TECHNICIAN_WEB_URL=http://$host:3202
-ADMIN_WEB_URL=http://$host:3203
-PORTAL_WEB_URL=http://$host:3204
-KEYCLOAK_URL=http://$host:8281
+CUSTOMER_WEB_URL=$customer_url
+PARTNER_WEB_URL=$partner_url
+TECHNICIAN_WEB_URL=$technician_url
+ADMIN_WEB_URL=$admin_url
+PORTAL_WEB_URL=$portal_url
+KEYCLOAK_URL=$keycloak_url
 # more than one address (IR651): the lab network and the Tailnet, the canonical one first, e.g.
 # PUBLIC_HOSTS=192.0.2.10,100.64.0.10
 KEYCLOAK_REALM_FILE=$ROOT/realm-ac.json
@@ -112,6 +123,15 @@ REAL_MQTT_USER='$mqtt_user'
 REAL_MQTT_PASSWORD='$mqtt_password'
 REAL_MQTT_COMMANDS=1
 EOF
+  if [ "$ENVIRONMENT" = staging ]; then
+    cat >>"$SETTINGS" <<EOF
+# the lab's broker through Cloudflare (IR1052): broker-link forwards tcp://broker-link:1883 to this host name with
+# this Access service token
+REAL_MQTT_ACCESS_HOST=mqtt.$domain
+REAL_MQTT_ACCESS_ID='$token_id'
+REAL_MQTT_ACCESS_SECRET='$token_secret'
+EOF
+  fi
   echo "wrote $SETTINGS"
 else
   echo "keeping $SETTINGS"
@@ -124,33 +144,12 @@ if [ -f /etc/systemd/system/ac-test-deploy.timer ] || [ -f /etc/systemd/system/a
   echo "removed the timer ac-test-deploy"
 fi
 
-# staging's private address, on a dummy interface, before Docker starts the containers that publish on it
-after=
-if [ "$ENVIRONMENT" = staging ]; then
-  address=$(sed -n 's/^PUBLISH_ADDR=//p' "$SETTINGS" | tail -n 1)
-  ip=$(command -v ip) || fail "ip (iproute2) is needed"
-  sudo tee "/etc/systemd/system/$ADDRESS_UNIT.service" >/dev/null <<EOF
-[Unit]
-Description=AC Project staging: the private address its apps are published on, reached through the Cloudflare tunnel
-Before=docker.service
-After=network-pre.target
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-# the leading - : the interface and the address may be there already (the unit started again)
-ExecStart=-$ip link add $ADDRESS_IF type dummy
-ExecStart=-$ip address add $address/32 dev $ADDRESS_IF
-ExecStart=$ip link set $ADDRESS_IF up
-ExecStop=$ip link delete $ADDRESS_IF
-
-[Install]
-WantedBy=multi-user.target
-EOF
+# the private address of the first staging set-up (IR1050), which the domain replaced (IR1052)
+if [ -f "/etc/systemd/system/$ADDRESS_UNIT.service" ]; then
+  sudo systemctl disable --now "$ADDRESS_UNIT.service" >/dev/null 2>&1 || true
+  sudo rm -f "/etc/systemd/system/$ADDRESS_UNIT.service"
   sudo systemctl daemon-reload
-  sudo systemctl enable --now "$ADDRESS_UNIT.service" >/dev/null
-  echo "installed the unit $ADDRESS_UNIT ($address on the interface $ADDRESS_IF)"
-  after=" $ADDRESS_UNIT.service"
+  echo "removed the unit $ADDRESS_UNIT"
 fi
 
 # the boot unit runs the deploy script of the last deployment (each deployment leaves it there)
@@ -160,9 +159,9 @@ fi
 sudo tee "/etc/systemd/system/$UNIT.service" >/dev/null <<EOF
 [Unit]
 Description=AC Project shared $ENVIRONMENT environment: starts the deployed tag again after a reboot (deploy.sh boot)
-After=docker.service network-online.target$after
+After=docker.service network-online.target
 Wants=network-online.target
-Requires=docker.service$after
+Requires=docker.service
 
 [Service]
 Type=oneshot
@@ -187,11 +186,20 @@ Next, register this server as the repository's self-hosted runner, as $(id -un):
      (that label only: a runner labelled ac-test also takes the lab server's load tests)
   3. Then: sudo ./svc.sh install $(id -un) && sudo ./svc.sh start
 Then a tag such as ${ENVIRONMENT}1.0.0r0 on a commit of main runs the workflow "Deployment" on this server: the
-Actions tab shows its build and deploy logs, and the apps open at $(grep '^CUSTOMER_WEB_URL=' "$SETTINGS" | cut -d= -f2-)
-(customer), :3201 partner, :3202 technician, :3203 HQ, :3204 the portal with every service address. On this server:
+Actions tab shows its build and deploy logs, and the customer app opens at
+$(grep '^CUSTOMER_WEB_URL=' "$SETTINGS" | cut -d= -f2-). On this server:
   state     AC_ENV=$ENVIRONMENT bash $ROOT/deploy.sh status
   reset     AC_ENV=$ENVIRONMENT bash $ROOT/deploy.sh reset
 EOF
 if [ "$ENVIRONMENT" = staging ]; then
-  echo "Staging is reached through Cloudflare Zero Trust only: its tunnel and WARP steps are in deploy/test/staging.md."
+  cat <<EOF
+
+The tunnel's public host names (deploy/test/staging.md), each behind the Access application:
+  $(grep '^CUSTOMER_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3200
+  $(grep '^PARTNER_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3201
+  $(grep '^TECHNICIAN_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3202
+  $(grep '^ADMIN_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3203
+  $(grep '^PORTAL_WEB_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:3204
+  $(grep '^KEYCLOAK_URL=' "$SETTINGS" | cut -d/ -f3)  ->  http://localhost:8281
+EOF
 fi
