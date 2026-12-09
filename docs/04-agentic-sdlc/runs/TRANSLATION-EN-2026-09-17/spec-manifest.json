@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "510d5bb9a9af48c2091215bc14c7147e83ff2100f261c6aba378373e8399fc4c",
+  "spec_baseline_id": "72334dd3edec3bd761f11dbf27f4274fd198f7a14ca64e72990025bde3c4565e",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -102,7 +102,7 @@
     },
     {
       "path": "02-design/api/swagger.json",
-      "sha256": "6656b77b83aca2c8ddb4c0802eace91b2da2b2086a06718f0dc895afba150884"
+      "sha256": "fe52013b144f426445efcb533a1fb22da2a47783a09a30a6a9c90f46566b6a01"
     },
     {
       "path": "02-design/backend-architecture.md",
