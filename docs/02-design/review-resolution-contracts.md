@@ -11933,6 +11933,18 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1048 Search selects, step 6: the Technician screens and Preferences — 2026-12-09
+
+The last web step of IR1041 moves the remaining selects over growing lists to `SearchSelect`; the short fixed choices (sort, metric, linked item, next action, result, window, source, old part, refrigerant, leak check, sensor, job of a unit, control settings) stay selects.
+
+- **Technician devices**: the planned unit of a new device (it says "No unit without a device" when none is left), the unit of a bind or rebind, and a firmware update's target version.
+- **Technician workspace**: the catalog part of a new part, its code and van stock on the second line.
+- **Preferences** (every app): the display time zone; typing part of a city or region finds it.
+- The demo screens (the Features import and the workspace's van stock) show the same search selects.
+- E2E: the Preferences specs read and choose the time zone through `zoneField` and `chooseZone` (`e2e/fixtures/display.ts`).
+
+The iOS pickers over growing lists follow in a separate round.
+
 ## IR1047 Escape closes a dialog from a search select and keeps its choice — 2026-12-09
 
 The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New unit, Add room, Add floor, Import CSV, Add contractor, Add profile, Update firmware) that Escape no longer closed. Their first field is now a search select, and the Base UI combobox treats Escape on a closed list as "clear the choice": it emptied the field and kept the key from the dialog. A native select lets Escape through.

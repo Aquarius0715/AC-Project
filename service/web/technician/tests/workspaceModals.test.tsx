@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ApiTechReport } from "@ac/web/lib/techJob";
@@ -158,14 +159,17 @@ describe("WorkspaceView Add part and Refrigerant", () => {
     openParts();
     fireEvent.click(button("Add part"));
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("option", { name: "Filter mesh · FLT-01 · 3 in van" })).toBeDefined();
-    expect(within(dialog).getByRole("option", { name: "Capacitor 35µF · CAP-35" })).toBeDefined(); // no van stock line
+    const part = within(dialog).getByRole("combobox", { name: "Part (catalog)" });
+    fireEvent.keyDown(part, { key: "ArrowDown" });
+    expect(await screen.findByRole("option", { name: /^Filter mesh\s*FLT-01 · 3 in van$/ })).toBeDefined(); // the code and van stock on the second line
+    expect(screen.getByRole("option", { name: /^Capacitor 35µF\s*CAP-35$/ })).toBeDefined(); // no van stock line
+    fireEvent.keyDown(part, { key: "Escape" });
     fireEvent.change(within(dialog).getByDisplayValue("1"), { target: { value: "0" } });
     fireEvent.click(button("Add", dialog));
     expect(within(dialog).getByText("Choose a catalog part or name it")).toBeDefined();
     expect(within(dialog).getByText("Quantity must be 1–999")).toBeDefined();
     await focused("part-name");
-    fireEvent.change(within(dialog).getByDisplayValue("Not in the catalog…"), { target: { value: "FLT-01" } });
+    await pick(within(dialog).getByRole("combobox", { name: "Part (catalog)" }), "FLT-01");
     expect(within(dialog).queryByText("Part name")).toBeNull(); // a catalog part has its name
     fireEvent.change(within(dialog).getByDisplayValue("0"), { target: { value: "2" } });
     expect(within(dialog).queryByText("Quantity must be 1–999")).toBeNull();

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Badge, Banner, Btn, Card, Check, ConnBadge, cx, EmptyState, Field, Input, ListRow, Modal, Page, Search, Select, Textarea, Plain, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, ConnBadge, cx, EmptyState, Field, Input, ListRow, Modal, Page, Search, Select, Textarea, Plain, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -32,6 +32,7 @@ export interface TechDevicesLive {
   };
 }
 
+const PLANNED_UNIT = "Planned unit";
 const dot: Record<string, string> = { ok: "bg-ok", crit: "bg-crit", warn: "bg-warn", primary: "bg-primary", muted: "bg-line" };
 
 /** IoT devices of the technician's assigned units (FR-T11) and one device's events (FR-T12): every write runs under the
@@ -261,10 +262,9 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
       <Modal open={modal === "register"} onClose={close} title={t("Register device")} footer={<><Btn onClick={close}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={register}>{t("Register")}</Btn></>}>
         <p className="-mt-1 text-xs text-muted-foreground">{t("Registering reserves the device for this unit; Bind connects it once it is installed.")}</p>
         <Field label={t("Serial number · required")} hint={reg.serial.trim() ? t("Trimmed and upper-cased before the uniqueness check → {serial}.", { serial: reg.serial.trim().toUpperCase() }) : t("Trimmed and upper-cased before the uniqueness check.")} error={errors.serial}><Input value={reg.serial} maxLength={64} placeholder="AC-002" onChange={(e) => { setReg({ ...reg, serial: e.target.value }); }} /></Field>
-        <Field label={t("Planned unit")} hint={`${t("Only units of your active assignments without a device are listed.")}${regUnit ? ` ${t("Model: {model}.", { model: regUnit.model })}` : ""}`} error={errors.unitId}>
-          <Select value={reg.unitId} onChange={(e) => { const u = live.register.find((x) => x.unitId === e.target.value); setReg({ ...reg, unitId: e.target.value, sensors: [], jobId: u?.jobs[0]?.id ?? "" }); }}>
-            {live.register.length === 0 && <option value="">{t("No unit without a device")}</option>}{live.register.map((u) => <option key={u.unitId} value={u.unitId}>{u.label}</option>)}
-          </Select>
+        <Field label={t(PLANNED_UNIT)} hint={`${t("Only units of your active assignments without a device are listed.")}${regUnit ? ` ${t("Model: {model}.", { model: regUnit.model })}` : ""}`} error={errors.unitId}>
+          <SearchSelect label={t(PLANNED_UNIT)} placeholder={live.register.length === 0 ? t("No unit without a device") : undefined} value={reg.unitId} onChange={(v) => { const u = live.register.find((x) => x.unitId === v); setReg({ ...reg, unitId: v, sensors: [], jobId: u?.jobs[0]?.id ?? "" }); }}
+            options={live.register.map((u) => ({ id: u.unitId, label: u.label }))} />
         </Field>
         <div><p className="mb-1 flex justify-between text-xs font-semibold"><span>{t("Sensor types")}</span><span className="font-normal text-muted-foreground">{t("Only metrics in the unit’s capability")}</span></p>
           <div className="flex flex-wrap gap-2">{(regUnit?.sensors ?? []).map((m) => <Check key={m} label={metricText(m, t)} checked={reg.sensors.includes(m)} onChange={(v) => { setReg({ ...reg, sensors: v ? [...reg.sensors, m] : reg.sensors.filter((x) => x !== m) }); }} />)}{regUnit?.sensors.length === 0 && <span className="text-xs text-muted-foreground">{t("The model defines no sensors.")}</span>}</div>
@@ -273,7 +273,7 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
         <Banner>{t("After registering, run “Check connection”. The device stays Unknown until its first heartbeat.")}</Banner>
       </Modal>
       <Modal open={modal === "rebind"} onClose={close} title={t(isFirst ? "Bind device" : "Rebind device")} footer={<><Btn onClick={close}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={rebind}>{t(isFirst ? "Bind" : "Rebind")}</Btn></>}>
-        <Field label={t(isFirst ? "Planned unit" : "New unit")} error={errors.unitId}><Select value={bind.unitId} onChange={(e) => { setBind({ ...bind, unitId: e.target.value }); }}><option value="">{t("Select…")}</option>{live.rebind.filter((u) => u.unitId !== dv?.row.unitId).map((u) => <option key={u.unitId} value={u.unitId}>{u.label}</option>)}</Select></Field>
+        <Field label={t(isFirst ? PLANNED_UNIT : "New unit")} error={errors.unitId}><SearchSelect label={t(isFirst ? PLANNED_UNIT : "New unit")} placeholder={t("Select…")} value={bind.unitId} onChange={(v) => { setBind({ ...bind, unitId: v }); }} options={live.rebind.filter((u) => u.unitId !== dv?.row.unitId).map((u) => ({ id: u.unitId, label: u.label }))} /></Field>
         <Field label={t("Reason (required)")} error={errors.reason}><Textarea value={bind.reason} maxLength={1000} onChange={(e) => { setBind({ ...bind, reason: e.target.value }); }} /></Field>
         <p className="text-[11px] text-muted-foreground">{t("History stays with the previous binding; the device gets new sensor IDs on the new unit.")}</p>
       </Modal>
@@ -286,7 +286,7 @@ export function TechDevicesView({ live }: Readonly<{ live: TechDevicesLive }>) {
         <p className="text-[11px] text-muted-foreground">{t("Recorded now as a demo calibration in the sensor’s unit; earlier readings are not rewritten.")}</p>
       </Modal>
       <Modal open={modal === "firmware"} onClose={close} title={t("Update firmware")} footer={<><Btn onClick={close}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending || !fw} onClick={firmware}>{t("Start update")}</Btn></>}>
-        <Field label={t("Target version")} error={errors.firmwareVersion}><Select value={fw} onChange={(e) => { setFw(e.target.value); }}>{dv?.firmware.map((v) => <option key={v} value={v}>{v}</option>)}</Select></Field>
+        <Field label={t("Target version")} error={errors.firmwareVersion}><SearchSelect label={t("Target version")} value={fw} onChange={setFw} options={(dv?.firmware ?? []).map((v) => ({ id: v, label: v }))} /></Field>
         <p className="text-[11px] text-muted-foreground">{t("Only supported versions from the model are offered. Only an online device accepts an update; a failure keeps {version}.", { version: dv?.detail.firmwareVersion ?? "—" })}</p>
       </Modal>
       <Modal open={modal === "note"} onClose={close} title={t("Add response note")} footer={<><Btn onClick={close}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={saveNote}>{t("Add note")}</Btn></>}>
