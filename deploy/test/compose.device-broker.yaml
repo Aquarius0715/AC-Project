@@ -1,0 +1,24 @@
+# Staging's broker for the real ESP32 nodes (IR1060): deploy.sh adds this file when the environment file names
+# DEVICE_BROKER_HOST, which deploy/test/device-certs.sh init writes. The nodes connect from the internet to port 8883
+# of the VPS (mqtt.<domain>, DNS only: Cloudflare does not carry MQTT) with mutual TLS; the IoT bridge connects inside
+# the stack (REAL_MQTT_URL=tcp://device-broker:1883, not published). The certificates, the revoked list and the bridge's
+# password are in ~/ac-staging/device-ca/broker (DEVICE_BROKER_DIR), which only the VPS's user reads, so the broker runs
+# as that user (DEVICE_BROKER_USER). docker/mosquitto/device-broker.conf has the listeners and their logins.
+services:
+  device-broker:
+    image: eclipse-mosquitto:2@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4   # pinned by digest (IR373), compose.yaml's mosquitto
+    user: "${DEVICE_BROKER_USER:?deploy.sh sets DEVICE_BROKER_USER}"
+    command: ["mosquitto", "-c", "/mosquitto/config/device-broker.conf"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    ports: ["${DEVICE_BROKER_PORT:-8883}:8883"]   # the one port staging opens to the internet (staging.md §5)
+    volumes:
+      - ./docker/mosquitto/device-broker.conf:/mosquitto/config/device-broker.conf:ro
+      - ./docker/mosquitto/device-acl:/mosquitto/config/device-acl:ro
+      - ./docker/mosquitto/bridge-acl:/mosquitto/config/bridge-acl:ro
+      - "${DEVICE_BROKER_DIR:?deploy.sh sets DEVICE_BROKER_DIR}:/mosquitto/certs:ro"
+    restart: unless-stopped
+    networks: [data]
+    profiles: [iot]
