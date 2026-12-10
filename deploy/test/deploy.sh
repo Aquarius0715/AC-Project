@@ -69,6 +69,7 @@ STRIPE=stripe                      # the profile of the Stripe CLI, which forwar
 ROLLING_FILE=deploy/test/compose.rolling.yaml # replacing one container at a time (IR855); a tag before it has none
 HTTPS_FILE=deploy/test/compose.https.yaml # https host names behind Cloudflare (staging, IR1052)
 BROKER_LINK=deploy/test/compose.broker-link.yaml # the real broker through Cloudflare (staging, IR1052)
+DEVICE_BROKER=deploy/test/compose.device-broker.yaml # the real nodes' own broker on the VPS (staging, IR1060)
 EDGE=$ROOT/web-edge                # web-edge's nginx configuration, outside the checkout (its path changes with the runner)
 # the stack's broker logins (docker/mosquitto/passwd.sh), outside the checkout: the tree is a runner's workspace, and a
 # CI job checking it out again put the committed file back, which the broker read at its next start and then refused
@@ -150,8 +151,13 @@ compose() {
   if [[ "$(setting KEYCLOAK_URL)" == https://* ]] && [ -f "$REPO/$HTTPS_FILE" ]; then
     files+=(-f "$REPO/$HTTPS_FILE")
   fi
-  # with its service token only: setup.sh lets the token come later, and the bridge waits for its broker meanwhile
-  if [ -n "$(setting REAL_MQTT_ACCESS_HOST)" ] && [ -n "$(setting REAL_MQTT_ACCESS_ID)" ] && [ -f "$REPO/$BROKER_LINK" ]; then
+  # the nodes connect to staging's own broker (IR1060), with the certificates of device-certs.sh, which runs as this
+  # user to read them; else, with its service token only, the lab's broker through Cloudflare: setup.sh lets the token
+  # come later, and the bridge waits for its broker meanwhile
+  if [ -n "$(setting DEVICE_BROKER_HOST)" ] && [ -f "$REPO/$DEVICE_BROKER" ]; then
+    files+=(-f "$REPO/$DEVICE_BROKER")
+    env+=(DEVICE_BROKER_DIR="$ROOT/device-ca/broker" DEVICE_BROKER_USER="$(id -u):$(id -g)")
+  elif [ -n "$(setting REAL_MQTT_ACCESS_HOST)" ] && [ -n "$(setting REAL_MQTT_ACCESS_ID)" ] && [ -f "$REPO/$BROKER_LINK" ]; then
     files+=(-f "$REPO/$BROKER_LINK")
   fi
   env "${env[@]}" docker compose -p "$PROJECT" --progress plain --env-file "$SETTINGS" \

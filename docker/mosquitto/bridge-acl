@@ -1,0 +1,4 @@
+# The IoT bridge on staging's device broker (IR1060): it reads what every node sends and sends the nodes' commands.
+user iot-bridge
+topic read smarthome/ac/#
+topic write smarthome/ac/+/command
