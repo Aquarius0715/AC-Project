@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "72334dd3edec3bd761f11dbf27f4274fd198f7a14ca64e72990025bde3c4565e",
+  "spec_baseline_id": "44069d973c9931ebe13fd01ce643cbf7df2560a450dae82923a169695d4892a8",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -122,7 +122,7 @@
     },
     {
       "path": "02-design/container-design.md",
-      "sha256": "7cfe6e689d7fa2b2976ae93df2ba98a092eb77f3c91a855b930745d7089f7baf"
+      "sha256": "661c0a038db46af509ceae5ed9773f02f4e5b1027baf0e553c8f9ca311b5ecaf"
     },
     {
       "path": "02-design/contractor.md",
@@ -138,11 +138,11 @@
     },
     {
       "path": "02-design/device-firmware.ja.md",
-      "sha256": "c5ed04dfdebdd277d529f0f4ffd23e212bb915a0826748ed482bbb83f011803c"
+      "sha256": "e03cd5a7ac02515ca25e3b5eb3cfb4ab1bced8ba24da6cadea2769c853ef5a8e"
     },
     {
       "path": "02-design/device-firmware.md",
-      "sha256": "4df8b7169b50d716972560353c0dbbdef81c861ba6b517ce103d660d61541b5a"
+      "sha256": "a98083d13cd3c62fac65104aa62f0f9a01db3e3848bff158cb22ab7f7584e4ab"
     },
     {
       "path": "02-design/implementation-contracts.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "4e10e1b8c1ca0cdfa07837ddc6099e4b03ed592c7c7e16d761547f4ca77667e9"
+      "sha256": "74bf808f7091ad781689e6c11bff225dfcca548a4a231f8d5909e8c1a99b5494"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "53765adf772345695d25976311baed5fb1488f152e127e6bf0a26357f4a7eefa"
+      "sha256": "64d0230200fb79fe3cce535157ec8bf362f55ab6e5220c79eb50061dac220193"
     },
     {
       "path": "tools/check_review_regressions.py",
