@@ -123,9 +123,8 @@ ESP32 node ── mqtts://mqtt.<domain>:8883 (mutual TLS) ── VPS device-brok
    cloud). If the lab's tunnel already has the public hostname `mqtt.<domain>` (the earlier set-up, IR1052), delete
    that hostname first.
 4. **Deploy** staging: push a new `staging*` tag on a commit of main that has this change.
-5. **Issue each node's certificate**: `bash deploy/test/device-certs.sh issue node_1` (the node's MQTT name). It writes
-   `~/ac-staging/device-ca/nodes/node_1/device_tls.h`, the header for the node's firmware. Then flash the node
-   (`docs/02-design/device-firmware.md` §9, IR1061).
+5. **The nodes**: issuing each node's certificate (`device-certs.sh issue`) and flashing it are the device side's
+   steps, in `docs/02-design/device-firmware.md` §9 (IR1061). Do the check below first.
 
 Check from your computer that the port answers TLS and asks for a certificate:
 `openssl s_client -connect mqtt.<domain>:8883 -servername mqtt.<domain> </dev/null` shows the broker's certificate
