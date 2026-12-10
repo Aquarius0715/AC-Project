@@ -6,7 +6,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=$1
 mkdir -p "$out"
-for header in Arduino WiFi PubSubClient IRremoteESP8266 IRsend ir_Daikin PZEM004Tv30 Wire Adafruit_Sensor Adafruit_BME680 DFRobot_AirQualitySensor Preferences; do
+for header in Arduino WiFi WiFiClientSecure PubSubClient IRremoteESP8266 IRsend ir_Daikin PZEM004Tv30 Wire Adafruit_Sensor Adafruit_BME680 DFRobot_AirQualitySensor Preferences; do
   echo '#include "fakes.h"' >"$out/$header.h"
 done
 g++ -m32 -std=c++17 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \

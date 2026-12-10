@@ -11933,6 +11933,13 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1061 The firmware connects to staging's broker with its own certificate — 2026-12-10
+
+The device side of IR1060, in a pull request of its own at the user's request. The node reaches staging's broker on `mqtt.<domain>:8883` with mutual TLS, and the repository, which is public, no longer holds the Wi-Fi and broker logins.
+
+- **Firmware 0.5.0.** The committed `config.h` no longer holds the Wi-Fi and broker logins. They are in the git-ignored `secrets.h` (copied from `secrets.example.h`); without it the program builds with placeholders. With the git-ignored `device_tls.h` from `deploy/test/device-certs.sh issue` (IR1060) in the tree, `config.h` sets `MQTT_TLS`, takes the node's name, host and port from it, and sends no user name or password. `main.cpp` then uses `WiFiClientSecure` with the device CA, the node's certificate and its key, waits for the NTP clock before each TLS connection, and limits the TLS handshake to 10 s, so a broker that does not answer holds the loop no longer (DEV-50). Without the file the node works as before. The earlier logins stay in the history of the public repository, so staging's broker uses none of them.
+- **Docs.** `docs/02-design/device-firmware.md`/`.ja.md` 0.6.0 §9: what changes on the node, the two git-ignored files, the steps for one node (issue, copy, `secrets.h`, flash, delete the copy, check), what to check when it does not connect, and revoking a lost node. DEV-52 now names the git-ignored files.
+- **Tests.** The CI job "ESP32 program" also builds the program with a `device_tls.h` it makes with a throwaway key. The host tests' fakes have `WiFiClientSecure`. The host tests compile in both variants; in a 64-bit build on a Mac the same 3 tests fail as on main (CI builds 32-bit). Not tried yet: a real ESP32 on staging's broker.
 ## IR1060 Staging's own broker for the real nodes, with mutual TLS — 2026-12-10
 
 The user wants the ESP32 nodes to send to the VPS's MQTT server (「デバイスから、VPSのMQTTサーバーに送りたいです」) and chose option A: port 8883 of the VPS, open to the internet. A Cloudflare Tunnel cannot carry it, because a TCP route needs cloudflared on the client and the Free plan does not proxy MQTT. Tailscale would need a relay in the lab, as an ESP32 cannot join a tailnet. The user asked for it quickly, on main, with minimal tests, and then for the VPS side and the device side in separate pull requests: this is the VPS side; the firmware is IR1061.
