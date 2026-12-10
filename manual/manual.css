@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+  font-family: "Noto Sans CJK JP", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  color: #14263d;
+  background: #f3f6fa;
+  --ink: #14263d;
+  --muted: #455c73;
+  --line: #d8e3ef;
+  --link: #064da7;
+  --surface: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; }
+a { color: var(--link); text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid #df8027; outline-offset: 3px; }
+header.site { background: #122d4c; color: #fff; padding: clamp(1.5rem,5vw,4rem) max(1rem,calc((100% - 76rem)/2)); }
+header.site a { color: #dcecff; }
+header.site h1 { font-size: clamp(2rem,5vw,3.5rem); line-height: 1.12; margin: .5rem 0 1rem; }
+header.site p { margin: .3rem 0; max-width: 62ch; }
+header.site .brand { color: #c7dfff; font-weight: 700; letter-spacing: .08em; }
+header.site .edition { color: #dcecff; font-size: .86rem; margin-top: 1rem; }
+.wrapper { max-width: 76rem; margin: 0 auto; padding: 1.5rem clamp(1rem,3vw,2rem) 4rem; }
+.home { max-width: 65rem; }
+.language-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(14rem,1fr)); gap: 1rem; list-style: none; padding: 0; }
+.language-list > li { border: 1px solid var(--line); border-top: 4px solid #3879bd; border-radius: .55rem; background: #fff; padding: 1rem 1.2rem 1.25rem; }
+.language-list strong { display: block; font-size: 1.2rem; margin-bottom: .9rem; }
+.language-list a { display: inline-block; margin-inline-end: 1.1rem; font-weight: 700; }
+.toc, .chapter, .screen, .flow, .report { background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; margin: 1rem 0; padding: clamp(1rem,2.7vw,2rem); }
+.toc h2, .chapter h2, .flow h2, .report h2 { margin-top: 0; }
+.toc-layout { display: grid; grid-template-columns: repeat(auto-fit,minmax(13rem,1fr)); gap: 1rem; }
+.toc ul { padding-inline-start: 1.1rem; margin: .3rem 0; }
+.toc li { padding-block: .1rem; }
+.role-heading { margin: 3rem 0 .3rem; scroll-margin: 1em; }
+.screen { scroll-margin: 1em; }
+.screen h3 { margin: 0 0 .4rem; font-size: clamp(1.25rem,3vw,1.65rem); }
+.screen h4 { margin: 1.15rem 0 .45rem; }
+.screen .context { color: var(--muted); font-size: .88rem; margin: .32rem 0 .6rem; }
+.route { display: block; font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; margin: .2rem 0 .8rem; }
+.meta { display: flex; flex-wrap: wrap; gap: .4rem 1rem; color: var(--muted); }
+.flow-steps { padding: 0; display: grid; gap: .55rem; list-style: none; max-width: 70ch; }
+.flow-step { background: #eef5fd; border-inline-start: 4px solid #397bbb; padding: .6rem .8rem; border-radius: .35rem; }
+.flow-step strong { display: block; margin-bottom: .2rem; }
+.flow-arrow { color: #2966a4; font-size: 1.25rem; font-weight: 700; text-align: center; line-height: 1; }
+figure { margin: .85rem 0; }
+.figure-shell { position: relative; border: 1px solid #b3c7db; border-radius: .35rem; overflow: hidden; display: block; width: 100%; }
+.figure-shell img { display: block; width: 100%; height: auto; }
+.figure-shell svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+figcaption, .small { color: var(--muted); font-size: .85rem; margin-top: .35rem; }
+.marker-notes { list-style: none; display: grid; grid-template-columns: repeat(auto-fit,minmax(16rem,1fr)); gap: .28rem 1.25rem; padding: 0; }
+.marker-notes li { break-inside: avoid; }
+.marker-num { display: inline-grid; place-items: center; color: #fff; background: #a44014; border-radius: 50%; min-width: 1.55em; min-height: 1.55em; margin-right: .4rem; font-size: .83em; font-weight: 800; }
+.missing { padding: .75rem 1rem; background: #fff5e7; color: #663a0d; border-inline-start: 4px solid #cf7840; }
+.controls { width: 100%; border-collapse: collapse; text-align: start; margin-bottom: .6rem; }
+.controls th, .controls td { padding: .34rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.controls th { text-align: start; background: #edf4fb; }
+.controls td:first-child { width: 15%; }
+.action-list { padding-inline-start: 1.35rem; }
+.action-list li { margin: .25rem 0; }
+.chapter img { display: block; max-width: 100%; max-height: 46rem; height: auto; }
+.chapter table { width: 100%; border-collapse: collapse; }
+.chapter td, .chapter th { padding: .4rem; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.nav-back { margin-top: 1rem; }
+.report ul { padding-inline-start: 1.25rem; }
+.report li { margin: .3rem 0; }
+code { font-family: ui-monospace, "Noto Sans Mono", monospace; overflow-wrap: anywhere; }
+@page { size: A4; margin: 12mm 13mm 13mm; }
+@media print {
+  :root { background: white; }
+  body { font-size: 9.5pt; line-height: 1.44; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header.site { padding: 8mm 9mm; }
+  header.site h1 { font-size: 25pt; }
+  header.site .edition { margin-top: 3mm; }
+  .wrapper { max-width: none; padding: 0; }
+  .toc,.chapter,.screen,.flow,.report { border: 0; padding: 0; margin: 0; background: transparent; }
+  .chapter,.screen,.flow { break-before: page; }
+  .role-heading { break-before: page; margin-top: 0; }
+  .role-heading + .screen { break-before: auto; }
+  .screen h3 { font-size: 14pt; margin-bottom: 2mm; }
+  h2,h3,h4 { break-after: avoid; }
+  .screen p { margin: 2mm 0; }
+  .screen .route { margin: 1mm 0; }
+  .screen .context { margin: 1mm 0; }
+  .screen .figure-shell { width: min(100%, 176mm); }
+  .illustration { break-inside: avoid; }
+  .flow-steps { gap: 1.7mm; }
+  figure { break-inside: avoid; margin: 3mm 0; }
+  .chapter img { max-height: 130mm; width: auto; object-fit: contain; }
+  .marker-notes { display: flex; flex-wrap: wrap; margin: 2mm 0; }
+  .marker-notes li { margin-inline-end: 5mm; }
+  .controls { margin: 2mm 0; }
+  thead { display: table-header-group; }
+  tr, .flow-step { break-inside: avoid; }
+  .nav-back, .screen-only { display: none !important; }
+  .screen:has(.missing) { break-before: auto; break-inside: avoid; padding-top: 5mm; }
+  .screen h4 { margin: 2.4mm 0 1mm; }
+  .screen .controls th, .screen .controls td { padding: 1.2mm 2mm; }
+  .screen .controls th { width: 30mm; }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AC Project · 作業報告</title><link rel="stylesheet" href="manual.css"></head><body class=""><header class="site"><div class="brand">AC Project</div><h1>作業報告</h1><p>目次から業務や画面を選び、画像の番号と本文の番号を照らし合わせて操作します。サインイン・権限・一連の入力例はロール別の操作例から確認できます。画像は架空データで、実際に使うURLは所属先から案内されます。</p><p class="edition">確認コミット <code>56af41cc787187d72483bff2f62ff08a11a97758</code> · 2026-12-10</p></header><main class="wrapper"><section class="report"><p><a href="index.html">利用者向けマニュアルの入口</a> · <a href="coverage.html">画面と機能の対応表</a> · <a href="coverage.csv">全機能の明細（CSV）</a></p>
+<h2>環境と確認方法</h2>
+<ul>
+<li>確認日 2026-12-10、ブランチ <code>feat/wakai/make-manual</code>、確認コミット <code>56af41cc787187d72483bff2f62ff08a11a97758</code>。</li>
+<li>顧客、本部管理者、協力会社、技術者のWebアプリを、現行ブランチのCore API、Keycloak、ローカルDB、テストデータで起動しました。制限画面は制限権限を持つ別の本部アカウントで確認しました。</li>
+<li>既存のMarkdown、Webルーティング、画面・操作カタログ、権限制御、国際化設定とブラウザー表示を照合しました。共通画面や遷移先の詳細、タブ、フォームも対応表に含めています。撮影時のロールに表示された操作と、条件が必要なため実装から確認した操作を区別しています。</li>
+<li>開発サーバーで繰り返し再読み込みが起きたため、一部の言語の撮影ではローカルにある検証アカウントの表示言語をDBから設定しました。撮影した画面は同じブランチのアプリです。アプリの言語切り替えUIの確認結果は<a href="verification.md">元の検証記録</a>を参照してください。</li>
+<li>撮影画像は架空データです。連絡先に見える表示は必要に応じてマスクしました。共用画像の表示言語はキャプションに記載しています。</li>
+</ul>
+<h2>シナリオと確認結果</h2>
+<table>
+<thead>
+<tr>
+<th>対象</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サインインと表示</td>
+<td>4ロールのサインインと、制限担当の画面を確認。認証・共通画面と、各アプリの概要・メニュー、主要な詳細、タブ、フォームを撮影しました。</td>
+</tr>
+<tr>
+<td>設置の申請と判断</td>
+<td>現行起動のPlaywrightで、顧客オーナーの申請、本部の辞退、顧客が見る辞退理由を確認しました。予定ユニット・設置作業の作成は同一コミットの既存検証でも確認済みです。</td>
+</tr>
+<tr>
+<td>訪問から評価まで</td>
+<td>ローカルで理由付き手動チェックインを行い、報告書フォームを4言語で撮影しました。再実行したPlaywrightで、報告書提出、協力会社の承認、顧客の評価と問題報告を確認しました。</td>
+</tr>
+<tr>
+<td>依頼から打診と割り当て</td>
+<td>ローカルの架空依頼で本部の打診と協力会社の受諾を再確認し、受諾前の画面を4言語で撮影しました。今回の再検証データでは2番目の訪問枠を確認できなかったため、技術者の割り当て・受領から顧客の予定表示までは同一コミットの既存Playwright成功結果に基づきます。</td>
+</tr>
+<tr>
+<td>契約・請求・支払い・問い合わせ</td>
+<td>契約、請求書、支払い、制限、問い合わせの画面表示を確認しました。デモ入金から支払済み、問い合わせ送信と本部の返答は同一コミットの既存検証で完了しています。</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../service/web/e2e/specs/scenarios/installation-request.e2e.ts">設置依頼のシナリオ</a> · <a href="../service/web/e2e/specs/scenarios/request-to-technician.e2e.ts">依頼と割り当てのシナリオ</a> · <a href="../service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts">報告書と評価のシナリオ</a></p>
+<h2>未確認の状態</h2>
+<ul>
+<li>実機の遠隔制御、校正、実際のファームウェア更新、現地での位置情報と物理QRを使うチェックインは未操作です。Web版の上部にあるQRカメラ表示はデモです。</li>
+<li>実決済、実送金、オフセット取引、外部へのメール・メッセージ配信は未操作です。デモ決済、模擬イベント、ローカル受信の結果を実運用の処理と区別しています。</li>
+<li>一部の再割り当て、審査・明細・外部連携など、該当する架空データや状態を準備できなかった場合は、その行に理由を記載しています。操作を完了していない権限変更、登録、削除、承認などについても、画面章と確認状況はCSVで追えます。</li>
+<li>iOSの顧客・技術者アプリは、Linux環境にXcodeとシミュレーター・実機がなく未撮影・未操作です。確認したソース上の画面は対応表に記載しています。</li>
+</ul>
+<h2>アプリの表示上の課題</h2>
+<p>言語を切り替えた直後の保存通知に、切り替え前の言語が使われる場合があります。サイドバーとページは選択した言語に切り替わります。<a href="verification.md#本体で確認した表示上の課題">確認記録と該当コード</a></p>
+<h2>納品物</h2>
+<table>
+<thead>
+<tr>
+<th>言語</th>
+<th>HTML</th>
+<th>PDF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td><a href="en.html">en.html</a></td>
+<td><a href="en.pdf">en.pdf</a></td>
+</tr>
+<tr>
+<td>日本語</td>
+<td><a href="ja.html">ja.html</a></td>
+<td><a href="ja.pdf">ja.pdf</a></td>
+</tr>
+<tr>
+<td>Bahasa Melayu</td>
+<td><a href="ms.html">ms.html</a></td>
+<td><a href="ms.pdf">ms.pdf</a></td>
+</tr>
+<tr>
+<td>Bahasa Indonesia</td>
+<td><a href="id.html">id.html</a></td>
+<td><a href="id.pdf">id.pdf</a></td>
+</tr>
+</tbody>
+</table>
+<p>HTMLは画像を含めてローカルファイルで開けます。PDFはそれぞれ同じHTMLから作成しています。各言語版は123のWeb画面・表示状態と5つの業務フローを掲載しています。Git管理外のPlaywright実行データはテスト実行に伴って更新されました。</p></section></main></body></html>
