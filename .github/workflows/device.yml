@@ -29,6 +29,23 @@ jobs:
         run: |
           pipx install platformio==6.1.18
           pio run -d service/device
+      - name: build for staging's broker (mutual TLS, IR1061)
+        run: |
+          # a stand-in for the header of deploy/test/device-certs.sh issue: a throwaway self-signed key, made here
+          cd "$RUNNER_TEMP"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 1 -subj /CN=node_ci \
+            -keyout ci.key -out ci.crt
+          {
+            echo '#define DEVICE_TLS_NODE_ID "node_ci"'
+            echo '#define DEVICE_TLS_SERVER "mqtt.example.com"'
+            echo '#define DEVICE_TLS_PORT 8883'
+            printf 'static const char DEVICE_TLS_CA[] = R"PEM(%s\n)PEM";\n' "$(cat ci.crt)"
+            printf 'static const char DEVICE_TLS_CERT[] = R"PEM(%s\n)PEM";\n' "$(cat ci.crt)"
+            printf 'static const char DEVICE_TLS_KEY[] = R"PEM(%s\n)PEM";\n' "$(cat ci.key)"
+          } >"$GITHUB_WORKSPACE/service/device/device_tls.h"
+          cd "$GITHUB_WORKSPACE"
+          pio run -d service/device
+          rm service/device/device_tls.h
       - name: test on this machine
         run: |
           sudo apt-get update -q && sudo apt-get install -yq g++-multilib

@@ -1,6 +1,6 @@
 # Device firmware requirements: ESP32 AC node (PoC)
 
-Version: 0.5.0 / Created: 2026-11-05 / Updated: 2026-11-10 (follows firmware 0.4.1, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
+Version: 0.6.0 / Created: 2026-11-05 / Updated: 2026-12-10 (follows firmware 0.5.0, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
 
 This document is self-contained. It tells the firmware developer what the ESP32 node must do. No other document is needed. Since 0.5.0 the formats are those of firmware 0.4.0 as built; where the firmware does less than an earlier draft asked, the earlier want is listed under §8.
 
@@ -20,7 +20,7 @@ The node does three things:
 2. Reports sensor readings every 5 seconds.
 3. Reports that it is alive (heartbeat) and what it last told the AC.
 
-Two nodes exist today. The firmware is the same binary; only `NODE_ID` (in `config.h`) differs. Each node reports the parts it found in its heartbeat (§5.1).
+Two nodes exist today. The firmware is the same binary; only `NODE_ID` (in the git-ignored `secrets.h`, or the certificate of §9) differs. Each node reports the parts it found in its heartbeat (§5.1).
 
 | Node | `node_id` | Parts |
 |---|---|---|
@@ -174,7 +174,7 @@ While the broker cannot be reached the node keeps its readings and sends them af
 |---|---|
 | DEV-50 | Wi-Fi and MQTT reconnect by themselves **without blocking** the main loop (retry with back-off, 1 s up to 30 s). Sensors keep reading while the broker is down. Re-subscribe to `…/command` on every connect. |
 | DEV-51 | `node_id` is a single setting. The `node_id` field, the topics, the MQTT client ID (`ac-<node_id>`) and the log prefix all come from it. |
-| DEV-52 | Wi-Fi, broker address and `node_id` are not hard-coded in the sketch (they are in `config.h`; the current values may stay as defaults for the PoC). |
+| DEV-52 | Wi-Fi, broker address and `node_id` are not hard-coded in the sketch. They are in the git-ignored `secrets.h` (from `secrets.example.h`), and for staging's broker in `device_tls.h` (§9); the public repository holds no login. |
 | DEV-53 | The MQTT packet size fits the readings (`setBufferSize(1024)`; PubSubClient's default is 256 and a longer message fails silently). A failed `publish()` of a reading sends it to the offline buffer. |
 
 ## 8. Open points
@@ -185,3 +185,58 @@ While the broker cannot be reached the node keeps its readings and sends them af
 | DEV-OPEN-02 | Should `node_2` also send IR later? Today it has no IR LED but still answers `sent` (the check that would answer `unsupported` is commented out); the platform sends it no commands. |
 | DEV-OPEN-03 | Should pressure, gas and altitude be sent at all times, or only when asked? (The platform does not use them yet.) |
 | DEV-OPEN-04 | The earlier draft asked for a buffer in **flash** that survives a reboot, holds at least 48 hours at one reading a minute and drops the oldest when full, replayed at a limited rate beside the live readings with QoS 1 and `"buffered":true`. Is that still wanted? |
+
+## 9. Connecting a node to staging's broker (IR1061)
+
+On staging the node sends to the VPS's own broker, `mqtt.<domain>:8883`, over TLS, and logs in with a certificate of its
+own, not a password. The firmware needs no change for this; a header file switches it over. The steps for the VPS are in
+`deploy/test/staging.md` §5 (IR1060).
+
+**What changes on the node**
+
+| | Lab broker (default) | Staging's broker |
+|---|---|---|
+| Broker | `MQTT_SERVER`:1883 from `secrets.h` | `mqtt.<domain>`:8883 from `device_tls.h` |
+| Transport | plain MQTT, local network only | TLS 1.2 or later; the node checks the broker's certificate and host name |
+| Login | `MQTT_USER` / `MQTT_PASS` | the node's certificate and key (mutual TLS); no password |
+| Node name | `NODE_ID` in `secrets.h` | the certificate's name (`DEVICE_TLS_NODE_ID`); `NODE_ID` is not used |
+| MQTT client ID | `ac-<node_id>` | the broker uses the node's name |
+| Topics, payloads | §2–§5 | the same; the broker allows only the node's own topics |
+
+With `device_tls.h` in `service/device/`, `config.h` turns on `MQTT_TLS`. The node then uses `WiFiClientSecure` with the
+device CA, its certificate and its key. It waits for the clock (NTP) before each TLS connection. Without the file it
+works as before.
+
+**Files** (both git-ignored; never commit them, as the repository is public)
+
+- `service/device/secrets.h`: copy `secrets.example.h` and fill in the Wi-Fi name and password. `NODE_ID` and the
+  `MQTT_` lines are for the lab broker; keep the placeholders if the node only uses staging's broker.
+- `service/device/device_tls.h`: written on the VPS for one node. It holds that node's private key.
+
+**Steps for one node** (example `node_1`)
+
+1. On the VPS: `bash deploy/test/device-certs.sh issue node_1`. The name is the node's MQTT name (lower-case letters,
+   digits, `_`, `-`).
+2. On your computer, from the repository:
+   `scp <vps>:~/ac-staging/device-ca/nodes/node_1/device_tls.h service/device/device_tls.h`
+3. Make `service/device/secrets.h` from `secrets.example.h` if it is not there yet, with the Wi-Fi of the place where
+   the node is.
+4. Connect the node by USB and flash it: `pio run -d service/device -t upload`, then watch it with
+   `pio device monitor -d service/device`. The log shows `Connecting MQTT...` and then `MQTT Connected!`. Right after a
+   boot it may first show `Waiting for the clock before TLS` a few times.
+5. Delete `service/device/device_tls.h` on your computer, so the next node is not flashed with this node's key by
+   mistake. The VPS keeps the original.
+6. Check: in staging's Admin app, the node's device shows *online*. On the VPS, `docker logs ac-staging-device-broker-1`
+   shows `New client connected … as node_1`.
+
+**When it does not connect**
+
+| What the log or broker shows | Cause |
+|---|---|
+| `Connecting MQTT...` keeps failing; the broker logs nothing | the network blocks outbound TCP 8883, the DNS record is missing, or Biznet Gio's firewall does not allow the node's address |
+| the broker logs an OpenSSL error about the certificate (for example `certificate revoked`) | the node has a certificate of another CA, or a revoked one: issue a new one |
+| the node connects and is disconnected at once, again and again | two nodes have the same certificate: each node needs its own |
+| the node connects, but staging shows no readings | the node's name is not the MQTT node of a device in Admin (DEC-97) |
+
+**A lost node**: `bash deploy/test/device-certs.sh revoke node_1` on the VPS. From then on, the broker refuses that
+certificate.

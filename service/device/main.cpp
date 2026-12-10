@@ -15,8 +15,11 @@
 #include <Preferences.h>
 
 #include "config.h" 
+#ifdef MQTT_TLS
+#include <WiFiClientSecure.h>
+#endif
 
-#define FIRMWARE_VERSION "0.4.1" // Versi firmware untuk heartbeat
+#define FIRMWARE_VERSION "0.5.0" // Versi firmware untuk heartbeat
 
 const uint16_t IR_PIN = 4;
 #define PZEM_RX 16
@@ -32,7 +35,12 @@ char topic_status[64];
 char topic_state[64];
 char mqtt_client_id[32];
 
+#ifdef MQTT_TLS
+// staging's broker (IR1061): the device CA vouches for the broker, and this node's certificate is its login
+WiFiClientSecure espClient;
+#else
 WiFiClient espClient;
+#endif
 PubSubClient mqttClient(espClient);
 
 IRDaikinESP ac(IR_PIN);
@@ -258,6 +266,13 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
 }
 
 boolean connectMQTT() {
+#ifdef MQTT_TLS
+  // the clock first (NTP): the readings' timestamps need it, and so does a check of the certificates' dates
+  if (time(nullptr) < 1700000000) {
+    Serial.printf("[%s] Waiting for the clock before TLS\n", NODE_ID);
+    return false;
+  }
+#endif
   Serial.printf("[%s] Connecting MQTT...\n", NODE_ID);
   
   // DEV-21: Last Will Config (Retained = true, QoS = 0)
@@ -340,6 +355,12 @@ void setup() {
 
   configTime(gmtOffset_sec, daylightOffset_sec, ntpServer);
 
+#ifdef MQTT_TLS
+  espClient.setCACert(DEVICE_TLS_CA);
+  espClient.setCertificate(DEVICE_TLS_CERT);
+  espClient.setPrivateKey(DEVICE_TLS_KEY);
+  espClient.setHandshakeTimeout(10); // seconds: a broker that does not answer holds the loop no longer (DEV-50)
+#endif
   mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
   mqttClient.setCallback(mqttCallback);
   mqttClient.setBufferSize(1024);
