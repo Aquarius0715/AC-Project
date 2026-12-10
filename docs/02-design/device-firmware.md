@@ -213,6 +213,12 @@ works as before.
   `MQTT_` lines are for the lab broker; keep the placeholders if the node only uses staging's broker.
 - `service/device/device_tls.h`: written on the VPS for one node. It holds that node's private key.
 
+**Before you start**: the VPS side is done (`deploy/test/staging.md` §5.1 steps 1–4: `device-certs.sh init`, port 8883
+in the firewall, the DNS-only record, a deployment). Check it from your computer:
+`openssl s_client -connect mqtt.<domain>:8883 -servername mqtt.<domain> </dev/null` shows `CN=mqtt.<domain>` and,
+under *Acceptable client certificate CA names*, the device CA. Try one node first; flash the others once it shows
+*online*.
+
 **Steps for one node** (example `node_1`)
 
 1. On the VPS: `bash deploy/test/device-certs.sh issue node_1`. The name is the node's MQTT name (lower-case letters,

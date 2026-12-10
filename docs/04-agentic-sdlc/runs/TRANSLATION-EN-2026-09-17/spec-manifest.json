@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "a93634dee4a24b7823b852f4367e48c50de8ea3ac717dc822d4e83c0d81b48c4",
+  "spec_baseline_id": "107e6a528403000d72e37e72554c3ee15f7fcb77f2966a6d5c4426d14c217286",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -138,11 +138,11 @@
     },
     {
       "path": "02-design/device-firmware.ja.md",
-      "sha256": "cf5daba322ca553d1c4efc142126219e98273ffb7070f5ccc5d13237ed162252"
+      "sha256": "ec574bfd2f562eaf625882b52df04dd2195f9c1e1a209d7b49572934de04ea86"
     },
     {
       "path": "02-design/device-firmware.md",
-      "sha256": "cc5019f64d029c3acdd082d72d4b978b5fcc1bf91dc5b4c29f2c13d5806cc962"
+      "sha256": "752ed82a0489e1fbaec525e0c3b62f2ac73c38cfe2e90ace9c517645cf950af8"
     },
     {
       "path": "02-design/implementation-contracts.md",

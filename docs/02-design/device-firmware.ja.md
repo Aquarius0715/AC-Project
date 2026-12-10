@@ -208,6 +208,8 @@ IR フレームと新しい `state` を送った後、IR を送らない場合�
 - `service/device/secrets.h`: `secrets.example.h` をコピーして、Wi-Fi の名前とパスワードを書く。`NODE_ID` と `MQTT_` の行は研究室のブローカー用。ステージングのブローカーだけを使うノードなら、仮の値のままでよい。
 - `service/device/device_tls.h`: VPS 上でノード 1 台ごとに作る。そのノードの秘密鍵が入っている。
 
+**始める前に**: VPS 側を済ませておく (`deploy/test/staging.md` §5.1 の手順 1〜4: `device-certs.sh init`、ファイアウォールで 8883 を開ける、DNS のみのレコード、デプロイ)。自分の PC から確認する: `openssl s_client -connect mqtt.<domain>:8883 -servername mqtt.<domain> </dev/null` で `CN=mqtt.<domain>` が出て、*Acceptable client certificate CA names* にデバイス CA が出ればよい。まず 1 台で試し、*online* になったら残りを書き込む。
+
 **ノード 1 台の手順** (例: `node_1`)
 
 1. VPS で: `bash deploy/test/device-certs.sh issue node_1`。名前はノードの MQTT 名 (英小文字、数字、`_`、`-`)。
