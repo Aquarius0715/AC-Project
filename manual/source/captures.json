@@ -1,0 +1,6388 @@
+{
+  "admin-billing": {
+    "id": {
+      "file": "assets/screens/revision-id-admin-billing.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "id",
+      "bounds": [
+        240,
+        64,
+        1200,
+        1123
+      ],
+      "items": [
+        {
+          "label": "Faktur 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            93,
+            33
+          ]
+        },
+        {
+          "label": "Pertanyaan 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            368,
+            87,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Pencairan kontraktor",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            494,
+            87,
+            166,
+            33
+          ]
+        },
+        {
+          "label": "Pelanggan",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Properti",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Kontrak",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Bulan penagihan dari",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Bulan penagihan sampai",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Semua 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            94,
+            33
+          ]
+        },
+        {
+          "label": "Belum dibayar 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            369,
+            416,
+            145,
+            33
+          ]
+        },
+        {
+          "label": "Terlambat 1",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            514,
+            416,
+            117,
+            33
+          ]
+        },
+        {
+          "label": "Diproses 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            631,
+            416,
+            106,
+            33
+          ]
+        },
+        {
+          "label": "Dibayar 3",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            737,
+            416,
+            101,
+            33
+          ]
+        },
+        {
+          "label": "Buat faktur",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1300,
+            418,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Faktur",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · Kontrak RTO v1 · Agustus 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Juli 2026 Terlambat Metode tidak dipilih",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Juni 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Mei 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "Periode penagihan",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Jatuh tempo",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Metode pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Status pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "Catat pembayaran manual…",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            643,
+            208,
+            32
+          ]
+        },
+        {
+          "label": "Pengingat pembayaran",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            723,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Penerima",
+          "type": "combobox",
+          "stable": "base-ui-_R_29ileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            645,
+            819,
+            332,
+            32
+          ]
+        },
+        {
+          "label": "Saluran Dalam aplikasi Email",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1026,
+            819,
+            366,
+            32
+          ]
+        },
+        {
+          "label": "Alasan · mis. “Pengingat ke-2 setelah jatuh tempo”",
+          "type": "input",
+          "stable": "base-ui-_R_iileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            644,
+            871,
+            748,
+            32
+          ]
+        },
+        {
+          "label": "Pratinjau",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1175,
+            915,
+            81,
+            32
+          ]
+        },
+        {
+          "label": "Kirim pengingat",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1264,
+            915,
+            128,
+            32
+          ]
+        },
+        {
+          "label": "Pembatasan terkait",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            995,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Pertanyaan pelanggan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            1097,
+            748,
+            22
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-admin-billing.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "ja",
+      "bounds": [
+        240,
+        64,
+        1200,
+        1123
+      ],
+      "items": [
+        {
+          "label": "請求書 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "お問い合わせ 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            364,
+            87,
+            128,
+            33
+          ]
+        },
+        {
+          "label": "協力会社への支払い",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            493,
+            87,
+            143,
+            33
+          ]
+        },
+        {
+          "label": "顧客",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "物件",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "契約",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "請求月の開始",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "請求月の終了",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "すべて 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "未払い 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            364,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "期限超過 3",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            454,
+            416,
+            102,
+            33
+          ]
+        },
+        {
+          "label": "処理中 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            556,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "支払済み 1",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            645,
+            416,
+            102,
+            33
+          ]
+        },
+        {
+          "label": "請求書を作成",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1290,
+            418,
+            118,
+            28
+          ]
+        },
+        {
+          "label": "請求書",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年8月 支払済み 支払い方法は未選択 · 確認済み",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年7月 期限超過 支払い方法は未選択",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年6月 期限超過 支払い方法は未選択",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年5月 期限超過 支払い方法は未選択",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "請求期間",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "期限",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "お支払い方法",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "支払い状況",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "手動の支払いを記録…",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            643,
+            159,
+            32
+          ]
+        },
+        {
+          "label": "お支払いのお知らせ",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            723,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "宛先",
+          "type": "combobox",
+          "stable": "base-ui-_R_29ileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            645,
+            819,
+            332,
+            32
+          ]
+        },
+        {
+          "label": "チャネル アプリ内 メール",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1026,
+            819,
+            366,
+            32
+          ]
+        },
+        {
+          "label": "理由 · 例: 「期限後の2回目のお知らせ」",
+          "type": "input",
+          "stable": "base-ui-_R_iileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            644,
+            871,
+            748,
+            32
+          ]
+        },
+        {
+          "label": "プレビュー",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1172,
+            915,
+            92,
+            32
+          ]
+        },
+        {
+          "label": "お知らせを送信",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1272,
+            915,
+            120,
+            32
+          ]
+        },
+        {
+          "label": "関連する利用制限",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            995,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "顧客からのお問い合わせ",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            1097,
+            748,
+            22
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-admin-billing.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "ms",
+      "bounds": [
+        240,
+        64,
+        1200,
+        1123
+      ],
+      "items": [
+        {
+          "label": "Invois 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            90,
+            33
+          ]
+        },
+        {
+          "label": "Pertanyaan 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            365,
+            87,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Pembayaran kontraktor",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            491,
+            87,
+            183,
+            33
+          ]
+        },
+        {
+          "label": "Pelanggan",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Premis",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Kontrak",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Bulan pengebilan dari",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Bulan pengebilan hingga",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Semua 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            94,
+            33
+          ]
+        },
+        {
+          "label": "Belum dibayar 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            369,
+            416,
+            145,
+            33
+          ]
+        },
+        {
+          "label": "Tertunggak 2",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            514,
+            416,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Sedang diproses 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            640,
+            416,
+            156,
+            33
+          ]
+        },
+        {
+          "label": "Dibayar 2",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            796,
+            416,
+            101,
+            33
+          ]
+        },
+        {
+          "label": "Cipta invois",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1299,
+            418,
+            109,
+            28
+          ]
+        },
+        {
+          "label": "Invois",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · kontrak RTO v1 · Ogos 2026 Dibayar Kaedah belum dipilih · disahkan",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Julai 2026 Tertunggak Kaedah belum dipilih",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Jun 2026 Tertunggak Kaedah belum dipilih",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Mei 2026 Dibayar Kaedah belum dipilih · disahkan",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "Tempoh pengebilan",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Tarikh akhir",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Kaedah pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Status pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "Rekod pembayaran manual…",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            643,
+            214,
+            32
+          ]
+        },
+        {
+          "label": "Peringatan pembayaran",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            723,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Penerima",
+          "type": "combobox",
+          "stable": "base-ui-_R_29ileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            645,
+            819,
+            332,
+            32
+          ]
+        },
+        {
+          "label": "Saluran Dalam aplikasi E-mel",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1026,
+            819,
+            366,
+            32
+          ]
+        },
+        {
+          "label": "Sebab · cth. “Peringatan ke-2 selepas tarikh akhir”",
+          "type": "input",
+          "stable": "base-ui-_R_iileatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            644,
+            871,
+            748,
+            32
+          ]
+        },
+        {
+          "label": "Pratonton",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1152,
+            915,
+            88,
+            32
+          ]
+        },
+        {
+          "label": "Hantar peringatan",
+          "type": "button",
+          "stable": "",
+          "disabled": true,
+          "rect": [
+            1248,
+            915,
+            144,
+            32
+          ]
+        },
+        {
+          "label": "Sekatan berkaitan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            995,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Pertanyaan pelanggan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            1097,
+            748,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  "admin-book-contractor": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-book-contractor.jpg",
+      "width": 1440,
+      "height": 1294,
+      "actual": "en",
+      "bounds": [
+        440,
+        138,
+        560,
+        704
+      ],
+      "items": [
+        {
+          "label": "Book 7ff84f18",
+          "type": "h2",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            460,
+            156,
+            109,
+            24
+          ]
+        },
+        {
+          "label": "Close",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            952,
+            154,
+            28,
+            28
+          ]
+        },
+        {
+          "label": "Assign internally",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            366,
+            135,
+            32
+          ]
+        },
+        {
+          "label": "Offer to contractor",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            603,
+            366,
+            149,
+            32
+          ]
+        },
+        {
+          "label": "Contractor organization",
+          "type": "combobox",
+          "stable": "base-ui-_r_9_",
+          "disabled": false,
+          "rect": [
+            461,
+            430,
+            218,
+            32
+          ]
+        },
+        {
+          "label": "Terms version",
+          "type": "input",
+          "stable": "base-ui-_r_d_",
+          "disabled": false,
+          "rect": [
+            728,
+            430,
+            252,
+            32
+          ]
+        },
+        {
+          "label": "Date",
+          "type": "input",
+          "stable": "base-ui-_r_e_",
+          "disabled": false,
+          "rect": [
+            460,
+            494,
+            252,
+            32
+          ]
+        },
+        {
+          "label": "Hour",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            532,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "Minute",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            594,
+            532,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "Date",
+          "type": "input",
+          "stable": "base-ui-_r_f_",
+          "disabled": false,
+          "rect": [
+            728,
+            494,
+            252,
+            32
+          ]
+        },
+        {
+          "label": "Hour",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            728,
+            532,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "Minute",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            862,
+            532,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "Date",
+          "type": "input",
+          "stable": "base-ui-_r_g_",
+          "disabled": false,
+          "rect": [
+            460,
+            600,
+            252,
+            32
+          ]
+        },
+        {
+          "label": "Hour",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            638,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "Minute",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            594,
+            638,
+            118,
+            32
+          ]
+        },
+        {
+          "label": "The access window must cover the visit; the offer may not expire after the visit starts.",
+          "type": "status",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            710,
+            520,
+            59
+          ]
+        },
+        {
+          "label": "Back",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            807,
+            798,
+            75,
+            32
+          ]
+        },
+        {
+          "label": "Send offer",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            890,
+            798,
+            90,
+            32
+          ]
+        }
+      ]
+    }
+  },
+  "admin-book-internal": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-book-internal.jpg",
+      "width": 1440,
+      "height": 1294,
+      "actual": "en",
+      "bounds": [
+        440,
+        263,
+        560,
+        454
+      ],
+      "items": [
+        {
+          "label": "Book 7ff84f18",
+          "type": "h2",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            460,
+            281,
+            109,
+            24
+          ]
+        },
+        {
+          "label": "Close",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            952,
+            279,
+            28,
+            28
+          ]
+        },
+        {
+          "label": "Assign internally",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            475,
+            135,
+            32
+          ]
+        },
+        {
+          "label": "Offer to contractor",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            603,
+            475,
+            149,
+            32
+          ]
+        },
+        {
+          "label": "Technician",
+          "type": "combobox",
+          "stable": "base-ui-_r_5_",
+          "disabled": false,
+          "rect": [
+            461,
+            539,
+            486,
+            32
+          ]
+        },
+        {
+          "label": "The technician must accept the assignment.",
+          "type": "status",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            460,
+            603,
+            520,
+            41
+          ]
+        },
+        {
+          "label": "Back",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            832,
+            673,
+            75,
+            32
+          ]
+        },
+        {
+          "label": "Assign",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            915,
+            673,
+            65,
+            32
+          ]
+        }
+      ]
+    }
+  },
+  "admin-job": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-job.jpg",
+      "width": 1440,
+      "height": 1294,
+      "actual": "en",
+      "bounds": [
+        240,
+        64,
+        1200,
+        1230
+      ],
+      "items": [
+        {
+          "label": "Jobs2",
+          "type": "tab",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            272,
+            90,
+            59,
+            29
+          ]
+        },
+        {
+          "label": "Plans0",
+          "type": "tab",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            347,
+            90,
+            67,
+            29
+          ]
+        },
+        {
+          "label": "Contractors2",
+          "type": "tab",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            431,
+            90,
+            109,
+            29
+          ]
+        },
+        {
+          "label": "SLA by customer",
+          "type": "tab",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            556,
+            90,
+            115,
+            29
+          ]
+        },
+        {
+          "label": "Installation requests",
+          "type": "tab",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            687,
+            90,
+            143,
+            29
+          ]
+        },
+        {
+          "label": "New job",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1319,
+            84,
+            89,
+            28
+          ]
+        },
+        {
+          "label": "Customer",
+          "type": "combobox",
+          "stable": "base-ui-_R_8uatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            318,
+            135,
+            174,
+            32
+          ]
+        },
+        {
+          "label": "Property",
+          "type": "combobox",
+          "stable": "base-ui-_R_cuatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            534,
+            135,
+            174,
+            32
+          ]
+        },
+        {
+          "label": "Unit",
+          "type": "combobox",
+          "stable": "base-ui-_R_guatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            750,
+            135,
+            174,
+            32
+          ]
+        },
+        {
+          "label": "Requested 1",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            273,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Time proposed 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            386,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Offered 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            500,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Accepted 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            613,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Assigned 1",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            727,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "In progress 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            840,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Submitted 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            953,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Rework 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1067,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Completed 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1180,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "On hold 0",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1294,
+            184,
+            113,
+            62
+          ]
+        },
+        {
+          "label": "Type",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            272,
+            263,
+            157,
+            32
+          ]
+        },
+        {
+          "label": "Origin",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            437,
+            263,
+            185,
+            32
+          ]
+        },
+        {
+          "label": "Delivery",
+          "type": "combobox",
+          "stable": "base-ui-_R_duatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            631,
+            263,
+            158,
+            32
+          ]
+        },
+        {
+          "label": "Assignee",
+          "type": "combobox",
+          "stable": "base-ui-_R_huatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            831,
+            263,
+            158,
+            32
+          ]
+        },
+        {
+          "label": "Sort",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            263,
+            247,
+            32
+          ]
+        },
+        {
+          "label": "Jobs · all customers",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            368,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "7ff84f18 · Bedroom AC Requested Client request Demo Customer A · Repair 1 preferred time · book one or propose",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            288,
+            428,
+            308,
+            80
+          ]
+        },
+        {
+          "label": "41de64d5 · Bedroom AC Assigned Client request Demo Customer A · Preventive maintenance tech-external-a · accepted",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            288,
+            513,
+            308,
+            101
+          ]
+        },
+        {
+          "label": "7ff84f18 · Bedroom AC Requested Client request",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            368,
+            664,
+            22
+          ]
+        },
+        {
+          "label": "Cancel…",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1320,
+            368,
+            72,
+            28
+          ]
+        },
+        {
+          "label": "Client’s preferred times — book one of these",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            694,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Use this time",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1292,
+            791,
+            100,
+            28
+          ]
+        },
+        {
+          "label": "Propose another time…",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1215,
+            914,
+            177,
+            32
+          ]
+        },
+        {
+          "label": "Costs",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            998,
+            619,
+            22
+          ]
+        },
+        {
+          "label": "Add cost line",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1275,
+            998,
+            117,
+            28
+          ]
+        },
+        {
+          "label": "History",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            1204,
+            748,
+            22
+          ]
+        }
+      ]
+    }
+  },
+  "admin-manual-payment": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-manual-payment.jpg",
+      "width": 1440,
+      "height": 1211,
+      "actual": "en",
+      "bounds": [
+        440,
+        296,
+        560,
+        389
+      ],
+      "items": [
+        {
+          "label": "Record manual payment",
+          "type": "h2",
+          "stable": "base-ui-_r_1_",
+          "disabled": false,
+          "rect": [
+            460,
+            314,
+            196,
+            24
+          ]
+        },
+        {
+          "label": "Close",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            952,
+            312,
+            28,
+            28
+          ]
+        },
+        {
+          "label": "Amount (must equal invoice — full payment only)",
+          "type": "input",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            460,
+            393,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "Reference",
+          "type": "input",
+          "stable": "base-ui-_r_3_",
+          "disabled": false,
+          "rect": [
+            460,
+            456,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "Reason",
+          "type": "input",
+          "stable": "base-ui-_r_4_",
+          "disabled": false,
+          "rect": [
+            460,
+            520,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "Cancel",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            777,
+            640,
+            66,
+            32
+          ]
+        },
+        {
+          "label": "Record payment",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            850,
+            640,
+            130,
+            32
+          ]
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-admin-manual-payment.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "id",
+      "bounds": [
+        446,
+        300,
+        548,
+        381
+      ],
+      "items": [
+        {
+          "label": "Catat pembayaran manual",
+          "type": "h2",
+          "stable": "base-ui-_r_1_",
+          "disabled": false,
+          "rect": [
+            466,
+            317,
+            209,
+            23
+          ]
+        },
+        {
+          "label": "Tutup",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            947,
+            315,
+            27,
+            27
+          ]
+        },
+        {
+          "label": "Jumlah (harus sama dengan faktur — hanya pembayaran penuh)",
+          "type": "input",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            466,
+            395,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Referensi",
+          "type": "input",
+          "stable": "base-ui-_r_3_",
+          "disabled": false,
+          "rect": [
+            466,
+            457,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Alasan",
+          "type": "input",
+          "stable": "base-ui-_r_4_",
+          "disabled": false,
+          "rect": [
+            466,
+            520,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Batal",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            772,
+            637,
+            54,
+            31
+          ]
+        },
+        {
+          "label": "Catat pembayaran",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            834,
+            637,
+            140,
+            31
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-admin-manual-payment.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "ja",
+      "bounds": [
+        440,
+        296,
+        560,
+        389
+      ],
+      "items": [
+        {
+          "label": "手動の支払いを記録",
+          "type": "h2",
+          "stable": "base-ui-_r_1_",
+          "disabled": false,
+          "rect": [
+            460,
+            314,
+            144,
+            24
+          ]
+        },
+        {
+          "label": "閉じる",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            952,
+            312,
+            28,
+            28
+          ]
+        },
+        {
+          "label": "金額（請求書と同額 — 全額のみ）",
+          "type": "input",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            460,
+            393,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "基準値",
+          "type": "input",
+          "stable": "base-ui-_r_3_",
+          "disabled": false,
+          "rect": [
+            460,
+            456,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "理由",
+          "type": "input",
+          "stable": "base-ui-_r_4_",
+          "disabled": false,
+          "rect": [
+            460,
+            520,
+            520,
+            32
+          ]
+        },
+        {
+          "label": "キャンセル",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            774,
+            640,
+            92,
+            32
+          ]
+        },
+        {
+          "label": "支払いを記録",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            874,
+            640,
+            106,
+            32
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-admin-manual-payment.jpg",
+      "width": 1440,
+      "height": 1187,
+      "actual": "ms",
+      "bounds": [
+        446,
+        300,
+        548,
+        381
+      ],
+      "items": [
+        {
+          "label": "Rekod pembayaran manual",
+          "type": "h2",
+          "stable": "base-ui-_r_1_",
+          "disabled": false,
+          "rect": [
+            466,
+            317,
+            216,
+            23
+          ]
+        },
+        {
+          "label": "Tutup",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            947,
+            315,
+            27,
+            27
+          ]
+        },
+        {
+          "label": "Jumlah (mesti sama dengan invois — bayaran penuh sahaja)",
+          "type": "input",
+          "stable": "base-ui-_r_2_",
+          "disabled": false,
+          "rect": [
+            466,
+            395,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Rujukan",
+          "type": "input",
+          "stable": "base-ui-_r_3_",
+          "disabled": false,
+          "rect": [
+            466,
+            457,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Sebab",
+          "type": "input",
+          "stable": "base-ui-_r_4_",
+          "disabled": false,
+          "rect": [
+            466,
+            520,
+            509,
+            31
+          ]
+        },
+        {
+          "label": "Batal",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            766,
+            637,
+            54,
+            31
+          ]
+        },
+        {
+          "label": "Rekod pembayaran",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            828,
+            637,
+            147,
+            31
+          ]
+        }
+      ]
+    }
+  },
+  "admin-overview": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-overview.jpg",
+      "width": 1440,
+      "height": 1201,
+      "actual": "en",
+      "bounds": [
+        240,
+        64,
+        1200,
+        1137
+      ],
+      "items": [
+        {
+          "label": "Customer",
+          "type": "combobox",
+          "stable": "base-ui-_R_2matpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            84,
+            190,
+            32
+          ]
+        },
+        {
+          "label": "Property",
+          "type": "combobox",
+          "stable": "base-ui-_R_4matpesqd5rlb_",
+          "disabled": true,
+          "rect": [
+            505,
+            84,
+            190,
+            32
+          ]
+        },
+        {
+          "label": "Period",
+          "type": "select",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            736,
+            84,
+            182,
+            32
+          ]
+        },
+        {
+          "label": "Refresh",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            722,
+            124,
+            86,
+            28
+          ]
+        },
+        {
+          "label": "Open requests",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            288,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Open units",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            617,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Units running",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            782,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "View alerts",
+          "type": "a",
+          "stable": "/admin/alerts",
+          "disabled": false,
+          "rect": [
+            946,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Energy analysis",
+          "type": "a",
+          "stable": "/admin/energy",
+          "disabled": false,
+          "rect": [
+            1111,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Open overdue",
+          "type": "a",
+          "stable": "/admin/billing",
+          "disabled": false,
+          "rect": [
+            1275,
+            296,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Open jobs",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            288,
+            476,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Open units",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            453,
+            476,
+            117,
+            20
+          ]
+        },
+        {
+          "label": "Energy-saving forecast Forecast (prorated assumed baseline, demo)",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            544,
+            984,
+            22
+          ]
+        },
+        {
+          "label": "Energy analysis",
+          "type": "a",
+          "stable": "/admin/energy",
+          "disabled": false,
+          "rect": [
+            1284,
+            546,
+            108,
+            17
+          ]
+        },
+        {
+          "label": "Operation (power state)",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            674,
+            435,
+            22
+          ]
+        },
+        {
+          "label": "Open units",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            735,
+            676,
+            81,
+            17
+          ]
+        },
+        {
+          "label": "View the units: Running",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            759,
+            735,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "View the units: Stopped",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            759,
+            762,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "View the units: Unknown (stale / no valid power signal)",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            751,
+            788,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "Connection",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            864,
+            674,
+            435,
+            22
+          ]
+        },
+        {
+          "label": "Open units",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            1311,
+            676,
+            81,
+            17
+          ]
+        },
+        {
+          "label": "View the units: Online",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            1327,
+            735,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "View the units: Offline",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            1335,
+            762,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "View the units: Unknown / connecting / error",
+          "type": "a",
+          "stable": "/admin/units",
+          "disabled": false,
+          "rect": [
+            1335,
+            788,
+            38,
+            16
+          ]
+        },
+        {
+          "label": "Maintenance jobs by status — this period",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            897,
+            441,
+            22
+          ]
+        },
+        {
+          "label": "Open jobs",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            741,
+            899,
+            75,
+            17
+          ]
+        },
+        {
+          "label": "Requested 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            289,
+            936,
+            254,
+            31
+          ]
+        },
+        {
+          "label": "Offered 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            289,
+            966,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Accepted 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            289,
+            998,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Assigned 1",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            289,
+            1029,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "In progress 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            289,
+            1061,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Submitted 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            561,
+            936,
+            254,
+            31
+          ]
+        },
+        {
+          "label": "Completed 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            561,
+            966,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Rework requested 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            561,
+            998,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "On hold 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            561,
+            1029,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Cancelled 0",
+          "type": "a",
+          "stable": "/admin/jobs",
+          "disabled": false,
+          "rect": [
+            561,
+            1061,
+            254,
+            32
+          ]
+        },
+        {
+          "label": "Billing — unpaid by currency",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            864,
+            897,
+            417,
+            22
+          ]
+        },
+        {
+          "label": "Open overdue",
+          "type": "a",
+          "stable": "/admin/billing",
+          "disabled": false,
+          "rect": [
+            1293,
+            899,
+            99,
+            17
+          ]
+        }
+      ]
+    }
+  },
+  "admin-payment-result": {
+    "en": {
+      "file": "assets/screens/revision-en-admin-payment-result.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        240,
+        64,
+        1200,
+        916
+      ],
+      "items": [
+        {
+          "label": "Invoices 1",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            104,
+            33
+          ]
+        },
+        {
+          "label": "Inquiries 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            379,
+            87,
+            109,
+            33
+          ]
+        },
+        {
+          "label": "Contractor payouts",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            488,
+            87,
+            152,
+            33
+          ]
+        },
+        {
+          "label": "Customer",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Property",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Contract",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Billing months from",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Billing months to",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "All 1",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            67,
+            33
+          ]
+        },
+        {
+          "label": "Unpaid 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            342,
+            416,
+            97,
+            33
+          ]
+        },
+        {
+          "label": "Overdue 0",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            439,
+            416,
+            106,
+            33
+          ]
+        },
+        {
+          "label": "Processing 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            545,
+            416,
+            120,
+            33
+          ]
+        },
+        {
+          "label": "Paid 1",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            665,
+            416,
+            79,
+            33
+          ]
+        },
+        {
+          "label": "Create invoice",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1283,
+            418,
+            125,
+            28
+          ]
+        },
+        {
+          "label": "Invoices",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · RTO contract v1 · August 2026 Paid Method not selected · confirmed",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202608-0001",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "Billing period",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Due",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Payment method",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Payment status",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "Related restriction",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            679,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Customer inquiries",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            821,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Payment details · recorded by HQ",
+          "type": "status",
+          "rect": [
+            643,
+            612,
+            744,
+            23
+          ],
+          "stable": "payment-detail"
+        },
+        {
+          "label": "Paid",
+          "type": "status",
+          "rect": [
+            1175,
+            580,
+            95,
+            23
+          ],
+          "stable": "paid-invoice"
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-admin-payment-result.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        240,
+        64,
+        1200,
+        916
+      ],
+      "items": [
+        {
+          "label": "Faktur 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            93,
+            33
+          ]
+        },
+        {
+          "label": "Pertanyaan 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            368,
+            87,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Pencairan kontraktor",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            494,
+            87,
+            166,
+            33
+          ]
+        },
+        {
+          "label": "Pelanggan",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Properti",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Kontrak",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Bulan penagihan dari",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Bulan penagihan sampai",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Semua 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            94,
+            33
+          ]
+        },
+        {
+          "label": "Belum dibayar 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            369,
+            416,
+            145,
+            33
+          ]
+        },
+        {
+          "label": "Terlambat 0",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            514,
+            416,
+            117,
+            33
+          ]
+        },
+        {
+          "label": "Diproses 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            631,
+            416,
+            106,
+            33
+          ]
+        },
+        {
+          "label": "Dibayar 4",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            737,
+            416,
+            101,
+            33
+          ]
+        },
+        {
+          "label": "Buat faktur",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1300,
+            418,
+            108,
+            28
+          ]
+        },
+        {
+          "label": "Faktur",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · Kontrak RTO v1 · Agustus 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Juli 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Juni 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · Kontrak RTO v1 · Mei 2026 Dibayar Metode tidak dipilih · dikonfirmasi",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "Periode penagihan",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Jatuh tempo",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Metode pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Status pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "Pembatasan terkait",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            679,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Pertanyaan pelanggan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            781,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Rincian pembayaran · dicatat oleh HQ",
+          "type": "status",
+          "rect": [
+            643,
+            612,
+            744,
+            23
+          ],
+          "stable": "payment-detail"
+        },
+        {
+          "label": "Dibayar",
+          "type": "status",
+          "rect": [
+            1175,
+            580,
+            95,
+            23
+          ],
+          "stable": "paid-invoice"
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-admin-payment-result.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        240,
+        64,
+        1200,
+        916
+      ],
+      "items": [
+        {
+          "label": "請求書 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "お問い合わせ 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            364,
+            87,
+            128,
+            33
+          ]
+        },
+        {
+          "label": "協力会社への支払い",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            493,
+            87,
+            143,
+            33
+          ]
+        },
+        {
+          "label": "顧客",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "物件",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "契約",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "請求月の開始",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "請求月の終了",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "すべて 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "未払い 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            364,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "期限超過 2",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            454,
+            416,
+            102,
+            33
+          ]
+        },
+        {
+          "label": "処理中 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            556,
+            416,
+            89,
+            33
+          ]
+        },
+        {
+          "label": "支払済み 2",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            645,
+            416,
+            102,
+            33
+          ]
+        },
+        {
+          "label": "請求書を作成",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1290,
+            418,
+            118,
+            28
+          ]
+        },
+        {
+          "label": "請求書",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年8月 支払済み 支払い方法は未選択 · 確認済み",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年7月 期限超過 支払い方法は未選択",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年6月 期限超過 支払い方法は未選択",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · RTO の契約 v1 · 2026年5月 支払済み 支払い方法は未選択 · 確認済み",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "請求期間",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "期限",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "お支払い方法",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "支払い状況",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "関連する利用制限",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            679,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "顧客からのお問い合わせ",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            781,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "入金明細 · 本部が記録",
+          "type": "status",
+          "rect": [
+            643,
+            612,
+            744,
+            23
+          ],
+          "stable": "payment-detail"
+        },
+        {
+          "label": "支払済み",
+          "type": "status",
+          "rect": [
+            1175,
+            580,
+            95,
+            23
+          ],
+          "stable": "paid-invoice"
+        },
+        {
+          "label": "手動の支払いを記録しました",
+          "type": "status",
+          "rect": [
+            544,
+            904,
+            352,
+            52
+          ],
+          "stable": "payment-notice"
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-admin-payment-result.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        240,
+        64,
+        1200,
+        916
+      ],
+      "items": [
+        {
+          "label": "Invois 4",
+          "type": "tab",
+          "stable": "base-ui-_R_16atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            87,
+            90,
+            33
+          ]
+        },
+        {
+          "label": "Pertanyaan 0",
+          "type": "tab",
+          "stable": "base-ui-_R_26atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            365,
+            87,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Pembayaran kontraktor",
+          "type": "tab",
+          "stable": "base-ui-_R_36atpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            491,
+            87,
+            183,
+            33
+          ]
+        },
+        {
+          "label": "Pelanggan",
+          "type": "combobox",
+          "stable": "base-ui-_R_49eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            273,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Premis",
+          "type": "combobox",
+          "stable": "base-ui-_R_4heatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            538,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Kontrak",
+          "type": "combobox",
+          "stable": "base-ui-_R_4peatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            803,
+            159,
+            219,
+            32
+          ]
+        },
+        {
+          "label": "Bulan pengebilan dari",
+          "type": "input",
+          "stable": "base-ui-_R_j1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            1067,
+            159,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Bulan pengebilan hingga",
+          "type": "input",
+          "stable": "base-ui-_R_l1eatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            272,
+            223,
+            169,
+            32
+          ]
+        },
+        {
+          "label": "Semua 4",
+          "type": "tab",
+          "stable": "base-ui-_R_1ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            275,
+            416,
+            94,
+            33
+          ]
+        },
+        {
+          "label": "Belum dibayar 0",
+          "type": "tab",
+          "stable": "base-ui-_R_2ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            369,
+            416,
+            145,
+            33
+          ]
+        },
+        {
+          "label": "Tertunggak 1",
+          "type": "tab",
+          "stable": "base-ui-_R_3ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            514,
+            416,
+            126,
+            33
+          ]
+        },
+        {
+          "label": "Sedang diproses 0",
+          "type": "tab",
+          "stable": "base-ui-_R_4ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            640,
+            416,
+            156,
+            33
+          ]
+        },
+        {
+          "label": "Dibayar 3",
+          "type": "tab",
+          "stable": "base-ui-_R_5ceatpesqd5rlb_",
+          "disabled": false,
+          "rect": [
+            796,
+            416,
+            101,
+            33
+          ]
+        },
+        {
+          "label": "Cipta invois",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1299,
+            418,
+            109,
+            28
+          ]
+        },
+        {
+          "label": "Invois",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            484,
+            308,
+            22
+          ]
+        },
+        {
+          "label": "INV-202608-0001 120.00 MYR Demo Customer A · kontrak RTO v1 · Ogos 2026 Dibayar Kaedah belum dipilih · disahkan",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            522,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202607-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Julai 2026 Tertunggak Kaedah belum dipilih",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            608,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Jun 2026 Dibayar Kaedah belum dipilih · disahkan",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            694,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202605-MANUAL 120.00 MYR Demo Customer A · kontrak RTO v1 · Mei 2026 Dibayar Kaedah belum dipilih · disahkan",
+          "type": "button",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            288,
+            780,
+            308,
+            78
+          ]
+        },
+        {
+          "label": "INV-202606-MANUAL",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            484,
+            635,
+            22
+          ]
+        },
+        {
+          "label": "Tempoh pengebilan",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Tarikh akhir",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            550,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Kaedah pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            581,
+            138,
+            19
+          ]
+        },
+        {
+          "label": "Status pembayaran",
+          "type": "dt",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            1030,
+            581,
+            138,
+            20
+          ]
+        },
+        {
+          "label": "Sekatan berkaitan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            679,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Pertanyaan pelanggan",
+          "type": "h2",
+          "stable": "",
+          "disabled": false,
+          "rect": [
+            644,
+            781,
+            748,
+            22
+          ]
+        },
+        {
+          "label": "Butiran pembayaran · direkodkan oleh HQ",
+          "type": "status",
+          "rect": [
+            643,
+            612,
+            744,
+            23
+          ],
+          "stable": "payment-detail"
+        },
+        {
+          "label": "Dibayar",
+          "type": "status",
+          "rect": [
+            1175,
+            580,
+            95,
+            23
+          ],
+          "stable": "paid-invoice"
+        }
+      ]
+    }
+  },
+  "common-otp": {
+    "id": {
+      "file": "assets/screens/revision-id-common-otp.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        448,
+        378,
+        544,
+        344
+      ],
+      "items": [
+        {
+          "label": "Masuk",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            430,
+            314,
+            36
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            430,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Mulai ulang log masuk",
+          "type": "button",
+          "stable": "reset-login",
+          "disabled": false,
+          "rect": [
+            900,
+            510,
+            44,
+            36
+          ]
+        },
+        {
+          "label": "Kode sekali pakai",
+          "type": "input",
+          "stable": "otp",
+          "disabled": false,
+          "rect": [
+            496,
+            590,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            654,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-otp.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        378,
+        544,
+        344
+      ],
+      "items": [
+        {
+          "label": "サインイン",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            430,
+            314,
+            36
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            430,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "ログインの再開",
+          "type": "button",
+          "stable": "reset-login",
+          "disabled": false,
+          "rect": [
+            900,
+            510,
+            44,
+            36
+          ]
+        },
+        {
+          "label": "ワンタイムコード",
+          "type": "input",
+          "stable": "otp",
+          "disabled": false,
+          "rect": [
+            496,
+            590,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "サインイン",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            654,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-otp.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        378,
+        544,
+        344
+      ],
+      "items": [
+        {
+          "label": "Log masuk",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            430,
+            314,
+            36
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            430,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Restart login",
+          "type": "button",
+          "stable": "reset-login",
+          "disabled": false,
+          "rect": [
+            896,
+            510,
+            48,
+            36
+          ]
+        },
+        {
+          "label": "One-time code",
+          "type": "input",
+          "stable": "otp",
+          "disabled": false,
+          "rect": [
+            496,
+            590,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Log masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            654,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "common-portal-admin": {
+    "en": {
+      "file": "assets/screens/revision-en-common-portal-admin.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        280,
+        0,
+        880,
+        980
+      ],
+      "items": [
+        {
+          "label": "HQ Admin Operations, billing, restrictions, audit",
+          "type": "a",
+          "stable": "http://localhost:3403/login",
+          "disabled": false,
+          "rect": [
+            726,
+            237,
+            418,
+            74
+          ]
+        }
+      ]
+    }
+  },
+  "common-portal-contractor": {
+    "en": {
+      "file": "assets/screens/revision-en-common-portal-contractor.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        280,
+        0,
+        880,
+        980
+      ],
+      "items": [
+        {
+          "label": "Partner Contractor jobs, technicians, payouts",
+          "type": "a",
+          "stable": "http://localhost:3401/login",
+          "disabled": false,
+          "rect": [
+            726,
+            151,
+            418,
+            74
+          ]
+        }
+      ]
+    }
+  },
+  "common-portal-customer": {
+    "en": {
+      "file": "assets/screens/revision-en-common-portal-customer.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        280,
+        0,
+        880,
+        980
+      ],
+      "items": [
+        {
+          "label": "Customer Units, alerts, maintenance, billing",
+          "type": "a",
+          "stable": "http://localhost:3400/login",
+          "disabled": false,
+          "rect": [
+            296,
+            151,
+            418,
+            74
+          ]
+        }
+      ]
+    }
+  },
+  "common-portal-technician": {
+    "en": {
+      "file": "assets/screens/revision-en-common-portal-technician.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        280,
+        0,
+        880,
+        980
+      ],
+      "items": [
+        {
+          "label": "Technician Assigned jobs and work reports",
+          "type": "a",
+          "stable": "http://localhost:3402/login",
+          "disabled": false,
+          "rect": [
+            296,
+            237,
+            418,
+            74
+          ]
+        }
+      ]
+    }
+  },
+  "common-reset": {
+    "en": {
+      "file": "assets/screens/revision-en-common-reset.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        448,
+        343,
+        544,
+        413
+      ],
+      "items": [
+        {
+          "label": "Reset your password",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            36
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            395,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Email address",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            476,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Submit",
+          "type": "button",
+          "stable": "kc-form-buttons",
+          "disabled": false,
+          "rect": [
+            496,
+            540,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "« Back to sign in",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/authenticate",
+          "disabled": false,
+          "rect": [
+            496,
+            592,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-reset.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        343,
+        544,
+        413
+      ],
+      "items": [
+        {
+          "label": "パスワードの再設定",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            36
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            395,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "メールアドレス",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            476,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "送信",
+          "type": "button",
+          "stable": "kc-form-buttons",
+          "disabled": false,
+          "rect": [
+            496,
+            540,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "« サインインに戻る",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/authenticate",
+          "disabled": false,
+          "rect": [
+            496,
+            592,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-reset.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        325,
+        544,
+        450
+      ],
+      "items": [
+        {
+          "label": "Tetapkan semula kata laluan anda",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            377,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            396,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat e-mel",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            494,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Hantar",
+          "type": "button",
+          "stable": "kc-form-buttons",
+          "disabled": false,
+          "rect": [
+            496,
+            558,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "« Kembali ke log masuk",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/authenticate",
+          "disabled": false,
+          "rect": [
+            496,
+            610,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "common-sign-in-admin": {
+    "en": {
+      "file": "assets/screens/revision-en-common-sign-in-admin.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Sign in to AC Project HQ Admin",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Email address",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Password",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Show password",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Forgot password?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            110,
+            18
+          ]
+        },
+        {
+          "label": "Sign in",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-sign-in-admin.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Masuk ke AC Project Admin HQ",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat email",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata sandi",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata sandi?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            103,
+            18
+          ]
+        },
+        {
+          "label": "Masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-sign-in-admin.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "AC Project 本部管理にサインイン",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "メールアドレス",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "パスワード",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "パスワードの表示",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "パスワードをお忘れですか？",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            182,
+            18
+          ]
+        },
+        {
+          "label": "サインイン",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-sign-in-admin.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Log masuk ke Pentadbir HQ AC Project",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat e-mel",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata laluan",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata laluan?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            106,
+            18
+          ]
+        },
+        {
+          "label": "Log masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "common-sign-in-contractor": {
+    "en": {
+      "file": "assets/screens/revision-en-common-sign-in-contractor.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Sign in to AC Project Partner",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Email address",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Password",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Show password",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Forgot password?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            110,
+            18
+          ]
+        },
+        {
+          "label": "Sign in",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-sign-in-contractor.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Masuk ke AC Project Mitra",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat email",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata sandi",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata sandi?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            103,
+            18
+          ]
+        },
+        {
+          "label": "Masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-sign-in-contractor.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "AC Project パートナーにサインイン",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "メールアドレス",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "パスワード",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "パスワードの表示",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "パスワードをお忘れですか？",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            182,
+            18
+          ]
+        },
+        {
+          "label": "サインイン",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-sign-in-contractor.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Log masuk ke AC Project Rakan Kongsi",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat e-mel",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata laluan",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata laluan?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            106,
+            18
+          ]
+        },
+        {
+          "label": "Log masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "common-sign-in-customer": {
+    "en": {
+      "file": "assets/screens/revision-en-common-sign-in-customer.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Sign in to AC Project Customer",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Email address",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Password",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Show password",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Forgot password?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            110,
+            18
+          ]
+        },
+        {
+          "label": "Sign in",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-sign-in-customer.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Masuk ke AC Project Pelanggan",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat email",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata sandi",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata sandi?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            103,
+            18
+          ]
+        },
+        {
+          "label": "Masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-sign-in-customer.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "AC Project お客様にサインイン",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "メールアドレス",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "パスワード",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "パスワードの表示",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "パスワードをお忘れですか？",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            182,
+            18
+          ]
+        },
+        {
+          "label": "サインイン",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-sign-in-customer.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Log masuk ke AC Project Pelanggan",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat e-mel",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata laluan",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata laluan?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            106,
+            18
+          ]
+        },
+        {
+          "label": "Log masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "common-sign-in-technician": {
+    "en": {
+      "file": "assets/screens/revision-en-common-sign-in-technician.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "en",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Sign in to AC Project Technician",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Email address",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Password",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Show password",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Forgot password?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            110,
+            18
+          ]
+        },
+        {
+          "label": "Sign in",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-sign-in-technician.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "id",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Masuk ke AC Project Teknisi",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat email",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata sandi",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata sandi?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            103,
+            18
+          ]
+        },
+        {
+          "label": "Masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "file": "assets/screens/revision-ja-common-sign-in-technician.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ja",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "AC Project 技術者にサインイン",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "メールアドレス",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "パスワード",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "パスワードの表示",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "パスワードをお忘れですか？",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            182,
+            18
+          ]
+        },
+        {
+          "label": "サインイン",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-sign-in-technician.jpg",
+      "width": 1440,
+      "height": 980,
+      "actual": "ms",
+      "bounds": [
+        448,
+        343,
+        544,
+        414
+      ],
+      "items": [
+        {
+          "label": "Log masuk ke AC Project Juruteknik",
+          "type": "h1",
+          "stable": "kc-page-title",
+          "disabled": false,
+          "rect": [
+            496,
+            395,
+            314,
+            73
+          ]
+        },
+        {
+          "label": "languages",
+          "type": "select",
+          "stable": "login-select-toggle",
+          "disabled": false,
+          "rect": [
+            826,
+            414,
+            134,
+            36
+          ]
+        },
+        {
+          "label": "Alamat e-mel",
+          "type": "input",
+          "stable": "username",
+          "disabled": false,
+          "rect": [
+            496,
+            512,
+            448,
+            36
+          ]
+        },
+        {
+          "label": "Kata laluan",
+          "type": "input",
+          "stable": "password",
+          "disabled": false,
+          "rect": [
+            496,
+            600,
+            399,
+            36
+          ]
+        },
+        {
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "stable": "password-show-password",
+          "disabled": false,
+          "rect": [
+            894,
+            600,
+            50,
+            36
+          ]
+        },
+        {
+          "label": "Lupa kata laluan?",
+          "type": "a",
+          "stable": "/realms/ac/login-actions/reset-credentials",
+          "disabled": false,
+          "rect": [
+            496,
+            641,
+            106,
+            18
+          ]
+        },
+        {
+          "label": "Log masuk",
+          "type": "button",
+          "stable": "kc-login",
+          "disabled": false,
+          "rect": [
+            496,
+            689,
+            448,
+            36
+          ]
+        }
+      ]
+    }
+  },
+  "contractor-overview": {},
+  "customer-overview": {},
+  "technician-overview": {}
+}

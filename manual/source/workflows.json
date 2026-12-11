@@ -1,0 +1,201 @@
+{
+  "maintenance": {
+    "send": {
+      "target": "customer-request",
+      "text": {
+        "en": "Send three preferred times. The request is Requested and HQ reviews it.",
+        "ja": "希望日時を3つ入力して送信します。依頼済みになり、本部が内容を確認します。",
+        "ms": "Hantar tiga masa pilihan. Permintaan berstatus Diminta dan disemak oleh HQ.",
+        "id": "Kirim tiga pilihan waktu. Permintaan berstatus Diminta untuk ditinjau HQ."
+      }
+    },
+    "decision": {
+      "target": "admin-job",
+      "text": {
+        "en": "Open the request and check agreed times and qualified availability. A different time goes to the customer for agreement before booking.",
+        "ja": "依頼詳細で合意済みの日時と技術者の資格・空きを確認します。候補外の日時は顧客の同意後に手配します。",
+        "ms": "Semak masa dipersetujui dan ketersediaan juruteknik berkelayakan. Masa lain meminta persetujuan pelanggan sebelum tempahan.",
+        "id": "Periksa waktu yang disepakati dan ketersediaan teknisi yang berkualifikasi. Waktu lain memerlukan persetujuan pelanggan sebelum dipesan."
+      }
+    },
+    "internal": {
+      "target": "admin-book-internal",
+      "text": {
+        "en": "Internal · A qualified HQ technician is free for the whole slot. Assign them. The job is Assigned and waits for technician acceptance.",
+        "ja": "社内 · 資格を持つ本部技術者が枠の全時間帯で空いていれば割り当てます。割り当て済みになり、技術者の承諾を待ちます。",
+        "ms": "Dalaman · Tetapkan juruteknik HQ berkelayakan yang lapang sepanjang slot. Kerja ditugaskan dan menunggu penerimaan juruteknik.",
+        "id": "Internal · Tugaskan teknisi HQ yang memenuhi syarat dan tersedia sepanjang slot. Pekerjaan ditugaskan dan menunggu penerimaan teknisi."
+      }
+    },
+    "external": {
+      "target": "admin-book-contractor",
+      "text": {
+        "en": "Contractor · Use an active organization if outsourcing. HQ sends all agreed candidate times. Offered means the contractor decides next.",
+        "ja": "委託 · 有効な協力会社に、合意済みの候補をまとめてオファーします。オファー済みになり、協力会社の判断を待ちます。",
+        "ms": "Rakan kongsi · Hantar semua masa yang dipersetujui kepada organisasi aktif. Tawaran menunggu keputusan rakan kongsi.",
+        "id": "Mitra · Kirim semua pilihan waktu yang disepakati ke organisasi aktif. Penawaran menunggu keputusan mitra."
+      }
+    },
+    "offer": {
+      "target": "contractor-job-offer",
+      "text": {
+        "en": "Accept the offer if you can deliver it. Accepted means the contractor still needs to arrange a visit. Decline returns responsibility to HQ.",
+        "ja": "対応できるオファーを受諾します。承諾済みになったら協力会社が訪問を手配します。辞退すると本部の対応に戻ります。",
+        "ms": "Terima tawaran yang boleh dilaksanakan. Rakan kongsi masih perlu mengatur lawatan. Penolakan kembali kepada HQ.",
+        "id": "Terima penawaran yang dapat dikerjakan. Mitra masih perlu mengatur kunjungan. Penolakan mengembalikan pekerjaan ke HQ."
+      }
+    },
+    "schedule": {
+      "target": "contractor-schedule",
+      "text": {
+        "en": "Pick an agreed time and an eligible technician, then confirm. Assigned means the technician responds next.",
+        "ja": "合意済みの訪問枠と条件を満たす技術者を選び、割り当てを確定します。次は技術者の承諾待ちです。",
+        "ms": "Pilih masa yang dipersetujui dan juruteknik layak. Sahkan tugasan untuk menunggu jawapan juruteknik.",
+        "id": "Pilih waktu yang disepakati dan teknisi yang memenuhi syarat. Konfirmasikan penugasan untuk menunggu tanggapan teknisi."
+      }
+    },
+    "accept": {
+      "target": "technician-job",
+      "text": {
+        "en": "Accept the assignment. The assigner sees acceptance. Check in only when the work window opens.",
+        "ja": "割り当てを承諾します。割り当てた担当者が承諾を確認できます。作業可能時間に入ってからチェックインします。",
+        "ms": "Terima tugasan. Pemberi tugasan melihat penerimaan. Daftar masuk apabila tempoh kerja bermula.",
+        "id": "Terima penugasan. Pemberi tugas melihat penerimaan. Lakukan check-in saat rentang kerja dimulai."
+      }
+    },
+    "finish": {
+      "target": "customer-request-detail",
+      "text": {
+        "en": "Check Scheduled and the agreed visit time. Once assigned, the technician name appears. Continue with the visit and report workflow.",
+        "ja": "予定済みと合意した訪問日時を確認します。担当が決まると技術者名が表示されます。次は訪問と報告書のフローです。",
+        "ms": "Semak jadual dan masa lawatan yang dipersetujui. Nama juruteknik dipaparkan selepas ditugaskan. Teruskan ke aliran lawatan dan laporan.",
+        "id": "Periksa status terjadwal dan waktu kunjungan. Nama teknisi muncul setelah ditugaskan. Lanjutkan ke alur kunjungan dan laporan."
+      }
+    }
+  },
+  "completion": {
+    "check": {
+      "target": "technician-check-in",
+      "text": {
+        "en": "Check in within the work window. In progress enables the report editor.",
+        "ja": "作業可能時間内にチェックインします。作業中になると報告書を編集できます。",
+        "ms": "Daftar masuk dalam tempoh kerja. Status sedang berjalan membuka penyunting laporan.",
+        "id": "Check-in dalam rentang kerja. Status sedang berjalan membuka editor laporan."
+      }
+    },
+    "submit": {
+      "target": "technician-report",
+      "text": {
+        "en": "Complete relevant checks and submit a report version. Submitted work goes to the authorized quality reviewer.",
+        "ja": "点検結果を入力して報告書を提出します。提出済みになると審査権限のある担当者に渡ります。",
+        "ms": "Lengkapkan semakan dan hantar versi laporan. Laporan dihantar kepada penyemak yang berizin.",
+        "id": "Lengkapi pemeriksaan dan kirim versi laporan. Laporan dikirim ke peninjau yang berwenang."
+      }
+    },
+    "hq": {
+      "target": "admin-job",
+      "text": {
+        "en": "HQ reviews internal work from the job. Approval completes it. A return with a reason sends it to the technician for rework.",
+        "ja": "社内作業は本部が作業詳細で審査します。承認で完了します。理由付きで差し戻すと技術者のやり直しに戻ります。",
+        "ms": "HQ menyemak kerja dalaman melalui kerja. Kelulusan menyelesaikannya. Laporan yang dipulangkan dengan sebab kembali kepada juruteknik.",
+        "id": "HQ meninjau pekerjaan internal dari detail. Persetujuan menyelesaikan pekerjaan. Pengembalian dengan alasan mengirim laporan kembali ke teknisi."
+      }
+    },
+    "partner": {
+      "target": "contractor-review",
+      "text": {
+        "en": "The authorized contractor reviewer checks outsourced work. Approval makes the report visible to the customer. Return for rework with a reason if needed.",
+        "ja": "委託作業は協力会社の審査担当者が確認します。承認すると顧客が報告書を読めます。やり直しが必要なら理由を添えて差し戻します。",
+        "ms": "Penyemak rakan kongsi menyemak kerja luar. Laporan yang diluluskan boleh dibaca oleh pelanggan. Pulangkan dengan sebab jika perlu dibetulkan.",
+        "id": "Peninjau mitra memeriksa pekerjaan eksternal. Laporan yang disetujui terlihat oleh pelanggan. Jika perlu diperbaiki, kembalikan dengan alasan."
+      }
+    },
+    "customer": {
+      "target": "customer-completed",
+      "text": {
+        "en": "Open the completed job and read the approved report. Rate the work or report an issue. A follow-up request returns to HQ.",
+        "ja": "完了した作業の承認済み報告書を開き、評価するか問題を報告します。再依頼は本部が対応します。",
+        "ms": "Buka kerja selesai dan baca laporan diluluskan. Nilai kerja atau laporkan masalah. Permintaan susulan kembali ke HQ.",
+        "id": "Buka pekerjaan selesai dan baca laporan yang disetujui. Beri penilaian atau laporkan masalah. Permintaan tindak lanjut kembali ke HQ."
+      }
+    }
+  },
+  "billing": {
+    "manual": {
+      "target": "admin-manual-payment",
+      "text": {
+        "en": "For verified external funds, record the full payment in HQ billing. The invoice moves to Paid and the payment appears in its detail.",
+        "ja": "確認済みのアプリ外入金は本部が全額を記録します。請求書は支払済みになり、詳細に入金が載ります。",
+        "ms": "Untuk dana luar yang disahkan, HQ merekod amaun penuh. Invois berstatus Dibayar dan bayaran tersenarai dalam butiran.",
+        "id": "Untuk dana dari luar yang sudah diverifikasi, HQ mencatat seluruh nominal. Tagihan berpindah ke Dibayar dan pembayaran muncul pada detail."
+      }
+    }
+  },
+  "installation": {
+    "send": {
+      "target": "customer-installation-form",
+      "text": {
+        "en": "The customer owner completes the site, requested installation and times. Submitted sends the request to HQ.",
+        "ja": "顧客オーナーが場所、設置内容、希望日時を入力します。提出済みになると本部が対応します。",
+        "ms": "Pemilik pelanggan mengisi tapak, jenis pemasangan dan masa. Permintaan yang dihantar menunggu HQ.",
+        "id": "Pemilik pelanggan mengisi lokasi, jenis pemasangan, dan waktu. Permintaan yang dikirim menunggu HQ."
+      }
+    },
+    "decide": {
+      "target": "admin-installations",
+      "text": {
+        "en": "HQ checks the request and creates planned units and linked jobs, or declines with a reason. The customer sees the result.",
+        "ja": "本部は内容を確認し、設置予定ユニットと関連作業を作成するか、理由付きで辞退します。顧客に結果が表示されます。",
+        "ms": "HQ menyemak permintaan, mencipta unit terancang dan kerja berkaitan, atau menolak dengan sebab. Pelanggan melihat hasilnya.",
+        "id": "HQ meninjau permintaan, membuat unit rencana dan pekerjaan terkait, atau menolak dengan alasan. Pelanggan melihat hasilnya."
+      }
+    },
+    "assign": {
+      "target": "admin-job",
+      "text": {
+        "en": "For an approved request, open the linked job and arrange delivery. Continue in the assignment workflow when it awaits technician acceptance.",
+        "ja": "承認した場合は関連作業を開き、担当を手配します。技術者の承諾を待つ状態から割り当てのフローに進みます。",
+        "ms": "Untuk permintaan diluluskan, buka kerja berkaitan dan atur tugasan. Teruskan aliran tugasan apabila menunggu penerimaan juruteknik.",
+        "id": "Untuk permintaan yang disetujui, buka pekerjaan terkait dan atur penugasan. Lanjutkan alur penugasan saat menunggu penerimaan teknisi."
+      }
+    },
+    "result": {
+      "target": "customer-installations",
+      "text": {
+        "en": "The owner checks the linked work or reads the decline reason. Installation work continues through the visit and report process.",
+        "ja": "顧客オーナーは関連作業を追うか辞退理由を読みます。設置作業は訪問と報告書のフローで進みます。",
+        "ms": "Pemilik menyemak kerja berkaitan atau membaca sebab penolakan. Pemasangan diteruskan melalui lawatan dan laporan.",
+        "id": "Pemilik memeriksa pekerjaan terkait atau membaca alasan penolakan. Pemasangan berlanjut melalui kunjungan dan laporan."
+      }
+    }
+  },
+  "inquiry": {
+    "ask": {
+      "target": "customer-invoice-inquiry",
+      "text": {
+        "en": "Send a question on the selected invoice. The new inquiry is shown in its thread and waits for HQ.",
+        "ja": "請求書を選び、質問を送ります。新しい問い合わせがスレッドに表示され、本部の返信を待ちます。",
+        "ms": "Hantar soalan tentang invois yang dipilih. Pertanyaan baharu muncul dalam rangkaian dan menunggu jawapan HQ.",
+        "id": "Kirim pertanyaan tentang tagihan yang dipilih. Pertanyaan baru muncul dalam percakapan dan menunggu jawaban HQ."
+      }
+    },
+    "reply": {
+      "target": "admin-inquiries",
+      "text": {
+        "en": "HQ opens the inquiry, checks the linked invoice and replies. The inquiry shows Answered and the customer can read the response.",
+        "ja": "本部は問い合わせと関連請求書を開き、返信します。回答済みになり、顧客が返信を読めます。",
+        "ms": "HQ membuka pertanyaan, menyemak invois berkaitan dan membalas. Pertanyaan dijawab dan pelanggan boleh membaca jawapan.",
+        "id": "HQ membuka pertanyaan, memeriksa tagihan terkait, lalu membalas. Status menunjukkan sudah dijawab dan pelanggan dapat membaca balasan."
+      }
+    },
+    "read": {
+      "target": "customer-invoice-inquiry",
+      "text": {
+        "en": "Return to the same invoice and open the thread. Confirm the HQ reply appears below the original question.",
+        "ja": "同じ請求書に戻り、スレッドを開きます。元の質問の下に本部の返信が表示されたことを確認します。",
+        "ms": "Kembali ke invois yang sama dan buka rangkaian. Sahkan jawapan HQ muncul di bawah soalan asal.",
+        "id": "Kembali ke tagihan yang sama dan buka percakapan. Pastikan balasan HQ muncul di bawah pertanyaan awal."
+      }
+    }
+  }
+}

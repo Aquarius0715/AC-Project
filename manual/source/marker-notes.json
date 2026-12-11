@@ -1,0 +1,56 @@
+{
+  "admin-manual-payment": {
+    "Amount (must equal invoice — full payment only)": [
+      "Compare the amount to the selected invoice. Enter the full amount in that currency.",
+      "対象請求書の金額を照合し、同じ通貨で請求額の全額を入力します。",
+      "Padankan amaun dengan invois terpilih. Masukkan amaun penuh dalam mata wang itu.",
+      "Cocokkan nominal dengan tagihan yang dipilih. Masukkan nominal penuh dalam mata uang tersebut."
+    ],
+    "Reference": [
+      "Enter the reference for these funds. Check it against the source record before submitting.",
+      "入金の参照を入力します。送信前に振込などの元記録と照合します。",
+      "Masukkan rujukan dana ini. Padankan dengan rekod sumber sebelum menghantar.",
+      "Masukkan referensi dana ini. Cocokkan dengan catatan asal sebelum mengirim."
+    ],
+    "Reason": [
+      "Say how the funds were verified. This is recorded with the action.",
+      "入金の確認方法を記入します。操作と一緒に記録されます。",
+      "Nyatakan cara dana disahkan. Sebab disimpan bersama tindakan.",
+      "Tuliskan cara dana diverifikasi. Alasan dicatat bersama tindakan."
+    ],
+    "Record payment": [
+      "Save the payment, then look for the payment line and Paid invoice status.",
+      "入金を保存し、請求書の入金明細と支払済みを確認します。",
+      "Simpan bayaran, kemudian semak baris bayaran dan status Dibayar.",
+      "Simpan pembayaran, lalu periksa baris pembayaran dan status Dibayar."
+    ]
+  },
+  "admin-billing": {
+    "Create invoice": [
+      "Open the invoice creation form for a contract and billing period.",
+      "契約と請求期間を指定する請求書作成フォームを開きます。",
+      "Buka borang invois untuk kontrak dan tempoh pengebilan.",
+      "Buka formulir tagihan untuk kontrak dan periode penagihan."
+    ],
+    "Record manual payment…": [
+      "Open the record form only after receiving the funds outside the app.",
+      "アプリ外で入金を受け取ったことを確認してから、記録フォームを開きます。",
+      "Buka borang selepas anda menerima dana di luar aplikasi.",
+      "Buka formulir setelah dana diterima di luar aplikasi."
+    ],
+    "Payment status": [
+      "Check whether payment awaits confirmation, has failed or is confirmed for this invoice.",
+      "この請求書の支払いが確認待ち、失敗、または確認済みかを確認します。",
+      "Semak sama ada bayaran menunggu pengesahan, gagal atau sudah disahkan.",
+      "Periksa apakah pembayaran menunggu konfirmasi, gagal, atau sudah dikonfirmasi."
+    ]
+  },
+  "admin-payment-result": {
+    "Payment status": [
+      "Confirm the payment status after saving. Use the invoice list to check Paid.",
+      "記録後の支払い状況を確認し、請求書一覧で支払済みを照合します。",
+      "Sahkan status bayaran selepas simpan. Semak Dibayar dalam senarai invois.",
+      "Periksa status pembayaran setelah menyimpan. Konfirmasi Dibayar dalam daftar tagihan."
+    ]
+  }
+}

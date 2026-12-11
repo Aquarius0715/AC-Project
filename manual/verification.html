@@ -1,84 +1,67 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AC Project · 作業報告</title><link rel="stylesheet" href="manual.css"></head><body class=""><header class="site"><div class="brand">AC Project</div><h1>作業報告</h1><p>目次から業務や画面を選び、画像の番号と本文の番号を照らし合わせて操作します。サインイン・権限・一連の入力例はロール別の操作例から確認できます。画像は架空データで、実際に使うURLは所属先から案内されます。</p><p class="edition">確認コミット <code>56af41cc787187d72483bff2f62ff08a11a97758</code> · 2026-12-10</p></header><main class="wrapper"><section class="report"><p><a href="index.html">利用者向けマニュアルの入口</a> · <a href="coverage.html">画面と機能の対応表</a> · <a href="coverage.csv">全機能の明細（CSV）</a></p>
-<h2>環境と確認方法</h2>
-<ul>
-<li>確認日 2026-12-10、ブランチ <code>feat/wakai/make-manual</code>、確認コミット <code>56af41cc787187d72483bff2f62ff08a11a97758</code>。</li>
-<li>顧客、本部管理者、協力会社、技術者のWebアプリを、現行ブランチのCore API、Keycloak、ローカルDB、テストデータで起動しました。制限画面は制限権限を持つ別の本部アカウントで確認しました。</li>
-<li>既存のMarkdown、Webルーティング、画面・操作カタログ、権限制御、国際化設定とブラウザー表示を照合しました。共通画面や遷移先の詳細、タブ、フォームも対応表に含めています。撮影時のロールに表示された操作と、条件が必要なため実装から確認した操作を区別しています。</li>
-<li>開発サーバーで繰り返し再読み込みが起きたため、一部の言語の撮影ではローカルにある検証アカウントの表示言語をDBから設定しました。撮影した画面は同じブランチのアプリです。アプリの言語切り替えUIの確認結果は<a href="verification.md">元の検証記録</a>を参照してください。</li>
-<li>撮影画像は架空データです。連絡先に見える表示は必要に応じてマスクしました。共用画像の表示言語はキャプションに記載しています。</li>
-</ul>
-<h2>シナリオと確認結果</h2>
-<table>
-<thead>
-<tr>
-<th>対象</th>
-<th>結果</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>サインインと表示</td>
-<td>4ロールのサインインと、制限担当の画面を確認。認証・共通画面と、各アプリの概要・メニュー、主要な詳細、タブ、フォームを撮影しました。</td>
-</tr>
-<tr>
-<td>設置の申請と判断</td>
-<td>現行起動のPlaywrightで、顧客オーナーの申請、本部の辞退、顧客が見る辞退理由を確認しました。予定ユニット・設置作業の作成は同一コミットの既存検証でも確認済みです。</td>
-</tr>
-<tr>
-<td>訪問から評価まで</td>
-<td>ローカルで理由付き手動チェックインを行い、報告書フォームを4言語で撮影しました。再実行したPlaywrightで、報告書提出、協力会社の承認、顧客の評価と問題報告を確認しました。</td>
-</tr>
-<tr>
-<td>依頼から打診と割り当て</td>
-<td>ローカルの架空依頼で本部の打診と協力会社の受諾を再確認し、受諾前の画面を4言語で撮影しました。今回の再検証データでは2番目の訪問枠を確認できなかったため、技術者の割り当て・受領から顧客の予定表示までは同一コミットの既存Playwright成功結果に基づきます。</td>
-</tr>
-<tr>
-<td>契約・請求・支払い・問い合わせ</td>
-<td>契約、請求書、支払い、制限、問い合わせの画面表示を確認しました。デモ入金から支払済み、問い合わせ送信と本部の返答は同一コミットの既存検証で完了しています。</td>
-</tr>
-</tbody>
-</table>
-<p><a href="../service/web/e2e/specs/scenarios/installation-request.e2e.ts">設置依頼のシナリオ</a> · <a href="../service/web/e2e/specs/scenarios/request-to-technician.e2e.ts">依頼と割り当てのシナリオ</a> · <a href="../service/web/e2e/specs/scenarios/work-completed-and-rated.e2e.ts">報告書と評価のシナリオ</a></p>
-<h2>未確認の状態</h2>
-<ul>
-<li>実機の遠隔制御、校正、実際のファームウェア更新、現地での位置情報と物理QRを使うチェックインは未操作です。Web版の上部にあるQRカメラ表示はデモです。</li>
-<li>実決済、実送金、オフセット取引、外部へのメール・メッセージ配信は未操作です。デモ決済、模擬イベント、ローカル受信の結果を実運用の処理と区別しています。</li>
-<li>一部の再割り当て、審査・明細・外部連携など、該当する架空データや状態を準備できなかった場合は、その行に理由を記載しています。操作を完了していない権限変更、登録、削除、承認などについても、画面章と確認状況はCSVで追えます。</li>
-<li>iOSの顧客・技術者アプリは、Linux環境にXcodeとシミュレーター・実機がなく未撮影・未操作です。確認したソース上の画面は対応表に記載しています。</li>
-</ul>
-<h2>アプリの表示上の課題</h2>
-<p>言語を切り替えた直後の保存通知に、切り替え前の言語が使われる場合があります。サイドバーとページは選択した言語に切り替わります。<a href="verification.md#本体で確認した表示上の課題">確認記録と該当コード</a></p>
-<h2>納品物</h2>
-<table>
-<thead>
-<tr>
-<th>言語</th>
-<th>HTML</th>
-<th>PDF</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>English</td>
-<td><a href="en.html">en.html</a></td>
-<td><a href="en.pdf">en.pdf</a></td>
-</tr>
-<tr>
-<td>日本語</td>
-<td><a href="ja.html">ja.html</a></td>
-<td><a href="ja.pdf">ja.pdf</a></td>
-</tr>
-<tr>
-<td>Bahasa Melayu</td>
-<td><a href="ms.html">ms.html</a></td>
-<td><a href="ms.pdf">ms.pdf</a></td>
-</tr>
-<tr>
-<td>Bahasa Indonesia</td>
-<td><a href="id.html">id.html</a></td>
-<td><a href="id.pdf">id.pdf</a></td>
-</tr>
-</tbody>
-</table>
-<p>HTMLは画像を含めてローカルファイルで開けます。PDFはそれぞれ同じHTMLから作成しています。各言語版は123のWeb画面・表示状態と5つの業務フローを掲載しています。Git管理外のPlaywright実行データはテスト実行に伴って更新されました。</p></section></main></body></html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AC Project · マニュアル改訂の確認結果</title>
+  <link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="cover">
+  <p>AC Project</p>
+  <h1>マニュアル改訂の確認結果</h1>
+  <p>対象ブランチ <code>feat/wakai/make-manual</code> · 確認コミット <code>2dbc3249cb863a985b208d9ba250b29021cf38af</code></p>
+</header>
+<main>
+  <nav aria-label="関連資料"><a href="index.html">マニュアルの入口</a> · <a href="coverage.html">画面・機能対応表</a> · <a href="coverage.csv">対応表のCSV</a></nav>
+
+  <section class="guide">
+    <h2>確認方法と範囲</h2>
+    <ul>
+      <li>現行Web版の4ロールを対象に、既存マニュアル、Webルーティング、画面と操作のカタログ、サイドバーの権限、言語辞書、実画面を照合しました。iOSは今回の対象範囲外です。</li>
+      <li>対象コミットと従来の撮影コミット <code>56af41cc787187d72483bff2f62ff08a11a97758</code> の差分は <code>manual/</code> のみです。既存の実画面は当時のロール・データの代表画像として使用し、一意に照合できたラベルは座標を追加しました。</li>
+      <li>Docker Desktopと接続できなかったため、現行のWebアプリとCore API、Keycloak、PostgreSQLを一時ディレクトリからローカルで起動しました。架空データを使い、一部の撮影ではローカルDBにテストデータとテスト利用者の表示言語を設定しました。</li>
+      <li>4ロールのポータルの入口、サインインのフォーム、本部のワンタイムコードを確認しました。架空請求で手動入金の記録・入金明細・支払済みを4言語で確認し、撮影しました。ワンタイムコード画面に表示されるテスト利用者のメールアドレスはマスクしました。</li>
+      <li>顧客のテスト依頼から本部の社内割り当てを確定し、技術者の承諾待ちを確認しました。協力会社への打診フォームも確認しました。今回の委託ルートの通し確認では、別の架空依頼から手配ダイアログへ進む際にタイムアウトしたため、受諾と再割り当て以降は同一実装の既存Playwright結果を使っています。以前の同一実装で確認した設置申請と辞退、報告書の提出・承認・評価、請求の問い合わせと返信、デモの支払い、パスワード再設定は、対応する画面章と業務フローに含めています。</li>
+      <li>旧言語別の一括HTML・PDFと、重複したMarkdown版、未使用の画像を削除しました。各冊のHTMLに画像とスタイルを収録しました。目次・フローと画面のリンク、図の番号と凡例、4言語の収録画面、PDFの代表ページを照合しました。</li>
+    </ul>
+  </section>
+
+  <section class="guide">
+    <h2>初回利用で迷う箇所と修正</h2>
+    <div class="table-scroll">
+      <table class="register">
+        <thead><tr><th scope="col">ロール・画面</th><th scope="col">迷う点</th><th scope="col">マニュアルの修正</th></tr></thead>
+        <tbody>
+          <tr><td>全ロール・Webポータル</td><td>以前の図では、操作するアプリ入口に番号がありませんでした。</td><td>各冊のカードに絞り、実際に押すカードに番号を付けました。<a href="customer/ja.html#common-portal">顧客の入口</a></td></tr>
+          <tr><td>全ロール・サインイン</td><td>入力後に押す送信ボタンが、図の番号から漏れていました。</td><td>言語、メール、パスワード、表示切り替え、リセット導線、送信を同じ図と凡例に載せました。<a href="technician/ja.html#common-sign-in">技術者のサインイン</a></td></tr>
+          <tr><td>本部・請求</td><td>期限超過で絞った一覧から対象が消えると、保存に失敗したように見えます。別の請求書で同じ入金参照を使うと、記録は拒否されます。</td><td>入金の前提、参照の使い分け、明細の入金行、支払済みの絞り込みを追加しました。<a href="admin/ja.html#admin-manual-payment">手動入金</a> · <a href="admin/ja.html#admin-payment-result">入金結果</a></td></tr>
+          <tr><td>協力会社・作業オファーとスケジュール</td><td>オファー受諾を技術者の割り当て完了と取り違えやすい状態でした。</td><td>受諾後に合意済みの枠と技術者を選んで確定し、その後に技術者の承諾を待つ工程を示しました。<a href="contractor/ja.html#flow-maintenance">引き継ぎの流れ</a></td></tr>
+          <tr><td>技術者・作業詳細</td><td>割り当ての承諾後、作業開始と報告書の編集がいつ可能になるか分かりにくい状態でした。</td><td>作業可能時間、チェックイン、作業中、報告書提出、審査の順に示しました。<a href="technician/ja.html#flow-completion">訪問と報告書</a></td></tr>
+          <tr><td>顧客・メンテナンス</td><td>候補送信、訪問日時の確定、担当技術者の確定を見分けにくい状態でした。</td><td>依頼済みと予定済みの意味、担当者名が出る段階、候補外の日時には顧客の同意が必要なことを説明しました。<a href="customer/ja.html#flow-maintenance">依頼から受諾まで</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="guide">
+    <h2>未確認とアプリ側の課題</h2>
+    <ul>
+      <li>端末の遠隔操作、ファームウェア配信、現地の物理QRと位置情報によるチェックイン、実決済・実送金、外部通知配信は未操作です。対応表にはソースで確認した権限と条件を記載しています。</li>
+      <li>画面・操作カタログの全件を照合対象としました。一部の更新・削除、通知の外部連携、審査の差し戻しから再提出など、条件付き操作の完了は未確認です。画面に表示できたものと、権限不足などで実装だけを確認したものは対応表で追えます。</li>
+      <li>画像の見える範囲で一致を確認できた項目に番号を付けました。スクロール先、閉じたメニュー、異なるレコード状態、その他の未撮影項目は本文または対応表に記載しています。一部の画面は同一実装の既存画像や他言語の画像を使用しています。</li>
+      <li>言語設定を保存した直後の通知に、それまで使っていた言語が出る場合があります。メニューとページは選択した言語に変わります。通知も切り替え後の言語で出すには、アプリ側の保存処理の変更が必要です。<a href="../service/web/shared/screens/shell/settings/preferences/_components/preferences-view.tsx#L39">設定の保存処理</a></li>
+    </ul>
+  </section>
+
+  <section class="guide">
+    <h2>参照した公開資料</h2>
+    <ul>
+      <li>操作に必要な範囲の切り出し、画像の直後の説明、実画面の個人識別情報の扱いを見直しました。<a href="https://developers.google.com/style/images">Google 技術文書スタイルガイド · Diagrams, figures, and other images</a></li>
+      <li>開始位置、操作、結果の順に書き、すでに説明した共通操作へリンクしました。<a href="https://developers.google.com/style/procedures">Google 技術文書スタイルガイド · Procedures</a></li>
+      <li>項目の種類を色で補助し、番号、枠、見出し、凡例でも対応が分かるようにしました。フローの担当と条件は選択可能なテキストで示しました。<a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">W3C WAI · Use of Color</a> · <a href="https://www.w3.org/WAI/tutorials/images/complex/">W3C WAI · Complex Images</a></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

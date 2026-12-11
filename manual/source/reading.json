@@ -1,0 +1,38 @@
+{
+  "customer-energy": {
+    "en": "Check the selected units, period and chart interval before comparing values. kWh is energy over the period. MYR is the estimated cost at the applied tariff. A gap is missing or incomplete data. Inspect coverage and any estimate label before exporting.",
+    "ja": "比較前に対象ユニット・期間・集計間隔を確認します。kWhは期間内の電力量、MYRは適用単価に基づく推定費用です。グラフの空白は計測データの不足を表します。出力前にデータのカバレッジと推定表示を確認します。",
+    "ms": "Semak unit, tempoh dan selang carta sebelum membandingkan. kWh ialah tenaga sepanjang tempoh dan MYR ialah anggaran kos pada tarif dikenakan. Jurang bermakna data tidak lengkap. Semak liputan dan label anggaran sebelum mengeksport.",
+    "id": "Periksa unit, periode, dan interval sebelum membandingkan. kWh adalah energi selama periode dan MYR adalah estimasi biaya berdasarkan tarif yang diterapkan. Celah menunjukkan data belum lengkap. Periksa cakupan dan label estimasi sebelum mengekspor."
+  },
+  "customer-air": {
+    "en": "Read the recorded time and sensor status first. CO₂ is shown in ppm. PM2.5 particle mass is in µg/m³. Compare like measures across the same period, and use the linked alert or threshold when deciding what to investigate.",
+    "ja": "まず計測時刻とセンサーの状態を確認します。CO₂はppm、PM2.5の粒子質量濃度はµg/m³で表示されます。同じ期間で同じ測定項目を比べ、調査が必要かは関連アラートや閾値で判断します。",
+    "ms": "Semak masa bacaan dan keadaan sensor. CO₂ dalam ppm dan jisim zarah PM2.5 dalam µg/m³. Bandingkan ukuran serupa bagi tempoh yang sama dan rujuk amaran atau ambang berkaitan.",
+    "id": "Periksa waktu pengukuran dan status sensor. CO₂ dalam ppm dan massa partikel PM2.5 dalam µg/m³. Bandingkan ukuran yang sama dalam periode yang sama, dengan mengacu pada peringatan atau ambang terkait."
+  },
+  "admin-energy": {
+    "en": "Compare actual consumption and baseline only for matching units, time boundaries and versions. kWh measures energy. Actual below the baseline is a reduction, and actual above is an increase. Coverage and missing readings affect interpretation.",
+    "ja": "実績と基準値は、対象ユニット・対象期間・版が揃っているときに比較します。kWhは電力量です。実績が基準値を下回れば削減、上回れば増加です。計測データのカバレッジと欠測も確認します。",
+    "ms": "Bandingkan penggunaan sebenar dengan garis dasar bagi unit, tempoh dan versi yang sepadan. kWh mengukur tenaga. Penggunaan di bawah garis dasar ialah pengurangan, dan di atasnya ialah peningkatan. Semak liputan dan bacaan yang tiada.",
+    "id": "Bandingkan penggunaan aktual dan garis dasar untuk unit, periode, serta versi yang sesuai. kWh mengukur energi. Aktual di bawah garis dasar berarti pengurangan, dan di atasnya berarti kenaikan. Periksa cakupan dan bacaan yang hilang."
+  },
+  "admin-mrv": {
+    "en": "Compare against the saved calculation conditions. Electricity is in kWh, the factor is kgCO₂e/kWh and emissions are kgCO₂e. Check coverage and the baseline/factor versions before comparing reports or treating a reviewed version as final.",
+    "ja": "保存された計算条件を確認します。電力量はkWh、排出係数はkgCO₂e/kWh、排出量はkgCO₂eです。報告書の比較や確認済み版の利用前に、データのカバレッジと基準値・係数の版を確認します。",
+    "ms": "Semak syarat pengiraan yang disimpan. Tenaga dalam kWh, faktor dalam kgCO₂e/kWh dan pelepasan dalam kgCO₂e. Semak liputan serta versi garis dasar dan faktor sebelum membandingkan laporan.",
+    "id": "Periksa kondisi perhitungan tersimpan. Energi dalam kWh, faktor dalam kgCO₂e/kWh, dan emisi dalam kgCO₂e. Periksa cakupan, versi garis dasar, dan versi faktor sebelum membandingkan laporan."
+  },
+  "technician-monitoring": {
+    "en": "Select the same metric and period for comparisons. The time axis is the reading time. Check the unit and value shown for a point. A break in the line indicates a missing reading. Check the time and evidence in Alerts before reporting a fault.",
+    "ja": "同じ測定項目と期間を選んで比較します。横軸は計測時刻です。点の値と単位を確認します。線の途切れは欠測です。異常を報告する前に、アラートの時刻と根拠を確認します。",
+    "ms": "Pilih metrik dan tempoh yang sama untuk perbandingan. Paksi masa menunjukkan waktu bacaan. Semak unit dan nilai titik. Garisan terputus menunjukkan bacaan tiada. Semak masa dan bukti pada Amaran sebelum melaporkan masalah.",
+    "id": "Pilih metrik dan periode yang sama untuk perbandingan. Sumbu waktu menunjukkan waktu pembacaan. Periksa satuan dan nilai titik. Garis terputus menunjukkan bacaan hilang. Periksa waktu dan bukti di Peringatan sebelum melaporkan masalah."
+  },
+  "contractor-schedule": {
+    "en": "Open the accepted job first. Accepting an offer adds it to the queue. A separate confirmation assigns a technician. Use the agreement choices for the visit time and check the schedule or the assignment acknowledgement on return.",
+    "ja": "まず承諾済みの作業を選びます。オファーの受諾で作業が一覧に入り、別の確定操作で技術者が割り当てられます。合意済みの訪問枠を選び、一覧に戻って予定と技術者の承諾状況を確認します。",
+    "ms": "Pilih kerja yang diterima dahulu. Tawaran yang diterima masuk ke senarai. Pengesahan berasingan menetapkan juruteknik. Pilih slot yang dipersetujui dan semak jadual atau penerimaan tugasan.",
+    "id": "Pilih pekerjaan yang sudah diterima. Penawaran yang diterima masuk ke daftar. Konfirmasi berikutnya menugaskan teknisi. Pilih jadwal yang disepakati dan periksa jadwal atau penerimaan penugasan."
+  }
+}

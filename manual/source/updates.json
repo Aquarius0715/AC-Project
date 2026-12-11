@@ -1,0 +1,128 @@
+{
+  "common-portal": {
+    "en": {
+      "title": "Open your application",
+      "body": "Open the portal URL supplied by your organization. Under <strong>APPLICATIONS</strong>, choose <strong>{app}</strong> in the marked card. The sign-in page for {app} opens. If the organization supplied a direct application URL, open it and go to <a href=\"#common-sign-in\">Sign in</a>. The portal is displayed in English."
+    },
+    "ja": {
+      "title": "自分のアプリを開く",
+      "body": "所属先から案内されたポータルを開きます。<strong>APPLICATIONS</strong> の番号が付いた <strong>{app}</strong> を押すと、このロールのサインイン画面が開きます。アプリのURLを直接案内された場合は、そのURLを開いて<a href=\"#common-sign-in\">サインイン</a>に進みます。ポータルの表示は英語です。"
+    },
+    "ms": {
+      "title": "Buka aplikasi anda",
+      "body": "Buka URL portal yang diberikan oleh organisasi. Di bawah <strong>APPLICATIONS</strong>, pilih kad <strong>{app}</strong> yang bernombor. Halaman log masuk untuk aplikasi itu dibuka. Jika organisasi memberikan URL terus, buka URL itu dan pergi ke <a href=\"#common-sign-in\">Log masuk</a>. Portal dipaparkan dalam bahasa Inggeris."
+    },
+    "id": {
+      "title": "Buka aplikasi Anda",
+      "body": "Buka URL portal yang diberikan organisasi. Dalam <strong>APPLICATIONS</strong>, pilih kartu <strong>{app}</strong> yang bernomor. Halaman masuk aplikasi itu terbuka. Jika organisasi memberikan URL langsung, buka URL tersebut dan lanjutkan ke <a href=\"#common-sign-in\">Masuk</a>. Portal ditampilkan dalam bahasa Inggris."
+    }
+  },
+  "common-sign-in": {
+    "en": {
+      "title": "Sign in",
+      "body": "Choose your display language on the sign-in page. Enter your registered email address and password in the numbered fields. Select the numbered submit button. If you see a one-time-code prompt, <a href=\"#common-otp\">enter the code</a>. You are signed in when <a href=\"#{role}-overview\">Overview</a> opens and the sidebar shows your organization. If the account belongs to a different application, return to <a href=\"#common-portal\">your role’s entry</a>. Use <a href=\"#common-reset\">password reset</a> if needed."
+    },
+    "ja": {
+      "title": "サインイン",
+      "body": "サインイン画面で表示言語を選びます。番号の付いた欄に登録メールアドレスとパスワードを入力し、番号の付いた送信ボタンを押します。ワンタイムコードの入力画面が出たら<a href=\"#common-otp\">コードを入力</a>します。<a href=\"#{role}-overview\">概要</a>が開き、サイドバーに所属組織が表示されたら完了です。別のサービス用のアカウントと表示されたら<a href=\"#common-portal\">自分のロールの入口</a>に戻ります。必要な場合は<a href=\"#common-reset\">パスワードを再設定</a>します。"
+    },
+    "ms": {
+      "title": "Log masuk",
+      "body": "Pilih bahasa pada skrin log masuk. Masukkan e-mel berdaftar dan kata laluan dalam medan bernombor. Tekan butang hantar bernombor. Jika diminta kod sekali guna, <a href=\"#common-otp\">masukkan kod itu</a>. Log masuk selesai apabila <a href=\"#{role}-overview\">Gambaran keseluruhan</a> dibuka dan bar sisi memaparkan organisasi anda. Jika akaun adalah untuk aplikasi lain, kembali ke <a href=\"#common-portal\">pintu masuk peranan anda</a>. Jika perlu, <a href=\"#common-reset\">tetapkan semula kata laluan</a>."
+    },
+    "id": {
+      "title": "Masuk",
+      "body": "Pilih bahasa di layar masuk. Masukkan email terdaftar dan kata sandi pada kolom bernomor. Tekan tombol kirim bernomor. Jika diminta kode sekali pakai, <a href=\"#common-otp\">masukkan kode</a>. Proses selesai ketika <a href=\"#{role}-overview\">Ringkasan</a> terbuka dan bilah sisi menampilkan organisasi Anda. Bila akun ditujukan untuk aplikasi lain, kembali ke <a href=\"#common-portal\">pintu masuk peran Anda</a>. Bila perlu, <a href=\"#common-reset\">atur ulang kata sandi</a>."
+    }
+  },
+  "admin-billing": {
+    "en": {
+      "title": "Find and read an invoice",
+      "body": "Open [[Billing]] → [[Invoices]]. Filter by customer, property, contract, period or status, then select the invoice number. Compare the period, due date, method, payment status and related restrictions against the selected invoice, and check the currency next to the amount. Totals are per currency. [[Processing]] means payment is awaiting confirmation. For funds received outside the app, see <a href=\"#admin-manual-payment\">Record manual payment</a>."
+    },
+    "ja": {
+      "title": "請求書を絞り込んで明細を読む",
+      "body": "[[Billing]] → [[Invoices]] を開きます。顧客・物件・契約・請求月または状態で絞り込み、対象の請求番号を選びます。詳細で請求期間、期限、支払い方法、支払い状況、関連する利用制限を確認します。金額は通貨別の集計です。[[Processing]] は支払いの確認待ちです。アプリ外で受け取った入金は<a href=\"#admin-manual-payment\">手動の支払いを記録</a>を参照してください。"
+    },
+    "ms": {
+      "title": "Cari dan baca invois",
+      "body": "Buka [[Billing]] → [[Invoices]]. Tapis mengikut pelanggan, premis, kontrak, tempoh atau status, kemudian pilih nombor invois. Semak tempoh, tarikh akhir, kaedah, status bayaran dan sekatan berkaitan. Jumlah dikira mengikut mata wang. [[Processing]] bermaksud bayaran menunggu pengesahan. Untuk wang yang diterima di luar aplikasi, rujuk <a href=\"#admin-manual-payment\">rekod bayaran manual</a>."
+    },
+    "id": {
+      "title": "Cari dan baca tagihan",
+      "body": "Buka [[Billing]] → [[Invoices]]. Saring menurut pelanggan, properti, kontrak, periode, atau status, lalu pilih nomor tagihan. Periksa periode, jatuh tempo, metode, status pembayaran, dan pembatasan terkait. Total dihitung per mata uang. [[Processing]] berarti pembayaran menunggu konfirmasi. Untuk dana yang diterima di luar aplikasi, lihat <a href=\"#admin-manual-payment\">catat pembayaran manual</a>."
+    }
+  },
+  "admin-manual-payment": {
+    "en": {
+      "title": "Record manual payment",
+      "body": "<ol><li>In <a href=\"#admin-billing\">Billing</a>, open the invoice for funds already received outside the app. The invoice must be [[Unpaid]] or [[Overdue]], with no active online attempt blocking manual recording. Use an account authorized to record payments.</li><li>Select [[Record manual payment…]]. Keep the full amount in the invoice currency. Enter the external [[Reference]] (example <code>manual-example-0189</code>) and a [[Reason]] (example “Bank transfer received”).</li><li>Select [[Record payment]]. Check the success message, then verify the recorded payment, amount and confirmation status in <a href=\"#admin-payment-result\">the invoice detail</a>. If the action is rejected because the version changed, review the refreshed invoice before trying again.</li></ol><p>Use an external reference unique to this invoice. If another invoice already uses the reference, the record is refused.</p>"
+    },
+    "ja": {
+      "title": "手動の支払いを記録",
+      "body": "<ol><li><a href=\"#admin-billing\">請求</a>で、振込などアプリ外で入金済みの請求書を開きます。入金の記録権限があり、請求書が[[Unpaid]]または[[Overdue]]で、進行中のオンライン決済が記録を妨げていない場合に進めます。</li><li>[[Record manual payment…]] を押します。請求書と同じ通貨で全額を指定し、[[Reference]]（例 <code>manual-example-0189</code>）と[[Reason]]（例「銀行振込を確認」）を入力します。</li><li>[[Record payment]] を押します。成功通知のあと、<a href=\"#admin-payment-result\">請求書の詳細</a>で入金記録、金額、確認済みの状態を照合します。請求書の版が変わった場合は、再操作する前に更新後の明細を確認します。</li></ol><p>参照は請求書ごとに別のものを使います。別の請求書で使った参照を入力すると、記録は拒否されます。</p>"
+    },
+    "ms": {
+      "title": "Rekod bayaran manual",
+      "body": "<ol><li>Dalam <a href=\"#admin-billing\">Pengebilan</a>, buka invois bagi wang yang sudah diterima di luar aplikasi. Akaun perlu mempunyai izin merekod bayaran. Invois mesti [[Unpaid]] atau [[Overdue]] dan tiada percubaan pembayaran aktif yang menyekat rekod manual.</li><li>Pilih [[Record manual payment…]]. Kekalkan amaun penuh dalam mata wang invois. Isi [[Reference]] luar (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Pindahan bank diterima”).</li><li>Pilih [[Record payment]]. Semak mesej berjaya, kemudian buka <a href=\"#admin-payment-result\">butiran invois</a> untuk menyemak rekod, amaun dan status pengesahan. Jika versi berubah, baca invois terkini sebelum mencuba lagi.</li></ol><p>Gunakan rujukan luar yang unik bagi invois ini. Rujukan yang digunakan untuk invois lain menyebabkan rekod ditolak.</p>"
+    },
+    "id": {
+      "title": "Catat pembayaran manual",
+      "body": "<ol><li>Di <a href=\"#admin-billing\">Penagihan</a>, buka tagihan yang dananya sudah diterima di luar aplikasi. Gunakan akun berizin mencatat pembayaran. Tagihan harus [[Unpaid]] atau [[Overdue]] dan tidak ada upaya pembayaran aktif yang menghalangi pencatatan manual.</li><li>Pilih [[Record manual payment…]]. Pertahankan nominal penuh dalam mata uang tagihan. Isi [[Reference]] eksternal (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Transfer bank diterima”).</li><li>Pilih [[Record payment]]. Setelah pesan berhasil muncul, lihat <a href=\"#admin-payment-result\">detail tagihan</a> dan periksa catatan, nominal, serta status konfirmasi. Jika versi berubah, periksa tagihan yang dimuat ulang sebelum mencoba lagi.</li></ol><p>Gunakan referensi eksternal yang unik untuk tagihan ini. Referensi yang telah dipakai untuk tagihan lain membuat pencatatan ditolak.</p>"
+    }
+  },
+  "admin-payment-result": {
+    "en": {
+      "title": "Verify the recorded payment",
+      "body": "In the same invoice detail, read [[Payment status]] and the payments line below it. Confirm that a manual payment for the full amount appears, and that the invoice moves to [[Paid]] in the list. The payment method may remain not selected. If the paid invoice disappears from an overdue filter, switch to [[Paid]] or [[All]]. A linked restriction may move to release requested after all its cause invoices are paid. Look for the device outcome separately in <a href=\"#admin-restrictions\">Restrictions</a>.</p><p>For the filters and other invoice actions, see <a href=\"#admin-billing\">Find and read an invoice</a>."
+    },
+    "ja": {
+      "title": "記録後の入金を照合する",
+      "body": "同じ請求書の詳細で[[Payment status]]と下の入金明細を読み、全額の手動入金と、一覧の請求書が[[Paid]]になったことを確認します。支払い方法は未選択の表示が残ります。期限超過の絞り込みから消えたら[[Paid]]または[[All]]に切り替えます。関連する利用制限は、原因の請求書がすべて支払済みになると解除依頼に進むことがあります。機器側の結果は<a href=\"#admin-restrictions\">利用制限</a>で確認します。</p><p>絞り込みや他の請求書操作は<a href=\"#admin-billing\">請求書を絞り込んで明細を読む</a>を参照してください。"
+    },
+    "ms": {
+      "title": "Sahkan bayaran yang direkodkan",
+      "body": "Dalam butiran invois yang sama, baca [[Payment status]] dan baris bayaran di bawahnya. Sahkan bayaran manual bagi amaun penuh tersenarai dan invois berpindah ke [[Paid]]. Kaedah mungkin masih belum dipilih. Jika invois hilang daripada penapis lewat, tukar kepada [[Paid]] atau [[All]]. Jika semua invois punca sudah dibayar, sekatan berkaitan boleh berpindah kepada permintaan pelepasan. Semak hasil peranti dalam <a href=\"#admin-restrictions\">Sekatan</a>.</p><p>Untuk penapis dan tindakan invois yang lain, lihat <a href=\"#admin-billing\">Cari dan baca invois</a>."
+    },
+    "id": {
+      "title": "Verifikasi pembayaran tercatat",
+      "body": "Pada detail tagihan yang sama, baca [[Payment status]] dan baris pembayaran di bawahnya. Pastikan pembayaran manual senilai penuh muncul dan tagihan berpindah ke [[Paid]]. Metode pembayaran dapat tetap belum dipilih. Jika tagihan hilang dari filter lewat jatuh tempo, pilih [[Paid]] atau [[All]]. Pembatasan terkait dapat beralih ke permintaan pelepasan setelah semua tagihan penyebab dibayar. Periksa hasil perangkat di <a href=\"#admin-restrictions\">Pembatasan</a>.</p><p>Untuk filter dan tindakan tagihan lain, lihat <a href=\"#admin-billing\">Cari dan baca tagihan</a>."
+    }
+  },
+  "admin-book-internal": {
+    "en": {
+      "title": "Assign to an HQ technician",
+      "body": "<ol><li>Open <a href=\"#admin-job\">the requested job</a> and select [[Use this time]] beside an agreed slot.</li><li>Select [[Assign internally]]. The choice is available if a qualified HQ technician is free for the whole slot. Select that technician and [[Assign]].</li><li>Look for [[Assigned — the technician must accept]]. The technician now has the assignment. Check the details for their response. For a time outside the options use [[Propose another time…]] and wait for customer consent.</li></ol>"
+    },
+    "ja": {
+      "title": "本部の技術者に割り当てる",
+      "body": "<ol><li><a href=\"#admin-job\">依頼済み作業の詳細</a>を開き、合意済みの枠の[[Use this time]]を押します。</li><li>[[Assign internally]] を選びます。必要な資格を持つ本部の技術者が枠の全時間帯で空いている場合に表示されます。対象の技術者を選び、[[Assign]]を押します。</li><li>[[Assigned — the technician must accept]] を確認します。次は技術者が受領します。作業の詳細で応答を確認してください。候補外の時間は[[Propose another time…]]から提案し、顧客の同意を待ちます。</li></ol>"
+    },
+    "ms": {
+      "title": "Tetapkan kepada juruteknik HQ",
+      "body": "<ol><li>Buka <a href=\"#admin-job\">kerja yang diminta</a> dan pilih [[Use this time]] di sebelah slot yang dipersetujui.</li><li>Pilih [[Assign internally]]. Pilihan tersedia apabila juruteknik HQ yang berkelayakan lapang sepanjang slot. Pilih juruteknik dan [[Assign]].</li><li>Cari [[Assigned — the technician must accept]]. Juruteknik kini boleh menerima tugasan. Semak jawapannya dalam butiran kerja. Untuk masa lain, gunakan [[Propose another time…]] dan tunggu persetujuan pelanggan.</li></ol>"
+    },
+    "id": {
+      "title": "Tugaskan teknisi HQ",
+      "body": "<ol><li>Buka <a href=\"#admin-job\">pekerjaan yang diminta</a> dan pilih [[Use this time]] di sebelah jadwal yang disepakati.</li><li>Pilih [[Assign internally]]. Opsi muncul bila teknisi HQ yang memenuhi syarat tersedia sepanjang slot. Pilih teknisi lalu [[Assign]].</li><li>Cari [[Assigned — the technician must accept]]. Teknisi kini bisa menerima penugasan. Periksa tanggapan pada detail pekerjaan. Untuk waktu lain, gunakan [[Propose another time…]] dan tunggu persetujuan pelanggan.</li></ol>"
+    }
+  },
+  "admin-book-contractor": {
+    "en": {
+      "title": "Send an offer to a contractor",
+      "body": "<ol><li>From <a href=\"#admin-job\">job details</a>, select [[Use this time]] and then [[Offer to contractor]].</li><li>Choose the contractor organization, terms version, offer expiry and start/end of access. The access window must cover the visit and the offer must expire by its start. All agreed candidate times are offered.</li><li>Select [[Send offer]] and check [[Offer sent]] in job details. The contractor accepts or declines. After acceptance they choose an agreed time and assign a technician.</li></ol>"
+    },
+    "ja": {
+      "title": "協力会社にオファーを送る",
+      "body": "<ol><li><a href=\"#admin-job\">作業詳細</a>で[[Use this time]]を押し、[[Offer to contractor]]を選びます。</li><li>協力会社、条件の版、オファーの有効期限、アクセスの開始・終了を指定します。アクセス期間は訪問全体を含め、オファーは訪問開始までに失効するよう設定します。合意済みの候補はすべて送られます。</li><li>[[Send offer]]を押し、作業詳細で[[Offer sent]]を確認します。協力会社が受諾または辞退し、受諾後に合意済みの枠と技術者を選びます。</li></ol>"
+    },
+    "ms": {
+      "title": "Hantar tawaran kepada rakan kongsi",
+      "body": "<ol><li>Daripada <a href=\"#admin-job\">butiran kerja</a>, pilih [[Use this time]] kemudian [[Offer to contractor]].</li><li>Pilih organisasi, versi terma, tamat tawaran serta mula dan akhir akses. Tempoh akses meliputi lawatan dan tawaran tamat selewat-lewatnya pada permulaan lawatan. Semua masa calon yang dipersetujui dihantar.</li><li>Pilih [[Send offer]] dan semak [[Offer sent]]. Rakan kongsi menerima atau menolak. Setelah menerima, mereka memilih masa yang dipersetujui dan menetapkan juruteknik.</li></ol>"
+    },
+    "id": {
+      "title": "Kirim penawaran ke mitra",
+      "body": "<ol><li>Dari <a href=\"#admin-job\">detail pekerjaan</a>, pilih [[Use this time]] lalu [[Offer to contractor]].</li><li>Pilih organisasi, versi ketentuan, kedaluwarsa penawaran, serta awal dan akhir akses. Akses mencakup seluruh waktu kunjungan dan penawaran kedaluwarsa paling lambat saat kunjungan dimulai. Semua usulan waktu yang disepakati dikirim.</li><li>Pilih [[Send offer]] dan periksa [[Offer sent]]. Mitra menerima atau menolak. Setelah menerima, mereka memilih waktu yang disepakati dan menugaskan teknisi.</li></ol>"
+    }
+  }
+}
