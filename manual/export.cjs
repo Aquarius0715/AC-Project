@@ -26,7 +26,28 @@ async function verify(page, filename, locale) {
       const markers = [...figure.querySelectorAll('[data-number]')].map(x => x.dataset.number).sort();
       const notes = [...figure.querySelectorAll('.ref-number')].map(x => x.textContent).sort();
       if (markers.join(',') !== notes.join(',')) errors.push('Marker/legend mismatch ' + figure.querySelector('figcaption')?.id);
+      for (const entry of figure.querySelectorAll('.callouts li')) {
+        const note = entry.querySelector('.control-note')?.textContent.trim();
+        if (!note || note === entry.querySelector('strong')?.textContent.trim()) {
+          errors.push('Missing explanation for ' + entry.id);
+        }
+      }
       if (!figure.querySelector('use')?.getBBox().width) errors.push('Screenshot missing');
+      if (figure.dataset.context) {
+        const photo = document.getElementById(figure.querySelector('use').getAttribute('href').slice(1));
+        const crop = figure.querySelector('clipPath rect');
+        const minimum = figure.dataset.context === 'overview' ? [1, 1] : [.62, .48];
+        for (const [index, axis] of ['width', 'height'].entries()) {
+          if (+crop.getAttribute(axis) < Math.round(+photo.getAttribute(axis) * minimum[index])) {
+            errors.push('Screenshot loses its context: ' + figure.querySelector('figcaption').id);
+          }
+        }
+      }
+    }
+    if (document.querySelector('.controls, .additional')) errors.push('The unnumbered label list was rendered');
+    for (const reference of document.querySelectorAll('.figure-ref')) {
+      const target = document.getElementById(reference.hash.slice(1));
+      if (!target?.querySelector('.ref-number')) errors.push('Procedure link does not point to a figure legend: ' + reference.hash);
     }
     for (const photo of document.querySelectorAll('.image-library image')) {
       const img = new Image();
@@ -36,6 +57,15 @@ async function verify(page, filename, locale) {
     if (!document.querySelector('nav a[href="#common-sign-in"]')) errors.push('Sign-in missing from contents');
     const markers = [...document.querySelectorAll('#common-sign-in [data-number]')];
     if (markers.length < 3) errors.push('Sign-in fields or submit button were omitted');
+    for (const [screen, minimum] of Object.entries({
+      'common-reset': 4, 'common-reset-sent': 2, 'common-reset-email': 2,
+      'common-reset-change': 6, 'common-reset-done': 1,
+    })) {
+      if (!document.querySelector(`nav a[href="#${screen}"]`)) errors.push('Reset step missing from contents: ' + screen);
+      if (document.querySelectorAll(`#${screen} [data-number]`).length < minimum) {
+        errors.push('Reset step missing annotated controls or feedback: ' + screen);
+      }
+    }
     return { errors, screens: document.querySelectorAll('.screen').length, images: document.querySelectorAll('.image-library image').length,
       figures: document.querySelectorAll('figure.panel').length };
   }, { locale });

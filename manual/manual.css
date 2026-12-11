@@ -34,8 +34,7 @@ li + li { margin-block-start: .25em; }
 .toc-grid { display: grid; grid-template-columns: minmax(11rem, 1fr) 2.6fr; gap: 1.3rem; }
 .toc-grid section+section ul { columns: 2; }
 .toc li { break-inside: avoid; }
-.context, .route { color: var(--muted); font-size: .88em; }
-.route code { padding: .1em .3em; background: #ebf2fa; }
+.context { color: var(--muted); font-size: .88em; }
 .condition { background: #fff5df; border-inline-start: .22rem solid #985617; color: #51360e; padding: .55em .75em; }
 .nav-back { font-size: .85em; }
 
@@ -53,12 +52,14 @@ li + li { margin-block-start: .25em; }
 .shot { display: block; width: auto; height: auto; max-width: 100%; max-height: 64rem; margin-inline: auto; background: #f4f7fa; }
 .target { fill: none; stroke-width: 2.4px; paint-order: stroke; }
 .figure-number { fill: white; font-family: sans-serif; font-size: 11px; font-weight: 800; text-anchor: middle; }
-figcaption { padding-top: .32rem; font-size: .87em; color: var(--muted); }
-.callouts, .additional { margin: .32em 0 .2em; }
-.callouts { list-style: none; padding: 0; }
+figcaption { margin-bottom: .35rem; font-size: .87em; font-weight: 650; color: var(--muted); }
+.callouts { list-style: none; padding: 0; margin: .55em 0 .2em; }
+.callouts li { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: .3em; }
+.control-note { margin: .05em 0 .3em; }
 .ref-number { display: inline-grid; place-items: center; min-width: 1.7em; height: 1.7em; border-radius: 999px; margin-inline-end: .35em; padding-inline: .12em; background: #223b50; color: white; font-size: .84em; font-weight: 800; vertical-align: .05em; }
-.controls h4 + h4 { font-size: .94em; }
-.controls ul { font-size: .9em; }
+.figure-ref { white-space: nowrap; font-size: .86em; font-weight: 700; margin-inline-end: .2em; }
+.figure-ref.cross-ref { white-space: normal; }
+.callouts li:target { outline: 2px solid var(--link); outline-offset: .18em; }
 .register { margin: 1rem 0; width: 100%; border-collapse: collapse; background: white; }
 .register caption { text-align: start; font-weight: 700; margin-bottom: .35rem; }
 .register td, .register th { text-align: start; vertical-align: top; padding: .55em .65em; border-bottom: 1px solid var(--line); }
@@ -83,7 +84,7 @@ summary { cursor: pointer; font-weight: 650; }
   .toc, .guide, .screen, .flow { margin: 0; border: 0; padding: 2mm 0 0; }
   .guide, .flow, .screen { break-before: page; }
   h2, h3, h4 { break-after: avoid; }
-  .flow-step, .panel, .additional li, .callouts li { break-inside: avoid; }
+  .flow-step, .panel, .callouts li { break-inside: avoid; }
   .branch { padding: 1mm; gap: 2mm; }
   .flow-step { padding: 1.5mm 2mm; }
   .screen h3 { margin: 0 0 1.5mm; font-size: 14pt; }
@@ -91,6 +92,8 @@ summary { cursor: pointer; font-weight: 650; }
   p { margin: 1.5mm 0; }
   .panel { margin: 2mm 0; padding: 1.5mm; }
   .shot { max-height: 134mm; }
+  #common-reset-change .shot { max-height: 110mm; }
+  #common-reset-change .control-note { display: inline; margin-inline-start: .4em; }
   .callouts { margin-block: 1mm; }
   .nav-back { display: none; }
   .register tr { break-inside: avoid; }

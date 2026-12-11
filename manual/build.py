@@ -6,7 +6,8 @@ import csv
 import html
 import json
 import re
-from collections import OrderedDict
+import unicodedata
+from collections import OrderedDict, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
@@ -26,6 +27,16 @@ NEW = {
     "admin-payment-result": ("admin-manual-payment", "/admin/billing"),
     "admin-book-internal": ("admin-job", "/admin/jobs?jobId=:id"),
     "admin-book-contractor": ("admin-job", "/admin/jobs?jobId=:id"),
+    "common-reset-sent": ("common-reset", "/realms/ac/login-actions/reset-credentials"),
+    "common-reset-email": ("common-reset-sent", "email"),
+    "common-reset-change": ("common-reset-email", "/realms/ac/login-actions/action-token"),
+    "common-reset-done": ("common-reset-change", "/realms/ac/login-actions/required-action"),
+    "customer-unit-confirm": ("customer-unit", "/customer/units/:id"),
+    "customer-unit-history": ("customer-unit-confirm", "/customer/units/:id"),
+    "customer-unit-attach": ("customer-unit-history", "/customer/units/:id"),
+    "contractor-first-assignment": ("contractor-schedule", "/partner/schedule?jobId=:id"),
+    "contractor-first-assignment-result": ("contractor-first-assignment", "/partner/schedule?jobId=:id"),
+    "contractor-return-report": ("contractor-review", "/partner/jobs/:id/review"),
 }
 UI = {
     "en": ("User manual", "Contents", "Start here", "Workflows", "Screens and functions", "Where to start", "Steps and expected result", "Read the display", "Numbered items", "List and filters", "Fields", "Actions", "Tabs and links", "Status and findings", "Controls and related information", "Back to contents", "Your step", "Screenshot language", "This state could not be photographed. Follow the steps and conditions below.", "This control was unavailable in the photographed state.", "Checked commit"),
@@ -34,43 +45,23 @@ UI = {
     "id": ("Manual pengguna", "Daftar isi", "Mulai di sini", "Alur kerja", "Layar dan fungsi", "Tempat memulai", "Langkah dan hasil", "Membaca tampilan", "Item bernomor", "Daftar dan filter", "Kolom", "Tindakan", "Tab dan tautan", "Status dan temuan", "Kontrol dan informasi terkait", "Kembali ke daftar isi", "Langkah Anda", "Bahasa tangkapan layar", "Kondisi ini belum dapat direkam. Ikuti langkah dan ketentuan di bawah.", "Kontrol ini tidak tersedia pada kondisi dalam gambar.", "Commit yang diperiksa"),
 }
 LABELS = ("title toc start work screens opening how reading number filters fields actions links status controls back yours photo missing disabled commit").split()
-DESCRIPTIONS = {
-    "en": {
-        "field": "Enter the value for this record. Check required fields and any inline error before submitting.",
-        "filter": "Set this filter, then check the list or chart under the new scope. Clear it if a record is missing.",
-        "link": "Open this view. Check its heading and record before continuing.",
-        "view": "Use this label to identify the scope or current result. Values are for the current selection.",
-        "button": "Select this when the procedure calls for it. Check the dialog, notification or updated record before repeating it.",
-        "cancel": "Close without submitting the current changes. Check that you have returned to the original record.",
-        "toggle": "Change the display option. Confirm the selected option or the newly shown value.",
-    },
-    "ja": {
-        "field": "対象レコードの値を入力します。送信前に必須項目と欄のエラーを確認します。",
-        "filter": "条件を選び、一覧やグラフが新しい条件に変わったことを確認します。対象が出ない場合は条件を解除します。",
-        "link": "選ぶと関連画面が開きます。移動先の見出しと対象を確認します。",
-        "view": "現在の対象や結果を見分ける項目です。表示値は現在の選択条件に対応します。",
-        "button": "本文の手順で指定されたときに押します。繰り返す前にダイアログ、通知、更新後のレコードを確認します。",
-        "cancel": "変更を送信せずに閉じます。元の対象画面に戻ったことを確認します。",
-        "toggle": "表示を切り替えます。選択中の表示や切り替え後の値を確認します。",
-    },
-    "ms": {
-        "field": "Masukkan nilai untuk rekod ini. Semak medan wajib dan ralat pada medan sebelum menghantar.",
-        "filter": "Tetapkan penapis dan semak senarai atau carta untuk skop baharu. Kosongkan penapis jika rekod tiada.",
-        "link": "Buka paparan ini. Semak tajuk dan rekodnya sebelum meneruskan.",
-        "view": "Gunakan label ini untuk mengenal pasti skop atau hasil semasa. Nilai mengikut pilihan semasa.",
-        "button": "Pilih apabila langkah memerlukannya. Semak dialog, pemberitahuan atau rekod sebelum mengulanginya.",
-        "cancel": "Tutup tanpa menghantar perubahan. Pastikan anda kembali ke rekod asal.",
-        "toggle": "Tukar pilihan paparan dan semak pilihan atau nilai yang dipaparkan.",
-    },
-    "id": {
-        "field": "Masukkan nilai untuk data ini. Periksa kolom wajib dan pesan kesalahan sebelum mengirim.",
-        "filter": "Tetapkan filter lalu periksa daftar atau grafik untuk cakupan baru. Bersihkan filter jika data hilang.",
-        "link": "Buka tampilan ini. Periksa judul dan data tujuan sebelum melanjutkan.",
-        "view": "Gunakan label ini untuk mengenali cakupan atau hasil saat ini. Nilai mengikuti pilihan sekarang.",
-        "button": "Pilih saat langkah memerlukannya. Periksa dialog, notifikasi, atau data yang diperbarui sebelum mengulangi.",
-        "cancel": "Tutup tanpa mengirim perubahan. Pastikan Anda kembali ke data asal.",
-        "toggle": "Ubah pilihan tampilan. Periksa pilihan atau nilai yang baru ditampilkan.",
-    },
+CANCEL_NOTE = {
+    "en": "Close the form without submitting your changes.",
+    "ja": "変更を送信せずにフォームを閉じます。",
+    "ms": "Tutup borang tanpa menghantar perubahan.",
+    "id": "Tutup formulir tanpa mengirim perubahan.",
+}
+OPEN_NOTE = {
+    "en": "Opens {screen}.",
+    "ja": "{screen}を開きます。",
+    "ms": "Membuka {screen}.",
+    "id": "Membuka {screen}.",
+}
+SEE_NOTE = {
+    "en": "See {screen}.",
+    "ja": "{screen}の手順を参照してください。",
+    "ms": "Lihat {screen}.",
+    "id": "Lihat {screen}.",
 }
 PORTAL_STEP = {
     "en": "Select the marked role application. Its sign-in page opens.",
@@ -83,10 +74,44 @@ AUTH_STEPS = {
     "username": ("input", "Enter the email address registered with your organization.", "所属先に登録したメールアドレスを入力します。", "Masukkan e-mel yang didaftarkan dengan organisasi.", "Masukkan email yang terdaftar pada organisasi."),
     "password": ("input", "Enter the password. It is hidden by default.", "パスワードを入力します。初期状態では文字が隠れます。", "Masukkan kata laluan. Aksara disembunyikan secara lalai.", "Masukkan kata sandi. Karakter disembunyikan secara bawaan."),
     "password-show-password": ("button", "Show or hide what you typed.", "入力したパスワードの表示と非表示を切り替えます。", "Tunjukkan atau sembunyikan teks yang ditaip.", "Tampilkan atau sembunyikan teks yang diketik."),
-    "kc-login": ("button", "Submit the form and check the resulting page or error.", "フォームを送信し、遷移先または画面のエラーを確認します。", "Hantar borang dan semak skrin seterusnya atau ralat.", "Kirim formulir dan periksa layar berikutnya atau pesan kesalahan."),
+    "kc-login": ("button", "Sign in to open your app’s overview. If a one-time code is required, its entry screen opens first. If sign-in fails, check the error on this form.", "サインインすると自分のアプリの概要が開きます。ワンタイムコードが必要な場合は、先にコードの入力画面が開きます。失敗した場合はこの画面のエラーを確認します。", "Log masuk untuk membuka gambaran keseluruhan aplikasi. Jika kod sekali guna diperlukan, skrin untuk memasukkannya dibuka dahulu. Jika log masuk gagal, semak ralat pada borang ini.", "Masuk untuk membuka ringkasan aplikasi. Jika kode sekali pakai diperlukan, layar untuk memasukkannya terbuka lebih dahulu. Jika gagal masuk, periksa pesan kesalahan pada formulir ini."),
     "otp": ("input", "Enter the current code from your registered authenticator.", "登録した認証アプリの現在のコードを入力します。", "Masukkan kod semasa daripada pengesah berdaftar.", "Masukkan kode terbaru dari aplikasi autentikasi terdaftar."),
 }
 AUTH_LANGUAGE = {"en": "Language", "ja": "言語", "ms": "Bahasa", "id": "Bahasa"}
+RESET_FORMS = {
+    "common-reset", "common-reset-sent", "common-reset-email",
+    "common-reset-change", "common-reset-done",
+}
+MARKER_GUIDANCE = {
+    "en": {
+        "fields": "Use the procedure above to check what goes in this field and whether it is required.",
+        "filters": "Check the selected criteria here. If the expected row is missing, clear the filters and look in the list again.",
+        "actions": "Check the procedure above for when to use this control and where to confirm the result.",
+        "links": "Use the opening steps above to follow this part of the screen or switch its view.",
+        "status": "Read this against the item selected on the screen. The procedure above explains which values and states to check.",
+    },
+    "ja": {
+        "fields": "入力する値や必須条件は、上の手順で確認します。",
+        "filters": "ここで選択中の条件を確認します。対象が見つからないときは条件を解除して一覧を見直します。",
+        "actions": "使う場面と操作後の確認先は、上の手順に沿って確認します。",
+        "links": "この位置からの操作や表示の切り替えは、上の手順を参照します。",
+        "status": "画面で選んでいる対象と照らし合わせます。確認する値や状態は上の手順を参照します。",
+    },
+    "ms": {
+        "fields": "Semak prosedur di atas untuk nilai yang perlu diisi dan sama ada medan ini wajib.",
+        "filters": "Semak kriteria di sini. Jika rekod tiada, kosongkan penapis dan semak senarai semula.",
+        "actions": "Semak prosedur di atas untuk masa menggunakan kawalan ini dan tempat menyemak hasilnya.",
+        "links": "Ikut langkah di atas untuk membuka bahagian ini atau menukar paparan.",
+        "status": "Padankan paparan ini dengan item yang dipilih. Semak nilai dan keadaan mengikut prosedur di atas.",
+    },
+    "id": {
+        "fields": "Lihat prosedur di atas untuk nilai yang perlu diisi dan apakah kolom ini wajib.",
+        "filters": "Periksa kriteria di sini. Jika item tidak terlihat, hapus filter lalu periksa daftar kembali.",
+        "actions": "Lihat prosedur di atas untuk kondisi penggunaan kontrol dan tempat memeriksa hasilnya.",
+        "links": "Ikuti langkah di atas untuk membuka bagian ini atau mengganti tampilan.",
+        "status": "Cocokkan informasi ini dengan item yang dipilih. Periksa nilai dan keadaan sesuai prosedur di atas.",
+    },
+}
 FALLBACK_AUTH = {
     "en": ("Email address", "Password", "Sign in", "Forgot password?"),
     "ja": ("メールアドレス", "パスワード", "サインイン", "パスワードをお忘れですか？"),
@@ -95,7 +120,6 @@ FALLBACK_AUTH = {
 }
 # Archived production-mode sign-in at 1440×980. Used only until a role-specific capture is available.
 FALLBACK_AUTH_RECTS = ([496, 512, 448, 36], [496, 600, 447, 36], [496, 689, 448, 36], [496, 641, 125, 18])
-TABLE_TYPES = {"buttons": "button", "fields": "input", "links": "a", "results": "h3"}
 FEATURE_REASONS = {
     "en": "For conditions and untested branches, use the separate coverage register supplied with the manual.",
     "ja": "条件付き表示と未確認の分岐は、配布元の画面・機能対応表で確認できます。",
@@ -124,16 +148,50 @@ CAPTURES = read_json("captures", {})
 ARCHIVE_MARKS = read_json("archive-marks", {})
 STRINGS = read_json("labels", {})
 STYLE = (ROOT / "manual.css").read_text(encoding="utf-8")
+CONTROL_OVERRIDES = read_json("control-overrides")
+FIGURE_TEXT = {
+    "en": ("Full screen", "Area of the screen", "marker"),
+    "ja": ("画面全体", "画面の一部", "図の"),
+    "ms": ("Skrin penuh", "Kawasan skrin", "penanda"),
+    "id": ("Layar penuh", "Bagian layar", "penanda"),
+}
+DEMO_PHOTO = {"en": "Web demo", "ja": "Webデモ", "ms": "Demo Web", "id": "Demo Web"}
+
+
+def label_key(label):
+    text = unicodedata.normalize("NFKC", label).casefold().strip()
+    return re.sub(r"\s+\d+$", "", text.removesuffix("…").removesuffix("...")).strip()
+
+
+def app_labels():
+    dictionaries = {}
+    for locale in ("ja", "ms", "id"):
+        source = ROOT.parent / "service" / "web" / "shared" / "lib" / f"i18n-{locale}.ts"
+        pairs = re.findall(r'^\s*("(?:[^"\\]|\\.)+"):\s*("(?:[^"\\]|\\.)*"),?$', source.read_text(encoding="utf-8"), re.M)
+        translations = {json.loads(key): json.loads(value) for key, value in pairs}
+        dictionaries[locale] = {**translations, **STRINGS.get(locale, {})}
+    return dictionaries
+
+
+APP_LABELS = app_labels()
+
+
+def label_aliases():
+    aliases = defaultdict(set)
+    for locale, dictionary in APP_LABELS.items():
+        for english, translated in dictionary.items():
+            source, target = label_key(english), label_key(translated)
+            if source and target:
+                aliases[locale, source].add(target)
+                aliases[locale, target].add(source)
+    return aliases
+
+
+LABEL_ALIASES = label_aliases()
 
 
 def esc(text):
     return html.escape(str(text), quote=True)
-
-
-def translate_markup(text, lang, role):
-    labels = STRINGS.get(lang, {})
-    text = re.sub(r"\[\[([^\]]+)\]\]", lambda m: f'<strong>{esc(labels.get(m[1], m[1]))}</strong>', text or "")
-    return text.replace("{app}", esc(ROLES[role][0])).replace("{role}", role)
 
 
 def name_of(role, lang):
@@ -160,7 +218,7 @@ def set_captions(screen, key, lang, role):
         photo = None
     if key == "common-portal":
         photo = candidates.get("en", photo)
-    if not photo and key in NEW | {"common-sign-in": ""}:
+    if not photo and (key in NEW or key in RESET_FORMS or key == "common-sign-in"):
         photo = next((candidates.get(code) for code in LOCALES if candidates.get(code)), None)
     if photo:
         return photo
@@ -196,7 +254,7 @@ def section_data(key, lang):
     else:
         base = known[key]
     if key == "common-reset":
-        base = {**base, "title": {"en": "Reset your password", "ja": "パスワードを再設定", "ms": "Tetapkan semula kata laluan", "id": "Atur ulang kata sandi"}[lang]}
+        base = {**base, "parent": "common-sign-in"}
     return {**base, **UPDATES.get(key, {}).get(lang, {})}
 
 
@@ -240,13 +298,38 @@ def mark_items(key, photo):
     return useful
 
 
+def contract_panels(photo, submit_photo, lang):
+    groups = []
+    for group, source, locale in (("fields", photo, lang), ("actions", submit_photo, submit_photo["actual"])):
+        entries = CONTROL_OVERRIDES["admin-contract-create"][locale][group]
+        labels = APP_LABELS.get(locale, {})
+        items = [{"label": labels.get(label, label), "control": label, "type": kind, "rect": rect}
+                 for label, kind, rect in entries]
+        if group == "fields":
+            groups.extend((("fields", source, items[:2]), ("fields", source, items[2:])))
+        else:
+            localized = APP_LABELS.get(lang, {})
+            for item in items:
+                item["legend"] = localized.get(item["control"], item["control"])
+            groups.append((group, source, items))
+    return groups
+
+
 def split_panels(items, key):
-    if key in ("common-portal", "common-sign-in", "common-reset", "common-otp"):
+    if key in RESET_FORMS or key in ("common-portal", "common-sign-in", "common-otp"):
         return [("number", sorted(items, key=sort_key))]
     if key in ("admin-manual-payment", "admin-book-internal", "admin-book-contractor"):
         return [("actions", sorted(items, key=sort_key))]
     if key == "admin-payment-result":
         return [("status", sorted(items, key=sort_key))]
+    if key == "technician-unit":
+        return [("number", sorted(items, key=sort_key))]
+    if key == "customer-unit":
+        settings = ("Power", "Set temperature", "Mode", "Fan speed", "Review & send")
+        overview, remote = [], []
+        for item in sorted(items, key=sort_key):
+            (remote if item.get("control") in settings else overview).append(item)
+        return [("number", overview), ("actions", remote)]
     groups = OrderedDict()
     for item in sorted(items, key=sort_key):
         groups.setdefault(panel_kind(item), []).append(item)
@@ -265,16 +348,22 @@ def split_panels(items, key):
     return result
 
 
-def crop_bounds(items, photo, key):
+def expand_crop(start, stop, minimum, limit):
+    size = min(limit, max(stop - start, minimum))
+    start = max(0, min((start + stop - size) // 2, limit - size))
+    return start, start + size
+
+
+def crop_bounds(items, photo, key, context):
     width, height = photo["width"], photo["height"]
-    if not items:
+    if not items or context == "overview":
         return (0, 0, width, height)
-    if key in ("common-sign-in", "common-reset", "common-otp", "admin-manual-payment",
-               "admin-book-internal", "admin-book-contractor") and photo.get("bounds"):
+    if (photo.get("demo") or key in RESET_FORMS or key in ("common-sign-in", "common-otp", "admin-manual-payment",
+                                    "admin-book-internal", "admin-book-contractor")) and photo.get("bounds"):
         x, y, w, h = photo["bounds"]
         pad = 12
         return (max(0, x-pad), max(0, y-pad), min(width, x+w+pad), min(height, y+h+pad))
-    if photo.get("archive") and all(item.get("type") == "archive" for item in items):
+    if context is None and photo.get("archive") and all(item.get("type") == "archive" for item in items):
         # Archived photographs retain surrounding UI so the original crop is still identifiable.
         return (0, 0, width, height)
     margin = 24 if key == "common-portal" else 32
@@ -282,6 +371,13 @@ def crop_bounds(items, photo, key):
     right = min(width, max(item["rect"][0] + item["rect"][2] for item in items) + margin)
     top = max(0, min(item["rect"][1] for item in items) - margin)
     bottom = min(height, max(item["rect"][1] + item["rect"][3] for item in items) + margin)
+    if context == "area":
+        # Keep neighboring controls and enough of the surrounding panel to identify its location.
+        left, right = expand_crop(left, right, round(width * .62), width)
+        top, bottom = expand_crop(top, bottom, round(height * .48), height)
+        if key in ("customer-air", "technician-monitoring"):
+            # Include the chart title at the left and the period/view controls at the right.
+            left, right = min(left, 248), width
     return left, top, right, bottom
 
 
@@ -291,31 +387,38 @@ def intersects(left, right):
     return x < a+c and a < x+w and y < b+d and b < y+h
 
 
-def description(item, key, lang, ui, actual=None):
+def matches_label(label, template):
+    parts = re.split(r"\{[^{}]+\}", label_key(template))
+    if len(parts) == 1:
+        return label_key(label) == parts[0]
+    return re.fullmatch(".+?".join(re.escape(part) for part in parts), label_key(label)) is not None
+
+
+def description(item, key, lang, available, actual):
     stable, label = item.get("stable", ""), item["label"]
     if key == "common-portal":
         return PORTAL_STEP[lang]
     if stable in AUTH_STEPS and key.startswith("common-"):
-        return AUTH_STEPS[stable][1 + list(LOCALES).index(lang)]
+        return esc(AUTH_STEPS[stable][1 + list(LOCALES).index(lang)])
     if "reset-credentials" in stable or stable == "password-recovery":
         names = {"en": "Continue with the password reset instructions.", "ja": "パスワードの再設定手順に進みます。", "ms": "Teruskan ke langkah tetapan semula kata laluan.", "id": "Lanjutkan ke langkah pengaturan ulang kata sandi."}
         return f'<a href="#common-reset">{esc(names[lang])}</a>'
-    if item.get("disabled"):
-        return esc(ui["disabled"])
-    labels = STRINGS.get(actual or lang, {})
-    for english, notes in MARKER_NOTES.get(key, {}).items():
-        if label == labels.get(english, english):
-            return esc(notes[list(LOCALES).index(lang)])
-    if item.get("text"):
-        return esc(item["text"])
+    labels = APP_LABELS.get(actual, {})
+    for control, note in MARKER_NOTES.get(key, {}).items():
+        aliases = note.get("aliases", []) if isinstance(note, dict) else []
+        if control not in (stable, item.get("control")) and not any(
+                matches_label(label, labels.get(name, name)) for name in (control, *aliases)):
+            continue
+        values = note if isinstance(note, list) else note.get("text")
+        target = note.get("target") if isinstance(note, dict) else None
+        text = esc(values[list(LOCALES).index(lang)]) if values else ""
+        if target:
+            screen = get_title(target, lang)
+            destination = link(target, screen) if target in available else f'<strong>{esc(screen)}</strong>'
+            text += (" " if text else "") + (SEE_NOTE if values else OPEN_NOTE)[lang].format(screen=destination)
+        return text
     cancel = {"en": ("Cancel", "Close"), "ja": ("キャンセル", "閉じる"), "ms": ("Batal", "Tutup"), "id": ("Batal", "Tutup")}
-    if label in cancel[lang]:
-        kind = "cancel"
-    else:
-        kind = {"fields": "field", "actions": "button", "status": "view", "filters": "filter", "links": "link"}[panel_kind(item)]
-        if item.get("type") in ("switch", "radio"):
-            kind = "toggle"
-    return esc(DESCRIPTIONS[lang][kind])
+    return esc(CANCEL_NOTE[lang]) if label in cancel[actual] else ""
 
 
 class Book:
@@ -327,13 +430,17 @@ class Book:
             if section["role"] in ("common", role)
         ]
         for child, (parent, _) in NEW.items():
-            if owner_of(child) == role:
+            if owner_of(child) in ("common", role):
                 self.screens.insert(self.screens.index(parent) + 1, child)
         self.images = {}
         self.controls = {}
+        self.markers = {}
+        self.marker_labels = {}
+        self.stable_aliases = {}
+        self.observed = {}
 
-    def svg(self, key, photo, group, numbered, count):
-        x0, y0, x1, y1 = crop_bounds([v for _, v in numbered], photo, key)
+    def svg(self, key, photo, group, numbered, count, context):
+        x0, y0, x1, y1 = crop_bounds([v for _, v in numbered], photo, key, context)
         width, height = x1-x0, y1-y0
         margin = 25 if numbered else 0
         image_id = self.images.setdefault(photo["file"], f"image-{len(self.images)+1}")
@@ -368,54 +475,147 @@ class Book:
         title = get_title(key, self.lang)
         actual = photo.get("actual", self.lang)
         locale_caption = f" · {self.ui['photo']} {LOCALES.get(actual, actual)}" if actual != self.lang else ""
-        caption = f"{title} · {self.ui[group]}{locale_caption}"
+        overview, area, _ = FIGURE_TEXT[self.lang]
+        context_caption = f" · {overview if context == 'overview' else area}" if context else ""
+        demo_caption = f" · {DEMO_PHOTO[self.lang]}" if photo.get("demo") else ""
+        caption = f"{title}{context_caption} · {self.ui[group]}{locale_caption}{demo_caption}"
         view = f'{x0-12} {y0-margin} {width+24} {height+margin+4}'
         dimensions = f'width="{width+24}" height="{height+margin+4}"'
-        return (f'<figure class="panel"><svg class="shot" viewBox="{view}" {dimensions} role="img" '
-                f'aria-labelledby="{fig_title}">{"".join(graph)}</svg>'
-                f'<figcaption id="{fig_title}">{esc(caption)}</figcaption>')
+        region = f' data-context="{context}"' if context else ""
+        return (f'<figure class="panel"{region}><figcaption id="{fig_title}">{esc(caption)}</figcaption>'
+                f'<svg class="shot" viewBox="{view}" {dimensions} role="img" '
+                f'aria-labelledby="{fig_title}">{"".join(graph)}</svg>')
 
     def figure(self, key, photo):
         if not photo:
             return f'<p class="condition">{esc(self.ui["missing"])}</p>'
         items = mark_items(key, photo)
-        panels = split_panels(items, key) if items else [("status", [])]
+        observed = {item["label"]: None for item in items}
+        if key in ("customer-air", "technician-monitoring", "technician-unit", "customer-unit"):
+            locale = photo["actual"]
+            for label, kind, rect in CONTROL_OVERRIDES[key].get(locale, ()):
+                localized = APP_LABELS.get(locale, {}).get(label, label)
+                observed[localized] = None
+                items = [item for item in items if item["label"] != localized]
+                items.append({"label": localized, "control": label, "type": kind, "rect": rect})
+            if key == "customer-unit":
+                # The fan buttons are described as a single setting in the same row.
+                labels = APP_LABELS.get(locale, {})
+                fan_buttons = {labels.get(label, label) for label in ("Low", "Mid", "High")}
+                items = [item for item in items if item["label"] not in fan_buttons]
+        if key == "admin-contract-create":
+            # The Malay and Indonesian captures end before the complete submit button.
+            submit_photo = photo if self.lang in ("en", "ja") else set_captions(section_data(key, "en"), key, "en", self.role)
+            panels = [
+                (group, source, self.explain(key, targets, source))
+                for group, source, targets in contract_panels(photo, submit_photo, self.lang)
+            ]
+        elif photo.get("demo"):
+            panels = [("number", photo, self.explain(key, sorted(items, key=sort_key), photo))]
+        else:
+            panels = [(group, photo, targets) for group, targets in split_panels(self.explain(key, items, photo), key)]
+        self.observed[key] = observed
+        panels = [panel for panel in panels if panel[2]] or [("status", photo, [])]
+        focused = (photo.get("demo") and photo.get("bounds")) or key in RESET_FORMS or key in (
+            "common-portal", "common-sign-in", "common-otp", "admin-manual-payment",
+            "admin-payment-result", "admin-book-internal", "admin-book-contractor",
+        )
         rendered = []
         n = 0
-        for count, (group, targets) in enumerate(panels, 1):
+        for count, (group, source, targets) in enumerate(panels, 1):
             numbered = [(i, item) for i, item in enumerate(targets, n+1)]
             n += len(numbered)
             for no, item in numbered:
-                self.controls.setdefault(key, {}).setdefault(item["label"], f"{key}-control-{no}")
-            graphic = self.svg(key, photo, group, numbered, count)
+                controls = self.controls.setdefault(key, {})
+                markers = self.markers.setdefault(key, {})
+                anchor = f"{key}-control-{no}"
+                self.marker_labels[anchor] = item.get("legend", item["label"])
+                stable = item.get("stable")
+                if stable == "password-recovery" or "reset-credentials" in (stable or ""):
+                    stable = "reset-link" if key == "common-sign-in" else stable
+                if stable:
+                    self.stable_aliases.setdefault(key, set()).add(stable)
+                for label in dict.fromkeys((item.get("control", item["label"]), stable,
+                                            item.get("legend", item["label"]), item["label"])):
+                    if not label:
+                        continue
+                    controls.setdefault(label, anchor)
+                markers[anchor] = no
+            context = None if len(panels) == 1 and focused else ("overview" if count == 1 else "area")
+            graphic = self.svg(key, source, group, numbered, count, context)
             notes = "".join(
                 f'<li id="{key}-control-{no}"><span class="ref-number" aria-hidden="true">{no}</span>'
-                f'<strong>{esc(AUTH_LANGUAGE[self.lang] if item.get("stable") == "login-select-toggle" else item["label"])}</strong> '
-                f'{description(item, key, self.lang, self.ui, photo.get("actual"))}</li>' for no, item in numbered
+                f'<div><strong>{esc(AUTH_LANGUAGE[self.lang] if item.get("stable") == "login-select-toggle" else item.get("legend", item["label"]))}</strong>'
+                f'<p class="control-note">{item["note"]}</p></div></li>' for no, item in numbered
             )
             legend = f'<ol class="callouts" start="{numbered[0][0]}">{notes}</ol>' if notes else ""
             rendered.append(f"{graphic}{legend}</figure>")
         return "".join(rendered)
 
-    def details(self, key, table):
-        remaining = []
-        numbered = self.controls.get(key, {})
-        ui_names = {"fields": "fields", "links": "links", "buttons": "actions", "results": "status"}
-        for kind, items in table.items():
-            unique = {item["label"]: item for item in items if item["label"] not in numbered}
-            if not unique:
-                continue
-            lis = []
-            for j, item in enumerate(unique.values(), 1):
-                label = item["label"]
-                anchor = f"{key}-{kind}-{j}"
-                self.controls.setdefault(key, {})[label] = anchor
-                note = description({**item, "type": TABLE_TYPES[kind]}, key, self.lang, self.ui)
-                lis.append(f'<li id="{anchor}"><strong>{esc(label)}</strong> {note}</li>')
-            remaining.append(f'<h4>{esc(self.ui[ui_names[kind]])}</h4><ul class="additional">{"".join(lis)}</ul>')
-        if not remaining:
-            return ""
-        return f'<div class="controls"><h4>{esc(self.ui["controls"])}</h4>{"".join(remaining)}</div>'
+    def explain(self, key, items, photo):
+        actual = photo["actual"]
+        types = {"fields": "input", "links": "link", "buttons": "button", "results": "status"}
+        archived = {label_key(item["label"]): types[group]
+                    for group, rows in section_data(key, actual).get("table", {}).items()
+                    for item in rows if group in types}
+        enriched = []
+        for item in items:
+            if item["type"] == "archive":
+                item = {**item, "type": archived.get(label_key(item["label"]), "status")}
+            note = description(item, key, self.lang, self.screens, actual)
+            if not note:
+                note = esc(MARKER_GUIDANCE[self.lang][panel_kind(item)])
+            enriched.append({**item, "note": note})
+        return enriched
+
+    def control_anchor(self, key, label, *, numbered_only=False):
+        controls = self.controls.get(key, {})
+        marked = self.markers.get(key, {})
+        if numbered_only:
+            controls = {name: anchor for name, anchor in controls.items() if anchor in marked}
+        if label in controls:
+            return controls[label]
+        wanted = label_key(label)
+        normalized = {control: label_key(control) for control in controls}
+        candidates = {controls[name] for name, norm in normalized.items() if norm == wanted}
+        if not candidates:
+            aliases = LABEL_ALIASES.get((self.lang, wanted), ())
+            candidates = {controls[name] for name, norm in normalized.items() if norm in aliases}
+        return next(iter(candidates)) if len(candidates) == 1 else None
+
+    def procedure(self, key, text):
+        lang = self.lang
+        labels = APP_LABELS.get(lang, {})
+        text = (text or "").replace("{app}", esc(ROLES[self.role][0])).replace("{role}", self.role)
+
+        def reference(screen, label):
+            anchor = self.control_anchor(screen, label, numbered_only=True)
+            if not anchor:
+                return ""
+            number = self.markers[screen][anchor]
+            prefix = FIGURE_TEXT[lang][2]
+            caption = f"{prefix}{number}" if lang == "ja" else f"{prefix} {number}"
+            if screen != key:
+                title = get_title(screen, lang)
+                return f' <a class="figure-ref cross-ref" href="#{esc(anchor)}">{esc(title)} · {esc(caption)}</a>'
+            return f' <a class="figure-ref" href="#{esc(anchor)}">{esc(caption)}</a>'
+
+        def explicit(match):
+            token = match[1]
+            screen, separator, label = token.partition("|")
+            if not separator:
+                screen, label = key, screen
+            anchor = self.control_anchor(screen, label, numbered_only=True)
+            display = self.marker_labels.get(anchor, label) if label.startswith(("reset-", "password-")) else labels.get(label, label)
+            return f'<strong>{esc(display)}</strong>{reference(screen, label)}'
+
+        # Keep existing links intact and make exact control labels in the original prose clickable.
+        text = re.sub(
+            r'<a\b[^>]*>.*?</a>|<strong>([^<]+)</strong>',
+            lambda m: m[0] + (reference(key, html.unescape(m[1])) if m[1] else ""),
+            text, flags=re.S,
+        )
+        return re.sub(r"\[\[([^\]]+)\]\]", explicit, text)
 
     def section(self, key):
         lang, role, ui = self.lang, self.role, self.ui
@@ -424,18 +624,14 @@ class Book:
         if section.get("parent"):
             parent = section["parent"]
             opening = f'{esc(ui["opening"])} · {link(parent, get_title(parent, lang))}'
-        body = translate_markup(section.get("body", section.get("procedure", "")), lang, role)
-        body = body if body.startswith("<ol>") else f'<p>{body}</p>'
+        body = self.procedure(key, section.get("body", section.get("procedure", "")))
+        body = body if body.startswith(("<ol>", "<p>")) else f'<p>{body}</p>'
         reading = READING.get(key, {}).get(lang)
         read_html = f'<h4>{esc(ui["reading"])}</h4><p>{esc(reading)}</p>' if reading else ""
         condition = "".join(f'<p class="condition">{esc(line)}</p>' for line in section.get("limits", []))
-        route = section.get("route", "")
-        route_html = f'<p class="route"><code>{esc(route)}</code></p>' if route else ""
-        figure = self.figure(key, set_captions(section, key, lang, role))
-        controls = self.details(key, section.get("table", {}))
         return (f'<section id="{key}" class="screen"><h3>{esc(section["title"])}</h3>'
-                f'{f"<p class=context>{opening}</p>" if opening else ""}{route_html}'
-                f'<h4>{esc(ui["how"])}</h4>{body}{read_html}{figure}{condition}{controls}'
+                f'{f"<p class=context>{opening}</p>" if opening else ""}'
+                f'<h4>{esc(ui["how"])}</h4>{body}{read_html}{self.figures[key]}{condition}'
                 f'<p class="nav-back">{link("toc", ui["back"])}</p></section>')
 
     def own_step(self, target, action):
@@ -481,6 +677,7 @@ class Book:
 
     def html(self):
         lang, role, ui = self.lang, self.role, self.ui
+        self.figures = {key: self.figure(key, set_captions(section_data(key, lang), key, lang, role)) for key in self.screens}
         screens = "".join(self.section(key) for key in self.screens)
         flowdata = [f for f in DATA[lang]["flows"] if any(owner_of(step["target"]) == role for step in f["steps"])]
         flows = "".join(self.flow(flow) for flow in flowdata)

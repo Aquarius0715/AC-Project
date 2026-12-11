@@ -18,31 +18,147 @@
       "Nyatakan cara dana disahkan. Sebab disimpan bersama tindakan.",
       "Tuliskan cara dana diverifikasi. Alasan dicatat bersama tindakan."
     ],
-    "Record payment": [
-      "Save the payment, then look for the payment line and Paid invoice status.",
-      "入金を保存し、請求書の入金明細と支払済みを確認します。",
-      "Simpan bayaran, kemudian semak baris bayaran dan status Dibayar.",
-      "Simpan pembayaran, lalu periksa baris pembayaran dan status Dibayar."
-    ]
+    "Record payment": {
+      "target": "admin-payment-result",
+      "text": [
+        "Save the payment, then look for the payment line and Paid invoice status.",
+        "入金を保存し、請求書の入金明細と支払済みを確認します。",
+        "Simpan bayaran, kemudian semak baris bayaran dan status Dibayar.",
+        "Simpan pembayaran, lalu periksa baris pembayaran dan status Dibayar."
+      ]
+    }
   },
   "admin-billing": {
-    "Create invoice": [
-      "Open the invoice creation form for a contract and billing period.",
-      "契約と請求期間を指定する請求書作成フォームを開きます。",
-      "Buka borang invois untuk kontrak dan tempoh pengebilan.",
-      "Buka formulir tagihan untuk kontrak dan periode penagihan."
-    ],
-    "Record manual payment…": [
-      "Open the record form only after receiving the funds outside the app.",
-      "アプリ外で入金を受け取ったことを確認してから、記録フォームを開きます。",
-      "Buka borang selepas anda menerima dana di luar aplikasi.",
-      "Buka formulir setelah dana diterima di luar aplikasi."
-    ],
+    "Create invoice": {
+      "target": "admin-invoice-create",
+      "text": [
+        "Open the invoice creation form for a contract and billing period.",
+        "契約と請求期間を指定する請求書作成フォームを開きます。",
+        "Buka borang invois untuk kontrak dan tempoh pengebilan.",
+        "Buka formulir tagihan untuk kontrak dan periode penagihan."
+      ]
+    },
+    "Record manual payment…": {
+      "target": "admin-manual-payment",
+      "text": [
+        "Open the record form only after receiving the funds outside the app.",
+        "アプリ外で入金を受け取ったことを確認してから、記録フォームを開きます。",
+        "Buka borang selepas anda menerima dana di luar aplikasi.",
+        "Buka formulir setelah dana diterima di luar aplikasi."
+      ]
+    },
     "Payment status": [
       "Check whether payment awaits confirmation, has failed or is confirmed for this invoice.",
       "この請求書の支払いが確認待ち、失敗、または確認済みかを確認します。",
       "Semak sama ada bayaran menunggu pengesahan, gagal atau sudah disahkan.",
       "Periksa apakah pembayaran menunggu konfirmasi, gagal, atau sudah dikonfirmasi."
+    ],
+    "Inquiries": {
+      "target": "admin-inquiries"
+    },
+    "Contractor payouts": {
+      "target": "admin-payouts"
+    },
+    "Invoices": [
+      "Keeps the invoice view selected. The count beside the tab reflects the invoices in its scope.",
+      "請求書の表示に切り替えます。タブの数字はこの表示範囲の件数です。",
+      "Pilih paparan invois. Bilangan pada tab mengikut skopnya.",
+      "Memilih tampilan tagihan. Angka pada tab sesuai cakupan tampilannya."
+    ],
+    "Customer": [
+      "Limits the invoice list to the chosen customer. Then use Property and Contract to narrow it further.",
+      "選んだ顧客の請求書に絞ります。続けて物件や契約で絞り込めます。",
+      "Hadkan senarai invois kepada pelanggan yang dipilih. Gunakan premis dan kontrak untuk menapis lagi.",
+      "Membatasi daftar tagihan pada pelanggan yang dipilih. Gunakan properti dan kontrak untuk mempersempitnya."
+    ],
+    "Property": [
+      "Limits invoices to the chosen property. Check the customer filter if the property you expect is missing.",
+      "選んだ物件の請求書に絞ります。物件が出ない場合は顧客の選択を確認します。",
+      "Hadkan invois kepada premis pilihan. Semak penapis pelanggan jika premis tiada.",
+      "Membatasi tagihan pada properti terpilih. Periksa filter pelanggan bila properti tidak ada."
+    ],
+    "Contract": [
+      "Limits results to invoices under the selected contract.",
+      "選んだ契約に紐づく請求書に絞ります。",
+      "Hadkan hasil kepada invois bagi kontrak pilihan.",
+      "Membatasi hasil pada tagihan dalam kontrak terpilih."
+    ],
+    "Invoice month from": {
+      "text": [
+        "Sets the first invoice month included in the filter.",
+        "絞り込みに含める最初の請求月を指定します。",
+        "Tetapkan bulan invois pertama dalam penapis.",
+        "Menetapkan bulan tagihan pertama dalam filter."
+      ],
+      "aliases": [
+        "請求月の開始",
+        "Invoice month start"
+      ]
+    },
+    "Invoice month to": {
+      "text": [
+        "Sets the last invoice month included in the filter.",
+        "絞り込みに含める最後の請求月を指定します。",
+        "Tetapkan bulan invois terakhir dalam penapis.",
+        "Menetapkan bulan tagihan terakhir dalam filter."
+      ],
+      "aliases": [
+        "請求月の終了",
+        "Invoice month end"
+      ]
+    },
+    "INV-{invoice}": [
+      "When shown as a list row, selects that invoice and updates the detail pane. Match its number before recording a payment or sending a reminder.",
+      "一覧の行にある請求番号を選ぶと右側の明細が切り替わります。入金を記録したり通知したりする前に対象番号を照合します。",
+      "Pada baris senarai, pilih invois untuk mengemas kini panel butiran. Padankan nombor sebelum merekod bayaran atau menghantar peringatan.",
+      "Pada baris daftar, memilih tagihan memperbarui panel rincian. Cocokkan nomornya sebelum mencatat bayaran atau mengirim pengingat."
+    ],
+    "Unpaid": [
+      "Shows invoices that have not been paid. Check due dates before sending a reminder.",
+      "未払いの請求書に絞ります。通知の前に各明細の支払期限も確認します。",
+      "Tapis invois belum dibayar. Semak tarikh akhir sebelum mengingatkan pelanggan.",
+      "Menyaring tagihan belum dibayar. Periksa jatuh tempo sebelum mengirim pengingat."
+    ],
+    "Overdue": [
+      "Shows outstanding invoices past their due date. A paid invoice leaves this filter.",
+      "支払期限を過ぎた未払いの請求書に絞ります。支払済みになるとこの表示から外れます。",
+      "Tapis invois belum dibayar yang melepasi tarikh akhir. Invois dibayar keluar daripada penapis ini.",
+      "Menyaring tagihan belum dibayar yang melewati jatuh tempo. Tagihan yang dibayar keluar dari filter ini."
+    ],
+    "Processing": [
+      "Shows payments awaiting confirmation. Check their current result before attempting a manual record.",
+      "支払い結果の確認待ちに絞ります。手動で記録する前に現在の結果を確認します。",
+      "Tapis bayaran yang sedang menunggu pengesahan. Semak hasil sebelum merekod secara manual.",
+      "Menyaring pembayaran yang menunggu konfirmasi. Periksa hasil sebelum pencatatan manual."
+    ],
+    "Paid": [
+      "Shows invoices recorded as paid. After recording funds, find the invoice here by number and check its payment lines.",
+      "支払済みの請求書に絞ります。入金記録後はここで請求番号を探し、入金明細を確認します。",
+      "Tapis invois yang direkod telah dibayar. Selepas merekodkan wang, cari nombor dan semak baris bayaran.",
+      "Menyaring tagihan yang tercatat dibayar. Setelah mencatat dana, cari nomor dan periksa baris pembayaran."
+    ],
+    "Billing period": [
+      "Shows the month or period being billed. Compare it with your invoice number and contract.",
+      "請求対象期間を表示します。請求番号と契約が合っているか照合します。",
+      "Menunjukkan tempoh yang dibilkan. Padankan dengan nombor invois dan kontrak.",
+      "Menunjukkan periode yang ditagih. Cocokkan dengan nomor tagihan dan kontrak."
+    ],
+    "Due date": {
+      "text": [
+        "Shows when payment is due. Compare it with the invoice status before following up.",
+        "支払期限です。督促前に請求書の状態と合わせて確認します。",
+        "Menunjukkan tarikh akhir bayaran. Semak bersama status sebelum tindakan susulan.",
+        "Menampilkan jatuh tempo pembayaran. Cocokkan dengan status sebelum menindaklanjuti."
+      ],
+      "aliases": [
+        "期限"
+      ]
+    },
+    "Payment method": [
+      "Shows the payment method on this invoice. A manually recorded payment can remain “not selected”; check the payment record and status as well.",
+      "この請求書の支払い方法です。手動入金では「未選択」のままの場合があるため、入金記録と状態も照合します。",
+      "Menunjukkan kaedah pembayaran invois. Kaedah bayaran manual boleh kekal tidak dipilih; semak rekod dan status.",
+      "Menampilkan metode pembayaran tagihan. Pembayaran manual dapat tetap tanpa metode; periksa juga riwayat dan status."
     ]
   },
   "admin-payment-result": {
@@ -51,6 +167,1143 @@
       "記録後の支払い状況を確認し、請求書一覧で支払済みを照合します。",
       "Sahkan status bayaran selepas simpan. Semak Dibayar dalam senarai invois.",
       "Periksa status pembayaran setelah menyimpan. Konfirmasi Dibayar dalam daftar tagihan."
+    ],
+    "Paid": [
+      "Confirms the invoice is paid. Check the payment line for the recorded reference and confirmation.",
+      "請求書の支払済みを示します。入金明細で参照と確認済みの表示を照合してください。",
+      "Mengesahkan invois sudah dibayar. Semak rujukan dan pengesahan pada baris pembayaran.",
+      "Menunjukkan faktur sudah dibayar. Periksa referensi dan konfirmasi pada baris pembayaran."
+    ]
+  },
+  "admin-contract-create": {
+    "Customer": [
+      "Select the customer in the form. The unit list then shows active units for this customer.",
+      "フォーム内の顧客を選ぶと、その顧客の有効なユニットが候補になります。",
+      "Pilih pelanggan dalam borang untuk memaparkan unit aktif pelanggan itu.",
+      "Pilih pelanggan dalam formulir untuk menampilkan unit aktif pelanggan tersebut."
+    ],
+    "Create contract": [
+      "Save the new contract. Confirm version 1 in the new record.",
+      "新しい契約を保存し、作成した契約の詳細でバージョン1を確認します。",
+      "Simpan kontrak dan sahkan versi 1 dalam rekod baharu.",
+      "Simpan kontrak dan pastikan versi 1 tampil pada catatan baru."
+    ],
+    "Plan type": [
+      "Changes the plan fields you can enter. Cooling restriction eligibility is available only on an eligible RTO contract.",
+      "選んだ計画に応じて入力欄が変わります。冷房の利用制限を許可できるのは対象のRTO契約です。",
+      "Menukar medan pelan yang boleh diisi. Kelayakan sekatan penyejukan tersedia untuk kontrak RTO yang layak.",
+      "Mengubah kolom rencana yang tersedia. Pembatasan pendinginan tersedia pada kontrak RTO yang memenuhi syarat."
+    ],
+    "Start": [
+      "Sets when the contract becomes effective, using the Kuala Lumpur calendar date.",
+      "クアラルンプールの日付で、契約の適用開始日を指定します。",
+      "Menetapkan tarikh kontrak berkuat kuasa mengikut kalendar Kuala Lumpur.",
+      "Menentukan tanggal mulai berlaku berdasarkan kalender Kuala Lumpur."
+    ],
+    "End": [
+      "Sets the end date. Choose a date after Start.",
+      "契約の終了日を指定します。開始より後の日付を選びます。",
+      "Menetapkan tarikh tamat. Pilih tarikh selepas Mula.",
+      "Menentukan tanggal akhir. Pilih tanggal setelah tanggal mulai."
+    ],
+    "Price": [
+      "Enter the price for the selected plan. Check it before creating the version used for new invoices.",
+      "選んだプランの価格を入力します。新しい請求書が参照する契約を作成する前に確認します。",
+      "Masukkan harga bagi pelan terpilih. Semak sebelum mencipta versi untuk invois baharu.",
+      "Masukkan harga paket yang dipilih. Periksa sebelum membuat versi yang digunakan untuk tagihan baru."
+    ],
+    "Currency": [
+      "Sets the currency of the price shown on the contract.",
+      "契約に表示される価格の通貨を指定します。",
+      "Menetapkan mata wang harga pada kontrak.",
+      "Menentukan mata uang harga pada kontrak."
+    ]
+  },
+  "technician-report": {
+    "Save draft": [
+      "Save your progress. Check the saved time or draft version under Versions & autosave.",
+      "入力内容を保存します。「版と自動保存」で保存時刻や下書きの版を確認します。",
+      "Simpan kemajuan. Semak masa simpan atau versi draf pada Versi & simpan automatik.",
+      "Simpan kemajuan. Periksa waktu simpan atau versi draf di Versi & simpan otomatis."
+    ],
+    "Submit report": [
+      "Open the confirmation. Once submitted, the version is read-only and awaits quality review.",
+      "確認画面を開きます。確定すると、提出した版が読み取り専用になり、品質レビュー待ちになります。",
+      "Buka dialog pengesahan. Selepas dihantar, versi menjadi baca sahaja dan menunggu semakan kualiti.",
+      "Buka dialog konfirmasi. Setelah dikirim, versi menjadi hanya baca dan menunggu tinjauan kualitas."
+    ],
+    "Work performed & next action (10–4000 characters)": [
+      "Records the work and the follow-up for the quality reviewer. Save the draft to keep the text before leaving.",
+      "作業内容と次の対応を記録し、品質レビュー担当者に伝えます。作業途中で画面を離れる場合は下書きを保存します。",
+      "Merekod kerja dan tindakan susulan untuk penyemak kualiti. Simpan draf sebelum meninggalkan halaman.",
+      "Mencatat pekerjaan dan tindak lanjut untuk peninjau kualitas. Simpan draf sebelum meninggalkan halaman."
+    ],
+    "Versions & autosave": [
+      "Shows the draft or submitted version and the latest save. Check this area before resuming the report.",
+      "下書きまたは提出した版と、直近の保存を確認します。作業を再開するときはここを見ます。",
+      "Menunjukkan versi draf atau dihantar dan simpanan terkini. Semak sebelum menyambung laporan.",
+      "Menampilkan versi draf atau terkirim serta simpanan terakhir. Periksa sebelum melanjutkan laporan."
+    ],
+    "Get signature": [
+      "Opens the customer sign-off form. The signature is saved for the current report version.",
+      "顧客の確認サインを入力するフォームを開きます。サインは現在の報告書の版に保存されます。",
+      "Membuka borang tandatangan pelanggan. Tandatangan disimpan untuk versi laporan semasa.",
+      "Membuka formulir tanda tangan pelanggan. Tanda tangan disimpan untuk versi laporan saat ini."
+    ],
+    "Unit": {
+      "target": "technician-unit"
+    },
+    "Checklist progress": [
+      "Shows completed and outstanding inspection items. Open the relevant component tab to resolve any missing entries before submitting.",
+      "点検済みと未入力の項目を確認できます。提出前に該当する部品タブを開き、不足している結果を入力します。",
+      "Menunjukkan semakan selesai dan tertunggak. Buka tab komponen untuk mengisi keputusan yang belum ada sebelum menghantar.",
+      "Menampilkan pemeriksaan selesai dan yang masih kurang. Buka tab komponen untuk melengkapi hasil sebelum mengirim."
+    ]
+  },
+  "customer-unit": {
+    "Back to {place}": {
+      "text": [
+        "Returns to the room list. If you came in from Alerts, the back link returns to Alerts instead.",
+        "部屋の一覧に戻ります。アラートから開いた場合は、戻り先もアラートです。",
+        "Kembali ke senarai bilik. Jika dibuka melalui Amaran, pautan kembali ke Amaran.",
+        "Kembali ke daftar ruangan. Jika dibuka dari Peringatan, tautan kembali ke Peringatan."
+      ],
+      "target": "customer-properties"
+    },
+    "DEVICES IN THIS ROOM": [
+      "Select another card to open that AC’s detail and switch the target of the controls. “No recent reading” means the card has no current measurement to show.",
+      "別のカードを押すと、そのエアコンの詳細へ移動し、操作対象も切り替わります。「最近の測定値なし」は現在表示できる計測値がない状態です。",
+      "Pilih kad lain untuk membuka butiran AC itu dan menukar sasaran kawalan. Ketiadaan bacaan terkini bermakna kad tiada ukuran semasa untuk dipaparkan.",
+      "Pilih kartu lain untuk membuka detail AC itu dan mengganti target kontrol. Tidak ada bacaan terbaru berarti kartu tidak memiliki pengukuran saat ini."
+    ],
+    "Pin to Overview": {
+      "text": [
+        "Pins this unit so you can find it on Overview. The current page stays open.",
+        "対象のユニットを概要にピン留めします。この操作ではいまの画面にとどまります。",
+        "Sematkan unit ini supaya mudah ditemui pada Gambaran keseluruhan. Halaman semasa kekal terbuka.",
+        "Sematkan unit ini agar mudah ditemukan di Ringkasan. Halaman saat ini tetap terbuka."
+      ],
+      "target": "customer-overview"
+    },
+    "Rename": [
+      "Opens the name-editing dialog. Save it and check the updated unit name on this page.",
+      "名前の編集ダイアログを開きます。保存後はこの画面で新しいユニット名を確認します。",
+      "Membuka dialog sunting nama. Selepas simpan, semak nama unit baharu pada halaman ini.",
+      "Membuka dialog ubah nama. Setelah menyimpan, periksa nama unit baru di halaman ini."
+    ],
+    "Confirmed setting": [
+      "Shows the last setting reported by the AC. Compare its timestamp and value with the request you sent.",
+      "機器から最後に報告された設定です。時刻と設定値を、送信した内容と照らし合わせます。",
+      "Menunjukkan tetapan terakhir yang dilaporkan oleh AC. Bandingkan masa dan nilainya dengan permintaan yang dihantar.",
+      "Menampilkan pengaturan terakhir yang dilaporkan AC. Cocokkan waktu dan nilainya dengan permintaan yang dikirim."
+    ],
+    "Power": [
+      "Opens the on/off confirmation dialog. Confirm there to send a power command separately from temperature, mode and fan settings.",
+      "電源オン・オフの確認ダイアログを開きます。確定すると、温度・モード・風量とは別に電源の指示を送ります。",
+      "Membuka dialog pengesahan hidup/mati. Sahkan di situ untuk menghantar arahan kuasa secara berasingan daripada suhu, mod dan kipas.",
+      "Membuka dialog konfirmasi nyala/mati. Konfirmasikan di sana untuk mengirim perintah daya secara terpisah dari suhu, mode, dan kipas."
+    ],
+    "Set temperature": [
+      "Minus and plus change the pending setpoint by one model-supported step. Check the limits beside the control. Use Review & send to confirm the change.",
+      "－と＋で、機種が対応する刻み幅ずつ送信予定の設定温度を変えます。左側に出る範囲を確認し、「確認して送信」で変更内容を確認します。",
+      "Tolak dan tambah mengubah suhu yang akan dihantar mengikut langkah yang disokong model. Semak julat dan gunakan Semak & hantar untuk mengesahkan perubahan.",
+      "Tombol minus dan plus mengubah suhu yang akan dikirim sesuai langkah yang didukung model. Periksa rentang dan gunakan Tinjau & kirim untuk mengonfirmasi perubahan."
+    ],
+    "Mode": [
+      "Select cooling, dehumidifying or fan-only. The chosen mode appears in the list of changes awaiting confirmation.",
+      "冷房・除湿・送風から選びます。選んだ運転モードが、送信前の変更一覧に表示されます。",
+      "Pilih penyejukan, penyahlembapan atau kipas sahaja. Mod dipaparkan dalam perubahan yang menunggu pengesahan.",
+      "Pilih pendinginan, pengeringan, atau kipas saja. Mode yang dipilih muncul dalam daftar perubahan yang menunggu konfirmasi."
+    ],
+    "Fan speed": [
+      "Select low, medium or high. The change joins the pending settings and applies to the selected AC after sending and device acknowledgement.",
+      "弱・中・強を選ぶと送信予定の設定に加わります。確定して送信し、対象の機器が応答すると適用結果を確認できます。",
+      "Pilih rendah, sederhana atau tinggi. Pilihan masuk ke tetapan tertunda dan digunakan selepas penghantaran serta pengesahan peranti.",
+      "Pilih rendah, sedang, atau tinggi. Pilihan masuk ke pengaturan tertunda dan diterapkan setelah dikirim dan diterima perangkat."
+    ],
+    "Review & send": [
+      "Opens a dialog showing the target AC and pending changes. Confirm there to send. The button is disabled in the example because the change count is zero. It is also unavailable while waiting for the device or when remote control is blocked.",
+      "対象のエアコンと変更内容を確認するダイアログを開きます。ダイアログで確定すると送信します。図では変更が0件のため押せません。機器の応答待ちや遠隔操作の制限中も利用できません。",
+      "Membuka dialog yang menunjukkan AC sasaran dan perubahan. Sahkan di situ untuk menghantar. Butang dalam contoh tidak aktif kerana tiada perubahan. Ia turut disekat semasa menunggu peranti atau apabila kawalan jauh disekat.",
+      "Membuka dialog yang menampilkan AC tujuan dan perubahan. Konfirmasikan di sana untuk mengirim. Pada contoh tombol nonaktif karena belum ada perubahan. Tombol juga tidak dapat digunakan saat menunggu perangkat atau ketika kontrol dibatasi."
+    ],
+    "Last telemetry": [
+      "Shows readings and their timestamps. A stale value is a past measurement even when the AC is online.",
+      "センサーの値と計測時刻が表示されます。機器がオンラインでも、「古いデータ」は過去の計測値です。",
+      "Menunjukkan bacaan dan masanya. Bacaan lapuk ialah ukuran lama walaupun AC dalam talian.",
+      "Menampilkan pembacaan dan waktunya. Nilai usang adalah pengukuran lama meskipun AC online."
+    ],
+    "Device information": [
+      "Check which controls this model supports before looking for temperature, mode or fan settings.",
+      "温度・モード・風量の項目を探す前に、この機種が対応している操作をここで確認します。",
+      "Semak kawalan yang disokong model sebelum mencari tetapan suhu, mod atau kipas.",
+      "Periksa kontrol yang didukung model sebelum mencari pengaturan suhu, mode, atau kipas."
+    ]
+  },
+  "technician-monitoring": {
+    "1h": [
+      "Changes the graph and period events to the past hour. Check the range in the chart heading.",
+      "グラフと期間内のイベントを直近1時間に切り替えます。見出しに出る対象期間を確認できます。",
+      "Menukar carta dan peristiwa kepada sejam terakhir. Semak julat pada tajuk carta.",
+      "Mengubah grafik dan peristiwa ke satu jam terakhir. Periksa rentang pada judul grafik."
+    ],
+    "CO₂": [
+      "Switches the chart to carbon dioxide readings in ppm while keeping the selected period.",
+      "選んだ期間のまま、グラフをCO₂濃度（ppm）に切り替えます。",
+      "Menukar carta kepada bacaan CO₂ dalam ppm dan mengekalkan tempoh dipilih.",
+      "Mengubah grafik ke pembacaan CO₂ dalam ppm dengan tetap memakai periode terpilih."
+    ],
+    "Register": {
+      "target": "technician-unit"
+    }
+  },
+  "customer-air": {
+    "Room": [
+      "Changes the room whose sensors and readings appear. Check the device selection after switching.",
+      "センサーと計測値の表示対象を別の部屋に切り替えます。切り替え後は選択中の機器も確認します。",
+      "Menukar bilik bagi sensor dan bacaan. Semak peranti yang terpilih selepas bertukar.",
+      "Mengubah ruangan untuk sensor dan pembacaan. Periksa perangkat yang dipilih setelah mengganti ruangan."
+    ],
+    "1h": [
+      "Shows readings for the last hour in the selected room.",
+      "選択中の部屋の直近1時間の測定値を表示します。",
+      "Memaparkan bacaan sejam terakhir bagi bilik terpilih.",
+      "Menampilkan pembacaan satu jam terakhir untuk ruangan terpilih."
+    ],
+    "Chart": [
+      "Shows the selected measurements over time on this page.",
+      "その画面内で、選択中の測定項目の時間変化をグラフで表示します。",
+      "Menunjukkan perubahan bacaan terpilih mengikut masa pada halaman ini.",
+      "Menampilkan perubahan pengukuran terpilih dari waktu ke waktu pada halaman ini."
+    ],
+    "Table": [
+      "Replaces the graph with a list of readings and timestamps for the same selection.",
+      "同じ条件の測定値と時刻を、グラフから表の表示に切り替えます。",
+      "Menggantikan carta dengan jadual bacaan dan masa bagi pilihan yang sama.",
+      "Mengganti grafik dengan tabel pembacaan dan waktu untuk pilihan yang sama."
+    ],
+    "Log ventilation": [
+      "Opens the form to log a ventilation event. After saving, check the entry in ventilation history.",
+      "手動換気の記録フォームを開きます。保存後は換気の履歴に追加された記録を確認します。",
+      "Membuka borang untuk merekod pengudaraan. Selepas simpan, semak entri dalam sejarah pengudaraan.",
+      "Membuka formulir pencatatan ventilasi. Setelah menyimpan, periksa entri pada riwayat ventilasi."
+    ]
+  },
+  "common-notifications": {
+    "Mark all as read": [
+      "Marks the listed notifications as read and updates the unread count. The notifications remain available in All.",
+      "通知を既読にして未読件数を更新します。既読後も「すべて」で内容を確認できます。",
+      "Menandakan pemberitahuan sebagai dibaca dan mengemas kini kiraan belum dibaca. Pemberitahuan kekal dalam Semua.",
+      "Menandai notifikasi sebagai dibaca dan memperbarui jumlah belum dibaca. Notifikasi tetap tersedia di Semua."
+    ],
+    "Unread": [
+      "Filters the current page to notifications that have not been read.",
+      "この画面の通知を未読のものに絞り込みます。",
+      "Menapis paparan kepada pemberitahuan yang belum dibaca.",
+      "Memfilter tampilan ke notifikasi yang belum dibaca."
+    ]
+  },
+  "customer-request": {
+    "Submit request": {
+      "text": [
+        "Sends the maintenance request for review. Check the new request and its status in the detail view.",
+        "メンテナンス依頼を送信します。依頼詳細で新しい依頼と依頼済みの表示を確認します。",
+        "Menghantar permintaan penyelenggaraan untuk semakan. Semak permintaan baharu dan statusnya pada halaman butiran.",
+        "Mengirim permintaan perawatan untuk ditinjau. Periksa permintaan baru dan statusnya di halaman detail."
+      ],
+      "target": "customer-request-detail"
+    }
+  },
+  "customer-request-detail": {
+    "Cancel request": [
+      "Opens the cancellation flow for this request. Check the same request’s status after confirming.",
+      "この依頼の取り消し操作を開きます。確定後は同じ依頼の状態を確認します。",
+      "Membuka proses pembatalan permintaan ini. Semak status permintaan yang sama selepas pengesahan.",
+      "Membuka proses pembatalan permintaan ini. Periksa status permintaan yang sama setelah konfirmasi."
+    ]
+  },
+  "customer-installation-form": {
+    "Send request": {
+      "text": [
+        "Sends the requested unit details and preferred times to HQ. Track the request in Installations.",
+        "設置内容と希望日時を本部に送ります。設置申請の一覧で申請の状態を確認できます。",
+        "Menghantar butiran unit dan masa pilihan kepada HQ. Jejaki permintaan dalam Pemasangan.",
+        "Mengirim detail unit dan waktu pilihan ke HQ. Pantau permintaan di Instalasi."
+      ],
+      "target": "customer-installations"
+    }
+  },
+  "customer-invoice-inquiry": {
+    "Send inquiry": [
+      "Adds the message to this invoice’s inquiry thread. Look for your message there while awaiting HQ’s response.",
+      "この請求書の問い合わせにメッセージを追加します。スレッドに送信内容が表示され、本部の返信を待てます。",
+      "Menambah mesej pada perbualan invois ini. Semak mesej dalam perbualan sambil menunggu jawapan HQ.",
+      "Menambahkan pesan ke percakapan faktur ini. Periksa pesan tersebut sambil menunggu balasan HQ."
+    ]
+  },
+  "customer-completed": {
+    "Report a problem": {
+      "text": [
+        "Starts a follow-up for the completed job. After submitting the details, check the maintenance requests list.",
+        "完了した作業についての再依頼を始めます。内容を送信したら、メンテナンス依頼一覧を確認します。",
+        "Memulakan susulan untuk kerja yang selesai. Selepas menghantar butiran, semak senarai permintaan penyelenggaraan.",
+        "Memulai tindak lanjut untuk pekerjaan yang selesai. Setelah mengirim detail, periksa daftar permintaan perawatan."
+      ],
+      "target": "customer-maintenance"
+    }
+  },
+  "admin-job": {
+    "Use this time": [
+      "Opens the booking dialog for the selected preferred slot. Choose internal assignment or an offer to a contractor based on availability.",
+      "選んだ希望枠の手配ダイアログを開きます。空き状況に応じて社内割り当てか協力会社へのオファーを選びます。",
+      "Membuka dialog tempahan bagi slot pilihan. Pilih tugasan dalaman atau tawaran kepada kontraktor mengikut ketersediaan.",
+      "Membuka dialog pemesanan untuk slot yang dipilih. Pilih penugasan internal atau penawaran kepada mitra berdasarkan ketersediaan."
+    ]
+  },
+  "admin-book-internal": {
+    "Assign": {
+      "text": [
+        "Assigns the selected qualified HQ technician to the agreed slot. The assignment waits for the technician to accept.",
+        "合意した訪問枠に、選んだ有資格の本部技術者を割り当てます。技術者の承諾待ちになります。",
+        "Menugaskan juruteknik HQ terpilih pada slot dipersetujui. Tugasan menunggu penerimaan juruteknik.",
+        "Menugaskan teknisi HQ terpilih ke slot yang disepakati. Penugasan menunggu penerimaan teknisi."
+      ],
+      "target": "admin-job"
+    },
+    "Technician": [
+      "Choose an HQ technician who is qualified and free for the full agreed slot. The selected person must accept after assignment.",
+      "合意枠の全時間に空きがあり、必要な資格を持つ本部技術者を選びます。割り当て後は本人の承諾が必要です。",
+      "Pilih juruteknik HQ layak yang lapang sepanjang slot. Juruteknik perlu menerima selepas penugasan.",
+      "Pilih teknisi HQ yang memenuhi syarat dan tersedia selama slot. Teknisi perlu menerima penugasan."
+    ]
+  },
+  "admin-book-contractor": {
+    "Send offer": {
+      "text": [
+        "Sends the agreed time options and access conditions to the selected contractor. The job waits for the contractor’s decision.",
+        "合意済みの枠とアクセス条件を選んだ協力会社に送信します。協力会社の判断待ちになります。",
+        "Menghantar masa dipersetujui dan syarat akses kepada kontraktor terpilih. Kerja menunggu keputusan kontraktor.",
+        "Mengirim pilihan waktu yang disepakati dan syarat akses ke mitra terpilih. Pekerjaan menunggu keputusan mitra."
+      ],
+      "target": "admin-job"
+    },
+    "Contractor organization": [
+      "Choose the company that receives this offer. Check the company before specifying its access window.",
+      "オファーの宛先となる協力会社を選びます。アクセス期間を設定する前に宛先を確認します。",
+      "Pilih syarikat yang menerima tawaran. Semak syarikat sebelum menetapkan tempoh akses.",
+      "Pilih perusahaan penerima tawaran. Periksa perusahaan sebelum menentukan masa akses."
+    ],
+    "Terms version": [
+      "Enter the version of the terms for this offer so the contractor can identify the applicable terms.",
+      "協力会社が対象の条件を確認できるよう、このオファーに適用する条件の版を指定します。",
+      "Masukkan versi terma supaya kontraktor dapat mengenal pasti terma yang terpakai.",
+      "Masukkan versi ketentuan agar mitra bisa mengetahui ketentuan yang berlaku."
+    ],
+    "The access window must cover the visit; the offer may not expire after the visit starts.": [
+      "The upper date and time set the offer deadline. The following two date and time groups set the start and end of the contractor’s access, which must include the whole visit.",
+      "上の日時は回答期限です。続く2組の日時で協力会社のアクセス開始と終了を指定し、訪問予定の全体を含めます。",
+      "Tarikh dan masa atas menetapkan had tawaran. Dua kumpulan seterusnya menetapkan mula dan akhir akses, meliputi seluruh lawatan.",
+      "Tanggal dan waktu atas menentukan batas tawaran. Dua kelompok berikutnya menentukan awal dan akhir akses yang harus mencakup seluruh kunjungan."
+    ]
+  },
+  "admin-job-create": {
+    "Save as requested": {
+      "text": [
+        "Creates a requested job without assigning a technician. Check the job ID and continue scheduling from the list when ready.",
+        "技術者を割り当てずに作業を依頼済みで登録します。作業IDを確認し、手配する際は一覧から開きます。",
+        "Mencipta kerja berstatus Diminta tanpa penugasan juruteknik. Semak ID kerja dan teruskan penjadualan dari senarai apabila sedia.",
+        "Membuat pekerjaan berstatus diminta tanpa menugaskan teknisi. Periksa ID pekerjaan, lalu atur jadwal dari daftar saat siap."
+      ],
+      "target": "admin-jobs"
+    }
+  },
+  "admin-invoice-create": {
+    "Contract": [
+      "Selects the contract used to create the invoice. Check the customer and period before issuing it.",
+      "請求書の作成に使う契約を選びます。発行前に対象顧客と期間を確認します。",
+      "Memilih kontrak untuk penciptaan invois. Semak pelanggan dan tempoh sebelum menerbitkannya.",
+      "Memilih kontrak untuk pembuatan faktur. Periksa pelanggan dan periode sebelum menerbitkan."
+    ]
+  },
+  "contractor-job-offer": {
+    "Accept job": {
+      "text": [
+        "Accepts the offer on behalf of your company. Open scheduling next to choose an agreed time and assign a technician.",
+        "会社としてオファーを受諾します。次にスケジュールを開き、合意済みの日時と技術者を選びます。",
+        "Menerima tawaran bagi pihak syarikat. Buka penjadualan untuk memilih masa dipersetujui dan menugaskan juruteknik.",
+        "Menerima penawaran atas nama perusahaan. Buka penjadwalan untuk memilih waktu yang disepakati dan menugaskan teknisi."
+      ],
+      "target": "contractor-schedule"
+    },
+    "Decline": [
+      "Opens the decline action. After confirming, HQ can review the response and arrange another provider.",
+      "辞退するための操作を開きます。確定後、本部が回答を確認して別の手配を進められます。",
+      "Membuka tindakan penolakan. Selepas pengesahan, HQ boleh menyemak jawapan dan mengatur penyedia lain.",
+      "Membuka tindakan penolakan. Setelah dikonfirmasi, HQ dapat memeriksa tanggapan lalu mengatur penyedia lain."
+    ]
+  },
+  "contractor-schedule": {
+    "Confirm reassignment": [
+      "Updates the assignment to the selected technician or agreed time. Check that it shows waiting for the technician’s new response.",
+      "選んだ技術者または合意済みの日時に割り当てを変更します。技術者の再回答待ちになったことを確認します。",
+      "Mengemas kini tugasan kepada juruteknik atau masa dipersetujui yang terpilih. Semak bahawa jawapan baharu juruteknik sedang ditunggu.",
+      "Memperbarui penugasan ke teknisi atau waktu yang disepakati. Pastikan status menunggu tanggapan baru dari teknisi."
+    ],
+    "Accepted jobs": [
+      "Selects an accepted job for scheduling. The detail pane shows its agreed slot, current assignee and assignment controls.",
+      "受諾済みの作業から対象を選びます。明細で合意済みの枠、現在の担当者、割り当て操作を確認できます。",
+      "Pilih kerja diterima untuk dijadualkan. Butiran menunjukkan slot dipersetujui, petugas semasa dan kawalan penugasan.",
+      "Memilih pekerjaan yang telah diterima. Panel rincian menampilkan slot yang disepakati, petugas saat ini, dan kontrol penugasan."
+    ],
+    "Delegation windows": [
+      "Shows the span when your company can access the unit for this job. Compare it with the agreed visit time.",
+      "この作業で協力会社がユニット情報にアクセスできる期間です。合意済みの訪問日時と照合します。",
+      "Menunjukkan tempoh syarikat boleh mengakses unit bagi kerja ini. Bandingkan dengan masa lawatan dipersetujui.",
+      "Menampilkan masa perusahaan dapat mengakses unit untuk pekerjaan ini. Bandingkan dengan jadwal kunjungan."
+    ],
+    "Reason (optional, kept with the change)": [
+      "If you need to leave a reason for the assignment change, enter it here. It is stored with the change.",
+      "割り当てを変更した理由を残すときに入力します。変更の記録と一緒に保存されます。",
+      "Isikan sebab pertukaran penugasan jika perlu. Sebab disimpan bersama perubahan.",
+      "Isi alasan perubahan penugasan bila perlu. Alasan disimpan bersama perubahan."
+    ]
+  },
+  "contractor-certificates": {
+    "Add certificate": [
+      "Opens the certificate upload form. Submit the certificate details for HQ verification before they count toward assignment eligibility.",
+      "資格証の登録フォームを開きます。割り当ての適格性に反映されるには、提出後に本部の確認が必要です。",
+      "Membuka borang muat naik sijil. Hantar butiran sijil untuk pengesahan HQ sebelum diambil kira bagi kelayakan tugasan.",
+      "Membuka formulir unggah sertifikat. Kirim detail untuk diverifikasi HQ sebelum dihitung sebagai syarat penugasan."
+    ],
+    "Members": {
+      "target": "contractor-team"
+    }
+  },
+  "technician-check-in": {
+    "Location + unit QR": [
+      "Selects the location-and-QR verification method. Continue with location and the target unit’s QR information when supported.",
+      "位置情報とユニットQRで照合する方法を選びます。対応する環境で位置情報と対象ユニットのQR情報を確認します。",
+      "Memilih kaedah lokasi dan QR unit. Teruskan dengan lokasi dan maklumat QR unit sasaran jika disokong.",
+      "Memilih metode lokasi dan QR unit. Lanjutkan dengan lokasi dan informasi QR unit tujuan jika didukung."
+    ],
+    "Manual (reason)": [
+      "Switches to manual check-in. Enter the required reason before starting the job.",
+      "理由を記録する手動チェックインに切り替えます。必須の理由を入力してから作業を開始します。",
+      "Beralih kepada daftar masuk manual. Masukkan sebab wajib sebelum memulakan kerja.",
+      "Beralih ke check-in manual. Masukkan alasan wajib sebelum memulai pekerjaan."
+    ],
+    "Check in & start": {
+      "text": [
+        "Validates the check-in. If successful, the job moves to In progress and the report can be edited.",
+        "入力したチェックイン情報を照合します。成功すると作業中になり、作業報告書を編集できます。",
+        "Menyemak daftar masuk. Jika berjaya, kerja sedang berjalan dan laporan boleh disunting.",
+        "Memvalidasi check-in. Jika berhasil, status menjadi sedang berlangsung dan laporan bisa diedit."
+      ],
+      "target": "technician-report"
+    }
+  },
+  "technician-scan": {
+    "Label code, device serial or unit ID": [
+      "Enter the unit identifier if the simulated camera does not populate it. Check the match and assignment before opening the unit.",
+      "模擬カメラから入力されない場合に、ユニットを特定する値を入力します。開く前に照合結果と担当範囲を確認します。",
+      "Masukkan pengecam unit jika kamera simulasi tidak mengisinya. Semak padanan dan tugasan sebelum membuka unit.",
+      "Masukkan pengenal unit jika kamera simulasi tidak mengisinya. Periksa kecocokan dan penugasan sebelum membuka unit."
+    ]
+  },
+  "technician-alerts": {
+    "Acknowledge": [
+      "Records that you have reviewed the alert. Check the alert state on the same page.",
+      "アラートを確認したことを記録します。同じ画面でアラートの状態を確認します。",
+      "Merekodkan bahawa anda telah membaca amaran. Semak statusnya pada halaman yang sama.",
+      "Mencatat bahwa Anda telah meninjau peringatan. Periksa statusnya pada halaman yang sama."
+    ]
+  },
+  "common-signed-out": {
+    "Sign in": {
+      "target": "common-sign-in"
+    }
+  },
+  "common-reset": {
+    "Back to sign in": {
+      "target": "common-sign-in"
+    },
+    "« Back to sign in": {
+      "target": "common-sign-in"
+    },
+    "reset-request-submit": {
+      "text": [
+        "Sends the request and returns to sign-in with a notice about the email.",
+        "再設定を依頼し、サインイン画面に戻ってメールについての案内を表示します。",
+        "Hantar permintaan dan kembali ke skrin log masuk dengan notis e-mel.",
+        "Mengirim permintaan dan kembali ke layar masuk dengan pemberitahuan email."
+      ],
+      "target": "common-reset-sent"
+    },
+    "reset-back": {
+      "text": [
+        "Returns to the sign-in form without sending a reset request.",
+        "再設定を依頼せずにサインイン画面に戻ります。",
+        "Kembali ke borang log masuk tanpa menghantar permintaan.",
+        "Kembali ke formulir masuk tanpa mengirim permintaan."
+      ],
+      "target": "common-sign-in"
+    }
+  },
+  "customer-properties": {
+    "Add property": {
+      "target": "customer-property-add"
+    },
+    "Request installation": {
+      "text": [
+        "Opens the new-request dialog with the current property and, when selected, the room filled in.",
+        "新規設置依頼のダイアログを開きます。いま選んでいる物件と、部屋を選択済みならその部屋が入力されます。",
+        "Membuka dialog permintaan baharu dengan hartanah semasa dan bilik yang dipilih, jika ada.",
+        "Membuka dialog permintaan baru dengan properti saat ini dan ruangan yang dipilih, jika ada."
+      ],
+      "target": "customer-installation-form"
+    }
+  },
+  "customer-automations": {
+    "Create automation": {
+      "target": "customer-automation-editor"
+    }
+  },
+  "customer-energy": {
+    "Export": {
+      "target": "customer-energy-export"
+    },
+    "Offset these emissions": {
+      "text": [
+        "Opens the offset estimate with the filters from this analysis.",
+        "この分析の絞り込み条件を引き継いで、オフセット見積もりを開きます。",
+        "Membuka anggaran imbangan karbon dengan penapis daripada analisis ini.",
+        "Membuka estimasi imbangan karbon dengan filter dari analisis ini."
+      ],
+      "target": "customer-offsets"
+    }
+  },
+  "customer-alerts": {
+    "View unit": {
+      "target": "customer-unit"
+    }
+  },
+  "customer-alert-policies": {
+    "Create policy": {
+      "target": "customer-policy-create"
+    }
+  },
+  "customer-maintenance": {
+    "New maintenance request": {
+      "target": "customer-request"
+    },
+    "Filter care": {
+      "target": "customer-filter-care"
+    }
+  },
+  "customer-filter-care": {
+    "Edit reminders": {
+      "target": "customer-reminder-edit"
+    }
+  },
+  "customer-invoice": {
+    "Contracts & payments": {
+      "target": "customer-payments"
+    },
+    "Inquiries": {
+      "target": "customer-invoice-inquiry"
+    },
+    "Cooling restriction": {
+      "target": "customer-invoice-restriction"
+    }
+  },
+  "customer-invoice-restriction": {
+    "Payment": {
+      "target": "customer-invoice"
+    },
+    "Contracts & payments": {
+      "target": "customer-payments"
+    }
+  },
+  "customer-installations": {
+    "New request": {
+      "target": "customer-installation-form"
+    }
+  },
+  "customer-users": {
+    "Add user": {
+      "target": "customer-user-add"
+    }
+  },
+  "admin-overview": {
+    "Open jobs": {
+      "target": "admin-jobs"
+    },
+    "Open units": {
+      "target": "admin-units"
+    },
+    "View alerts": {
+      "target": "admin-alerts"
+    },
+    "Energy analysis": {
+      "target": "admin-energy"
+    }
+  },
+  "admin-units": {
+    "Import CSV": {
+      "target": "admin-unit-import"
+    },
+    "Warranty & coverage": {
+      "target": "admin-customer-warranty"
+    }
+  },
+  "admin-access": {
+    "New membership": {
+      "target": "admin-membership-create"
+    }
+  },
+  "admin-devices": {
+    "New model": {
+      "target": "admin-model-create"
+    },
+    "Devices": {
+      "target": "admin-registry"
+    }
+  },
+  "admin-iot": {
+    "New IoT model": {
+      "target": "admin-iot-create"
+    }
+  },
+  "admin-firmware": {
+    "New campaign": {
+      "target": "admin-campaign-create"
+    }
+  },
+  "admin-alerts": {
+    "New policy": {
+      "target": "admin-policy-create"
+    }
+  },
+  "admin-alert-policies": {
+    "New policy": {
+      "target": "admin-policy-create"
+    }
+  },
+  "admin-jobs": {
+    "New job": {
+      "target": "admin-job-create"
+    },
+    "Plans": {
+      "target": "admin-plans"
+    },
+    "Contractors": {
+      "target": "admin-contractors"
+    },
+    "SLA by customer": {
+      "target": "admin-sla"
+    },
+    "Installation requests": {
+      "target": "admin-installations"
+    }
+  },
+  "admin-plans": {
+    "New plan": {
+      "target": "admin-plan-create"
+    }
+  },
+  "admin-contracts": {
+    "New contract": {
+      "target": "admin-contract-create"
+    }
+  },
+  "admin-inquiries": {
+    "Invoices": {
+      "target": "admin-billing"
+    }
+  },
+  "admin-payouts": {
+    "Generate drafts": {
+      "target": "admin-payout-drafts"
+    }
+  },
+  "admin-restrictions": {
+    "Exception / override": {
+      "target": "admin-restriction-exception"
+    }
+  },
+  "admin-energy": {
+    "Baselines": {
+      "target": "admin-baselines"
+    }
+  },
+  "admin-baselines": {
+    "New baseline": {
+      "target": "admin-baseline-create"
+    }
+  },
+  "admin-mrv": {
+    "New report": {
+      "target": "admin-mrv-create"
+    }
+  },
+  "admin-factors": {
+    "New factor": {
+      "target": "admin-factor-create"
+    }
+  },
+  "admin-offsets": {
+    "New demo quote": {
+      "target": "admin-offset-quote"
+    }
+  },
+  "admin-audit": {
+    "Device events": {
+      "target": "admin-audit-devices"
+    }
+  },
+  "admin-audit-devices": {
+    "Audit log": {
+      "target": "admin-audit"
+    }
+  },
+  "contractor-overview": {
+    "Team & capacity": {
+      "target": "contractor-team"
+    }
+  },
+  "contractor-job": {
+    "Jobs": {
+      "target": "contractor-jobs"
+    }
+  },
+  "contractor-review": {
+    "Jobs": {
+      "target": "contractor-jobs"
+    }
+  },
+  "contractor-team": {
+    "Certifications": {
+      "target": "contractor-certificates"
+    }
+  },
+  "contractor-users": {
+    "Add user": {
+      "target": "contractor-user-add"
+    }
+  },
+  "technician-job": {
+    "Start job (check in)": {
+      "target": "technician-check-in"
+    },
+    "Overview": {
+      "target": "technician-overview"
+    }
+  },
+  "technician-unit": {
+    "Monitoring": {
+      "text": [
+        "Switches from the register to the expanded measurement chart for this unit.",
+        "台帳から、このユニットの計測値を詳しく見るグラフに切り替えます。",
+        "Beralih daripada daftar kepada carta ukuran yang diperluas untuk unit ini.",
+        "Beralih dari register ke grafik pengukuran yang lebih lengkap untuk unit ini."
+      ],
+      "target": "technician-monitoring"
+    },
+    "Time-series monitoring": {
+      "text": [
+        "Shows the latest readings and their trend for the selected period. Use the Monitoring tab for the expanded chart.",
+        "選んだ期間の計測値と推移が表示されます。グラフを詳しく見るには「モニタリング」タブを開きます。",
+        "Menunjukkan bacaan dan trend dalam tempoh yang dipilih. Buka tab Pemantauan untuk carta yang diperluas.",
+        "Menunjukkan pembacaan dan tren dalam periode yang dipilih. Buka tab Pemantauan untuk grafik yang lebih lengkap."
+      ],
+      "target": "technician-monitoring"
+    },
+    "Evidence": {
+      "target": "technician-alerts"
+    },
+    "Alert evidence": {
+      "target": "technician-alerts"
+    },
+    "Diagnostics": {
+      "text": [
+        "Opens diagnostics for this unit. The link is available for an assigned or in-progress job that you are responsible for on this unit.",
+        "このユニットの診断を開きます。このユニットに自分の担当作業があり、作業が割り当て済みまたは作業中の場合に表示されます。",
+        "Membuka diagnostik unit ini. Pautan tersedia jika anda bertanggungjawab atas kerja yang ditugaskan atau sedang berjalan untuk unit ini.",
+        "Membuka diagnostik unit ini. Tautan tersedia jika Anda menangani pekerjaan yang telah ditugaskan atau sedang berlangsung untuk unit ini."
+      ],
+      "target": "technician-control"
+    }
+  },
+  "technician-completed": {
+    "Overview": {
+      "target": "technician-overview"
+    }
+  },
+  "common-reset-sent": {
+    "reset-sent-notice": {
+      "text": [
+        "Look for an email at the registered address. The notice itself does not confirm that the address is registered or that mail was delivered.",
+        "登録先の受信箱を確認します。この案内はアドレスの登録や配信完了を示すものではありません。",
+        "Semak peti masuk berdaftar. Notis ini tidak mengesahkan pendaftaran alamat atau penghantaran e-mel.",
+        "Periksa kotak masuk terdaftar. Pemberitahuan ini tidak memastikan alamat terdaftar atau email telah terkirim."
+      ],
+      "target": "common-reset-email"
+    },
+    "reset-request-again": {
+      "text": [
+        "Opens the request form again if you need to correct the email address or request a fresh link.",
+        "アドレスを訂正する場合や新しいリンクが必要な場合に、再設定の依頼画面を開き直します。",
+        "Buka semula borang untuk membetulkan alamat atau meminta pautan baharu.",
+        "Membuka lagi formulir untuk memperbaiki alamat atau meminta tautan baru."
+      ],
+      "target": "common-reset"
+    }
+  },
+  "common-reset-email": {
+    "reset-email-link": {
+      "text": [
+        "Opens the new-password form in the browser.",
+        "ブラウザーで新しいパスワードの入力画面を開きます。",
+        "Buka borang kata laluan baharu dalam pelayar.",
+        "Membuka formulir kata sandi baru di browser."
+      ],
+      "target": "common-reset-change"
+    },
+    "reset-email-expiry": {
+      "text": [
+        "Use the link within this time. After expiry, request a new email and use its link.",
+        "この時間内にリンクを開きます。期限を過ぎたら再設定を依頼し直し、新しいメールのリンクを使います。",
+        "Gunakan pautan dalam tempoh ini. Selepas luput, minta e-mel baharu dan gunakan pautannya.",
+        "Gunakan tautan dalam jangka ini. Jika kedaluwarsa, minta email baru dan gunakan tautannya."
+      ],
+      "target": "common-reset"
+    }
+  },
+  "common-reset-change": {
+    "reset-change-notice": [
+      "The email link has opened the password update step. The password changes only after you submit matching values that meet the policy.",
+      "メールのリンクからパスワードの更新画面に入りました。条件を満たす同じ値を2欄に入力し、送信すると変更されます。",
+      "Pautan e-mel membuka langkah kemas kini. Kata laluan berubah selepas anda menghantar dua nilai sepadan yang memenuhi syarat.",
+      "Tautan email membuka langkah pembaruan. Kata sandi berubah setelah dua isian yang sama dan memenuhi syarat dikirim."
+    ],
+    "password-new": [
+      "Enter the password you will use next time. Follow any requirements displayed next to this field.",
+      "次回から使うパスワードを入力します。欄の近くに条件が表示された場合はその内容を確認します。",
+      "Masukkan kata laluan yang akan digunakan nanti. Ikut syarat yang dipaparkan di sebelah medan ini.",
+      "Masukkan kata sandi yang akan dipakai berikutnya. Ikuti persyaratan yang tampil di dekat kolom ini."
+    ],
+    "password-confirm": [
+      "Re-enter the same password. If the two entries differ, the form shows an error and leaves the change pending.",
+      "同じ新しいパスワードを入力します。2つの入力が異なるとエラーが出て、そのままでは更新されません。",
+      "Taip semula kata laluan yang sama. Jika tidak sepadan, borang memaparkan ralat dan belum mengemas kini.",
+      "Ketik ulang kata sandi yang sama. Jika berbeda, formulir menampilkan kesalahan dan pembaruan tertunda."
+    ],
+    "reset-end-other": [
+      "Select this to end other active sign-in sessions for this account when the new password is saved.",
+      "新しいパスワードを保存するときに、このアカウントのほかのログイン中のセッションを終了するための項目です。",
+      "Pilih untuk menamatkan sesi log masuk lain akaun ini apabila kata laluan disimpan.",
+      "Pilih untuk mengakhiri sesi masuk lain akun ini saat kata sandi baru disimpan."
+    ],
+    "reset-change-submit": {
+      "text": [
+        "Saves the new password when both entries pass validation. Check the update message or sign in again from your app.",
+        "2つの入力が条件を満たせば、新しいパスワードを保存します。更新の案内を確認するか、アプリを開き直して再サインインします。",
+        "Simpan kata laluan jika kedua-dua nilai sah. Semak notis kemas kini atau log masuk semula melalui aplikasi anda.",
+        "Menyimpan kata sandi jika kedua isian valid. Periksa pesan pembaruan atau masuk lagi dari aplikasi Anda."
+      ],
+      "target": "common-reset-done"
+    }
+  },
+  "common-reset-done": {
+    "reset-done-notice": {
+      "text": [
+        "Confirms the password was updated. Open your app to check that the new password works.",
+        "パスワードの更新が完了した表示です。自分のアプリを開き、新しいパスワードでサインインできることを確認します。",
+        "Mengesahkan kata laluan telah dikemas kini. Buka aplikasi anda untuk menguji kata laluan baharu.",
+        "Menegaskan kata sandi telah diperbarui. Buka aplikasi Anda dan periksa bahwa kata sandi baru berfungsi."
+      ],
+      "target": "common-sign-in"
+    }
+  },
+  "customer-payments": {
+    "CONTRACTS ({n})": [
+      "The number is the contracts shown for your account. Select a contract row to replace the contract detail and the visible invoices.",
+      "括弧の数字は、このアカウントに表示されている契約数です。行を選ぶと、契約の詳細と請求書の表示が切り替わります。",
+      "Angka menunjukkan bilangan kontrak untuk akaun ini. Pilih baris untuk menukar butiran kontrak dan invoisnya.",
+      "Angka menunjukkan jumlah kontrak yang terlihat. Pilih baris untuk mengganti rincian kontrak dan daftar tagihannya."
+    ],
+    "RTO Plan": [
+      "Read the plan and coverage for the selected contract before checking the invoice.",
+      "選択中の契約のプラン名です。請求書を確認する前に、契約対象を照合します。",
+      "Lihat pelan dan liputan kontrak yang dipilih sebelum menyemak invois.",
+      "Periksa paket dan cakupan kontrak terpilih sebelum membaca tagihan."
+    ],
+    "RTO Plan {detail}": {
+      "text": [
+        "Selects this contract in the pane. Compare its status and dates with the period on the invoice.",
+        "この契約を選び、同じ画面で契約明細と請求書を切り替えます。契約の状態と期間を請求書の対象月と照合します。",
+        "Memilih kontrak ini dalam panel. Bandingkan status dan tarikh dengan tempoh invois.",
+        "Memilih kontrak ini di panel. Bandingkan status dan tanggalnya dengan periode pada tagihan."
+      ],
+      "aliases": [
+        "RTO プラン {detail}",
+        "Pelan RTO {detail}",
+        "Paket RTO {detail}"
+      ]
+    },
+    "View unit": {
+      "text": [
+        "Opens the unit covered by the selected contract so you can check its name and location.",
+        "契約対象のユニットの詳細を開きます。機器名と設置場所を確認できます。",
+        "Buka unit yang diliputi kontrak untuk menyemak nama dan lokasinya.",
+        "Membuka unit yang dicakup kontrak untuk memeriksa nama dan lokasinya."
+      ],
+      "target": "customer-unit"
+    },
+    "CONTRACT SCOPE — EQUIPMENT THIS CONTRACT RELATES TO": [
+      "Lists the equipment included in the selected contract. Check the unit name here before associating a bill with it.",
+      "選択中の契約に含まれる機器が表示されます。請求との対応を確認するときは機器名をここで照合します。",
+      "Menyenaraikan peralatan dalam kontrak pilihan. Padankan nama unit sebelum mengaitkannya dengan bil.",
+      "Menampilkan peralatan yang termasuk dalam kontrak terpilih. Cocokkan nama unit sebelum mengaitkannya dengan tagihan."
+    ],
+    "Invoices for this contract": {
+      "text": [
+        "Shows invoices for the selected contract. Select an invoice number to open the payment, due date and detail for that invoice.",
+        "選んだ契約の請求書が並びます。請求番号を押すと、その請求書の支払い方法や期限、明細を開きます。",
+        "Menunjukkan invois bagi kontrak pilihan. Pilih nombor untuk membuka bayaran, tarikh akhir dan butiran.",
+        "Menampilkan tagihan untuk kontrak terpilih. Pilih nomor tagihan untuk melihat pembayaran, jatuh tempo, dan rinciannya."
+      ],
+      "target": "customer-invoice"
+    },
+    "Unpaid": [
+      "Shows unpaid invoices that have not passed their due date.",
+      "期限内で、まだ支払われていない請求書に絞ります。",
+      "Tapis kepada invois belum dibayar yang belum melepasi tarikh akhir.",
+      "Menyaring tagihan belum dibayar yang belum lewat jatuh tempo."
+    ],
+    "Overdue": [
+      "Shows invoices that are still unpaid after their due date.",
+      "期限を過ぎても支払いが済んでいない請求書に絞ります。",
+      "Tapis kepada invois tertunggak selepas tarikh akhir.",
+      "Menyaring tagihan yang belum dibayar setelah jatuh tempo."
+    ],
+    "Processing": [
+      "Shows invoices awaiting confirmation of their payment result. Open the invoice to check the current state before starting another attempt.",
+      "支払い結果の確認待ちの請求書に絞ります。別の支払いを始める前に、請求書を開いて最新の状態を確認します。",
+      "Tapis kepada invois yang masih menunggu pengesahan bayaran. Buka invois untuk menyemak keadaan sebelum mencuba lagi.",
+      "Menyaring tagihan yang menunggu konfirmasi pembayaran. Buka tagihan untuk memeriksa keadaan terbaru sebelum mencoba lagi."
+    ],
+    "Paid": [
+      "Shows invoices whose payment has already been recorded as complete.",
+      "支払い完了が記録された請求書に絞ります。",
+      "Tapis kepada invois yang bayarannya telah direkodkan selesai.",
+      "Menyaring tagihan yang pembayarannya sudah tercatat selesai."
+    ],
+    "View restriction detail": {
+      "text": [
+        "Opens the restriction detail for the affected billing item to show its state and what is needed for release.",
+        "該当する請求の利用制限の詳細を開き、現在の状態と解除に必要な条件を確認できます。",
+        "Buka butiran sekatan bagi bil yang terjejas untuk melihat keadaan dan syarat pelepasan.",
+        "Membuka rincian pembatasan pada tagihan untuk melihat keadaan dan syarat pencabutan."
+      ],
+      "target": "customer-invoice-restriction",
+      "aliases": [
+        "View restriction details",
+        "利用制限の詳細を表示",
+        "Lihat butiran sekatan",
+        "Lihat detail pembatasan"
+      ]
+    }
+  },
+  "technician-control": {
+    "Back": {
+      "text": [
+        "Returns to this unit’s information and its monitoring tabs.",
+        "このユニットの情報に戻ります。台帳やモニタリングを確認できます。",
+        "Kembali kepada maklumat unit dan tab pemantauan.",
+        "Kembali ke informasi unit dan tab pemantauan."
+      ],
+      "target": "technician-unit"
+    },
+    "Job": [
+      "Identifies the assignment that permits the diagnostic action. Check the selected job and unit before requesting a test.",
+      "診断の操作権限を持つ担当作業を示します。テストを依頼する前に、作業とユニットを照合します。",
+      "Menunjukkan tugas yang membenarkan tindakan diagnostik. Padankan kerja dan unit sebelum meminta ujian.",
+      "Menunjukkan pekerjaan yang mengizinkan diagnostik. Cocokkan pekerjaan dan unit sebelum meminta tes."
+    ],
+    "Review & send": [
+      "Opens a review of the selected command and reason. Sending there requests the command; check the response in this job’s command history.",
+      "選んだ指示と理由を確認する画面を開きます。確認して送信した後は、この作業のコマンド履歴で応答を確認します。",
+      "Buka semakan arahan dan sebab. Penghantaran di situ meminta arahan; semak respons dalam sejarah kerja.",
+      "Membuka tinjauan perintah dan alasan. Pengiriman mengajukan perintah; periksa respons di riwayat pekerjaan."
+    ],
+    "Normal diagnostic action": [
+      "Use the available commands for this unit and enter a reason. The available choices depend on model, permissions and current connection.",
+      "対象機器で許可された指示を選び、理由を入力します。選択肢は機種、権限、接続状態によって変わります。",
+      "Pilih arahan yang tersedia dan masukkan sebab. Pilihan bergantung pada model, kebenaran dan sambungan.",
+      "Pilih perintah yang tersedia dan isi alasan. Pilihan bergantung pada model, izin, dan koneksi."
+    ],
+    "Start action": [
+      "Select the command to run at the start of the test.",
+      "テスト運転の開始時に送る指示を指定します。",
+      "Pilih arahan pada permulaan ujian.",
+      "Pilih perintah yang dijalankan pada awal tes."
+    ],
+    "Duration (min)": [
+      "Enter the length of the test in minutes. Check the allowed range shown on the form.",
+      "テスト運転の長さを分単位で入力します。画面に表示される許容範囲を確認します。",
+      "Masukkan tempoh ujian dalam minit. Semak julat yang dibenarkan pada borang.",
+      "Isi durasi tes dalam menit. Periksa rentang yang diperbolehkan pada formulir."
+    ],
+    "End action": [
+      "Select what the device should do when the test finishes. Review it with the start action and duration.",
+      "テスト運転の終了時の動作を選びます。開始時の動作と時間とともに確認します。",
+      "Pilih tindakan peranti apabila ujian tamat. Semak bersama tindakan mula dan tempoh.",
+      "Pilih tindakan perangkat saat tes selesai. Periksa bersama tindakan awal dan durasi."
+    ],
+    "Start test run": [
+      "Opens a review of the timed test. After confirming, wait for the start acknowledgement and check the test state on this page.",
+      "時間を指定したテスト運転の確認を開きます。確定後は機器からの開始応答を待ち、この画面でテストの状態を確認します。",
+      "Buka semakan ujian berjangka. Selepas sahkan, tunggu pengesahan mula dan semak status di halaman ini.",
+      "Membuka tinjauan tes berdurasi. Setelah dikonfirmasi, tunggu respons mulai dan periksa status di halaman ini."
+    ],
+    "Current unit state": [
+      "Shows the last state reported by the device. Check its time and compare with the requested command and the recorded outcome.",
+      "機器から最後に報告された状態です。時刻を確認し、送った指示と履歴の結果と照らし合わせます。",
+      "Menunjukkan keadaan terakhir yang dilaporkan. Bandingkan masa dengan arahan dan hasil direkodkan.",
+      "Menampilkan keadaan terakhir yang dilaporkan. Bandingkan waktu, perintah yang diminta, dan hasil yang tercatat."
+    ],
+    "Authorization": [
+      "Check whether this job and your role permit diagnostics on the unit. Access can depend on the job and its active service window.",
+      "作業と自分の権限で対象機器の診断が許可されているか確認します。作業状態や作業可能期間で変わる場合があります。",
+      "Semak sama ada kerja dan peranan anda membenarkan diagnostik. Akses boleh bergantung pada kerja dan tempoh aktifnya.",
+      "Periksa izin diagnostik untuk pekerjaan dan peran Anda. Akses dapat bergantung pada pekerjaan dan waktu aktifnya."
+    ],
+    "Command history — this job": [
+      "Shows the requests made under this job and their results. An accepted request may still be waiting for the device.",
+      "この作業で出した指示と結果が並びます。受け付けられた指示でも、機器の応答待ちの場合があります。",
+      "Menunjukkan permintaan kerja dan hasilnya. Permintaan diterima mungkin masih menunggu peranti.",
+      "Menampilkan permintaan pekerjaan dan hasilnya. Permintaan yang diterima mungkin masih menunggu perangkat."
+    ]
+  },
+  "customer-unit-confirm": {
+    "unit-command-target": [
+      "Check the room and unit named here. Only this unit receives the confirmed command.",
+      "ここに表示される部屋と機器名を確認します。確定した指示の対象はこの1台です。",
+      "Semak bilik dan unit di sini. Arahan yang disahkan dihantar kepada unit ini sahaja.",
+      "Periksa ruangan dan unit di sini. Perintah yang dikonfirmasi hanya dikirim ke unit ini."
+    ],
+    "unit-command-change": [
+      "The arrow shows the previous and requested value. Compare it with the change you intended before sending.",
+      "矢印の前後に、変更前の値と送信予定の値が表示されます。送信前に意図した変更と照合します。",
+      "Anak panah menunjukkan nilai lama dan yang diminta. Padankan perubahan sebelum menghantar.",
+      "Panah menunjukkan nilai sebelumnya dan nilai yang diminta. Cocokkan sebelum mengirim."
+    ],
+    "unit-command-mode": [
+      "Check the displayed mode and fan speed together with the change and target.",
+      "変更内容と対象に加えて、運転モードと風量を確認します。",
+      "Semak mod dan kelajuan kipas bersama perubahan dan sasaran.",
+      "Periksa mode dan kecepatan kipas bersama perubahan dan target."
+    ],
+    "unit-command-send": {
+      "text": [
+        "Submits the shown change to the unit. Check the command history for the result after confirmation from the device.",
+        "表示された変更を対象の機器に送信します。機器の応答後にコマンド履歴で結果を確認します。",
+        "Hantar perubahan yang ditunjukkan kepada unit. Semak hasil selepas respons peranti.",
+        "Mengirim perubahan yang ditampilkan ke unit. Periksa hasil setelah perangkat merespons."
+      ],
+      "target": "customer-unit-history"
+    }
+  },
+  "customer-unit-history": {
+    "unit-history-title": [
+      "This list is for the current unit. The newest command is first.",
+      "いま開いている機器の履歴です。新しい指示が先頭に表示されます。",
+      "Ini sejarah unit semasa. Arahan terbaharu berada di atas.",
+      "Ini riwayat unit saat ini. Perintah terbaru tampil di atas."
+    ],
+    "unit-history-result": [
+      "Compare this row with the command you sent. The demo adds a simulated result here; a connected device must acknowledge the actual command.",
+      "送った指示とこの行を照合します。図の結果はデモで再現したもので、実運用では機器の応答が必要です。",
+      "Padankan baris ini dengan arahan. Demo mensimulasikan hasil; peranti perlu mengesahkan arahan sebenar.",
+      "Cocokkan baris ini dengan perintah. Demo menyimulasikan hasil; perangkat harus merespons perintah sebenarnya."
+    ],
+    "unit-policy-button": {
+      "text": [
+        "Opens the selection dialog for the alert policies that can be added to this unit.",
+        "この機器に追加できるアラートポリシーの選択画面を開きます。",
+        "Buka dialog pemilihan dasar amaran yang boleh ditambah pada unit ini.",
+        "Membuka dialog pemilihan kebijakan peringatan yang dapat ditambahkan ke unit ini."
+      ],
+      "target": "customer-unit-attach"
+    }
+  },
+  "customer-unit-attach": {
+    "unit-policy-pick": [
+      "Tick a policy to include it in the changes. Read the threshold, period and severity shown beside it.",
+      "適用するポリシーにチェックを入れます。横に表示されるしきい値、時間、重要度を確認します。",
+      "Tandakan dasar yang hendak digunakan. Semak ambang, tempoh dan tahap keterukan di sebelahnya.",
+      "Centang kebijakan yang ingin diterapkan. Periksa ambang, periode dan tingkat keparahan di sampingnya."
+    ],
+    "unit-policy-submit": [
+      "Adds the checked policies to this unit and closes the dialog. Check that their names appear in the policy card.",
+      "選んだポリシーを対象機器に追加してダイアログを閉じます。ポリシー欄に名前が表示されたか確認します。",
+      "Tambah dasar yang ditanda pada unit dan tutup dialog. Semak namanya pada kad dasar.",
+      "Menambahkan kebijakan yang dicentang ke unit dan menutup dialog. Periksa namanya muncul pada kartu kebijakan."
+    ],
+    "unit-policy-create": {
+      "text": [
+        "Opens the policy creation form. Saving it returns to this unit so you can review the selection and apply it.",
+        "作成フォームを開きます。保存するとこの機器の画面に戻り、選択を確認して適用できます。",
+        "Buka borang dasar. Selepas simpan, kembali ke unit ini untuk menyemak pilihan dan menggunakannya.",
+        "Membuka formulir kebijakan. Setelah menyimpan, kembali ke unit ini untuk meninjau pilihan dan menerapkannya."
+      ],
+      "target": "customer-policy-create"
+    }
+  },
+  "contractor-first-assignment": {
+    "assignment-jobs": [
+      "Select the accepted job to see its delegation window, available technician selection and assignment control.",
+      "受諾済みの作業を選ぶと、委任期間、担当技術者の選択欄、割り当て操作が表示されます。",
+      "Pilih kerja diterima untuk melihat tempoh delegasi, pilihan juruteknik dan kawalan penugasan.",
+      "Pilih pekerjaan yang diterima untuk melihat masa delegasi, pilihan teknisi dan kontrol penugasan."
+    ],
+    "assignment-tech": [
+      "Select an eligible person from your company. Check their qualification and availability for the agreed visit.",
+      "自社から担当者を選びます。必要な資格と、合意した日時に対応できることを確認します。",
+      "Pilih orang yang layak daripada syarikat anda. Semak kelayakan dan waktu lapang bagi lawatan.",
+      "Pilih petugas yang memenuhi syarat dari perusahaan Anda. Periksa kualifikasi dan ketersediaan untuk kunjungan."
+    ],
+    "assignment-confirm": {
+      "text": [
+        "Confirms the first assignment. The job is then waiting for the technician’s acceptance.",
+        "初回の割り当てを確定します。確定後は技術者本人の承諾待ちになります。",
+        "Sahkan penugasan pertama. Kerja kemudian menunggu penerimaan juruteknik.",
+        "Mengonfirmasi penugasan pertama. Setelah itu pekerjaan menunggu penerimaan teknisi."
+      ],
+      "target": "contractor-first-assignment-result"
+    }
+  },
+  "contractor-first-assignment-result": {
+    "assignment-pending": [
+      "This state means an assignment exists. The technician still needs to accept it in their own app.",
+      "割り当てが作成された状態です。技術者が自分のアプリで承諾する必要があります。",
+      "Keadaan ini bermaksud penugasan sudah dibuat. Juruteknik perlu menerima melalui aplikasinya.",
+      "Status ini berarti penugasan sudah dibuat. Teknisi masih perlu menerimanya dari aplikasi mereka."
+    ]
+  },
+  "contractor-return-report": {
+    "review-reason": [
+      "Describe what the technician must correct. For example, state which photo or reading is missing.",
+      "技術者が修正する内容を記入します。たとえば不足している写真や計測値を具体的に指定します。",
+      "Nyatakan pembetulan yang diperlukan, contohnya foto atau bacaan yang belum ada.",
+      "Jelaskan hal yang perlu diperbaiki, misalnya foto atau pengukuran yang masih kurang."
+    ],
+    "review-send": [
+      "Returns the submitted version for corrections. The technician can continue from a new draft; check the returned state in Quality review.",
+      "提出された版を差し戻します。技術者は新しい下書きで修正を続けます。品質レビューで差し戻し状態を確認します。",
+      "Pulangkan versi dihantar untuk pembetulan. Juruteknik meneruskan dalam draf baharu; semak status dalam Semakan kualiti.",
+      "Mengembalikan versi terkirim untuk diperbaiki. Teknisi melanjutkan di draf baru; periksa status di Tinjauan kualitas."
     ]
   }
 }

@@ -56,19 +56,19 @@
   "admin-manual-payment": {
     "en": {
       "title": "Record manual payment",
-      "body": "<ol><li>In <a href=\"#admin-billing\">Billing</a>, open the invoice for funds already received outside the app. The invoice must be [[Unpaid]] or [[Overdue]], with no active online attempt blocking manual recording. Use an account authorized to record payments.</li><li>Select [[Record manual payment…]]. Keep the full amount in the invoice currency. Enter the external [[Reference]] (example <code>manual-example-0189</code>) and a [[Reason]] (example “Bank transfer received”).</li><li>Select [[Record payment]]. Check the success message, then verify the recorded payment, amount and confirmation status in <a href=\"#admin-payment-result\">the invoice detail</a>. If the action is rejected because the version changed, review the refreshed invoice before trying again.</li></ol><p>Use an external reference unique to this invoice. If another invoice already uses the reference, the record is refused.</p>"
+      "body": "<ol><li>In <a href=\"#admin-billing\">Billing</a>, open the invoice for funds already received outside the app. The invoice must be [[Unpaid]] or [[Overdue]], with no active online attempt blocking manual recording. Use an account authorized to record payments.</li><li>Select [[admin-billing|Record manual payment…]]. Check that [[Amount (must equal invoice — full payment only)]] matches the full amount in the invoice currency. Enter the external [[Reference]] (example <code>manual-example-0189</code>) and a [[Reason]] (example “Bank transfer received”).</li><li>Select [[Record payment]]. Check the success message, then verify the recorded payment, amount and confirmation status in <a href=\"#admin-payment-result\">the invoice detail</a>. If the action is rejected because the version changed, review the refreshed invoice before trying again.</li></ol><p>Use an external reference unique to this invoice. If another invoice already uses the reference, the record is refused.</p>"
     },
     "ja": {
       "title": "手動の支払いを記録",
-      "body": "<ol><li><a href=\"#admin-billing\">請求</a>で、振込などアプリ外で入金済みの請求書を開きます。入金の記録権限があり、請求書が[[Unpaid]]または[[Overdue]]で、進行中のオンライン決済が記録を妨げていない場合に進めます。</li><li>[[Record manual payment…]] を押します。請求書と同じ通貨で全額を指定し、[[Reference]]（例 <code>manual-example-0189</code>）と[[Reason]]（例「銀行振込を確認」）を入力します。</li><li>[[Record payment]] を押します。成功通知のあと、<a href=\"#admin-payment-result\">請求書の詳細</a>で入金記録、金額、確認済みの状態を照合します。請求書の版が変わった場合は、再操作する前に更新後の明細を確認します。</li></ol><p>参照は請求書ごとに別のものを使います。別の請求書で使った参照を入力すると、記録は拒否されます。</p>"
+      "body": "<ol><li><a href=\"#admin-billing\">請求</a>で、振込などアプリ外で入金済みの請求書を開きます。入金の記録権限があり、請求書が[[Unpaid]]または[[Overdue]]で、進行中のオンライン決済が記録を妨げていない場合に進めます。</li><li>[[admin-billing|Record manual payment…]] を押します。[[Amount (must equal invoice — full payment only)]]が請求書と同じ通貨・金額であることを確認します。[[Reference]]に振込の参照番号（例 <code>manual-example-0189</code>）、[[Reason]]に確認内容（例「銀行振込を確認」）を入力します。</li><li>[[Record payment]] を押します。成功通知のあと、<a href=\"#admin-payment-result\">請求書の詳細</a>で入金記録、金額、確認済みの状態を照合します。請求書の版が変わった場合は、再操作する前に更新後の明細を確認します。</li></ol><p>参照は請求書ごとに別のものを使います。別の請求書で使った参照を入力すると、記録は拒否されます。</p>"
     },
     "ms": {
       "title": "Rekod bayaran manual",
-      "body": "<ol><li>Dalam <a href=\"#admin-billing\">Pengebilan</a>, buka invois bagi wang yang sudah diterima di luar aplikasi. Akaun perlu mempunyai izin merekod bayaran. Invois mesti [[Unpaid]] atau [[Overdue]] dan tiada percubaan pembayaran aktif yang menyekat rekod manual.</li><li>Pilih [[Record manual payment…]]. Kekalkan amaun penuh dalam mata wang invois. Isi [[Reference]] luar (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Pindahan bank diterima”).</li><li>Pilih [[Record payment]]. Semak mesej berjaya, kemudian buka <a href=\"#admin-payment-result\">butiran invois</a> untuk menyemak rekod, amaun dan status pengesahan. Jika versi berubah, baca invois terkini sebelum mencuba lagi.</li></ol><p>Gunakan rujukan luar yang unik bagi invois ini. Rujukan yang digunakan untuk invois lain menyebabkan rekod ditolak.</p>"
+      "body": "<ol><li>Dalam <a href=\"#admin-billing\">Pengebilan</a>, buka invois bagi wang yang sudah diterima di luar aplikasi. Akaun perlu mempunyai izin merekod bayaran. Invois mesti [[Unpaid]] atau [[Overdue]] dan tiada percubaan pembayaran aktif yang menyekat rekod manual.</li><li>Pilih [[admin-billing|Record manual payment…]]. Pastikan [[Amount (must equal invoice — full payment only)]] bersamaan amaun penuh dalam mata wang invois. Isi [[Reference]] luar (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Pindahan bank diterima”).</li><li>Pilih [[Record payment]]. Semak mesej berjaya, kemudian buka <a href=\"#admin-payment-result\">butiran invois</a> untuk menyemak rekod, amaun dan status pengesahan. Jika versi berubah, baca invois terkini sebelum mencuba lagi.</li></ol><p>Gunakan rujukan luar yang unik bagi invois ini. Rujukan yang digunakan untuk invois lain menyebabkan rekod ditolak.</p>"
     },
     "id": {
       "title": "Catat pembayaran manual",
-      "body": "<ol><li>Di <a href=\"#admin-billing\">Penagihan</a>, buka tagihan yang dananya sudah diterima di luar aplikasi. Gunakan akun berizin mencatat pembayaran. Tagihan harus [[Unpaid]] atau [[Overdue]] dan tidak ada upaya pembayaran aktif yang menghalangi pencatatan manual.</li><li>Pilih [[Record manual payment…]]. Pertahankan nominal penuh dalam mata uang tagihan. Isi [[Reference]] eksternal (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Transfer bank diterima”).</li><li>Pilih [[Record payment]]. Setelah pesan berhasil muncul, lihat <a href=\"#admin-payment-result\">detail tagihan</a> dan periksa catatan, nominal, serta status konfirmasi. Jika versi berubah, periksa tagihan yang dimuat ulang sebelum mencoba lagi.</li></ol><p>Gunakan referensi eksternal yang unik untuk tagihan ini. Referensi yang telah dipakai untuk tagihan lain membuat pencatatan ditolak.</p>"
+      "body": "<ol><li>Di <a href=\"#admin-billing\">Penagihan</a>, buka tagihan yang dananya sudah diterima di luar aplikasi. Gunakan akun berizin mencatat pembayaran. Tagihan harus [[Unpaid]] atau [[Overdue]] dan tidak ada upaya pembayaran aktif yang menghalangi pencatatan manual.</li><li>Pilih [[admin-billing|Record manual payment…]]. Pastikan [[Amount (must equal invoice — full payment only)]] sama dengan nominal penuh dalam mata uang tagihan. Isi [[Reference]] eksternal (contoh <code>manual-example-0189</code>) dan [[Reason]] (contoh “Transfer bank diterima”).</li><li>Pilih [[Record payment]]. Setelah pesan berhasil muncul, lihat <a href=\"#admin-payment-result\">detail tagihan</a> dan periksa catatan, nominal, serta status konfirmasi. Jika versi berubah, periksa tagihan yang dimuat ulang sebelum mencoba lagi.</li></ol><p>Gunakan referensi eksternal yang unik untuk tagihan ini. Referensi yang telah dipakai untuk tagihan lain membuat pencatatan ditolak.</p>"
     }
   },
   "admin-payment-result": {
@@ -123,6 +123,314 @@
     "id": {
       "title": "Kirim penawaran ke mitra",
       "body": "<ol><li>Dari <a href=\"#admin-job\">detail pekerjaan</a>, pilih [[Use this time]] lalu [[Offer to contractor]].</li><li>Pilih organisasi, versi ketentuan, kedaluwarsa penawaran, serta awal dan akhir akses. Akses mencakup seluruh waktu kunjungan dan penawaran kedaluwarsa paling lambat saat kunjungan dimulai. Semua usulan waktu yang disepakati dikirim.</li><li>Pilih [[Send offer]] dan periksa [[Offer sent]]. Mitra menerima atau menolak. Setelah menerima, mereka memilih waktu yang disepakati dan menugaskan teknisi.</li></ol>"
+    }
+  },
+  "admin-contract-create": {
+    "en": {
+      "body": "<ol><li>Open the new contract form from <a href=\"#admin-contracts\">Contracts</a>. In the form, select [[Customer]], then the customer’s active units.</li><li>Choose [[Plan type]]. Enter [[Start]] and [[End]] in Kuala Lumpur dates, then [[Price]] and [[Currency]]. If you enable cooling restrictions for an eligible RTO contract, enter the applicable rules version.</li><li>Select [[Create contract]] at the bottom of the form. Check that the contract list contains the new record and that its detail shows version 1 with the requested customer, units and dates.</li></ol>"
+    },
+    "ja": {
+      "body": "<ol><li><a href=\"#admin-contracts\">契約</a>から新規フォームを開きます。フォーム内の[[Customer]]を選んでから、その顧客の有効なユニットを選びます。</li><li>[[Plan type]]を選びます。クアラルンプールの日付で[[Start]]と[[End]]を指定し、[[Price]]と[[Currency]]を入力します。対象のRTO契約で冷房の利用制限を許可する場合は、適用するルールのバージョンを指定します。</li><li>フォーム下部の[[Create contract]]を押します。契約一覧に新しい契約が加わり、詳細にバージョン1と指定した顧客・ユニット・期間が表示されることを確認します。</li></ol>"
+    },
+    "ms": {
+      "body": "<ol><li>Buka borang baharu daripada <a href=\"#admin-contracts\">Kontrak</a>. Dalam borang, pilih [[Customer]], kemudian unit aktif pelanggan itu.</li><li>Pilih [[Plan type]]. Isi [[Start]] dan [[End]] mengikut tarikh Kuala Lumpur, kemudian [[Price]] dan [[Currency]]. Jika sekatan penyejukan dibenarkan untuk kontrak RTO yang layak, masukkan versi peraturan yang berkenaan.</li><li>Pilih [[Create contract]] di bahagian bawah borang. Semak rekod baharu dalam senarai kontrak, kemudian pastikan butirannya memaparkan versi 1 bersama pelanggan, unit dan tarikh yang dipilih.</li></ol>"
+    },
+    "id": {
+      "body": "<ol><li>Buka formulir baru dari <a href=\"#admin-contracts\">Kontrak</a>. Dalam formulir, pilih [[Customer]], lalu unit aktif milik pelanggan tersebut.</li><li>Pilih [[Plan type]]. Masukkan [[Start]] dan [[End]] menurut tanggal Kuala Lumpur, lalu [[Price]] serta [[Currency]]. Jika mengizinkan pembatasan pendinginan untuk kontrak RTO yang memenuhi syarat, isi versi aturan yang berlaku.</li><li>Pilih [[Create contract]] di bagian bawah formulir. Periksa catatan baru dalam daftar kontrak, lalu pastikan detail menampilkan versi 1 beserta pelanggan, unit, dan tanggal yang dipilih.</li></ol>"
+    }
+  },
+  "technician-report": {
+    "en": {
+      "body": "<ol><li>After check-in, record the inspection results on each applicable checklist tab. For abnormal, not inspected or not applicable items, add the required reason or evidence.</li><li>Complete [[Work performed & next action (10–4000 characters)]] and record the readings, parts and refrigerant as needed. To keep working later, select [[Save draft]] and check the save time or draft version in [[Versions & autosave]].</li><li>Resolve the issues listed above [[Submit report]], select it and confirm with [[Submit]]. Check that the version is submitted, that it is read-only, and that it is awaiting quality review by your organization or HQ.</li></ol><p>If a reviewer returns the report, open <a href=\"#technician-job\">the same job</a> and read the return reason. Select <strong>Resume rework</strong> within the work window, correct the listed items in the new draft, then submit again. Check that the new version is read-only and awaiting review.</p>"
+    },
+    "ja": {
+      "body": "<ol><li>チェックイン後、該当する点検タブごとに結果を記録します。異常・未点検・対象外には、必要な理由や根拠を添えます。</li><li>[[Work performed & next action (10–4000 characters)]]を入力します。必要に応じて測定値、部品、冷媒を記録します。途中で作業を中断する場合は[[Save draft]]を押し、[[Versions & autosave]]で保存時刻や下書きの版を確認します。</li><li>[[Submit report]]の上に表示される未解決項目を解消し、ボタンを押して確認画面の[[Submit]]で確定します。提出した版が読み取り専用になり、所属先または本部の品質レビュー待ちと表示されることを確認します。</li></ol><p>差し戻された場合は<a href=\"#technician-job\">同じ作業の詳細</a>で理由を確認します。作業可能期間内に<strong>やり直しを再開</strong>を押し、新しい下書き版で指定項目を修正して再提出します。新しい版が読み取り専用になり、再び審査待ちと表示されることを確認します。</p>"
+    },
+    "ms": {
+      "body": "<ol><li>Selepas daftar masuk, rekod keputusan pada setiap tab pemeriksaan yang berkenaan. Masukkan sebab atau bukti yang diperlukan bagi item yang tidak normal, tidak diperiksa atau tidak berkenaan.</li><li>Lengkapkan [[Work performed & next action (10–4000 characters)]] dan rekod bacaan, alat ganti serta bahan pendingin jika perlu. Untuk menyambung kemudian, pilih [[Save draft]] dan semak masa simpan atau versi draf dalam [[Versions & autosave]].</li><li>Selesaikan isu yang disenaraikan di atas [[Submit report]], pilih butang itu dan sahkan dengan [[Submit]]. Pastikan versi telah dihantar, menjadi baca sahaja dan menunggu semakan kualiti organisasi anda atau HQ.</li></ol><p>Jika penyemak memulangkan laporan, buka <a href=\"#technician-job\">kerja yang sama</a> dan baca sebabnya. Pilih <strong>Sambung kerja semula</strong> dalam tempoh kerja, betulkan item dalam draf baharu dan hantar semula. Semak bahawa versi baharu hanya boleh dibaca dan menunggu semakan.</p>"
+    },
+    "id": {
+      "body": "<ol><li>Setelah check-in, catat hasil pada setiap tab pemeriksaan yang berlaku. Tambahkan alasan atau bukti yang diminta untuk item tidak normal, tidak diperiksa, atau tidak berlaku.</li><li>Isi [[Work performed & next action (10–4000 characters)]], lalu catat pembacaan, suku cadang, dan refrigeran sesuai kebutuhan. Untuk melanjutkan nanti, pilih [[Save draft]] lalu periksa waktu simpan atau versi draf di [[Versions & autosave]].</li><li>Selesaikan masalah yang tercantum di atas [[Submit report]], pilih tombol tersebut lalu konfirmasikan dengan [[Submit]]. Pastikan versi sudah dikirim, berstatus hanya baca, dan menunggu tinjauan kualitas dari organisasi Anda atau HQ.</li></ol><p>Jika peninjau mengembalikan laporan, buka <a href=\"#technician-job\">pekerjaan yang sama</a> dan baca alasannya. Pilih <strong>Lanjutkan pengerjaan ulang</strong> dalam periode kerja, perbaiki butir di draf baru lalu kirim lagi. Periksa bahwa versi baru hanya bisa dibaca dan menunggu tinjauan.</p>"
+    }
+  },
+  "technician-monitoring": {
+    "en": {
+      "body": "<ol><li>Open Monitoring for the assigned unit. Choose a period at the top right of the chart, for example [[1h]].</li><li>Choose a metric such as [[CO₂]] above the chart. Check the chart title and inspect a plotted point for its time, value and unit. Use the same period when comparing results. Check the timestamp before relying on a reading.</li></ol>"
+    },
+    "ja": {
+      "body": "<ol><li>担当ユニットのモニタリングを開き、グラフの右上で期間を選びます。直近1時間を確認する場合は[[1h]]を選びます。</li><li>グラフ上部で[[CO₂]]などの計測項目を選びます。グラフの見出しと、データ点の時刻・値・単位を確認します。比較する場合は同じ期間を選び、値を参照する前に計測時刻を確認します。</li></ol>"
+    },
+    "ms": {
+      "body": "<ol><li>Buka Pemantauan untuk unit yang ditugaskan. Pilih tempoh di penjuru kanan atas carta, contohnya [[1h]].</li><li>Pilih metrik seperti [[CO₂]] di atas carta. Semak tajuk carta dan lihat masa, nilai serta unit pada titik bacaan. Bandingkan tempoh yang sama dan semak masa bacaan sebelum menggunakannya.</li></ol>"
+    },
+    "id": {
+      "body": "<ol><li>Buka Pemantauan untuk unit yang ditugaskan. Pilih periode di kanan atas grafik, misalnya [[1h]].</li><li>Pilih metrik seperti [[CO₂]] di atas grafik. Periksa judul grafik serta waktu, nilai, dan satuan pada titik data. Gunakan periode yang sama saat membandingkan, lalu periksa waktu pengukuran sebelum mengandalkan nilainya.</li></ol>"
+    }
+  },
+  "customer-air": {
+    "en": {
+      "body": "<ol><li>Select the [[Room]], then choose a time range such as [[1h]].</li><li>On the right-hand panel, select [[Chart]] or [[Table]]. Check that the selected room and period are correct, then read the sensor value, unit and reading time.</li><li>To record manual ventilation, select [[Log ventilation]], enter the time and note, and check the saved entry in the history.</li></ol>"
+    },
+    "ja": {
+      "body": "<ol><li>[[Room]]を選び、[[1h]]などの期間を指定します。</li><li>右側のパネルで[[Chart]]または[[Table]]を選びます。対象の部屋と期間を確認したうえで、センサーの値・単位・計測時刻を確認します。</li><li>手動換気を記録する場合は[[Log ventilation]]を押し、時刻とメモを入力します。保存後は履歴で確認します。</li></ol>"
+    },
+    "ms": {
+      "body": "<ol><li>Pilih [[Room]], kemudian julat masa seperti [[1h]].</li><li>Pada panel kanan, pilih [[Chart]] atau [[Table]]. Semak bilik dan tempoh yang dipilih, kemudian baca nilai sensor, unit serta masa bacaan.</li><li>Untuk merekod pengudaraan manual, pilih [[Log ventilation]], masukkan masa dan nota, lalu semak rekod yang disimpan dalam sejarah.</li></ol>"
+    },
+    "id": {
+      "body": "<ol><li>Pilih [[Room]], lalu rentang waktu seperti [[1h]].</li><li>Pada panel kanan, pilih [[Chart]] atau [[Table]]. Periksa ruangan dan periode yang dipilih, lalu baca nilai sensor, satuan, dan waktu pengukuran.</li><li>Untuk mencatat ventilasi manual, pilih [[Log ventilation]], masukkan waktu dan catatan, lalu periksa entri yang tersimpan di riwayat.</li></ol>"
+    }
+  },
+  "customer-unit": {
+    "en": {
+      "body": "<ol><li>Choose the AC in the room’s list. Check its name at the top of its detail before making changes. If the unit is offline, remote control is unavailable. Use <a href=\"#customer-request\">Request repair</a> if needed.</li><li>Adjust [[Set temperature]], [[Mode]] or [[Fan speed]]. Check the change count. Press [[Review & send]], inspect the target and settings in the confirmation dialog, and send.</li><li>Scroll to [[Command history]] for the result. A receipt does not mean the device has applied the command. Check the outcome and the [[Confirmed setting]] reported by the AC. If the command fails, read the reason in the history.</li><li>Below the readings, choose [[Attach policy]] to open the policy selector on the same unit. Choose an existing policy and confirm it. If a policy needs to be created, the selector’s [[Create policy]] link opens <a href=\"#customer-policy-create\">the creation form</a>. After saving the policy, return to the unit and check the attached policy list.</li></ol><p><a href=\"#customer-unit-confirm\">Confirmation dialog</a> · <a href=\"#customer-unit-history\">Command history</a> · <a href=\"#customer-unit-attach\">Policy selection dialog</a></p>"
+    },
+    "ja": {
+      "body": "<ol><li>部屋の一覧で操作したいエアコンを選び、詳細の先頭で機器名を確認します。オフラインの機器は遠隔操作できません。必要に応じて<a href=\"#customer-request\">修理依頼</a>を開きます。</li><li>[[Set temperature]]・[[Mode]]・[[Fan speed]]のうち変更する項目を選び、変更件数を確認します。[[Review & send]]を押すと確認ダイアログが開きます。対象と変更内容を照合して送信します。</li><li>下へスクロールして[[Command history]]で結果を確認します。受付表示の後は機器の応答を待ち、履歴の結果と[[Confirmed setting]]を照合します。失敗した場合は履歴で理由が分かります。</li><li>計測値より下にある[[Attach policy]]を押すと、同じユニットに適用するポリシーの選択画面が開きます。既存のポリシーを選んで確定します。新規作成が必要なら選択画面の[[Create policy]]から<a href=\"#customer-policy-create\">作成フォーム</a>を開きます。保存後はユニットに戻り、適用済みの一覧を確認します。</li></ol><p><a href=\"#customer-unit-confirm\">送信前の確認ダイアログ</a> · <a href=\"#customer-unit-history\">結果を確認する履歴</a> · <a href=\"#customer-unit-attach\">ポリシー選択画面</a></p>"
+    },
+    "ms": {
+      "body": "<ol><li>Pilih AC daripada senarai bilik dan semak namanya di bahagian atas butiran. Kawalan jauh tiada ketika unit di luar talian. Buka <a href=\"#customer-request\">permintaan pembaikan</a> jika perlu.</li><li>Laraskan [[Set temperature]], [[Mode]] atau [[Fan speed]]. Semak bilangan perubahan. Pilih [[Review & send]], semak sasaran serta tetapan dalam dialog pengesahan, kemudian hantar.</li><li>Tatal ke [[Command history]] untuk hasilnya. Tunggu pengesahan daripada AC selepas arahan diterima, kemudian semak hasil dan [[Confirmed setting]]. Jika gagal, semak sebab dalam sejarah.</li><li>Di bawah bacaan, pilih [[Attach policy]] untuk membuka pemilih polisi pada unit yang sama. Pilih polisi sedia ada dan sahkan. Jika perlu mencipta polisi, [[Create policy]] dalam pemilih membuka <a href=\"#customer-policy-create\">borang penciptaan</a>. Selepas menyimpan, kembali ke unit dan semak senarai polisi yang dilampirkan.</li></ol><p><a href=\"#customer-unit-confirm\">Dialog pengesahan</a> · <a href=\"#customer-unit-history\">Sejarah arahan</a> · <a href=\"#customer-unit-attach\">Dialog pilihan dasar</a></p>"
+    },
+    "id": {
+      "body": "<ol><li>Pilih AC dari daftar ruangan dan periksa namanya di bagian atas detail. Kontrol jarak jauh tidak tersedia saat unit offline. Buka <a href=\"#customer-request\">permintaan perbaikan</a> bila perlu.</li><li>Atur [[Set temperature]], [[Mode]], atau [[Fan speed]]. Periksa jumlah perubahan. Pilih [[Review & send]], periksa target dan pengaturan di dialog konfirmasi, lalu kirim.</li><li>Gulir ke [[Command history]] untuk melihat hasilnya. Tunggu tanggapan AC setelah perintah diterima, lalu periksa hasil dan [[Confirmed setting]]. Jika gagal, periksa alasan dalam riwayat.</li><li>Di bawah pembacaan, pilih [[Attach policy]] untuk membuka pemilih kebijakan di unit yang sama. Pilih kebijakan yang ada dan konfirmasikan. Jika perlu kebijakan baru, [[Create policy]] dalam pemilih membuka <a href=\"#customer-policy-create\">formulir pembuatan</a>. Setelah menyimpan, kembali ke unit dan periksa daftar kebijakan yang diterapkan.</li></ol><p><a href=\"#customer-unit-confirm\">Dialog konfirmasi</a> · <a href=\"#customer-unit-history\">Riwayat perintah</a> · <a href=\"#customer-unit-attach\">Dialog pemilihan kebijakan</a></p>"
+    }
+  },
+  "common-reset": {
+    "en": {
+      "title": "Reset your password",
+      "body": "<ol><li>Open <a href=\"#common-sign-in\">Sign in</a> in your role’s app. Select [[common-sign-in|reset-link]].</li><li>Enter the email address registered with your organization. Select [[reset-request-submit]]. The sign-in form returns with <a href=\"#common-reset-sent\">a notice about the email</a>.</li></ol>"
+    },
+    "ja": {
+      "title": "パスワードを再設定",
+      "body": "<ol><li>自分のロールのアプリで<a href=\"#common-sign-in\">サインイン画面</a>を開き、[[common-sign-in|reset-link]]を押します。</li><li>所属先に登録したメールアドレスを入力して、[[reset-request-submit]]を押します。サインイン画面に戻り、<a href=\"#common-reset-sent\">メールについての案内</a>が表示されます。</li></ol>"
+    },
+    "ms": {
+      "title": "Tetapkan semula kata laluan",
+      "body": "<ol><li>Buka <a href=\"#common-sign-in\">Log masuk</a> dalam aplikasi peranan anda. Pilih [[common-sign-in|reset-link]].</li><li>Masukkan alamat e-mel yang berdaftar dengan organisasi. Pilih [[reset-request-submit]]. Borang log masuk dipaparkan semula dengan <a href=\"#common-reset-sent\">notis tentang e-mel</a>.</li></ol>"
+    },
+    "id": {
+      "title": "Atur ulang kata sandi",
+      "body": "<ol><li>Buka <a href=\"#common-sign-in\">Masuk</a> di aplikasi peran Anda. Pilih [[common-sign-in|reset-link]].</li><li>Masukkan alamat email yang terdaftar pada organisasi. Pilih [[reset-request-submit]]. Formulir masuk kembali dengan <a href=\"#common-reset-sent\">pemberitahuan mengenai email</a>.</li></ol>"
+    }
+  },
+  "common-reset-sent": {
+    "en": {
+      "title": "Check that the reset request was sent",
+      "body": "Check the notice on the sign-in screen. It tells you to look for instructions if an account uses that address. Open your <a href=\"#common-reset-email\">reset email</a>. If it has not arrived after a few minutes, check spam and the address you entered. Request it again, or contact your organization if you cannot receive mail at the registered address.",
+      "limits": [
+        "The example uses the shared identity service with the Customer title. Return through your role’s app."
+      ]
+    },
+    "ja": {
+      "title": "再設定を送信した後の表示",
+      "body": "サインイン画面に、アカウントがあるアドレスには手順のメールが届くという案内が表示されます。受信箱で<a href=\"#common-reset-email\">再設定メール</a>を確認します。数分待っても届かない場合は、迷惑メールと入力したアドレスを確認してから再度送信します。登録先のメールを受信できない場合は所属先に連絡します。",
+      "limits": [
+        "図は共通の認証画面を顧客アプリから開いた例です。各ロールでは自分のアプリから開きます。"
+      ]
+    },
+    "ms": {
+      "title": "Semak bahawa permintaan telah dihantar",
+      "body": "Semak notis pada skrin log masuk. Notis ini meminta anda menyemak arahan e-mel jika alamat itu digunakan oleh suatu akaun. Buka <a href=\"#common-reset-email\">e-mel tetapan semula</a>. Jika e-mel belum tiba selepas beberapa minit, semak spam dan alamat yang ditaip. Buat permintaan baharu atau hubungi organisasi jika anda tidak dapat menerima e-mel di alamat berdaftar.",
+      "limits": [
+        "Contoh menggunakan perkhidmatan identiti bersama dengan tajuk Pelanggan. Gunakan aplikasi peranan anda."
+      ]
+    },
+    "id": {
+      "title": "Periksa bahwa permintaan telah dikirim",
+      "body": "Periksa pemberitahuan di layar masuk. Jika ada akun dengan alamat tersebut, petunjuk akan dikirim lewat email. Buka <a href=\"#common-reset-email\">email pengaturan ulang</a>. Jika belum tiba setelah beberapa menit, periksa spam dan alamat yang Anda ketik. Kirim permintaan lagi atau hubungi organisasi jika email di alamat terdaftar tidak dapat diterima.",
+      "limits": [
+        "Contoh menggunakan layanan identitas bersama dengan judul Pelanggan. Gunakan aplikasi peran Anda."
+      ]
+    }
+  },
+  "common-reset-email": {
+    "en": {
+      "title": "Open the password reset email",
+      "body": "Open the AC Project message that arrived after your request. Within the time stated in the email, select [[reset-email-link]] to open <a href=\"#common-reset-change\">the new-password form</a> in a browser. If the link has expired, <a href=\"#common-reset\">request a new email</a> and use the latest one."
+    },
+    "ja": {
+      "title": "再設定メールを開く",
+      "body": "自分で再設定を依頼した直後に届いた AC Project のメールを開きます。本文に書かれた有効時間内に [[reset-email-link]] を押すと、ブラウザーに<a href=\"#common-reset-change\">新しいパスワードの入力画面</a>が開きます。期限が切れた場合は<a href=\"#common-reset\">再設定メールを送り直し</a>、最新のメールから開き直します。"
+    },
+    "ms": {
+      "title": "Buka e-mel tetapan semula",
+      "body": "Buka mesej AC Project yang diterima selepas permintaan anda. Dalam tempoh yang dinyatakan dalam e-mel, pilih [[reset-email-link]] untuk membuka <a href=\"#common-reset-change\">borang kata laluan baharu</a> dalam pelayar. Jika pautan luput, <a href=\"#common-reset\">minta e-mel baharu</a> dan gunakan e-mel terkini."
+    },
+    "id": {
+      "title": "Buka email pengaturan ulang",
+      "body": "Buka pesan AC Project yang diterima setelah permintaan Anda. Dalam batas waktu yang tertera di email, pilih [[reset-email-link]] untuk membuka <a href=\"#common-reset-change\">formulir kata sandi baru</a> di browser. Jika tautan kedaluwarsa, <a href=\"#common-reset\">minta email baru</a> dan gunakan email terbaru."
+    }
+  },
+  "common-reset-change": {
+    "en": {
+      "title": "Set the new password",
+      "body": "<ol><li>Type a new password in [[password-new]] and type it again in [[password-confirm]]. The current configuration requires at least 12 characters and disallows your username as the password. If the form shows another requirement or a mismatch, correct it before sending.</li><li>Check [[reset-end-other]] if you want to end the other sessions for this account.</li><li>Select [[reset-change-submit]]. In a separate browser session you may see <a href=\"#common-reset-done\">the account update confirmation</a>. If the app opens directly, you can still check by signing in again with the new password.</li></ol>"
+    },
+    "ja": {
+      "title": "新しいパスワードを設定する",
+      "body": "<ol><li>[[password-new]]に新しいパスワードを入力し、[[password-confirm]]にも同じ内容を入力します。確認した設定では12文字以上が必要で、ユーザー名と同じパスワードは使用できません。不一致や条件のエラーが出たら入力内容を直します。</li><li>ほかの端末のセッションも終了する場合は[[reset-end-other]]を選びます。</li><li>[[reset-change-submit]]を押します。別のブラウザーセッションで開いた場合は<a href=\"#common-reset-done\">更新完了の表示</a>が出ることがあります。アプリが直接開いた場合も、新しいパスワードで再サインインできることを確認します。</li></ol>"
+    },
+    "ms": {
+      "title": "Tetapkan kata laluan baharu",
+      "body": "<ol><li>Taip kata laluan baharu dalam [[password-new]] dan ulang dalam [[password-confirm]]. Tetapan semasa memerlukan sekurang-kurangnya 12 aksara dan menghalang penggunaan nama pengguna sebagai kata laluan. Betulkan ralat padanan atau syarat yang dipaparkan.</li><li>Tandakan [[reset-end-other]] jika anda ingin menamatkan sesi lain bagi akaun ini.</li><li>Pilih [[reset-change-submit]]. Dalam sesi pelayar berasingan, <a href=\"#common-reset-done\">pengesahan kemas kini akaun</a> mungkin dipaparkan. Jika aplikasi terus dibuka, semak dengan log masuk semula menggunakan kata laluan baharu.</li></ol>"
+    },
+    "id": {
+      "title": "Atur kata sandi baru",
+      "body": "<ol><li>Ketik kata sandi baru di [[password-new]] dan ulangi di [[password-confirm]]. Konfigurasi saat ini mengharuskan setidaknya 12 karakter dan melarang kata sandi yang sama dengan nama pengguna. Perbaiki ketidakcocokan atau persyaratan yang ditampilkan.</li><li>Centang [[reset-end-other]] jika ingin mengakhiri sesi lain untuk akun ini.</li><li>Pilih [[reset-change-submit]]. Dalam sesi browser terpisah, Anda mungkin melihat <a href=\"#common-reset-done\">konfirmasi pembaruan akun</a>. Jika aplikasi langsung terbuka, periksa dengan masuk lagi menggunakan kata sandi baru.</li></ol>"
+    }
+  },
+  "common-reset-done": {
+    "en": {
+      "title": "Confirm the update and sign in again",
+      "body": "When you see <strong>Your account has been updated.</strong>, go back to <a href=\"#common-portal\">your role’s app</a> and <a href=\"#common-sign-in\">sign in</a> with the new password. Follow the <a href=\"#common-otp\">one-time code</a> prompt if it appears. The process is complete when the app opens its overview."
+    },
+    "ja": {
+      "title": "更新完了を確認して再サインイン",
+      "body": "<strong>アカウントが更新されました。</strong>と表示されたら、<a href=\"#common-portal\">自分のロールのアプリ</a>を開き直し、新しいパスワードで<a href=\"#common-sign-in\">サインイン</a>します。求められた場合は<a href=\"#common-otp\">ワンタイムコード</a>を入力します。アプリの概要が開けば完了です。確認した日本語画面では、見出しは英語の <strong>Account updated</strong> と表示されます。"
+    },
+    "ms": {
+      "title": "Sahkan kemas kini dan log masuk semula",
+      "body": "Apabila <strong>Your account has been updated.</strong> dipaparkan, kembali ke <a href=\"#common-portal\">aplikasi peranan anda</a> dan <a href=\"#common-sign-in\">log masuk</a> dengan kata laluan baharu. Masukkan <a href=\"#common-otp\">kod sekali guna</a> jika diminta. Proses selesai apabila gambaran keseluruhan aplikasi dibuka. Notis ini dipaparkan dalam bahasa Inggeris pada skrin yang disemak."
+    },
+    "id": {
+      "title": "Konfirmasi pembaruan dan masuk lagi",
+      "body": "Saat <strong>Akun Anda telah diperbarui.</strong> ditampilkan, buka lagi <a href=\"#common-portal\">aplikasi peran Anda</a> dan <a href=\"#common-sign-in\">masuk</a> dengan kata sandi baru. Masukkan <a href=\"#common-otp\">kode sekali pakai</a> jika diminta. Proses selesai ketika ringkasan aplikasi terbuka."
+    }
+  },
+  "customer-unit-confirm": {
+    "en": {
+      "title": "Review the command before sending",
+      "body": "Open <a href=\"#customer-unit\">the unit</a>, change temperature, mode or fan speed, and select <strong>Review &amp; send</strong>. In the confirmation dialog, check the unit’s name and location, the proposed change and the selected mode and fan speed. Choose <strong>Cancel</strong> to return to the settings, or <strong>Send to [unit name]</strong> to submit and then check <a href=\"#customer-unit-history\">Command history</a>. The screenshot shows a local demo."
+    },
+    "ja": {
+      "title": "送信前にコマンドを確認",
+      "body": "<a href=\"#customer-unit\">ユニット詳細</a>で温度などを変え、<strong>確認して送信</strong>を押します。ダイアログで対象の機器名と設置場所、変更前後の値、モードと風量を照合します。<strong>キャンセル</strong>で設定に戻れます。対象を確認して送信したら<a href=\"#customer-unit-history\">コマンド履歴</a>で結果を確認します。図はローカルのデモです。"
+    },
+    "ms": {
+      "title": "Semak arahan sebelum dihantar",
+      "body": "Buka <a href=\"#customer-unit\">unit</a>, ubah suhu, mod atau kelajuan kipas, kemudian pilih <strong>Semak &amp; hantar</strong>. Semak nama dan lokasi unit, perubahan, mod dan kelajuan kipas dalam dialog. Pilih <strong>Batal</strong> untuk kembali atau hantar kepada unit dan semak <a href=\"#customer-unit-history\">Sejarah arahan</a>. Gambar menunjukkan demo tempatan."
+    },
+    "id": {
+      "title": "Tinjau perintah sebelum mengirim",
+      "body": "Buka <a href=\"#customer-unit\">unit</a>, ubah suhu, mode atau kecepatan kipas, lalu pilih <strong>Tinjau &amp; kirim</strong>. Periksa nama dan lokasi unit, perubahan, mode dan kipas pada dialog. Pilih <strong>Batal</strong> untuk kembali atau kirim ke unit dan periksa <a href=\"#customer-unit-history\">Riwayat perintah</a>. Gambar menunjukkan demo lokal."
+    }
+  },
+  "customer-unit-history": {
+    "en": {
+      "title": "Read the command history",
+      "body": "On <a href=\"#customer-unit\">the unit detail</a>, scroll below the alert policies to <strong>Command history</strong>. Compare the newest entry with the command you sent. On a connected unit, wait for its acknowledgement and compare the resulting setting in the confirmed values above. If the request fails, read the reason in the history. The demo simulates the acknowledgement."
+    },
+    "ja": {
+      "title": "コマンド履歴で結果を確認",
+      "body": "<a href=\"#customer-unit\">ユニット詳細</a>でアラートポリシーより下へ進み、<strong>コマンド履歴</strong>を開きます。一番上の記録を、送った指示と照合します。実運用では機器の応答を待ち、画面上部の「確認済みの設定」でも反映を確認します。失敗したときは履歴の理由を確認します。図の応答はデモで再現したものです。"
+    },
+    "ms": {
+      "title": "Baca sejarah arahan",
+      "body": "Pada <a href=\"#customer-unit\">butiran unit</a>, tatal ke bawah dasar amaran hingga <strong>Sejarah arahan</strong>. Padankan rekod terbaharu dengan arahan yang dihantar. Tunggu pengesahan peranti yang bersambung dan bandingkan dengan tetapan disahkan di atas. Jika gagal, semak sebab dalam sejarah. Demo mensimulasikan pengesahan."
+    },
+    "id": {
+      "title": "Baca riwayat perintah",
+      "body": "Di <a href=\"#customer-unit\">detail unit</a>, gulir ke bawah kebijakan peringatan sampai <strong>Riwayat perintah</strong>. Cocokkan entri terbaru dengan perintah yang dikirim. Tunggu respons perangkat yang terhubung, lalu cocokkan dengan pengaturan yang dikonfirmasi di atas. Jika gagal, baca alasannya di riwayat. Demo menyimulasikan respons."
+    }
+  },
+  "customer-unit-attach": {
+    "en": {
+      "title": "Apply an alert policy to this unit",
+      "body": "In <a href=\"#customer-unit-history\">the policy card above Command history</a>, select <strong>Attach policy</strong>. Tick policies that should apply to this AC. <strong>Attach</strong> closes the dialog and adds them to the card. <strong>Create policy</strong> goes to <a href=\"#customer-policy-create\">the policy form</a>; after saving, check the selection when you return. The default policy stays attached."
+    },
+    "ja": {
+      "title": "ユニットにアラートポリシーを適用",
+      "body": "<a href=\"#customer-unit-history\">履歴の上にあるポリシー欄</a>の<strong>ポリシーを適用</strong>から選択画面を開きます。このエアコンに適用したいポリシーを選んで確定すると、ダイアログが閉じ、一覧に追加されます。新規作成は<strong>ポリシーを作成</strong>から<a href=\"#customer-policy-create\">作成フォーム</a>へ移動します。保存後は戻った画面で選択を確認します。既定のポリシーは引き続き適用されます。"
+    },
+    "ms": {
+      "title": "Gunakan dasar amaran pada unit",
+      "body": "Di <a href=\"#customer-unit-history\">kad dasar di atas sejarah arahan</a>, buka dialog untuk memilih dasar. Tandakan dasar bagi AC ini dan sahkan untuk menambahnya pada kad. Pilih cara <a href=\"#customer-policy-create\">mencipta dasar</a> untuk dasar baharu, kemudian semak pilihan apabila kembali. Dasar lalai kekal dipasang."
+    },
+    "id": {
+      "title": "Terapkan kebijakan peringatan pada unit",
+      "body": "Di <a href=\"#customer-unit-history\">kartu kebijakan di atas riwayat perintah</a>, buka dialog pemilihan. Centang kebijakan untuk AC ini dan konfirmasi agar ditambahkan ke kartu. Untuk kebijakan baru, buka <a href=\"#customer-policy-create\">formulir pembuatan kebijakan</a>, kemudian periksa pilihan saat kembali. Kebijakan bawaan tetap terpasang."
+    }
+  },
+  "contractor-first-assignment": {
+    "en": {
+      "title": "Assign a technician for the first time",
+      "body": "After accepting <a href=\"#contractor-job-offer\">HQ’s offer</a>, open <a href=\"#contractor-schedule\">Schedule &amp; assignment</a> and select the job. In the live application, select an agreed visit slot and an eligible technician from your own company, then confirm the assignment. The English demo shows the first assignment control and uses fixture dates. Next check <a href=\"#contractor-first-assignment-result\">who needs to respond</a>."
+    },
+    "ja": {
+      "title": "最初の担当技術者を割り当てる",
+      "body": "<a href=\"#contractor-job-offer\">本部のオファー</a>を受諾し、<a href=\"#contractor-schedule\">スケジュールと割り当て</a>から対象を開きます。実運用では合意済みの訪問枠と、自社の有資格で空いている技術者を選び、割り当てを確定します。英語のデモ図は初回の確定ボタンを示し、日時は架空データです。確定後は<a href=\"#contractor-first-assignment-result\">誰の回答待ちか</a>を確認します。"
+    },
+    "ms": {
+      "title": "Tugaskan juruteknik buat kali pertama",
+      "body": "Selepas menerima <a href=\"#contractor-job-offer\">tawaran HQ</a>, buka <a href=\"#contractor-schedule\">Jadual dan penugasan</a> dan pilih kerja. Dalam aplikasi sebenar, pilih slot lawatan yang dipersetujui dan juruteknik layak daripada syarikat anda, kemudian sahkan. Demo Inggeris menggunakan tarikh contoh dan menunjukkan tindakan penugasan pertama. Semak <a href=\"#contractor-first-assignment-result\">siapa perlu menjawab</a>."
+    },
+    "id": {
+      "title": "Tetapkan teknisi untuk pertama kali",
+      "body": "Setelah menerima <a href=\"#contractor-job-offer\">tawaran HQ</a>, buka <a href=\"#contractor-schedule\">Jadwal dan penugasan</a> lalu pilih pekerjaan. Di aplikasi sebenarnya, pilih jadwal kunjungan yang disepakati dan teknisi yang memenuhi syarat dari perusahaan Anda, lalu konfirmasi. Demo berbahasa Inggris memakai tanggal contoh dan menunjukkan kontrol penugasan pertama. Periksa <a href=\"#contractor-first-assignment-result\">siapa yang harus merespons</a>."
+    }
+  },
+  "contractor-first-assignment-result": {
+    "en": {
+      "title": "Check whether the technician has accepted",
+      "body": "After <a href=\"#contractor-first-assignment\">confirming the assignment</a>, find the same job in the schedule. Waiting for technician acceptance means the company has assigned the job and the technician has yet to respond. Reopen the detail to read the technician’s response when it arrives. The screenshot shows the demo’s waiting state."
+    },
+    "ja": {
+      "title": "担当技術者の承諾を確認する",
+      "body": "<a href=\"#contractor-first-assignment\">割り当て確定</a>の後、一覧で同じ作業を選びます。技術者の承諾待ちは、自社での割り当てが済み、本人からの回答がまだない状態です。回答後は作業詳細を開き直して結果を確認します。図はデモの待機状態です。"
+    },
+    "ms": {
+      "title": "Semak penerimaan juruteknik",
+      "body": "Selepas <a href=\"#contractor-first-assignment\">mengesahkan penugasan</a>, cari kerja sama dalam jadual. Menunggu penerimaan bermaksud syarikat telah menugaskannya dan juruteknik belum menjawab. Buka semula butiran apabila jawapan tiba. Gambar menunjukkan keadaan menunggu dalam demo."
+    },
+    "id": {
+      "title": "Periksa penerimaan teknisi",
+      "body": "Setelah <a href=\"#contractor-first-assignment\">mengonfirmasi penugasan</a>, cari pekerjaan yang sama di jadwal. Menunggu penerimaan berarti perusahaan sudah menetapkan pekerjaan dan teknisi belum merespons. Buka lagi detail saat respons tiba. Gambar menunjukkan keadaan menunggu pada demo."
+    }
+  },
+  "contractor-return-report": {
+    "en": {
+      "title": "Return a report for corrections",
+      "body": "On a submitted report in <a href=\"#contractor-review\">Quality review</a>, select <strong>Return for rework…</strong>. In the live application, select the items that require rework and enter the reason. Confirm the return and check the returned status. The technician opens the work detail, resumes in a new draft, corrects the noted items and resubmits for review. The English demo screenshot shows the reason field; the live dialog also has the list of items."
+    },
+    "ja": {
+      "title": "報告書を差し戻す",
+      "body": "提出済みの<a href=\"#contractor-review\">品質レビュー</a>で<strong>やり直しのため差し戻す…</strong>を押します。実運用では修正が必要な項目を選び、理由を入力して確定します。差し戻しの表示を確認すると、次は技術者が作業詳細を開き、新しい下書きで修正・再提出します。英語のデモ図には理由欄があり、実運用のダイアログには修正項目の一覧も出ます。"
+    },
+    "ms": {
+      "title": "Pulangkan laporan untuk pembetulan",
+      "body": "Dalam laporan dihantar di <a href=\"#contractor-review\">Semakan kualiti</a>, pilih tindakan pemulangan. Dalam aplikasi sebenar, pilih item yang perlu dibaiki dan masukkan sebab. Sahkan dan semak keadaan dipulangkan. Juruteknik menyambung dalam draf baharu, membetulkan item dan menghantar semula. Gambar demo Inggeris menunjukkan medan sebab; dialog sebenar turut menyenaraikan item."
+    },
+    "id": {
+      "title": "Kembalikan laporan untuk diperbaiki",
+      "body": "Pada laporan terkirim di <a href=\"#contractor-review\">Tinjauan kualitas</a>, pilih tindakan pengembalian. Di aplikasi sebenarnya, pilih butir yang perlu diperbaiki dan isi alasan. Konfirmasi lalu periksa status pengembalian. Teknisi melanjutkan di draf baru, memperbaiki butir dan mengirim ulang. Gambar demo berbahasa Inggris menunjukkan kolom alasan; dialog sebenarnya juga memuat daftar butir."
+    }
+  },
+  "contractor-schedule": {
+    "en": {
+      "body": "<p>Open the accepted job from <strong>Schedule &amp; assignments</strong> or its assignment link. Choose an already agreed slot, an available qualified technician and <strong>Confirm assignment</strong>. The assignment waits for that technician to accept; a change in person or slot requires a new answer.</p><p><a href=\"#contractor-first-assignment\">First assignment in the demo</a></p>"
+    },
+    "ja": {
+      "body": "<p><strong>スケジュールと割り当て</strong>か作業の割り当てリンクから受諾済み作業を開きます。合意済み枠と空いている有資格者を選び、<strong>割り当てを確定</strong>を押します。本人の受諾を待ち、担当者や枠を変えた場合は再回答が必要です。</p><p><a href=\"#contractor-first-assignment\">初回割り当ての例</a></p>"
+    },
+    "ms": {
+      "body": "<p>Buka kerja diterima melalui <strong>Jadual &amp; tugasan</strong> atau pautan penugasan. Pilih slot yang dipersetujui, juruteknik yang layak dan lapang, lalu <strong>Sahkan penugasan</strong>. Tunggu penerimaan; perubahan calon atau slot memerlukan jawapan baharu.</p><p><a href=\"#contractor-first-assignment\">Penugasan pertama dalam demo</a></p>"
+    },
+    "id": {
+      "body": "<p>Buka pekerjaan yang diterima melalui <strong>Jadwal &amp; penugasan</strong> atau tautan penugasan. Pilih slot yang disepakati, teknisi yang memenuhi syarat dan tersedia, lalu <strong>Konfirmasi penugasan</strong>. Tunggu penerimaan. Perubahan teknisi atau slot memerlukan jawaban baru.</p><p><a href=\"#contractor-first-assignment\">Penugasan pertama di demo</a></p>"
+    }
+  },
+  "contractor-review": {
+    "en": {
+      "body": "<p>Open <strong>Review report</strong> after submission. Compare checklist, readings, photos, work summary and sign-off, then check missing evidence. A contributor cannot approve their own version. <strong>Accept report</strong> completes the job; <strong>Return for rework…</strong> sends it back with a reason.</p><p><a href=\"#contractor-return-report\">Return a report</a></p>"
+    },
+    "ja": {
+      "body": "<p>提出後に<strong>報告書をレビュー</strong>を開き、チェックリスト、計測値、写真、作業内容、署名と不足項目を確認します。作成に関わった版は承認できません。<strong>報告書を承諾</strong>で完了し、<strong>やり直しのため差し戻す…</strong>では理由を添えて技術者に戻します。</p><p><a href=\"#contractor-return-report\">報告書の差し戻し</a></p>"
+    },
+    "ms": {
+      "body": "<p>Buka <strong>Semak laporan</strong> selepas penyerahan. Bandingkan senarai semak, bacaan, foto, ringkasan dan tandatangan serta semak bukti kurang. Penyumbang tidak boleh meluluskan versinya sendiri. <strong>Terima laporan</strong> menyiapkan kerja; <strong>Kembalikan untuk kerja semula…</strong> memulangkannya dengan sebab.</p><p><a href=\"#contractor-return-report\">Pulangkan laporan</a></p>"
+    },
+    "id": {
+      "body": "<p>Buka <strong>Tinjau laporan</strong> setelah dikirim. Periksa daftar periksa, data, foto, ringkasan, tanda tangan, dan bukti yang kurang. Kontributor tidak dapat menyetujui versinya sendiri. <strong>Terima laporan</strong> menyelesaikan pekerjaan; <strong>Kembalikan untuk pengerjaan ulang…</strong> mengembalikannya dengan alasan.</p><p><a href=\"#contractor-return-report\">Pengembalian laporan</a></p>"
     }
   }
 }

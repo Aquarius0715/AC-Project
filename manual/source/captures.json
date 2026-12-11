@@ -4583,109 +4583,16 @@
     }
   },
   "common-reset": {
-    "en": {
-      "file": "assets/screens/revision-en-common-reset.jpg",
-      "width": 1440,
-      "height": 980,
-      "actual": "en",
-      "bounds": [
-        448,
-        343,
-        544,
-        413
-      ],
-      "items": [
-        {
-          "label": "Reset your password",
-          "type": "h1",
-          "stable": "kc-page-title",
-          "disabled": false,
-          "rect": [
-            496,
-            395,
-            314,
-            36
-          ]
-        },
-        {
-          "label": "languages",
-          "type": "select",
-          "stable": "login-select-toggle",
-          "disabled": false,
-          "rect": [
-            826,
-            395,
-            134,
-            36
-          ]
-        },
-        {
-          "label": "Email address",
-          "type": "input",
-          "stable": "username",
-          "disabled": false,
-          "rect": [
-            496,
-            476,
-            448,
-            36
-          ]
-        },
-        {
-          "label": "Submit",
-          "type": "button",
-          "stable": "kc-form-buttons",
-          "disabled": false,
-          "rect": [
-            496,
-            540,
-            448,
-            36
-          ]
-        },
-        {
-          "label": "« Back to sign in",
-          "type": "a",
-          "stable": "/realms/ac/login-actions/authenticate",
-          "disabled": false,
-          "rect": [
-            496,
-            592,
-            448,
-            36
-          ]
-        }
-      ]
-    },
     "ja": {
       "file": "assets/screens/revision-ja-common-reset.jpg",
+      "actual": "ja",
       "width": 1440,
       "height": 980,
-      "actual": "ja",
-      "bounds": [
-        448,
-        343,
-        544,
-        413
-      ],
       "items": [
         {
-          "label": "パスワードの再設定",
-          "type": "h1",
-          "stable": "kc-page-title",
-          "disabled": false,
-          "rect": [
-            496,
-            395,
-            314,
-            36
-          ]
-        },
-        {
+          "stable": "login-select-toggle",
           "label": "languages",
           "type": "select",
-          "stable": "login-select-toggle",
-          "disabled": false,
           "rect": [
             826,
             395,
@@ -4694,10 +4601,9 @@
           ]
         },
         {
+          "stable": "username",
           "label": "メールアドレス",
           "type": "input",
-          "stable": "username",
-          "disabled": false,
           "rect": [
             496,
             476,
@@ -4706,10 +4612,9 @@
           ]
         },
         {
+          "stable": "reset-request-submit",
           "label": "送信",
           "type": "button",
-          "stable": "kc-form-buttons",
-          "disabled": false,
           "rect": [
             496,
             540,
@@ -4718,10 +4623,9 @@
           ]
         },
         {
+          "stable": "reset-back",
           "label": "« サインインに戻る",
           "type": "a",
-          "stable": "/realms/ac/login-actions/authenticate",
-          "disabled": false,
           "rect": [
             496,
             592,
@@ -4729,37 +4633,82 @@
             36
           ]
         }
+      ],
+      "bounds": [
+        448,
+        273,
+        544,
+        483
+      ]
+    },
+    "en": {
+      "file": "assets/screens/revision-en-common-reset.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            395,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "username",
+          "label": "Email address",
+          "type": "input",
+          "rect": [
+            496,
+            476,
+            448,
+            36
+          ]
+        },
+        {
+          "stable": "reset-request-submit",
+          "label": "Submit",
+          "type": "button",
+          "rect": [
+            496,
+            540,
+            448,
+            36
+          ]
+        },
+        {
+          "stable": "reset-back",
+          "label": "« Back to sign in",
+          "type": "a",
+          "rect": [
+            496,
+            592,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        273,
+        544,
+        483
       ]
     },
     "ms": {
       "file": "assets/screens/revision-ms-common-reset.jpg",
+      "actual": "ms",
       "width": 1440,
       "height": 980,
-      "actual": "ms",
-      "bounds": [
-        448,
-        325,
-        544,
-        450
-      ],
       "items": [
         {
-          "label": "Tetapkan semula kata laluan anda",
-          "type": "h1",
-          "stable": "kc-page-title",
-          "disabled": false,
-          "rect": [
-            496,
-            377,
-            314,
-            73
-          ]
-        },
-        {
+          "stable": "login-select-toggle",
           "label": "languages",
           "type": "select",
-          "stable": "login-select-toggle",
-          "disabled": false,
           "rect": [
             826,
             396,
@@ -4768,10 +4717,9 @@
           ]
         },
         {
+          "stable": "username",
           "label": "Alamat e-mel",
           "type": "input",
-          "stable": "username",
-          "disabled": false,
           "rect": [
             496,
             494,
@@ -4780,10 +4728,9 @@
           ]
         },
         {
+          "stable": "reset-request-submit",
           "label": "Hantar",
           "type": "button",
-          "stable": "kc-form-buttons",
-          "disabled": false,
           "rect": [
             496,
             558,
@@ -4792,10 +4739,9 @@
           ]
         },
         {
+          "stable": "reset-back",
           "label": "« Kembali ke log masuk",
           "type": "a",
-          "stable": "/realms/ac/login-actions/authenticate",
-          "disabled": false,
           "rect": [
             496,
             610,
@@ -4803,6 +4749,70 @@
             36
           ]
         }
+      ],
+      "bounds": [
+        448,
+        255,
+        544,
+        520
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-reset.jpg",
+      "actual": "id",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            395,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "username",
+          "label": "Alamat email",
+          "type": "input",
+          "rect": [
+            496,
+            476,
+            448,
+            36
+          ]
+        },
+        {
+          "stable": "reset-request-submit",
+          "label": "Kirim",
+          "type": "button",
+          "rect": [
+            496,
+            540,
+            448,
+            36
+          ]
+        },
+        {
+          "stable": "reset-back",
+          "label": "« Kembali ke halaman masuk",
+          "type": "a",
+          "rect": [
+            496,
+            592,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        273,
+        544,
+        483
       ]
     }
   },
@@ -6384,5 +6394,1130 @@
   },
   "contractor-overview": {},
   "customer-overview": {},
-  "technician-overview": {}
+  "technician-overview": {},
+  "common-reset-sent": {
+    "ja": {
+      "file": "assets/screens/revision-ja-common-reset-sent.jpg",
+      "actual": "ja",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-sent-notice",
+          "label": "そのアドレスのアカウントがある場合は、まもなく手順のメールが届きます。",
+          "type": "span",
+          "rect": [
+            540,
+            456,
+            388,
+            42
+          ]
+        },
+        {
+          "stable": "reset-request-again",
+          "label": "パスワードをお忘れですか？",
+          "type": "a",
+          "rect": [
+            496,
+            687,
+            182,
+            18
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        227,
+        544,
+        576
+      ]
+    },
+    "en": {
+      "file": "assets/screens/revision-en-common-reset-sent.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-sent-notice",
+          "label": "If an account exists for that address, you will receive an email with instructions shortly.",
+          "type": "span",
+          "rect": [
+            540,
+            456,
+            388,
+            42
+          ]
+        },
+        {
+          "stable": "reset-request-again",
+          "label": "Forgot password?",
+          "type": "a",
+          "rect": [
+            496,
+            687,
+            110,
+            18
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        227,
+        544,
+        576
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-reset-sent.jpg",
+      "actual": "ms",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-sent-notice",
+          "label": "Jika akaun wujud untuk alamat itu, anda akan menerima e-mel berisi arahan sebentar lagi.",
+          "type": "span",
+          "rect": [
+            540,
+            456,
+            388,
+            42
+          ]
+        },
+        {
+          "stable": "reset-request-again",
+          "label": "Lupa kata laluan?",
+          "type": "a",
+          "rect": [
+            496,
+            687,
+            106,
+            18
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        227,
+        544,
+        576
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-reset-sent.jpg",
+      "actual": "id",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-sent-notice",
+          "label": "Jika ada akun dengan alamat itu, petunjuk akan segera tiba lewat email.",
+          "type": "span",
+          "rect": [
+            540,
+            456,
+            388,
+            42
+          ]
+        },
+        {
+          "stable": "reset-request-again",
+          "label": "Lupa kata sandi?",
+          "type": "a",
+          "rect": [
+            496,
+            687,
+            103,
+            18
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        227,
+        544,
+        576
+      ]
+    }
+  },
+  "common-reset-email": {
+    "ja": {
+      "file": "assets/screens/revision-ja-common-reset-email.jpg",
+      "actual": "ja",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-email-link",
+          "label": "パスワードのリセット",
+          "type": "a",
+          "rect": [
+            8,
+            42,
+            160,
+            17
+          ]
+        },
+        {
+          "stable": "reset-email-expiry",
+          "label": "このリンクは5 分だけ有効です。",
+          "type": "p",
+          "rect": [
+            8,
+            76,
+            236,
+            17
+          ]
+        }
+      ],
+      "bounds": [
+        0,
+        0,
+        1240,
+        145
+      ]
+    },
+    "en": {
+      "file": "assets/screens/revision-en-common-reset-email.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-email-link",
+          "label": "Link to reset credentials",
+          "type": "a",
+          "rect": [
+            8,
+            42,
+            154,
+            17
+          ]
+        },
+        {
+          "stable": "reset-email-expiry",
+          "label": "This link will expire within 5 minutes.",
+          "type": "p",
+          "rect": [
+            8,
+            76,
+            246,
+            17
+          ]
+        }
+      ],
+      "bounds": [
+        0,
+        0,
+        1240,
+        145
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-reset-email.jpg",
+      "actual": "ms",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-email-link",
+          "label": "Pautan untuk menetapkan semula kata laluan",
+          "type": "a",
+          "rect": [
+            8,
+            42,
+            288,
+            17
+          ]
+        },
+        {
+          "stable": "reset-email-expiry",
+          "label": "Pautan ini akan tamat tempoh dalam masa 5 minit.",
+          "type": "p",
+          "rect": [
+            8,
+            76,
+            324,
+            17
+          ]
+        }
+      ],
+      "bounds": [
+        0,
+        0,
+        1240,
+        145
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-reset-email.jpg",
+      "actual": "id",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-email-link",
+          "label": "Tautan untuk mengatur ulang kredensial",
+          "type": "a",
+          "rect": [
+            8,
+            42,
+            257,
+            17
+          ]
+        },
+        {
+          "stable": "reset-email-expiry",
+          "label": "Tautan ini akan kedaluwarsa dalam 5 menit.",
+          "type": "p",
+          "rect": [
+            8,
+            76,
+            282,
+            17
+          ]
+        }
+      ],
+      "bounds": [
+        0,
+        0,
+        1240,
+        145
+      ]
+    }
+  },
+  "common-reset-change": {
+    "ja": {
+      "file": "assets/screens/revision-ja-common-reset-change.jpg",
+      "actual": "ja",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-change-notice",
+          "label": "パスワードを変更する必要があります。",
+          "type": "span",
+          "rect": [
+            540,
+            433,
+            388,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            362,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "password-new",
+          "label": "新しいパスワード",
+          "type": "input",
+          "rect": [
+            496,
+            514,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-confirm",
+          "label": "パスワード（確認）",
+          "type": "input",
+          "rect": [
+            496,
+            606,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "パスワードの表示",
+          "type": "button",
+          "rect": [
+            894,
+            514,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "パスワードの表示",
+          "type": "button",
+          "rect": [
+            894,
+            606,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "reset-end-other",
+          "label": "他のデバイスからのサインアウト",
+          "type": "label",
+          "rect": [
+            496,
+            670,
+            261,
+            24
+          ]
+        },
+        {
+          "stable": "reset-change-submit",
+          "label": "送信",
+          "type": "button",
+          "rect": [
+            496,
+            722,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        240,
+        544,
+        549
+      ]
+    },
+    "en": {
+      "file": "assets/screens/revision-en-common-reset-change.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-change-notice",
+          "label": "You need to change your password.",
+          "type": "span",
+          "rect": [
+            540,
+            433,
+            388,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            362,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "password-new",
+          "label": "New Password",
+          "type": "input",
+          "rect": [
+            496,
+            514,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-confirm",
+          "label": "Confirm password",
+          "type": "input",
+          "rect": [
+            496,
+            606,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Show password",
+          "type": "button",
+          "rect": [
+            894,
+            514,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Show password",
+          "type": "button",
+          "rect": [
+            894,
+            606,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "reset-end-other",
+          "label": "Sign out from other devices",
+          "type": "label",
+          "rect": [
+            496,
+            670,
+            221,
+            24
+          ]
+        },
+        {
+          "stable": "reset-change-submit",
+          "label": "Submit",
+          "type": "button",
+          "rect": [
+            496,
+            722,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        240,
+        544,
+        549
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-reset-change.jpg",
+      "actual": "ms",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-change-notice",
+          "label": "You need to change your password.",
+          "type": "span",
+          "rect": [
+            540,
+            433,
+            388,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            362,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "password-new",
+          "label": "Kata laluan baharu",
+          "type": "input",
+          "rect": [
+            496,
+            514,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-confirm",
+          "label": "Sahkan kata laluan",
+          "type": "input",
+          "rect": [
+            496,
+            606,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "rect": [
+            894,
+            514,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Tunjukkan kata laluan",
+          "type": "button",
+          "rect": [
+            894,
+            606,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "reset-end-other",
+          "label": "Sign out from other devices",
+          "type": "label",
+          "rect": [
+            496,
+            670,
+            221,
+            24
+          ]
+        },
+        {
+          "stable": "reset-change-submit",
+          "label": "Hantar",
+          "type": "button",
+          "rect": [
+            496,
+            722,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        240,
+        544,
+        549
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-reset-change.jpg",
+      "actual": "id",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-change-notice",
+          "label": "Anda perlu mengubah kata sandi Anda.",
+          "type": "span",
+          "rect": [
+            540,
+            433,
+            388,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            362,
+            134,
+            36
+          ]
+        },
+        {
+          "stable": "password-new",
+          "label": "Kata Sandi Baru",
+          "type": "input",
+          "rect": [
+            496,
+            514,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-confirm",
+          "label": "Konfirmasi kata sandi",
+          "type": "input",
+          "rect": [
+            496,
+            606,
+            399,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "rect": [
+            894,
+            514,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "password-show-password",
+          "label": "Tampilkan kata sandi",
+          "type": "button",
+          "rect": [
+            894,
+            606,
+            50,
+            36
+          ]
+        },
+        {
+          "stable": "reset-end-other",
+          "label": "Keluar dari peranti lain",
+          "type": "label",
+          "rect": [
+            496,
+            670,
+            181,
+            24
+          ]
+        },
+        {
+          "stable": "reset-change-submit",
+          "label": "Kirim",
+          "type": "button",
+          "rect": [
+            496,
+            722,
+            448,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        240,
+        544,
+        549
+      ]
+    }
+  },
+  "common-reset-done": {
+    "ja": {
+      "file": "assets/screens/revision-ja-common-reset-done.jpg",
+      "actual": "ja",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-done-notice",
+          "label": "アカウントが更新されました。",
+          "type": "p",
+          "rect": [
+            496,
+            575,
+            224,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            522,
+            134,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        400,
+        544,
+        230
+      ]
+    },
+    "en": {
+      "file": "assets/screens/revision-en-common-reset-done.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-done-notice",
+          "label": "Your account has been updated.",
+          "type": "p",
+          "rect": [
+            496,
+            575,
+            228,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            522,
+            134,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        400,
+        544,
+        230
+      ]
+    },
+    "ms": {
+      "file": "assets/screens/revision-ms-common-reset-done.jpg",
+      "actual": "ms",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-done-notice",
+          "label": "Your account has been updated.",
+          "type": "p",
+          "rect": [
+            496,
+            577,
+            230,
+            17
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            522,
+            134,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        400,
+        544,
+        230
+      ]
+    },
+    "id": {
+      "file": "assets/screens/revision-id-common-reset-done.jpg",
+      "actual": "id",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "reset-done-notice",
+          "label": "Akun Anda telah diperbarui.",
+          "type": "p",
+          "rect": [
+            496,
+            575,
+            199,
+            21
+          ]
+        },
+        {
+          "stable": "login-select-toggle",
+          "label": "languages",
+          "type": "select",
+          "rect": [
+            826,
+            522,
+            134,
+            36
+          ]
+        }
+      ],
+      "bounds": [
+        448,
+        400,
+        544,
+        230
+      ]
+    }
+  },
+  "customer-unit-confirm": {
+    "en": {
+      "file": "assets/screens/revision-en-customer-unit-confirm.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "unit-command-target",
+          "label": "Target Home A › 1F › Bedroom › Bedroom AC",
+          "type": "status",
+          "rect": [
+            470,
+            433,
+            500,
+            30
+          ]
+        },
+        {
+          "stable": "unit-command-change",
+          "label": "Change Set temperature 26°C → 25°C",
+          "type": "status",
+          "rect": [
+            463,
+            463,
+            515,
+            31
+          ]
+        },
+        {
+          "stable": "unit-command-send",
+          "label": "Send to Bedroom AC",
+          "type": "button",
+          "rect": [
+            822,
+            581,
+            157,
+            32
+          ]
+        },
+        {
+          "stable": "unit-command-mode",
+          "label": "Mode / fan",
+          "type": "status",
+          "rect": [
+            458,
+            494,
+            522,
+            30
+          ]
+        },
+        {
+          "stable": "unit-command-cancel",
+          "label": "Cancel",
+          "type": "button",
+          "rect": [
+            748,
+            582,
+            66,
+            33
+          ]
+        }
+      ],
+      "bounds": [
+        440,
+        354,
+        560,
+        272
+      ],
+      "demo": true
+    }
+  },
+  "customer-unit-history": {
+    "en": {
+      "file": "assets/screens/revision-en-customer-unit-history.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "unit-history-title",
+          "label": "Command history",
+          "type": "status",
+          "rect": [
+            644,
+            707,
+            748,
+            22
+          ]
+        },
+        {
+          "stable": "unit-history-result",
+          "label": "Set temperature 25°C cmd-0231 · now",
+          "type": "status",
+          "rect": [
+            644,
+            767,
+            748,
+            36
+          ]
+        },
+        {
+          "stable": "unit-policy-button",
+          "label": "Attach policy",
+          "type": "button",
+          "rect": [
+            969,
+            607,
+            108,
+            28
+          ]
+        }
+      ],
+      "bounds": [
+        622,
+        350,
+        793,
+        617
+      ],
+      "demo": true
+    }
+  },
+  "customer-unit-attach": {
+    "en": {
+      "file": "assets/screens/revision-en-customer-unit-attach.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "unit-policy-pick",
+          "label": "Stuffy office CO₂ ≥ 1200 ppm for 15 min · weekdays → Warning",
+          "type": "input",
+          "rect": [
+            460,
+            467,
+            520,
+            20
+          ]
+        },
+        {
+          "stable": "unit-policy-submit",
+          "label": "Attach",
+          "type": "button",
+          "rect": [
+            916,
+            584,
+            64,
+            32
+          ]
+        },
+        {
+          "stable": "unit-policy-create",
+          "label": "Create policy",
+          "type": "a",
+          "rect": [
+            460,
+            539,
+            520,
+            16
+          ]
+        }
+      ],
+      "bounds": [
+        440,
+        352,
+        560,
+        277
+      ],
+      "demo": true
+    }
+  },
+  "contractor-first-assignment": {
+    "en": {
+      "file": "assets/screens/revision-en-contractor-first-assignment.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "assignment-jobs",
+          "label": "Accepted jobs",
+          "type": "status",
+          "rect": [
+            288,
+            100,
+            308,
+            22
+          ]
+        },
+        {
+          "stable": "assignment-tech",
+          "label": "Technician (own company, active, qualified)",
+          "type": "input",
+          "rect": [
+            645,
+            196,
+            205,
+            32
+          ]
+        },
+        {
+          "stable": "assignment-confirm",
+          "label": "Assign technician",
+          "type": "button",
+          "rect": [
+            1256,
+            286,
+            136,
+            32
+          ]
+        }
+      ],
+      "demo": true
+    }
+  },
+  "contractor-first-assignment-result": {
+    "en": {
+      "file": "assets/screens/revision-en-contractor-first-assignment-result.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "assignment-pending",
+          "label": "Assigned · awaiting technician acceptance",
+          "type": "status",
+          "rect": [
+            301,
+            256,
+            236,
+            16
+          ]
+        }
+      ],
+      "demo": true
+    }
+  },
+  "contractor-return-report": {
+    "en": {
+      "file": "assets/screens/revision-en-contractor-return-report.jpg",
+      "actual": "en",
+      "width": 1440,
+      "height": 980,
+      "items": [
+        {
+          "stable": "review-reason",
+          "label": "Reason (required)",
+          "type": "input",
+          "rect": [
+            463,
+            440,
+            515,
+            16
+          ]
+        },
+        {
+          "stable": "review-send",
+          "label": "Return report",
+          "type": "button",
+          "rect": [
+            868,
+            573,
+            111,
+            32
+          ]
+        }
+      ],
+      "bounds": [
+        440,
+        363,
+        560,
+        254
+      ],
+      "demo": true
+    }
+  }
 }
