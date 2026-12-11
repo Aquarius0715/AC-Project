@@ -11933,6 +11933,14 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1062 The node looks up staging's broker with public resolvers — 2026-12-11
+
+The user's node_2 on the lab's Wi-Fi did not reach staging's broker: PubSubClient's state -2 (no connection) at each try. `mqtt.<domain>` was in Cloudflare's DNS, and 1.1.1.1, 8.8.8.8 and 9.9.9.9 answered it, but the lab router (and its provider's resolver behind it) answered NXDOMAIN for more than half a day; over a phone's tethering the same name resolved and the broker answered. At the user's request the node no longer depends on the network's resolver.
+
+- **Firmware 0.5.1.** With `MQTT_TLS`, `connectMQTT()` sets lwIP's resolvers to 1.1.1.1 and 8.8.8.8 before each connection, as DHCP sets the network's own again at each lease. The lab broker (an address, without `device_tls.h`) is unchanged.
+- **Docs.** `docs/02-design/device-firmware.md`/`.ja.md` 0.6.1 §9: the public resolvers, and DNS to them in the table of what to check when the node does not connect.
+- **Tests.** The host tests' fakes have `lwip/dns.h`. `pio run` builds both variants (with a throwaway `device_tls.h` for the TLS one); the host tests in a 64-bit build on a Mac fail the same 3 tests as on main (CI builds 32-bit). Not tried yet: the real node_2 on the lab's Wi-Fi.
+
 ## IR1061 The firmware connects to staging's broker with its own certificate — 2026-12-10
 
 The device side of IR1060, in a pull request of its own at the user's request. The node reaches staging's broker on `mqtt.<domain>:8883` with mutual TLS, and the repository, which is public, no longer holds the Wi-Fi and broker logins.
