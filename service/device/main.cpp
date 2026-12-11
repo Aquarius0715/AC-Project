@@ -17,9 +17,10 @@
 #include "config.h" 
 #ifdef MQTT_TLS
 #include <WiFiClientSecure.h>
+#include <lwip/dns.h>
 #endif
 
-#define FIRMWARE_VERSION "0.5.0" // Versi firmware untuk heartbeat
+#define FIRMWARE_VERSION "0.5.1" // Versi firmware untuk heartbeat
 
 const uint16_t IR_PIN = 4;
 #define PZEM_RX 16
@@ -265,8 +266,22 @@ void mqttCallback(char* topic, byte* payload, unsigned int length) {
   sendCommandResult(commandId, rawCommand, resultState);
 }
 
+#ifdef MQTT_TLS
+// The broker's name is looked up with public resolvers, not the network's own (IR1062): the lab's DNS answered NXDOMAIN
+// for mqtt.<domain> while 1.1.1.1 and 8.8.8.8 knew it. DHCP sets the network's resolvers again at each lease, so this
+// runs before each connection.
+void usePublicDns() {
+  ip_addr_t server;
+  IP_ADDR4(&server, 1, 1, 1, 1);
+  dns_setserver(0, &server);
+  IP_ADDR4(&server, 8, 8, 8, 8);
+  dns_setserver(1, &server);
+}
+#endif
+
 boolean connectMQTT() {
 #ifdef MQTT_TLS
+  usePublicDns();
   // the clock first (NTP): the readings' timestamps need it, and so does a check of the certificates' dates
   if (time(nullptr) < 1700000000) {
     Serial.printf("[%s] Waiting for the clock before TLS\n", NODE_ID);

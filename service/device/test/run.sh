@@ -9,6 +9,8 @@ mkdir -p "$out"
 for header in Arduino WiFi WiFiClientSecure PubSubClient IRremoteESP8266 IRsend ir_Daikin PZEM004Tv30 Wire Adafruit_Sensor Adafruit_BME680 DFRobot_AirQualitySensor Preferences; do
   echo '#include "fakes.h"' >"$out/$header.h"
 done
+mkdir -p "$out/lwip"
+echo '#include "fakes.h"' >"$out/lwip/dns.h"
 g++ -m32 -std=c++17 -g -fsanitize=address,undefined -fno-sanitize-recover=all -DARDUINOJSON_ENABLE_ARDUINO_STRING=1 \
   -I "$out" -I "$here" -I "$here/../.pio/libdeps/esp32/ArduinoJson/src" "$here/commands_test.cpp" -o "$out/commands_test"
 status=0

@@ -1,6 +1,6 @@
 # Device firmware requirements: ESP32 AC node (PoC)
 
-Version: 0.6.0 / Created: 2026-11-05 / Updated: 2026-12-10 (follows firmware 0.5.0, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
+Version: 0.6.1 / Created: 2026-11-05 / Updated: 2026-12-11 (follows firmware 0.5.1, `service/device/main.cpp`) / Status: Draft for review / Language: English (Japanese: [device-firmware.ja.md](device-firmware.ja.md))
 
 This document is self-contained. It tells the firmware developer what the ESP32 node must do. No other document is needed. Since 0.5.0 the formats are those of firmware 0.4.0 as built; where the firmware does less than an earlier draft asked, the earlier want is listed under §8.
 
@@ -204,8 +204,10 @@ own, not a password. The firmware needs no change for this; a header file switch
 | Topics, payloads | §2–§5 | the same; the broker allows only the node's own topics |
 
 With `device_tls.h` in `service/device/`, `config.h` turns on `MQTT_TLS`. The node then uses `WiFiClientSecure` with the
-device CA, its certificate and its key. It waits for the clock (NTP) before each TLS connection. Without the file it
-works as before.
+device CA, its certificate and its key. It waits for the clock (NTP) before each TLS connection, and looks up the
+broker's name with public resolvers (1.1.1.1, then 8.8.8.8) rather than those the network gives it (IR1062): a
+network's own DNS may not know a new record for a long time. The network must therefore let the node reach them on
+port 53. Without the file it works as before.
 
 **Files** (both git-ignored; never commit them, as the repository is public)
 
@@ -239,7 +241,7 @@ under *Acceptable client certificate CA names*, the device CA. Try one node firs
 
 | What the log or broker shows | Cause |
 |---|---|
-| `Connecting MQTT...` keeps failing; the broker logs nothing | the network blocks outbound TCP 8883, the DNS record is missing, or Biznet Gio's firewall does not allow the node's address |
+| `Connecting MQTT...` keeps failing; the broker logs nothing | the network blocks outbound TCP 8883 or DNS to 1.1.1.1 and 8.8.8.8, the DNS record is missing, or Biznet Gio's firewall does not allow the node's address |
 | the broker logs an OpenSSL error about the certificate (for example `certificate revoked`) | the node has a certificate of another CA, or a revoked one: issue a new one |
 | the node connects and is disconnected at once, again and again | two nodes have the same certificate: each node needs its own |
 | the node connects, but staging shows no readings | the node's name is not the MQTT node of a device in Admin (DEC-97) |

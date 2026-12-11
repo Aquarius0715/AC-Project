@@ -109,6 +109,7 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.869.0 (2026-12-11): IR1062: the ESP32 node looks up staging's broker with public resolvers (1.1.1.1, 8.8.8.8), not the network's own.
 0.868.0 (2026-12-10): IR1061: the ESP32 firmware connects to staging's broker with its own certificate (a git-ignored device_tls.h), and its Wi-Fi and broker logins leave the repository (git-ignored secrets.h).
 0.867.0 (2026-12-10): IR1060: staging's own broker for the real ESP32 nodes on port 8883, with mutual TLS (device CA, one certificate and topic set per node); deploy/test/device-certs.sh.
 0.865.0 (2026-12-09): IR1058: an HQ IoT device says its IoT model, its aircon model and where it is installed (customer, property, room, unit), each linked.

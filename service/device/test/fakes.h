@@ -90,6 +90,11 @@ struct WiFiClientSecure : WiFiClient { // staging's broker (IR1061), when a devi
   void setPrivateKey(const char *) {}
   void setHandshakeTimeout(unsigned long) {}
 };
+// lwIP's resolver list (lwip/dns.h), which the node sets to public resolvers before a TLS connection (IR1062)
+struct ip_addr_t { uint8_t a, b, c, d; };
+#define IP_ADDR4(ip, a1, a2, a3, a4) (*(ip) = ip_addr_t{a1, a2, a3, a4})
+namespace fake { inline ip_addr_t dns[2]; }
+inline void dns_setserver(uint8_t index, const ip_addr_t *server) { fake::dns[index] = *server; }
 
 class PubSubClient {
  public:
