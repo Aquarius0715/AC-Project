@@ -65,7 +65,17 @@ def build_register(root, books, roles, locales, get_title, get_photo, section_da
             photos = {lang: get_photo(section_data(key, lang), key, lang, role) for lang in locales}
             states = [capture_note(photos[lang], lang, locales) for lang in locales]
             record = verification.get(key, {})
-            observed = lambda label: {"route": screen_route, "type": "UI", "feature": label, "condition": "", "reason": "実画面に表示。送信・保存などの完了確認は画面章と作業報告を参照。", "source": ""}
+
+            def observed(label):
+                return {
+                    "route": screen_route,
+                    "type": "UI",
+                    "feature": label,
+                    "condition": "",
+                    "reason": "実画面に表示。送信・保存などの完了確認は画面章と作業報告を参照。",
+                    "source": "",
+                }
+
             entries = list(inventory.get(key, ()))
             unique = {row["feature"] for row in entries}
             if key == "common-portal":

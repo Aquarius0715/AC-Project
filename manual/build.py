@@ -2,7 +2,6 @@
 
 import argparse
 import base64
-import csv
 import html
 import json
 import re
@@ -618,7 +617,7 @@ class Book:
         return re.sub(r"\[\[([^\]]+)\]\]", explicit, text)
 
     def section(self, key):
-        lang, role, ui = self.lang, self.role, self.ui
+        lang, ui = self.lang, self.ui
         section = section_data(key, lang)
         opening = section.get("opening", "")
         if section.get("parent"):
