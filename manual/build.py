@@ -745,10 +745,14 @@ def selected():
 def main():
     args = selected()
     books = {}
-    for role in ([args.role] if args.role else ROLES):
+    for role in ROLES:
+        if args.role is not None and role != args.role:
+            continue
         folder = ROOT / role
         folder.mkdir(exist_ok=True)
-        for lang in ([args.locale] if args.locale else LOCALES):
+        for lang in LOCALES:
+            if args.locale is not None and lang != args.locale:
+                continue
             book = Book(role, lang)
             output = folder / f"{lang}.html"
             content = book.html()

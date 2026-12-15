@@ -1,9 +1,11 @@
 /** Verify and export role books from the same standalone HTML used for offline reading. */
 const fs = require('node:fs/promises');
+const { createRequire } = require('node:module');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const playwright = require(process.env.AC_MANUAL_PLAYWRIGHT || '../service/web/node_modules/playwright');
+const requireFromWeb = createRequire(path.join(__dirname, '../service/web/package.json'));
+const playwright = requireFromWeb('playwright');
 const roles = ['customer', 'admin', 'contractor', 'technician'];
 const locales = ['en', 'ja', 'ms', 'id'];
 

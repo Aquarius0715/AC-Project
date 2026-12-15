@@ -21,6 +21,6 @@ python3 -B manual/build.py
 node manual/export.cjs
 ```
 
-PDF出力にはWebワークスペースのPlaywrightとChromiumが必要です。必要に応じて `AC_MANUAL_PLAYWRIGHT` と `AC_MANUAL_CHROMIUM` でローカルのパスを指定します。出力処理は各HTMLをファイルとして開き、画像、内部リンク、図と凡例を検査してから印刷します。
+PDF出力にはWebワークスペースのPlaywrightとChromiumが必要です。ワークスペース外にインストールしたPlaywrightを使う場合は、パッケージを含む `node_modules` を `NODE_PATH` に指定します。Chromiumの実行ファイルは必要に応じて `AC_MANUAL_CHROMIUM` で指定できます。出力処理は各HTMLをファイルとして開き、画像、内部リンク、図と凡例を検査してから印刷します。
 
 キャプチャーはローカルの架空データを使用しています。各冊子には同じアプリ実装で取得した既存画像も収録し、他言語の画像を共用する場合はキャプションに表示言語を記載しています。
