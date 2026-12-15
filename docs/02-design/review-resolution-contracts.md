@@ -11933,6 +11933,16 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1063 The test environment's containers are recreated by hand only through deploy.sh — 2026-12-15
+
+The user saw no readings of the real devices in the test environment. The IoT bridge logged `connect: not Authorized` every 30 s against the stack's broker, and the broker logged `Client iot-bridge … not authorised`. `docker inspect` showed the broker reading `actions-runner-3/_work/…/docker/mosquitto/passwd`, the committed file of the runner's checkout, not `~/ac-test/mosquitto/passwd` (IR684): it had been recreated earlier that day by a `docker compose` run without deploy.sh; no workflow had run that day. The bridge waits for that broker before it subscribes to the real one, so nothing came in. `deploy.sh boot` recovers it. The user asked for a pull request against it happening again.
+
+- **`deploy.sh compose ARGS`.** The one way to run `docker compose` on the environment by hand: on the deployed tag (the tree is checked out to it when it is on another commit, as `boot` does), after `prepare` and the web-edge files, with the files and settings of a deployment, then the broker restart when its logins changed. It holds the deployment lock, so it never runs during a deployment; logs are followed with `docker logs -f`.
+- **The environment file.** `prepare` writes `MOSQUITTO_PASSWD_DIR` and `WEB_EDGE_DIR` into the server's `~/ac-test/env` (not into the file the workflow writes from a secret, IR733), so a `docker compose --env-file ~/ac-test/env` by hand mounts the same directories.
+- **`deploy.sh status`** says when the running broker reads another password file than the environment's, and to run `deploy.sh boot`.
+- **Docs.** `docs/02-design/container-design.md`, the test environment's stack.
+- **Tests.** shellcheck 0.11.0. `pin_settings` and `broker_mount_checked` were run against a throwaway environment directory with a stand-in `docker`: the two lines replace a wrong value and are added once, the file stays mode 600, the workflow's file is left alone, and a broker that reads another file is reported. Not tried yet: the lab server.
+
 ## IR1061 The firmware connects to staging's broker with its own certificate — 2026-12-10
 
 The device side of IR1060, in a pull request of its own at the user's request. The node reaches staging's broker on `mqtt.<domain>:8883` with mutual TLS, and the repository, which is public, no longer holds the Wi-Fi and broker logins.
