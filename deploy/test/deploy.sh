@@ -32,8 +32,13 @@
 #   deploy.sh boot         after a reboot: the realm and the broker logins again, the stack, then the API services
 #                          once Keycloak answers, as they load its token keys at start (IR419); the unit ac-test-boot
 #                          runs it
-#   deploy.sh status       the deployed tag, the last failures and the containers
+#   deploy.sh status       the deployed tag, the last failures and the containers, and whether the broker reads this
+#                          environment's logins
 #   deploy.sh reset        the data again from the seed, on the deployed tag
+#   deploy.sh compose ARGS docker compose ARGS with this environment's files and settings, on the deployed tag: the way
+#                          to recreate or restart containers by hand (never a plain docker compose; IR1063), e.g.
+#                          deploy.sh compose up -d iot-bridge; it holds the deployment lock while it runs, so follow
+#                          logs with docker logs -f
 #   deploy.sh publish TAG  builds the tag's images and pushes them to the registry (staging's images, on GitHub; IR1051)
 #
 # The tree is AC_TEST_REPO (the workflow's checkout), else the one the last deployment used. Everything runs inside
@@ -337,12 +342,32 @@ retry() {
   return 1
 }
 
+# the directories outside the checkout that compose mounts (the broker logins, web-edge's configuration), written into
+# the server's environment file as well, so that a docker compose run by hand with that file mounts the same ones
+# instead of the tree's committed broker logins (IR1063). The file the workflow writes from a secret (IR733) is the
+# job's own and stays as it is.
+pin_settings() {
+  local key value
+  [ "$SETTINGS" = "$ROOT/env" ] || return 0
+  for key in MOSQUITTO_PASSWD_DIR WEB_EDGE_DIR; do
+    case $key in
+    MOSQUITTO_PASSWD_DIR) value=$BROKER_LOGINS ;;
+    *) value=$EDGE ;;
+    esac
+    [ "$(setting "$key")" != "$value" ] || continue
+    (umask 077 && { grep -v "^$key=" "$SETTINGS" || true; } >"$SETTINGS.new") || return 1
+    printf '%s=%s\n' "$key" "$value" >>"$SETTINGS.new" || return 1
+    mv -f "$SETTINGS.new" "$SETTINGS" || return 1
+  done
+}
+
 # the realm with this environment's URLs and client secrets, and the stack's own broker logins in BROKER_LOGINS (a tag
 # before it writes them into the tree, where its compose.yaml mounts them from). LOGINS_CHANGED is 1 when the logins
 # were written again: the running broker read the file before (broker_logins).
 LOGINS_CHANGED=0
 prepare() {
   local keys result=0 before
+  pin_settings || return 1
   python3 "$REPO/deploy/test/realm.py" "$REPO/docker/keycloak/realm-ac.json" "$ROOT/realm-ac.json" "$SETTINGS" ||
     return 1
   before=$(cat "$BROKER_LOGINS/passwd" 2>/dev/null || true)
@@ -723,7 +748,45 @@ status() {
   fi
   if [ -n "$(state deployed)" ]; then
     compose "$(state deployed)" ps --format 'table {{.Service}}\t{{.Status}}'
+    broker_mount_checked || true
   fi
+}
+
+# the broker reads the logins of BROKER_LOGINS: a broker that docker compose started without this script reads the
+# committed file of the tree, which has none of this environment's keys, and refuses the IoT bridge, which then takes
+# no reading of the real devices either (IR1063)
+broker_mount_checked() {
+  local id source
+  id=$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" \
+    --filter label=com.docker.compose.service=mosquitto)
+  [ -n "$id" ] || return 0
+  source=$(docker inspect "$id" \
+    --format '{{range .Mounts}}{{if eq .Destination "/mosquitto/config/passwd"}}{{.Source}}{{end}}{{end}}')
+  if [ "$source" != "$BROKER_LOGINS/passwd" ]; then
+    echo "the broker reads ${source:-no password file}, not $BROKER_LOGINS/passwd: it was started without deploy.sh" \
+      "and refuses the IoT bridge; run deploy.sh boot" >&2
+    return 1
+  fi
+}
+
+# docker compose with this environment's files and settings, on the deployed tag (the tree may have been checked out
+# again since the deployment): the one way to start, stop or recreate its containers by hand. A plain docker compose
+# misses the settings deploy.sh adds (IMAGE_TAG, MOSQUITTO_PASSWD_DIR, …) and the files on top of compose.yaml.
+compose_by_hand() {
+  local deployed
+  deployed=$(state deployed)
+  if [ -z "$deployed" ]; then
+    echo "nothing is deployed yet" >&2
+    return 1
+  fi
+  # a CI job of the runner may be using the tree: it is checked out only when it is not on the tag already
+  if [ "$(git -C "$REPO" rev-parse HEAD)" != "$(git -C "$REPO" rev-parse "refs/tags/$deployed^{commit}")" ]; then
+    checkout "$deployed" || return 1
+  fi
+  prepare || return 1
+  edge_files "$deployed" || return 1
+  compose "$deployed" "$@" || return 1
+  broker_logins "$deployed"
 }
 
 main() {
@@ -751,6 +814,10 @@ main() {
     ;;
   boot) boot ;;
   status) status ;;
+  compose)
+    shift
+    compose_by_hand "$@"
+    ;;
   reset)
     if [ -z "$(state deployed)" ]; then
       echo "nothing is deployed yet" >&2
@@ -760,7 +827,7 @@ main() {
     deploy "$(state deployed)" 1
     ;;
   *)
-    echo "usage: deploy.sh deploy TAG | publish TAG | boot | status | reset" >&2
+    echo "usage: deploy.sh deploy TAG | publish TAG | boot | status | reset | compose ARGS…" >&2
     return 2
     ;;
   esac
