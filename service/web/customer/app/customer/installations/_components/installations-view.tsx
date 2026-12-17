@@ -128,7 +128,7 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
         <Field label={t("Air conditioners (up to 10)")} error={shown("units")}>
           {here.length === 0 ? <p className="text-[13px] text-muted-foreground">{t("No installed air conditioner here.")}</p> : (
             <div id={ids.units} tabIndex={-1} className="flex flex-col gap-1.5">{here.map((u) => (
-              <label key={u.id} className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={unitIds.includes(u.id)} disabled={!unitIds.includes(u.id) && (unitIds.length >= 10 || u.requested === true)} onCheckedChange={(v) => { setUnitIds((chosen) => (v ? [...chosen, u.id] : chosen.filter((x) => x !== u.id))); edit("units"); }} />{u.name}{u.spaceId && !spaceId ? <span className="text-muted-foreground">· {spacePath(u.spaceId, live.spaces)}</span> : null}{u.requested ? <span className="text-muted-foreground">· {t("in a request waiting for HQ")}</span> : null}</label>
+              <label key={u.id} className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4" checked={unitIds.includes(u.id)} disabled={!unitIds.includes(u.id) && (unitIds.length >= 10 || u.requested === true)} onCheckedChange={(v) => { setUnitIds((chosen) => (v ? [...chosen, u.id] : chosen.filter((x) => x !== u.id))); edit("units"); }} />{u.name}{u.spaceId && !spaceId ? <span className="text-muted-foreground">· {spacePath(u.spaceId, live.spaces)}</span> : null}{u.requested ? <span className="text-muted-foreground">· {t("in a request waiting for HQ")}</span> : null}</label>
             ))}</div>
           )}
         </Field>
@@ -136,7 +136,7 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
         <>
           <Field label={t("Number of units (1–10)")} error={shown("quantity")}><Input id={ids.quantity} inputMode="numeric" value={quantity} onChange={(e) => { setQuantity(e.target.value); edit("quantity"); }} /></Field>
           <Field label={t("Model")}><SearchSelect label={t("Model")} value={modelId} onChange={setModelId} options={[{ id: "", label: t("Not decided") }, ...live.models.map((m) => ({ id: m.id, label: `${m.manufacturer} ${m.model}` }))]} /></Field>
-          <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={withIot} onCheckedChange={(v) => { setWithIot(v); }} />{t("Install an IoT device with each unit")}</label>
+          <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4" checked={withIot} onCheckedChange={(v) => { setWithIot(v); }} />{t("Install an IoT device with each unit")}</label>
         </>
       )}
       <TimesInput rows={rows} onChange={(r) => { setRows(r); edit("times"); }} error={shown("times") ?? null} firstId={ids.times} />

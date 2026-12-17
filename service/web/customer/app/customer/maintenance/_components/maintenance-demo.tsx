@@ -204,7 +204,7 @@ function DeclineModal({ open, j, onClose, onDone }: Readonly<{ open: boolean; j:
       <p className="text-xs text-muted-foreground">{j.id} · {j.unit} · proposed {j.proposal ? longDate(j.proposal.slot) : ""}</p>
       <Field label="Reason"><Choice value={reason} onChange={setReason} options={[{ id: "not_home", label: "I’m not at home then" }, { id: "too_late", label: "Too late for me" }, { id: "other", label: "Other" }]} /></Field>
       <Field label="Comment to HQ (optional)"><Input value={comment} onChange={(e) => { setComment(e.target.value); }} placeholder="Away on Oct 1. Any weekday afternoon next week works." /></Field>
-      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={give} onCheckedChange={(v) => { setGive(v); }} />Give 3 new preferred times (recommended)</label>
+      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4" checked={give} onCheckedChange={(v) => { setGive(v); }} />Give 3 new preferred times (recommended)</label>
       {give && <PreferredSlotsInput value={slots} onChange={setSlots} error={errorText} label="New preferred times" hint="Declining never cancels the request — use “Cancel request” for that." />}
       <Banner>HQ looks again and either books one of your times or sends another proposal.</Banner>
     </Modal>

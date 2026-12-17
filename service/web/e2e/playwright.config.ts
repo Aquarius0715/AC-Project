@@ -30,6 +30,7 @@ export default defineConfig<object, { app: App }>({
   projects: [
     // first, before the other specs change what the screens show (IR982)
     ...APPS.map((app) => { return { name: `${app.id}-visual`, testMatch: /specs\/visual\/.*\.e2e\.ts$/, use: { app, baseURL: app.url }, snapshotPathTemplate: "{testDir}/visual-before/{arg}{ext}" }; }),
+    { name: "portal", testMatch: /specs\/portal\/.*\.e2e\.ts$/, use: { baseURL: process.env.E2E_PORTAL_URL ?? "http://localhost:3004" } },
     ...APPS.flatMap((app) => {
       return [
         { name: `${app.id}-setup`, testMatch: /setup\/auth\.setup\.ts$/, use: { app, baseURL: app.url } },

@@ -126,7 +126,7 @@ jobs:
           fi
       - name: wait for the apps and the identity provider
         run: |
-          for url in http://localhost:8081/realms/ac/.well-known/openid-configuration http://localhost:3300/login http://localhost:3301/login http://localhost:3302/login http://localhost:3303/login; do
+          for url in http://localhost:8081/realms/ac/.well-known/openid-configuration http://localhost:3300/login http://localhost:3301/login http://localhost:3302/login http://localhost:3303/login http://localhost:3304/; do
             for i in $(seq 1 120); do
               # an app's /login answers 307 to the identity provider (IR790): up is any answer below 400
               # a port that is open before its app listens resets the connection (curl 56): that is "not yet", not a failure
@@ -166,6 +166,7 @@ jobs:
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=http://localhost:3300 -e E2E_PARTNER_URL=http://localhost:3301 \
             -e E2E_TECHNICIAN_URL=http://localhost:3302 -e E2E_ADMIN_URL=http://localhost:3303 \
+            -e E2E_PORTAL_URL=http://localhost:3304 \
             -e E2E_ADVANCE_CLOCK=1 -e E2E_START_PROPOSALS=1 -e E2E_BROWSER="$BROWSER" -e GITHUB_EVENT_NAME -e TESTS -e MAX_FAILURES \
             -v "$GITHUB_WORKSPACE:/work" -w /work/service/web "$PLAYWRIGHT_IMAGE" \
             bash -c 'npm ci && read -ra tests <<<"$TESTS" && npm run e2e -- --reporter=github,list --max-failures="$MAX_FAILURES" "${tests[@]}"'

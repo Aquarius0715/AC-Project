@@ -1,18 +1,65 @@
 /* AC Project brand on the identity provider's pages (IR646): the logo, the card accent and a quiet background. */
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/InterVariable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 :root {
     --keycloak-logo-url: url('../img/ac-logo.svg');
     --keycloak-bg-logo-url: none;
     --keycloak-logo-height: 56px;
     --keycloak-logo-width: 240px;
-    --keycloak-card-top-color: #0057e7;
-    --pf-v5-global--primary-color--100: #0057e7;
-    --pf-v5-global--primary-color--200: #004bc4;
-    --pf-v5-global--link--Color: #0057e7;
-    --pf-v5-global--link--Color--hover: #004bc4;
+    --keycloak-card-top-color: #c9161d;
+    --ac-primary: #002060;
+    --ac-primary-hover: #173b7c;
+    --ac-focus: var(--ac-primary);
+    --ac-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", sans-serif;
+    --pf-v5-global--FontFamily--text: var(--ac-font);
+    --pf-v5-global--FontFamily--heading: var(--ac-font);
+    --pf-v5-global--primary-color--100: var(--ac-primary);
+    --pf-v5-global--primary-color--200: var(--ac-primary-hover);
+    --pf-v5-global--active-color--100: var(--ac-focus);
+    --pf-v5-global--link--Color: var(--ac-primary);
+    --pf-v5-global--link--Color--hover: var(--ac-primary-hover);
+}
+
+:root:not(.pf-v5-theme-dark) {
+    --pf-v5-global--Color--100: #17202a;
+    --pf-v5-global--Color--200: #5c6775;
+    --pf-v5-global--BorderColor--200: #76869b;
+    --pf-v5-global--BorderColor--300: #76869b;
+}
+
+:root.pf-v5-theme-dark {
+    --ac-focus: #16c7d6;
+    --pf-v5-global--BorderColor--400: #9eaec2;
+    --pf-v5-global--primary-color--100: var(--ac-focus);
+    --pf-v5-global--primary-color--300: var(--ac-focus);
+    --pf-v5-global--primary-color--400: #060b18;
+    --pf-v5-global--link--Color: var(--ac-focus);
+    --pf-v5-global--link--Color--hover: #e8eef8;
 }
 
 .login-pf body {
-    background: #f4f7fc;
+    background: #060b18;
+    font-family: var(--ac-font);
+}
+
+.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary {
+    --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--pf-v5-global--link--Color--hover);
+    --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--pf-v5-global--link--Color--hover);
+    --pf-v5-c-button--m-primary--active--BackgroundColor: var(--pf-v5-global--link--Color--hover);
+    --pf-v5-c-button--m-primary--hover--Color: var(--pf-v5-global--primary-color--400);
+    --pf-v5-c-button--m-primary--focus--Color: var(--pf-v5-global--primary-color--400);
+    --pf-v5-c-button--m-primary--active--Color: var(--pf-v5-global--primary-color--400);
+}
+
+.login-pf :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ac-focus);
+    outline-offset: 2px;
 }
 
 /* the logo replaces the realm name in the header (a url() in a custom property would be read against the page) */
@@ -23,12 +70,6 @@
     font-size: 0;
     color: transparent;
     background: url('../img/ac-logo.svg') no-repeat center / contain;
-}
-
-@media (prefers-color-scheme: dark) {
-    .login-pf body {
-        background: #0e1626;
-    }
 }
 
 .pf-v5-c-login__main {

@@ -9,6 +9,7 @@ import json
 import os
 import re
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THEMES = os.path.join(HERE, "themes")
@@ -47,6 +48,13 @@ def theme_dirs() -> list:
 
 
 class ThemeTest(unittest.TestCase):
+    def test_sign_in_and_web_apps_ship_the_same_inter_font_and_license(self):
+        keycloak = Path(THEMES) / "ac/login/resources/fonts"
+        web = Path(HERE).parents[1] / "service/web/shared/fonts"
+        for name in ["InterVariable.woff2", "OFL.txt"]:
+            with self.subTest(asset=name):
+                self.assertEqual((keycloak / name).read_bytes(), (web / name).read_bytes())
+
     def test_every_theme_offers_the_realm_languages(self):
         want = realm_locales()
         for folder in theme_dirs():

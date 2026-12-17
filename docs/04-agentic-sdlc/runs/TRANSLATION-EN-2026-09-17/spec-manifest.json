@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "98482e326026b3f4d422faa93242b0379bd34ddfead72d85a0ef3289653cb20e",
+  "spec_baseline_id": "3f663f841586978027dcb742f874b396c2a58184cd70dfec29242bbb6867fbef",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -194,7 +194,7 @@
     },
     {
       "path": "03-uiux/UIUXSpecification.md",
-      "sha256": "a017609e5e10e99d1c47c6cdc3a6f057ac0579296af2fcedab0756892c0c0763"
+      "sha256": "a983e780837722c5b722e90e982d494025453693cad44f75fd2954ce196c09d7"
     },
     {
       "path": "03-uiux/component-contracts.csv",

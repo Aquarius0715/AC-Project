@@ -1,5 +1,5 @@
 "use client";
-const cls = "mt-5 flex w-full items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#004bc4]";
+const cls = "mt-5 flex w-full items-center justify-center gap-1.5 rounded-control bg-primary px-4 py-2.5 text-[13px] font-semibold text-primary-foreground hover:bg-primary-hover";
 
 import Link from "next/link";
 import { ROLE_KEY, type Role } from "@ac/web/lib/nav";

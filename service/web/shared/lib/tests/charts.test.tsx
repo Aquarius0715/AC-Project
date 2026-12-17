@@ -94,6 +94,9 @@ describe("charts", () => {
     expect(container.querySelectorAll(".recharts-bar-rectangle")).toHaveLength(6);
     expect([...(container.querySelector(":scope .recharts-legend-wrapper > div")?.children ?? [])].map((x) => x.textContent)).toStrictEqual(["7 days before", "Last 7 days"]);
     expect(container.textContent).toContain("kWh");
+    const chart = container.querySelector<HTMLElement>("[data-slot=chart]");
+    expect(chart?.style.getPropertyValue("--color-s0")).toBe("var(--chart-2)");
+    expect(chart?.style.getPropertyValue("--color-s1")).toBe("var(--chart-1)");
   });
 
   it("labels a small scale with distinct ticks, not the same whole number twice", () => {

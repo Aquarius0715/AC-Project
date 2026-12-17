@@ -37,7 +37,7 @@ const SHARED = SHARED_PAGES.map((s) => ({ ...s, icon: (s.href === "/notification
 function NavLink({ href, label, icon, badge, active, locked }: Readonly<{ href: string; label: string; icon: IconName; badge?: string; active: boolean; locked?: boolean }>) {
   const t = useT();
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={cx("flex items-center gap-2.5 rounded-control px-3 py-2 text-[13px] font-semibold", active ? "bg-primary-soft text-primary" : "text-ink hover:bg-surface2", locked && !active && "text-muted-foreground")}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={cx("flex items-center gap-2.5 rounded-control px-3 py-2 text-[13px] font-semibold", active ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_3px_0_0_var(--sidebar-primary)]" : "text-ink hover:bg-surface2", locked && !active && "text-muted-foreground")}>
       <Icon name={icon} className={cx("text-[15px]", active ? "text-primary" : "text-muted-foreground")} />
       <span className="min-w-0 flex-1 leading-tight">{label}</span>
       {/* the screen only says which access is missing: marked before the click, not after (UI/UX loop R55) */}

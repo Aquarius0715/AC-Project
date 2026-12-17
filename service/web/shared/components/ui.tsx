@@ -391,7 +391,7 @@ export function CodeInput({ value, onChange, label, length = 6 }: Readonly<{ val
   return (
     <div className="relative inline-flex gap-2">
       {Array.from({ length }, (_, i) => (
-          <span key={i} aria-hidden className={cx("grid h-10 w-10 place-items-center rounded-lg border bg-surface text-lg font-semibold", focused && i === next ? "border-primary ring-2 ring-primary/20" : "border-line")}>{value.at(i) ?? ""}</span>
+          <span key={i} aria-hidden className={cx("grid h-10 w-10 place-items-center rounded-lg border bg-surface text-lg font-semibold", focused && i === next ? "border-ring ring-2 ring-ring/50" : "border-input")}>{value.at(i) ?? ""}</span>
         ))}
       <input aria-label={label} inputMode="numeric" autoComplete="one-time-code" value={value}
         onChange={(e) => { onChange(e.target.value.replaceAll(/\D/g, "").slice(0, length)); }} onFocus={() => { setFocused(true); }} onBlur={() => { setFocused(false); }}
@@ -754,7 +754,7 @@ export function ListRow({ id, selected, onClick, href, children, className }: { 
 
 /* ───────────── Charts: shadcn/ui's chart on Recharts (DEC-75); full width, `height` pixels tall ───────────── */
 const axisTick = { fontSize: 10 };
-const defaultBarColors = ["#c9d8ee", "#005bea"];
+const defaultBarColors = ["var(--chart-2)", "var(--chart-1)"];
 
 /** A day label of a bar chart, with "no data" under it when no series has a value there (a missing reading is no bar, never 0). */
 function BarTick({ x, y, payload, missing }: Readonly<{ x?: number; y?: number; payload?: { value?: string; index?: number }; missing: ReadonlySet<number> }>) {

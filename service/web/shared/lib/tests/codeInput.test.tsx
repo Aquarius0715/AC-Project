@@ -35,4 +35,20 @@ describe("the one-time code input", () => {
     render(<Code />);
     expect(screen.getByLabelText("Code").hasAttribute("maxlength")).toBe(false);
   });
+
+  it("shows the focus ring on the next digit and restores the input borders on blur", () => {
+    const { container } = render(<Code />);
+    const input = screen.getByLabelText("Code");
+    const next = () => container.querySelector("span.border-ring");
+    expect(container.querySelectorAll("span.border-input")).toHaveLength(6);
+    fireEvent.focus(input);
+    expect(next()).toBe(container.querySelector("span:first-child"));
+    fireEvent.change(input, { target: { value: "12" } });
+    expect(next()).toBe(container.querySelector("span:nth-child(3)"));
+    fireEvent.change(input, { target: { value: "123456" } });
+    expect(next()?.textContent).toBe("6");
+    fireEvent.blur(input);
+    expect(next()).toBeNull();
+    expect(container.querySelectorAll("span.border-input")).toHaveLength(6);
+  });
 });

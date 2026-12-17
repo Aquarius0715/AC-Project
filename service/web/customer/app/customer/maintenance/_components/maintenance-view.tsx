@@ -336,7 +336,7 @@ function DeclineModal({ d, now, onClose, onFail }: ModalProps & { d: Detail; now
       <p className="text-xs text-muted-foreground">{t("{job} · {unit} · proposed {when}", { job: j.id.slice(0, 8), unit: d.unit.name, when: d.proposal?.when ?? "" })}</p>
       <Field label={t("Reason")}><Choice value={reason} onChange={setReason} options={[{ id: "not_home", label: t("I’m not at home then") }, { id: "too_late", label: t("Too late for me") }, { id: "other", label: t("Other") }]} /></Field>
       <Field label={t("Comment to HQ (optional, up to 1000)")}><Input value={comment} maxLength={1000} onChange={(e) => { setComment(e.target.value); }} placeholder={t("Away that day. Any weekday afternoon next week works.")} /></Field>
-      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={give} onCheckedChange={(v) => { setGive(v); }} />{t("Give 3 new preferred times (recommended)")}</label>
+      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4" checked={give} onCheckedChange={(v) => { setGive(v); }} />{t("Give 3 new preferred times (recommended)")}</label>
       {give && <TimesInput rows={rows} onChange={setRows} error={tried ? errorText : null} label={t("New preferred times")} />}
       <Banner>{t("HQ looks again and either books one of your times or sends another proposal. Declining never cancels the request.")}</Banner>
     </Modal>
@@ -418,7 +418,7 @@ function ProblemModal({ d, now, onClose, onFail }: ModalProps & { d: Detail; now
       <Field label={t("What happened?")}><Choice value={reason} onChange={setReason} options={PROBLEMS.map((p) => ({ ...p, label: t(p.label) }))} /></Field>
       <Field label={t("Details (10–2000 characters)")} error={tried ? detailError ?? undefined : undefined}><Textarea value={details} maxLength={2000} onChange={(e) => { setDetails(e.target.value); }} /></Field>
       <Field label={t("Photos (optional, up to 5 JPEG/PNG)")} error={fileError ?? undefined}><Input type="file" accept="image/jpeg,image/png" multiple onChange={(e) => { setFiles([...(e.target.files ?? [])]); }} className="text-[13px]" /></Field>
-      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={!!visit} onCheckedChange={(v) => { setVisit(v ? threeRows(now, timeZone)[0] ?? null : null); }} />{t("Suggest a visit time")}</label>
+      <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4" checked={!!visit} onCheckedChange={(v) => { setVisit(v ? threeRows(now, timeZone)[0] ?? null : null); }} />{t("Suggest a visit time")}</label>
       {visit && <TimesInput rows={[visit]} onChange={(r) => { setVisit(r[0] ?? null); }} error={tried ? visitError : null} label={t("Preferred visit")} />}
       <Banner>{t("Creates a follow-up request linked to {job} (“Under HQ review”). HQ decides within 1 business day: rework (free) or a new request.", { job: j.id.slice(0, 8) })}</Banner>
     </Modal>

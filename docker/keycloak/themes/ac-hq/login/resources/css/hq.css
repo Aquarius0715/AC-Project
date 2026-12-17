@@ -1,4 +1,4 @@
-/* HQ Admin: a darker accent so the HQ page is not mistaken for a customer's */
+/* HQ Admin has its own card accent and service name. */
 :root {
-    --keycloak-card-top-color: #0b1f44;
+    --keycloak-card-top-color: #16c7d6;
 }

@@ -30,9 +30,9 @@ export async function LoginScreen({ appRole: role, params = NO_PARAMS, api }: Re
   const { locale } = await coreDisplay();
   const t = translator(locale);
   return (
-    <main className="relative grid min-h-dvh place-items-center px-4 py-16">
+    <main className="relative grid min-h-dvh place-items-center bg-brand-dark px-4 py-16">
       <div className="w-full max-w-[380px] rounded-2xl border border-line bg-surface p-6 text-center shadow-sm">
-        <span aria-hidden className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-primary text-xl text-white"><Icon name="cooling" /></span>
+        <span aria-hidden className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-brand-surface text-xl text-brand-accent"><Icon name="cooling" /></span>
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">AC Project · {t(config.loginTitle)}</p>
         <h1 className="mt-1 text-lg font-bold">{t("Sign in")}</h1>
         <p className="mt-1 text-[13px] text-muted-foreground">{t(config.loginSub)}</p>

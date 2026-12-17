@@ -22,7 +22,7 @@ export interface EnergyLive {
   isTopDefault: boolean; compare: { rows: CompareRow[]; series: number[][] | null } | null;
   properties: { id: string; name: string }[]; prefs: { locale: string; timezone: string; monthlyReportEmail: boolean } | null; lastMonth: string; query: string; error?: string;
 }
-const colors = ["#005bea", "#f59e0b", "#10b981", "#8b5cf6"];
+const colors = ["var(--chart-1)", "var(--chart-3)", "var(--chart-4)", "#7c3aed"];
 
 /** The savings colour: an increase warns, a saving is OK; nothing when the baseline is not comparable. */
 function savingTone(s: { comparable: boolean; increase: boolean }): "warn" | "ok" | undefined {
@@ -64,7 +64,7 @@ export function EnergyView({ live }: Readonly<{ live: EnergyLive }>) {
     if (view === "chart" && live.daily.every((d) => d.actual === null)) return <p className="rounded-xl bg-surface2 p-4 text-center text-[13px] text-muted-foreground">{t("No valid power readings in this period — the chart appears once the units report minute readings (coverage {coverage}).", { coverage: summary.coverage })}</p>;
     if (view === "chart") {
       if (isMulti) return live.compare?.series ? <BarChart labels={live.daily.map((d) => d.label)} series={live.compare.series} names={live.unitIds.map((u) => names.get(u) ?? u)} unit="kWh" height={200} colors={colors} /> : <p className="text-[13px] text-muted-foreground">{t("The per-unit daily chart covers up to 7 days — see the table for this period.")}</p>;
-      return raw.baseline === null ? <BarChart labels={live.daily.map((d) => d.label)} series={[live.daily.map((d) => d.actual)]} names={[t("Actual (measured)")]} colors={["#005bea"]} unit="kWh" height={200} /> : <BarChart labels={live.daily.map((d) => d.label)} series={[live.daily.map((d) => d.baseline), live.daily.map((d) => d.actual)]} names={[t("Baseline (normal operation)"), t("Actual (measured)")]} unit="kWh" height={200} />;
+      return raw.baseline === null ? <BarChart labels={live.daily.map((d) => d.label)} series={[live.daily.map((d) => d.actual)]} names={[t("Actual (measured)")]} colors={["var(--chart-1)"]} unit="kWh" height={200} /> : <BarChart labels={live.daily.map((d) => d.label)} series={[live.daily.map((d) => d.baseline), live.daily.map((d) => d.actual)]} names={[t("Baseline (normal operation)"), t("Actual (measured)")]} unit="kWh" height={200} />;
     }
     return isMulti && live.compare ? (
               <DataTable rows={live.compare.rows} rowKey={(x) => x.unitId} cols={[
