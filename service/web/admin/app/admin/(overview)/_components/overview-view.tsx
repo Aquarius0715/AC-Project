@@ -10,11 +10,13 @@ import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { axisRows, billingView, forecastView, jobRows, kpisFrom, overviewLinks, type AdminSummary, type AxisRow } from "@ac/web/lib/adminSummary";
 import { Icon } from "@ac/web/components/Icon";
+import { ExplainCard } from "../../_components/explain-card";
 
 interface Live {
   period: { kind: string; from: string; to: string; error: string | null; label: string }; custom: { from: string; to: string };
   customers: { id: string; name: string }[] | null; customerId: string | null; properties: { id: string; name: string }[] | null; propertyId: string | null;
   summary: AdminSummary | null; asOf: string | null;
+  explains: boolean; // the deployment has a model for the AI explanation (IR1064)
   waiting: number | null; // requests waiting for HQ, any requested time (IR611); null without job.read
 }
 const PERIODS = [{ id: "today", label: "Today" }, { id: "7d", label: "Last 7 days" }, { id: "30d", label: "Last 30 days" }, { id: "custom", label: "Custom" }];
@@ -64,6 +66,10 @@ export function AdminOverviewView({ live }: Readonly<{ live: Live }>) {
         <div className="flex items-center gap-2 text-xs text-muted-foreground">{live.asOf && <span>{live.asOf}</span>}<Btn size="sm" onClick={() => { router.refresh(); }}><Icon name="refresh" />{t("Refresh")}</Btn></div>
       </div>
       {live.period.error && <Banner tone="warn">{t("{error} — choose another period.", { error: live.period.error })}</Banner>}
+      {s && live.explains && (
+        <ExplainCard key={[live.period.kind, live.custom.from, live.custom.to, live.customerId, live.propertyId].join("|")} hint={t("The figures of this page, the open alerts and the period before, in plain words.")}
+          request={{ kind: "overview", from: live.period.from, to: live.period.to, customerId: live.customerId, propertyId: live.propertyId }} />
+      )}
       {s && <Sections s={s} links={links} waiting={live.waiting} />}
     </Page>
   );
