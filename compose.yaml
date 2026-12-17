@@ -581,7 +581,7 @@ services:
     profiles: [infra, backend, full]
 
   stripe-mock:         # offline Stripe API for tests; use the Stripe CLI (profile stripe) for real test-mode webhooks
-    image: stripe/stripe-mock:v0.206.0@sha256:aeb96b83e87a893d2ac005e363ac01ffa6e59a5ad85b49c155dfc9129de02e78   # pinned (IR373)
+    image: stripe/stripe-mock:v0.207.0@sha256:aa542a16527a73c5f81a10d3654fa7a1dd5cb46b51606f8c0c05cf7e8b814484   # pinned (IR373)
     user: "1000:1000"              # not root (security loop, IR414)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
