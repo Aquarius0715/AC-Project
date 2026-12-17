@@ -14,6 +14,7 @@ import { useAction } from "@ac/web/lib/useAction";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { UnitHitList } from "./unit-hits";
+import { ExplainCard } from "../../_components/explain-card";
 import { showTime, type T, textOf } from "@ac/web/lib/i18n";
 import {
   autoMapping, changedFields, connections, contractFilters, contractMatch, coverageCsv, coverageMatch, csvShape, customerDraft, customerErrors, customerMatch, errorReportCsv, flatten,
@@ -41,6 +42,7 @@ export interface UnitLive {
   u: ApiUnitDetail; path: string; model: string; device: UnitDevice | null; deviceKnown: boolean;
   attached: { id: string; kind: "default_alert" | "alert"; name: string; type: string; condition: string; madeBy: string; on: string }[];
   blockers: { label: string; href: string | null }[] | null; archivedNote: string | null; seen: string | null;
+  explains: boolean; // the AI explanation is offered (IR1064)
 }
 export interface CustomerLive {
   row: CustomerRow; tab: "overview" | "users" | "policies"; users: ClientUserRow[]; tree: TreeProperty[]; selection: Selection | null; places: { propertyId: string; spaceId: string; label: string }[];
@@ -467,6 +469,7 @@ function UnitEdit({ live, c, x, nav, run, pending }: Readonly<{ live: UnitsLive;
           </div>
         )}
       </Card>
+      {x.explains && <ExplainCard key={u.id} request={{ kind: "unit", unitId: u.id }} hint={t("The last 24 hours beside the 7 days before, and the open alerts, in plain words.")} />}
       <Card title={t("Alert policies on this unit")} sub={t("Only {name}’s policies can be attached. The unit carries the policies, not the other way round.", { name: c.row.name })}
         action={c.canAttach && !u.archived && <Btn size="sm" onClick={() => { setModal("attach"); }}><Icon name="add" /> {t("Attach policy")}</Btn>}>
         {c.policies === null ? <p className="text-[13px] text-muted-foreground">{t("Policies need “View alert policies”.")}</p> : (

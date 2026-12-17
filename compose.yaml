@@ -209,6 +209,9 @@ services:
       GEOCODER: ${GEOCODER:-nominatim}
       AWS_LOCATION_REGION: ${AWS_LOCATION_REGION:-}
       AWS_LOCATION_API_KEY: ${AWS_LOCATION_API_KEY:-}
+      # the AI explanation of the monitoring data (IR1064): an OpenAI-compatible server the operator runs; empty: not offered
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
     networks: [edge, app]
     profiles: [full]
     depends_on: { gateway: { condition: service_started }, keycloak: { condition: service_healthy }, valkey: { condition: service_started } }

@@ -164,7 +164,7 @@ function liveView(over: Partial<Live> = {}): Live {
   return {
     period: { kind: "today", from: "2026-09-13T16:00:00.000Z", to: "2026-09-14T01:00:00.000Z", error: null, label: "14 Sept (1 day)" }, custom: { from: "", to: "" },
     customers: [{ id: "cust-b", name: "Beta Hotel" }, { id: "cust-a", name: "Alpha Office" }], customerId: "cust-a", properties: [{ id: "prop-2", name: "Wing" }, { id: "prop-1", name: "Tower" }], propertyId: null,
-    summary: summary(), asOf: "As of 8:30 am MYT · 14 Sept (1 day)", waiting: 3, ...over,
+    summary: summary(), asOf: "As of 8:30 am MYT · 14 Sept (1 day)", waiting: 3, explains: false, ...over,
   };
 }
 const optionsOf = (label: string) => listed(screen.getByLabelText(label));
@@ -199,6 +199,14 @@ describe("the HQ overview view", () => {
     expect(screen.queryByLabelText("Property")).toBeNull();
   });
 
+  it("offers the AI explanation of the scope and period only where the deployment has a model (IR1064)", () => {
+    const { rerender } = render(<AdminOverviewView live={liveView()} />);
+    expect(screen.queryByText("AI explanation")).toBeNull();
+    rerender(<AdminOverviewView live={liveView({ explains: true })} />);
+    expect(screen.getByText("AI explanation")).toBeTruthy();
+    rerender(<AdminOverviewView live={liveView({ explains: true, summary: null })} />);
+    expect(screen.queryByText("AI explanation")).toBeNull();
+  });
   it("edits the custom period's two ends in the URL, an emptied end as no key", () => {
     render(<AdminOverviewView live={liveView({ period: { ...liveView().period, kind: "custom" }, custom: { from: "2026-09-10T00:00", to: "2026-09-12T00:00" } })} />);
     const from = screen.getByLabelText<HTMLInputElement>("From"), to = screen.getByLabelText<HTMLInputElement>("To");

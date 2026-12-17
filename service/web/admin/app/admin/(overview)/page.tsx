@@ -9,6 +9,7 @@ import { i18nOf } from "@ac/web/lib/i18n";
 import { periodKinds, periodRange } from "@ac/web/lib/clientEnergy";
 import { asOfText, type AdminSummary } from "@ac/web/lib/adminSummary";
 import { NeedsAccess } from "@ac/web/components/NeedsAccess";
+import { canExplain } from "@ac/web/lib/explain";
 import { AdminOverviewDemo } from "./_components/overview-demo";
 import { AdminOverviewView } from "./_components/overview-view";
 import { queryReader } from "@ac/web/lib/searchParams";
@@ -46,6 +47,7 @@ export default async function AdminOverviewPage({ searchParams }: Readonly<PageP
   const waiting = waitingTotal?.total ?? null;
   return (
     <AdminOverviewView live={{
+      explains: canExplain(),
       period: { kind, from: period.from, to: period.to, error: period.error ?? null, label: period.label },
       custom: { from: one("from") ?? "", to: one("to") ?? "" },
       asOf: summary ? asOfText(summary.asOf ?? now.toISOString(), period.label, i) : null,
