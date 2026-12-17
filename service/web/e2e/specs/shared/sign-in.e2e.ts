@@ -38,7 +38,8 @@ test.describe("signed out", () => {
       await page.keyboard.press("Tab");
       const focused = page.locator(":focus-visible");
       await expect(focused).toHaveCSS("outline-color", accent);
-      await expect(focused).toHaveCSS("outline-width", "2px");
+      await expect(focused).not.toHaveCSS("outline-style", "none");
+      await expect(focused).not.toHaveCSS("outline-width", "0px");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     });
   }

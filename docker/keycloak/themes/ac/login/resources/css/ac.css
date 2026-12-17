@@ -58,8 +58,7 @@
 }
 
 .login-pf :is(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid var(--ac-focus);
-    outline-offset: 2px;
+    outline-color: var(--ac-focus);
 }
 
 /* the logo replaces the realm name in the header (a url() in a custom property would be read against the page) */
