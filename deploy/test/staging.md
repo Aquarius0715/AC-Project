@@ -1,4 +1,4 @@
-# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052)
+# Staging on the VPS, behind Cloudflare (DEC-114, IR1050, IR1051, IR1052, IR1060)
 
 Staging is a second shared environment beside the lab server's test environment. It is the same stack, deployed the
 same way (`deploy.sh` and the workflow "Deployment") on a VPS (Biznet Gio Cloud). Only people on an e-mail list can
@@ -8,14 +8,12 @@ Staging has a domain of its own, whose DNS Cloudflare serves. Each app and Keycl
 Cloudflare Tunnel on the VPS sends each host name to the app's port on the VPS's loopback, behind one Cloudflare Access
 application that lets in the e-mail list with a one-time code. People need only a browser.
 
-The VPS's public address publishes nothing of the stack; its ports are on `127.0.0.1` (`PUBLISH_ADDR`). The real broker
-stays in the lab. Its own tunnel publishes it as `mqtt.<domain>`, behind an Access application that admits one service
-token. The stack's `broker-link` signs in with that token, so the IoT bridge reaches the nodes without any port open in
-the lab or on the VPS.
+The VPS's public address publishes nothing else of the stack; its ports are on `127.0.0.1` (`PUBLISH_ADDR`). The real ESP32
+nodes connect to staging's own broker on TCP 8883, with mutual TLS (§5, IR1060). It is the one port the VPS opens.
 
 ```
 browser ── https://customer.<domain> ── Cloudflare (Access: e-mail list) ── tunnel ac-staging ── VPS 127.0.0.1:3200
-VPS broker-link ── mqtt.<domain> ── Cloudflare (Access: service token) ── tunnel ac-lab ── lab broker :1883
+ESP32 node ── mqtts://mqtt.<domain>:8883 (DNS only, mutual TLS) ── VPS device-broker
 ```
 
 | Host name | Tunnel service (on the VPS) | What |
@@ -26,10 +24,10 @@ VPS broker-link ── mqtt.<domain> ── Cloudflare (Access: service token) �
 | `admin.<domain>` | `http://localhost:3203` | HQ app |
 | `portal.<domain>` | `http://localhost:3204` | Portal (every service address) |
 | `auth.<domain>` | `http://localhost:8281` | Keycloak (sign-in pages, e-mail links) |
-| `mqtt.<domain>` | `tcp://<broker address>:1883`, on the **lab's** tunnel | the real broker |
+| `mqtt.<domain>` | none: an `A` record to the VPS, DNS only (§5) | the real nodes' broker, port 8883 |
 
-The steps below are done once, by hand: in the Cloudflare dashboard, on the VPS, and on the lab server. Keep the real
-broker's address and login, and the service token, out of the repository.
+The steps below are done once, by hand: in the Cloudflare dashboard and on the VPS. Keep the domain, the nodes' keys
+(`device_tls.h`) and the Wi-Fi login out of the repository.
 
 ## 1. The domain on Cloudflare
 
@@ -37,8 +35,8 @@ broker's address and login, and the service token, out of the repository.
 2. At the registrar, replace the domain's name servers with the two that Cloudflare shows.
 3. Wait until the site says *Active*. This takes minutes to hours.
 
-The host names above are made by the tunnels in steps 3 and 5. Cloudflare's certificate covers them, so do not add DNS
-records for them by hand.
+The host names above are made by the tunnel in step 3. Cloudflare's certificate covers them, so do not add DNS
+records for them by hand. `mqtt.<domain>` is the exception: step 5 adds it by hand, DNS only.
 
 ## 2. The VPS
 
@@ -52,13 +50,12 @@ records for them by hand.
      (`ghcr.io/aquarius0715/ac-*`). The deployment on the VPS pulls them with the job's own token (IR1051).
    - Add 4 GB of swap for the peaks:
      `sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile && echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab`.
-2. Firewall: allow SSH only, with `sudo ufw allow OpenSSH && sudo ufw enable` and the same rule in Biznet Gio's own
-   firewall. Docker bypasses ufw for the ports it publishes, so staging publishes its ports on `127.0.0.1` only.
+2. Firewall: allow SSH, and TCP 8883 for the real nodes (§5), with `sudo ufw allow OpenSSH && sudo ufw enable` and
+   the same rules in Biznet Gio's own firewall. Docker bypasses ufw for the ports it publishes, so staging publishes its ports on `127.0.0.1` only.
 3. As the deploying user, run `bash deploy/test/setup.sh staging` from a checkout. It asks for:
    - the domain (for example `example.com`);
-   - the Access service token for `mqtt.<domain>` (step 5; press Enter to add it later in `~/ac-staging/env` as
-     `REAL_MQTT_ACCESS_ID` and `REAL_MQTT_ACCESS_SECRET`);
-   - the broker's login.
+   - the Access service token for the lab's broker (IR1052): press Enter, as §5's `device-certs.sh init` replaces it;
+   - the broker's login: press Enter for the same reason.
 
    It writes `~/ac-staging/env` with staging's own secrets, installs the unit `ac-staging-boot`, and prints the runner
    steps and the host names. An environment file from the first set-up (IR1050, private address `10.250.0.1`) has no
@@ -91,23 +88,66 @@ then the code that Cloudflare sends to it. Then sign in to the app with a demo u
 The demo users' password is the one in staging's `DEMO_USER_PASSWORD`, not the repository's. Mail goes only to Mailpit
 on the VPS. Read it through an SSH tunnel: `ssh -L 8225:127.0.0.1:8225 <vps>`, then <http://localhost:8225>.
 
-## 5. The real devices (through Cloudflare, no port opened)
+## 5. The real devices: their own broker on the VPS (IR1060)
 
-1. **Tunnel `ac-lab`**: create it like `ac-staging`, and install its connector on the lab server.
-   - Public hostname `mqtt.<domain>`, service type **TCP**, URL `<broker address>:1883`.
-2. **Service token**: Access > Service Auth > Create a service token `ac-staging-broker`. Copy its Client ID and Client
-   Secret; Cloudflare shows the secret once.
-3. **Access application `AC lab broker`**: Self-hosted, domain `mqtt.<domain>`.
-   - Policy: action *Service Auth*, include *Service Token* `ac-staging-broker`.
-   - Nothing else is let in.
-4. On the VPS, `~/ac-staging/env` has `REAL_MQTT_ACCESS_HOST=mqtt.<domain>`, `REAL_MQTT_ACCESS_ID` and
-   `REAL_MQTT_ACCESS_SECRET` (setup.sh asks for them). With them, a deployment starts `broker-link`
-   (`deploy/test/compose.broker-link.yaml`, cloudflared `access tcp`). The bridge connects to
-   `tcp://broker-link:1883`.
+The ESP32 nodes connect from the internet to staging's own broker, `device-broker`
+(`deploy/test/compose.device-broker.yaml`), on TCP 8883 of the VPS. This is the one port staging opens. Cloudflare does
+not carry MQTT on the Free plan, so `mqtt.<domain>` is a DNS-only record that names the VPS's address.
 
-`REAL_MQTT_COMMANDS=1` (written by setup.sh) lets staging switch the real air conditioner, as the test environment
-does, so both environments send commands to the same air conditioner. To make staging read-only, set it to `0` in
-`~/ac-staging/env` or in the Environment secret.
+```
+ESP32 node ── mqtts://mqtt.<domain>:8883 (mutual TLS) ── VPS device-broker ── tcp://device-broker:1883 ── iot-bridge
+```
+
+- **Mutual TLS.** Staging has its own device CA (`deploy/test/device-certs.sh`). It signs the broker's certificate and
+  one certificate per node. The broker lets in only a client with a certificate of that CA that is not revoked; others
+  fail in the TLS handshake. A node checks the broker's certificate against the same CA and the host name.
+- **One login and topic set per node.** The broker takes the certificate's name (`node_1`) as the login and the client
+  ID, so a node cannot take another node's session. A node writes only `smarthome/ac/<its name>/{sensors,state,status,command/result}`
+  and reads only its own `command` (`docker/mosquitto/device-acl`).
+- **The bridge** connects inside the stack on 1883, which is not published, with its own password
+  (`docker/mosquitto/bridge-acl`: it reads `smarthome/ac/#` and writes the nodes' commands).
+- **The keys** stay on the VPS in `~/ac-staging/device-ca` (this user only). The CA's key is never mounted. The broker
+  reads `device-ca/broker` and runs as the VPS's user.
+
+### 5.1 Once, on the VPS and in the dashboards
+
+1. **The certificates and the bridge's login**, as the deploying user, from a checkout of the repository:
+   `bash deploy/test/device-certs.sh init mqtt.<domain>`. It makes the CA and the broker's certificate. It writes the
+   bridge's password and sets `DEVICE_BROKER_HOST`, `REAL_MQTT_URL=tcp://device-broker:1883`, `REAL_MQTT_USER` and
+   `REAL_MQTT_PASSWORD` in `~/ac-staging/env`. With `DEVICE_BROKER_HOST` set, deploy.sh starts `device-broker` and no
+   longer starts `broker-link`. If the Environment secret `AC_STAGING_ENV_FILE` is set, copy the new lines into it too.
+2. **Biznet Gio's firewall**: allow inbound TCP 8883. If the lab has a fixed public address, allow it from that address
+   only. Docker bypasses ufw, so this firewall is the real guard; add `sudo ufw allow 8883/tcp` as well, so ufw's
+   list shows the port.
+3. **Cloudflare DNS**: an `A` record `mqtt` → the VPS's public address, with the proxy **off** (*DNS only*, grey
+   cloud). If the lab's tunnel already has the public hostname `mqtt.<domain>` (the earlier set-up, IR1052), delete
+   that hostname first.
+4. **Deploy** staging: push a new `staging*` tag on a commit of main that has this change.
+5. **The nodes**: issuing each node's certificate (`device-certs.sh issue`) and flashing it are the device side's
+   steps, in `docs/02-design/device-firmware.md` §9 (IR1061). Do the check below first.
+
+Check from your computer that the port answers TLS and asks for a certificate:
+`openssl s_client -connect mqtt.<domain>:8883 -servername mqtt.<domain> </dev/null` shows the broker's certificate
+(`CN=mqtt.<domain>`) and *Acceptable client certificate CA names* with the device CA. A connection without a node
+certificate is closed.
+
+### 5.2 Later
+
+- `bash deploy/test/device-certs.sh list` shows each certificate, its state and its end date. The broker's and the
+  nodes' are valid 5 years, the CA 10 years.
+- A node lost or given away: `bash deploy/test/device-certs.sh revoke node_1`. The script adds it to the list of
+  revoked certificates and restarts the broker, so the node can no longer connect. Issue a new certificate with `issue`.
+- A new domain: run `init` again with the new host name. It replaces the broker's certificate. The nodes keep theirs,
+  but each needs a new `device_tls.h` from `issue`, because the header names the host. Revoke the node first.
+- `init` again also writes a new bridge password, so deploy after it.
+- The broker logs every connection and refusal: `docker logs ac-staging-device-broker-1`.
+
+`REAL_MQTT_COMMANDS=1` (written by setup.sh) lets staging switch the real air conditioner. To make staging read-only,
+set it to `0` in `~/ac-staging/env` or in the Environment secret.
+
+The earlier way, the lab's broker through the lab's tunnel (`broker-link`, IR1052), still works when
+`DEVICE_BROKER_HOST` is not set. Nodes flashed for staging's broker no longer send to the lab's broker, so the test
+environment no longer sees them.
 
 ## 6. GitHub
 

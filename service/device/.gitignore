@@ -1,1 +1,4 @@
 .pio/
+# a node's secrets (IR1061): its Wi-Fi and broker login, and its key for staging's broker
+secrets.h
+device_tls.h
