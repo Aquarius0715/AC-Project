@@ -64,7 +64,7 @@ const unitLive = (over: Partial<UnitLive> = {}, u: Partial<ApiUnitDetail> = {}):
     { id: "pol-default", kind: "default_alert", name: "Default alerts", type: "Default", condition: "4 rules", madeBy: "Always attached", on: "4 of 4 rules on" },
     { id: "pol-temp", kind: "alert", name: "Policy pol-temp", type: "Temperature", condition: "> 28 °C", madeBy: "Made by Owner", on: "" },
   ],
-  blockers: [], archivedNote: null, seen: "5 min ago", ...over,
+  blockers: [], archivedNote: null, seen: "5 min ago", explains: false, ...over,
 });
 const user = (id: string, over: Partial<ClientUserRow> = {}): ClientUserRow => ({
   id, version: 1, email: `${id}@example.com`, name: `User ${id}`, role: "member", status: "active", sub: `${id}@example.com`, lastSignIn: "today", channels: "Email", lastOwner: false, you: false, membershipId: `m-${id}`, revoked: false, ...over,
@@ -158,6 +158,12 @@ describe("the unit edit", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: null, locationId: "unassigned:p-home" });
   });
 
+  it("offers the AI explanation of the unit only where it can be made (IR1064)", () => {
+    const { rerender } = render(<UnitsView live={liveOf(customerOf())} />);
+    expect(screen.queryByText("AI explanation")).toBeNull();
+    rerender(<UnitsView live={liveOf(customerOf({ unit: unitLive({ explains: true }) }))} />);
+    expect(screen.getByText("AI explanation")).toBeTruthy();
+  });
   it("takes a unit out of use with a reason, or removes it, and says what blocks it", async () => {
     actions.archiveUnit.mockResolvedValue(ok);
     actions.deleteUnit.mockResolvedValue(ok);

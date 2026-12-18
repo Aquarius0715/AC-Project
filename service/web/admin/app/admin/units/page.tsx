@@ -23,6 +23,7 @@ import {
   conditionText, type ApiContractLite, type ApiCustomerPolicy, type ApiCustomerRow, type ApiInvoiceLite, type ApiOrgRow, type ApiPropertyRow, type ApiRestrictionLite,
   type ApiClientUser, type ApiCoverage, type ApiSpaceRow, type ApiUnitDetail, type ApiUnitRow, type ClaimCandidate, type Connection,
 } from "@ac/web/lib/assets";
+import { canExplain } from "@ac/web/lib/explain";
 import { UnitsDemo } from "./_components/units-demo";
 import "maplibre-gl/dist/maplibre-gl.css"; // the property pin's map (DEC-109)
 import { mapConfig } from "@ac/web/lib/mapConfig";
@@ -33,6 +34,7 @@ import { orNull, recover } from "@ac/web/lib/promises";
 
 const RESTRICTION_READ = "restriction.read";
 const DEVICE_READ = "device.read";
+const DASHBOARD_READ = "dashboard.read";
 const CUSTOMERID = "customerId";
 const DEFAULT_ALERT = "default_alert";
 
@@ -103,7 +105,7 @@ export default async function AdminUnitsPage({ searchParams }: Readonly<PageProp
   const orgUnits = units.filter((u) => u.customerOrgId === cust.orgId);
   const props = properties.filter((p) => p.customerOrgId === cust.orgId);
   const canPolicies = has("alert.policy.read");
-  const canModels = has("dashboard.read", DEVICE_READ); // the model registers
+  const canModels = has(DASHBOARD_READ, DEVICE_READ); // the model registers
   const unitId = one("unitId");
   const [spaces, caps, iotModels, policies, openAlerts, detail] = await Promise.all([
     Promise.all(props.map((p) => coreAll<ApiSpaceRow>("spaces.list", { filters: { propertyId: p.id } }))).then((x) => x.flat()),
@@ -212,6 +214,7 @@ async function unitLive(d: ApiUnitDetail, x: Ctx): Promise<UnitLive> {
     blockers: x.has("job.read", DEVICE_READ) || x.contracts ? blockers : null,
     archivedNote: d.archived ? archivedText() : null,
     seen: d.lastSeenAt ? relativeTime(d.lastSeenAt, nowMs, x.i) : null,
+    explains: canExplain() && !d.archived && x.has(DASHBOARD_READ, "automation.policy.read"), // what telemetry.series asks of HQ
     attached,
   };
 }
@@ -220,7 +223,7 @@ async function unitLive(d: ApiUnitDetail, x: Ctx): Promise<UnitLive> {
 replaced parts can still be claimed from the manufacturer (job.read for the parts, job.write to file the claim). */
 async function warrantyLive(coverage: ApiCoverage[], x: { has: (...p: string[]) => boolean; units: ApiUnitRow[]; properties: ApiPropertyRow[]; rows: { id: string; name: string }[]; contracts: ApiContractLite[] | null; i: I18n }) {
   const { t, display } = x.i;
-  const caps = x.has("dashboard.read", DEVICE_READ) ? await coreAll<ApiCapability>("capabilities.list") : [];
+  const caps = x.has(DASHBOARD_READ, DEVICE_READ) ? await coreAll<ApiCapability>("capabilities.list") : [];
   const unit = new Map(x.units.map((u) => [u.id, u]));
   const propertyRow = new Map(x.properties.map((p) => [p.id, p.name]));
   const customer = new Map(x.rows.map((r) => [r.id, r.name]));
