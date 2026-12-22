@@ -11933,6 +11933,18 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1065 The customer app offers the AI explanation on the home page and on each AC — 2026-12-17
+
+The user asked for IR1064's explanation in the customer app too.
+
+1. **The card.** The same card (`shared/components/ExplainCard.tsx`) under the tiles of `/customer` and above the alert policies of `/customer/units/[id]`. Beside something to check it links to Request maintenance, on an AC's page with that AC chosen.
+2. **Opt-in.** A customer sees it only where `LLM_FOR_CUSTOMERS` is set besides `LLM_BASE_URL` and `LLM_MODEL`: compose passes the two to customer-web only then. An explanation a customer reads weighs more than one HQ's staff reads, and a customer's readings and AC names leave for the model's server.
+3. **The data.** `POST /bff/explain` of the customer app takes a unit's ID, or the home page's period and selection. The server reads as the signed-in customer (client:self): `units.get` and `telemetry.series` as for HQ; for the home page `units.list`, `properties.list`, `alerts.list` and `energy.summary` of the page's own period and the one before, so that the card and the page say the same figures. It has no bill, contract or job. Alerts of type `tamper`, `reconciliation_required` and `restriction_bypass` are only counted: HQ takes a suspicion up with the customer, not a model.
+4. **The rules.** For a customer the model writes shorter and in everyday words, never says that an AC is broken or unsafe, gives no advice on electricity or repairs, and names a usage limit as a fact without its reason. These are instructions to the model, not checks of its answer.
+5. **For both apps.** A usage restriction in force is in a unit's data, so that its effect is not taken for a fault. The room temperature is compared with the set temperature only when the setting was reported in the last 24 hours. More answers are asked for once more: one whose reasoning ran past the limit (now 5000 tokens, so that a second try fits in the 120 seconds), one that stops in the middle of a sentence or has an empty line in a list, and a Japanese one with an English word that is in no name or record of the data or with a character Japanese does not use. If the second answer has only an English word too many, it is shown: it can be read, and refusing it left 2 of 10 presses without an answer. An alert says its suspected cause, as the alert screens do. A member has one answer at a time, so that nobody takes both places; two at a time per app instance stay the limit, so with many customers some are told to wait.
+6. **Not done.** The iOS customer app and the Figma screens do not have the card.
+7. **Tests.** `customer/tests/explainRoute.test.ts`, the home page's text in `explainData.test.ts`, the rules, the place per member and the languages in `explain.test.ts`.
+
 ## IR1064 HQ's Overview and unit pages offer an AI explanation of their data — 2026-12-17
 
 The user asked for the sensor data to be explained in natural language by the language model on the lab's GPU machine, on the unit page and on the Overview.
