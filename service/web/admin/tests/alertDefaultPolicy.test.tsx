@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { policyRows, testOutcome, type AdminPolicy, type ApiPolicy } from "@ac/web/lib/adminAlerts";
@@ -215,11 +216,11 @@ const notification: ApiNotification = {
 };
 
 describe("the notification preview", () => {
-  it("previews what the chosen recipient is shown for the unit", () => {
+  it("previews what the chosen recipient is shown for the unit", async () => {
     op.reads.set("notifications.preview", { data: notification, loading: false, error: null });
     render(<NotificationPreview recipients={recipients} severity="critical" customerName="Demo Customer A" unit={{ id: "u-a", name: "Lobby AC" }} demo={false} />);
     expect(screen.getByText("What Ana sees for Lobby AC (notifications.preview · in-app).")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Preview as"), { target: { value: "m-b" } });
+    await choose(screen.getByLabelText("Preview as"), "Preview as Ben");
     expect(op.inputs.at(-1)?.input).toMatchObject({ recipientMembershipId: "m-b", severity: "critical", target: { kind: "unit", id: "u-a" } });
     expect(screen.getByText("What Ben sees for Lobby AC (notifications.preview · in-app).")).toBeDefined();
   });

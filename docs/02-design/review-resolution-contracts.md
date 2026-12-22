@@ -11933,6 +11933,226 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1065 The customer app offers the AI explanation on the home page and on each AC — 2026-12-17
+
+The user asked for IR1064's explanation in the customer app too.
+
+1. **The card.** The same card (`shared/components/ExplainCard.tsx`) under the tiles of `/customer` and above the alert policies of `/customer/units/[id]`. Beside something to check it links to Request maintenance, on an AC's page with that AC chosen.
+2. **Opt-in.** A customer sees it only where `LLM_FOR_CUSTOMERS` is set besides `LLM_BASE_URL` and `LLM_MODEL`: compose passes the two to customer-web only then. An explanation a customer reads weighs more than one HQ's staff reads, and a customer's readings and AC names leave for the model's server.
+3. **The data.** `POST /bff/explain` of the customer app takes a unit's ID, or the home page's period and selection. The server reads as the signed-in customer (client:self): `units.get` and `telemetry.series` as for HQ; for the home page `units.list`, `properties.list`, `alerts.list` and `energy.summary` of the page's own period and the one before, so that the card and the page say the same figures. It has no bill, contract or job. Alerts of type `tamper`, `reconciliation_required` and `restriction_bypass` are only counted: HQ takes a suspicion up with the customer, not a model.
+4. **The rules.** For a customer the model writes shorter and in everyday words, never says that an AC is broken or unsafe, gives no advice on electricity or repairs, and names a usage limit as a fact without its reason. These are instructions to the model, not checks of its answer.
+5. **For both apps.** A usage restriction in force is in a unit's data, so that its effect is not taken for a fault. The room temperature is compared with the set temperature only when the setting was reported in the last 24 hours. More answers are asked for once more: one whose reasoning ran past the limit (now 5000 tokens, so that a second try fits in the 120 seconds), one that stops in the middle of a sentence or has an empty line in a list, and a Japanese one with an English word that is in no name or record of the data or with a character Japanese does not use. If the second answer has only an English word too many, it is shown: it can be read, and refusing it left 2 of 10 presses without an answer. An alert says its suspected cause, as the alert screens do. A member has one answer at a time, so that nobody takes both places; two at a time per app instance stay the limit, so with many customers some are told to wait.
+6. **Not done.** The iOS customer app and the Figma screens do not have the card.
+7. **Tests.** `customer/tests/explainRoute.test.ts`, the home page's text in `explainData.test.ts`, the rules, the place per member and the languages in `explain.test.ts`.
+
+## IR1064 HQ's Overview and unit pages offer an AI explanation of their data — 2026-12-17
+
+The user asked for the sensor data to be explained in natural language by the language model on the lab's GPU machine, on the unit page and on the Overview.
+
+1. **The card.** "AI explanation", under the filter bar of `/admin` and under the edit card of a unit (`/admin/units?unitId=`). It is written when the reader presses Explain, not on every visit: an answer takes the model 20 to 50 seconds. It shows a summary, the state now, what changed, what to check and what the data cannot tell, in the reader's display language, as text (no Markdown, no HTML). It says that AI wrote it, from the data of which time, and that it can be wrong. Nothing is stored, and nothing in the platform acts on it.
+2. **The data.** `POST /bff/explain` of the Admin app takes only what to explain: a unit's ID, or the Overview's period and scope. The server reads the data through the Core API as the signed-in HQ member, so the API's permissions decide: `units.get`, `telemetry.series` (hourly averages of the last 24 hours and the 7 days before), `admin.summary` (the period, and the same hours moved back by whole days), and `alerts.list`, `jobs.list` and `units.list` where the role may read them. No operation, table or contract changed. The route takes the app's own pages only (IR358) and an HQ session only. It is a route and not a Server Action because the page's other actions would wait for it.
+3. **What the model gets.** Averages, differences and percentages are worked out by the platform (`shared/lib/explainData.ts`), because a language model reads well and calculates badly. Customer names, addresses and users are not sent; unit names and alert evidence are, quoted, since a customer may have typed them. Missing data is named as missing.
+4. **What is checked.** The answer must be complete and have the agreed shape (JSON schema, then Zod), or the reader sees the usual "unavailable" message. An answer with a field cut off, one piece repeated again and again, or letters of a script the language does not use (a name in the data may have them) is asked for once more first. Figures of the answer that are not in the data are listed under it. Wrong conclusions from right figures are not found this way.
+5. **The model.** `LLM_BASE_URL` (an OpenAI-compatible API up to `/v1`) and `LLM_MODEL` of admin-web; without both, or with an address `serviceBase` refuses, the card is not shown. The data leaves the platform for that server, so it must be one the operator runs. At most two answers run at a time per app instance (the next one is told to wait), each for at most 120 seconds, and leaving the page ends its request. The model reasons before it answers: without it, 3 to 6 of 12 Japanese answers, depending on the sampling settings, had English words in them, and one answer repeated a syllable to the end of its field; with it, 2 of 14 had a Chinese or Korean word. The check of 4. finds the Korean one; a Chinese word in Japanese, or an English one anywhere, is not found.
+6. **Trial script.** `scripts/explain_sensors.py` explains the nodes' raw MQTT messages (also pressure and gas, which the platform does not record) with the same two settings. It only listens.
+7. **Tests.** `explainData.test.ts`, `explain.test.ts`, `explainRoute.test.ts` and `explainCard.test.tsx`; the card's presence in `overview.test.tsx` and `unitsEdit.test.tsx`. The Figma screens do not show the card yet.
+
+## IR1063 The test environment's containers are recreated by hand only through deploy.sh — 2026-12-15
+
+The user saw no readings of the real devices in the test environment. The IoT bridge logged `connect: not Authorized` every 30 s against the stack's broker, and the broker logged `Client iot-bridge … not authorised`. `docker inspect` showed the broker reading `actions-runner-3/_work/…/docker/mosquitto/passwd`, the committed file of the runner's checkout, not `~/ac-test/mosquitto/passwd` (IR684): it had been recreated earlier that day by a `docker compose` run without deploy.sh; no workflow had run that day. The bridge waits for that broker before it subscribes to the real one, so nothing came in. `deploy.sh boot` recovers it. The user asked for a pull request against it happening again.
+
+- **`deploy.sh compose ARGS`.** The one way to run `docker compose` on the environment by hand: on the deployed tag (the tree is checked out to it when it is on another commit, as `boot` does), after `prepare` and the web-edge files, with the files and settings of a deployment, then the broker restart when its logins changed. It holds the deployment lock, so it never runs during a deployment; logs are followed with `docker logs -f`.
+- **The environment file.** `prepare` writes `MOSQUITTO_PASSWD_DIR` and `WEB_EDGE_DIR` into the server's `~/ac-test/env` (not into the file the workflow writes from a secret, IR733), so a `docker compose --env-file ~/ac-test/env` by hand mounts the same directories.
+- **`deploy.sh status`** says when the running broker reads another password file than the environment's, and to run `deploy.sh boot`.
+- **Docs.** `docs/02-design/container-design.md`, the test environment's stack.
+- **Tests.** shellcheck 0.11.0. `pin_settings` and `broker_mount_checked` were run against a throwaway environment directory with a stand-in `docker`: the two lines replace a wrong value and are added once, the file stays mode 600, the workflow's file is left alone, and a broker that reads another file is reported. Not tried yet: the lab server.
+
+## IR1061 The firmware connects to staging's broker with its own certificate — 2026-12-10
+
+The device side of IR1060, in a pull request of its own at the user's request. The node reaches staging's broker on `mqtt.<domain>:8883` with mutual TLS, and the repository, which is public, no longer holds the Wi-Fi and broker logins.
+
+- **Firmware 0.5.0.** The committed `config.h` no longer holds the Wi-Fi and broker logins. They are in the git-ignored `secrets.h` (copied from `secrets.example.h`); without it the program builds with placeholders. With the git-ignored `device_tls.h` from `deploy/test/device-certs.sh issue` (IR1060) in the tree, `config.h` sets `MQTT_TLS`, takes the node's name, host and port from it, and sends no user name or password. `main.cpp` then uses `WiFiClientSecure` with the device CA, the node's certificate and its key, waits for the NTP clock before each TLS connection, and limits the TLS handshake to 10 s, so a broker that does not answer holds the loop no longer (DEV-50). Without the file the node works as before. The earlier logins stay in the history of the public repository, so staging's broker uses none of them.
+- **Docs.** `docs/02-design/device-firmware.md`/`.ja.md` 0.6.0 §9: what changes on the node, the two git-ignored files, the steps for one node (issue, copy, `secrets.h`, flash, delete the copy, check), what to check when it does not connect, and revoking a lost node. DEV-52 now names the git-ignored files.
+- **Tests.** The CI job "ESP32 program" also builds the program with a `device_tls.h` it makes with a throwaway key. The host tests' fakes have `WiFiClientSecure`. The host tests compile in both variants; in a 64-bit build on a Mac the same 3 tests fail as on main (CI builds 32-bit). Not tried yet: a real ESP32 on staging's broker.
+## IR1060 Staging's own broker for the real nodes, with mutual TLS — 2026-12-10
+
+The user wants the ESP32 nodes to send to the VPS's MQTT server (「デバイスから、VPSのMQTTサーバーに送りたいです」) and chose option A: port 8883 of the VPS, open to the internet. A Cloudflare Tunnel cannot carry it, because a TCP route needs cloudflared on the client and the Free plan does not proxy MQTT. Tailscale would need a relay in the lab, as an ESP32 cannot join a tailnet. The user asked for it quickly, on main, with minimal tests, and then for the VPS side and the device side in separate pull requests: this is the VPS side; the firmware is IR1061.
+
+- **The broker.** `deploy/test/compose.device-broker.yaml` adds `device-broker` (compose.yaml's mosquitto image, read-only, no capability, 128 MB, as the VPS's user so that the key files stay 0600). `docker/mosquitto/device-broker.conf` has two listeners with `per_listener_settings`. Port 8883 is published to the internet and uses mutual TLS against staging's device CA, a list of revoked certificates and `use_identity_as_username`/`use_username_as_clientid`, so a node's certificate name is its login and its client ID. Port 1883 is for the bridge, on the data network and not published, with a password. `device-acl` lets a node write its own `sensors`, `state`, `status` and `command/result` and read its own `command`. `bridge-acl` lets the bridge read `smarthome/ac/#` and write `smarthome/ac/+/command`.
+- **The certificates.** `deploy/test/device-certs.sh` (`init HOST`, `issue NODE`, `revoke NODE`, `list`) keeps an `openssl ca` register in `~/ac-staging/device-ca`. The CA (EC P-256, 10 years) signs the broker's certificate (the host name as its SAN, serverAuth, 5 years) and the nodes' certificates (clientAuth, 5 years, one valid certificate per name). The list of revoked certificates is valid 10 years and is written again at each revoke; the broker restarts to read it. `init` also writes the bridge's password with the image's `mosquitto_passwd` and sets `DEVICE_BROKER_HOST`, `REAL_MQTT_URL=tcp://device-broker:1883`, `REAL_MQTT_USER` and `REAL_MQTT_PASSWORD` in the environment file. `issue` writes the node's `device_tls.h`.
+- **deploy.sh.** With `DEVICE_BROKER_HOST` it adds the file, with `DEVICE_BROKER_DIR` and `DEVICE_BROKER_USER`, and leaves broker-link (IR1052) out.
+- **Docs.** `deploy/test/staging.md` §5: the VPS, the firewall, the DNS-only record, the checks and revoking.
+- **Tests.** Tried by hand with the broker image and certificates from `device-certs.sh`: a node publishes its own readings and receives its own command; its publish on another node's topic, and another node's subscription to its command, reach nobody; a connection without a client certificate, or for another host name, fails; the bridge with a wrong password, and an anonymous client on 1883, are refused; a second connection with the same certificate takes over the session; a revoked node is refused after the restart while the others connect. `openssl s_client` names the device CA as the acceptable client CA. shellcheck and the merged `docker compose config` pass. Not tried yet: the VPS.
+
+## IR1058 An IoT device says its IoT model, its aircon model and where it is installed — 2026-12-09
+
+The user's review of HQ `/admin/devices`:
+1. The list and the detail did not say which IoT model a device is registered as.
+2. The detail's "model" was the aircon model, which was confusing.
+3. A device could not open its IoT model.
+4. Its install location was hard to see.
+
+- List: each row says "IoT model: Manufacturer Model v{n}" (`iotModelId`/`iotModelVersion` of the device, the version it was registered with) or "No IoT model"; the header of the detail says it too.
+- Detail: the bound-unit box shows **Installed in** (or **Planned for**, read from `targetUnitId` while the device is not bound): Customer, Property, Room and AC unit, each a link to `/admin/units` there (`customerId`, `propertyId`, `locationId`, `unitId`). The customer comes from `customers.list` by the unit's organization; without that read it is plain text, and the unit link alone finds its customer (IR320).
+- A **Models** card labels the two models apart: IoT model → `/admin/devices?tab=iot&iotModelId=…`, Aircon model → `/admin/devices?modelId=…`; both tabs open the model the URL names (`chosenModel`) instead of the first. The ambiguous "model …" line is gone.
+- Web only: the API already returned the fields. The demo screen shows the same blocks. Texts: "Installed in" and "Planned for" in ms, ja and id; the rest existed.
+- Tests: `devicesTab`, `devicesPage`, `devicesModels`; E2E `devices.e2e.ts` follows the model and property links. Figma unchanged in this round.
+- Also: after #879 merged, its E2E failed once on "every filter of /customer can be chosen": the customer overview drew its Unit list again under the click until the timeout. `e2e/fixtures/tabs.ts` now closes and reopens the list when a click does not land within 10 s, three times at most.
+## IR1057 Reads per member and requests per address are limited — 2026-12-09
+
+Staging is open to the internet behind Cloudflare Access, and the iOS apps will reach its Core API without Access, so the limits that network architecture §6 lists as not built are added where this repository can add them.
+
+- **Reads per membership.** The registry counts each read of a membership in the shared store, as the writes of IR375, under the prefix `ac:rl:read:`. `READ_LIMIT_PER_MINUTE` sets the limit, 1200 by default, and 0 turns it off. A read over the limit is RATE_LIMITED `error.tooManyRequests` with `Retry-After`. A store that does not answer lets the read through. `claim` and the write limit now share `admit`. compose.yaml allows 6000 for the local stack, E2E and the lab's test environment; `deploy/test/compose.https.yaml` sets 1200 on staging; the load stack sets 0.
+- **Requests per address on port 3205.** web-edge limits each client address to 20 requests a second, with bursts of 60 (`limit_req`), keyed on `CF-Connecting-IP` behind Cloudflare and the connecting address otherwise. Its 429 is a DomainError, so the iOS apps decode it.
+- **The texts.** The web's `actionMessage` and the iOS `ErrorText` word `error.tooManyRequests` as "Too many requests in a short time — try again in {s} s" (or "… shortly"), in four languages. The write limit keeps its "Too many changes" text.
+- **Tests.** `TestReadLimit` in `internal/ops` and in the integration suite; `TestConfigFromEnvReadLimit` and the bad settings; `actionMessage.test.ts`; `ACSharedTests`. nginx was checked with `nginx -t` and 100 requests at once: 62 passed and 38 got the 429 body.
+
+## IR1056 A search starts empty — 2026-12-09
+
+The user (2026-12-09): when one starts a search, the words already in the field have to be deleted first; a press on a search field should empty it, in every search field.
+
+- Search selects (`SearchSelect`, `AsyncSearchSelect` in `shared/components/ui.tsx`, `useSearchText`): opening the list while it shows the chosen option (a press, the arrow keys) empties the input, and the chosen option becomes its placeholder. Text typed into a closed input stays when the list opens. Closed without a new choice (Escape, a press outside), the input shows the chosen option again; a choice shows the new one.
+- A list's search box (`Search`): pressed, its words are selected, so typing replaces them; it is not emptied, as that would change the list at a press. A second press places the caret.
+- iOS: the search pickers (IR1049) already open their list with an empty search.
+- Tests: `uiPrimitives.test.tsx` (the input empties, keeps the placeholder, comes back on Escape; the search box selects its words); `language.e2e.ts` presses the Jobs Customer filter in a browser.
+
+## IR1055 Search selects: the Admin energy demo's baseline — 2026-12-09
+
+The last growing list left a native select after IR1043–IR1048: the Baseline of the Admin energy demo (`energy-demo.tsx`) is a search select like the live analysis's, each baseline with its units and value on the second line. Every other native select left in the web apps is a short fixed choice (state, comparison, kind, a file's columns, the six display time zones). `energyView.test.tsx` chooses the baseline with `pick`.
+
+## IR1048 Search selects, step 6: the Technician screens and Preferences — 2026-12-09
+
+The last web step of IR1041 moves the remaining selects over growing lists to `SearchSelect`; the short fixed choices (sort, metric, linked item, next action, result, window, source, old part, refrigerant, leak check, sensor, job of a unit, control settings) stay selects.
+
+- **Technician devices**: the planned unit of a new device (it says "No unit without a device" when none is left), the unit of a bind or rebind, and a firmware update's target version.
+- **Technician workspace**: the catalog part of a new part, its code and van stock on the second line.
+- **Preferences** (every app): the display time zone; typing part of a city or region finds it.
+- The demo screens (the Features import and the workspace's van stock) show the same search selects.
+- E2E: the Preferences specs read and choose the time zone through `zoneField` and `chooseZone` (`e2e/fixtures/display.ts`).
+
+The iOS pickers over growing lists follow in a separate round.
+
+## IR1047 Escape closes a dialog from a search select and keeps its choice — 2026-12-09
+
+The E2E press test of IR1042 found ten Admin dialogs (New job, New plan, New unit, Add room, Add floor, Import CSV, Add contractor, Add profile, Update firmware) that Escape no longer closed. Their first field is now a search select, and the Base UI combobox treats Escape on a closed list as "clear the choice": it emptied the field and kept the key from the dialog. A native select lets Escape through.
+
+- On a search select whose list is closed, Escape keeps the choice and closes the dialog around it (`SearchSelect` and `AsyncSearchSelect`, `shared/components/ui.tsx`). On an open list, Escape still closes the list first.
+- `uiPrimitives.test.tsx` checks both cases.
+- The E2E specs for the alert's new job (its Unit) and the Malay Jobs scope bar (Pelanggan) read the search select's value.
+
+## IR1054 The images from other registries are pulled before the stack starts, and tried again — 2026-12-09
+
+`staging1.0.0r1` pulled its 14 images from GitHub Container Registry, then stopped while starting the stack: the VPS lost the TLS handshake to `quay.io` (Keycloak's image, `net/http: TLS handshake timeout`). The job run again got past it and stopped the same way at Docker Hub (Mailpit). `deploy.sh` now pulls the images that are not built here (`compose pull --ignore-buildable --policy missing`) in a step of its own before the stack starts, and the pulls and pushes of IR1051 and IR1053 go through one `retry`: up to four times, 10, 20 and 30 seconds apart. An image that is there already is not pulled again, so the lab's deployments are as before.
+
+## IR1053 Staging's first push of each image is tried again — 2026-12-09
+
+The first deployment of staging (`staging1.0.0r0`) stopped in the job `publish`: GitHub Container Registry answered `denied` to the first push of `ac-billing-api`, after its layers were up and its package was made. `ac-admin-web` just before had gone through, and the same push went through when the job ran again, which then stopped the same way at `ac-api`, the next image with no package yet. `deploy.sh publish` now pushes each image up to four times, 10, 20 and 30 seconds apart.
+
+## IR1052 Staging on its own domain behind Cloudflare Access — 2026-12-09
+
+DEC-115. The user took a domain and moves its name servers to Cloudflare, so staging changes from WARP and the private address `10.250.0.1` (IR1050) to public host names behind Cloudflare Access.
+
+- `setup.sh staging` asks for the domain and writes the `https://` URLs `customer.`, `partner.`, `technician.`, `admin.`, `portal.` and `auth.` (Keycloak), with `PUBLISH_ADDR=127.0.0.1`. It also asks for the Access service token of `mqtt.<domain>`, or leaves it for later. The real broker is `tcp://broker-link:1883`. The unit `ac-staging-address` of IR1050 is removed.
+- `deploy/test/compose.https.yaml` is added by deploy.sh when `KEYCLOAK_URL` is https. It sets `KC_PROXY_HEADERS=xforwarded`. Checked on Keycloak 26.8 with `KC_HOSTNAME=https://auth.example.com`:
+  - with `X-Forwarded-Proto: https`, the sign-in cookies are `Secure; SameSite=None`;
+  - without it, they are `SameSite=Lax` and not Secure;
+  - the issuer and the browser endpoints stay on `KC_HOSTNAME` even with a forged `X-Forwarded-Host`, which changes only the back-channel endpoints in that one answer (the BFFs and the APIs read Keycloak at `keycloak:8080`).
+- `deploy/test/compose.broker-link.yaml` is added when `REAL_MQTT_ACCESS_HOST` and `REAL_MQTT_ACCESS_ID` are set. It runs cloudflared 2026.12.0, pinned by digest, as `access tcp` with the service token: read-only, no capabilities, user 65532, on the data network only.
+- `deploy.sh ready` asks an https address on its local port, with the `Host` and `X-Forwarded-Proto` that the tunnel passes on, because Access would answer for the public address. http addresses (the lab) are asked as before.
+- `deploy/test/staging.md` gives the steps:
+  - the domain's name servers;
+  - the tunnel's six public host names;
+  - one Access application with the e-mail list and one-time PIN;
+  - the lab's tunnel publishing `mqtt.<domain>` as TCP, behind an Access application for the service token only.
+
+
+The staging VPS (DEC-114) has 3 GB of memory and 4 cores. The running stack takes about 2.7 GB (measured on the local stack: Keycloak 820 MB, PostgreSQL 400 MB, LocalStack 300 MB, the four apps about 580 MB). A Next.js build needs several GB more, so the VPS cannot build the images. The user chose to keep the VPS and build elsewhere (option B, 2026-12-09).
+
+- The workflow "Deployment" has a job `publish` for staging tags only. It runs on a GitHub-hosted runner with `packages: write` and runs `deploy.sh publish TAG`, which builds the tag's images one at a time, as `build_here` does on the lab server, and pushes them to `ghcr.io/aquarius0715`. The build takes only `APP`, `SERVICE` and `APP_VERSION`, so the environment file it reads holds only the two broker keys compose requires, with placeholder values.
+- The job `deploy` needs `publish` (for the test environment, a skipped `publish`). It has `packages: read`, signs in to the registry for staging, and signs out when it ends, whatever the result.
+- On staging, `deploy.sh` pulls the images instead of building them (`fetch`). An image that is there already is not pulled again. A pulled image keeps its local name only, so `prune` keeps the last three tags, and going back, `reset` and `boot` work without the registry. `IMAGE_REGISTRY` in the environment file overrides the registry.
+- `deploy/test/staging.md`: Ubuntu's Docker packages, and 4 GB of swap.
+
+
+DEC-114. The test environment's deployment, for a second environment. `AC_ENV` (`test` by default, or `staging`) names it in `deploy/test/deploy.sh` and `setup.sh`: the compose project `ac-<environment>`, the directory `~/ac-<environment>`, the boot unit `ac-<environment>-boot`, and the images it keeps (its own tags only). Nothing changes for the test environment.
+
+- `.github/workflows/deploy-test.yml` ("Deployment") also takes the tags `staging<x.y.z>r<n>`. The gate tells the environment from the tag. The job `deploy` runs on the runner `ac-<environment>`, in the GitHub Environment of that name, with that environment's secret only (`AC_TEST_ENV_FILE` or `AC_STAGING_ENV_FILE`; an expression for the other one gives an empty string). It has one concurrency group per environment. actionlint knows the label `ac-staging`.
+- `setup.sh staging` asks for a private address (`10.250.0.1` by default) instead of the server's and publishes on it (`PUBLISH_ADDR`). The unit `ac-staging-address` puts that address on a dummy interface before Docker starts. setup.sh asks for the real broker's address separately, because the broker is not on the VPS.
+- `deploy/test/staging.md` lists the one-time steps done by hand, as Cloudflare has no domain to work with yet:
+  - the tunnel `ac-staging` with the private route of that address;
+  - the WARP enrolment by e-mail list and one-time PIN, and the Include split tunnel;
+  - the lab's tunnel to the broker, and the VPS's WARP enrolment by service token;
+  - the GitHub Environment `staging`.
+
+
+The iOS side of IR1041 (the user, 2026-12-08: web first, iOS next). The Technician app's pickers over lists that grow with use become search pickers: a row with the chosen option that opens the list with a search field, as the web's search select does. Short fixed choices (result, metric, source, refrigerant, leak check, sensor, window, settings) stay pickers. The Customer app has no picker over a growing list: its units and locations are lists that open a screen.
+
+- `SearchPicker` (`ACShared/DesignSystem/SearchPickerView.swift`): the title and the chosen option; its list matches the words and the second line without regard to case or accents (`SearchOption`, `matching`, `SearchOptions.swift`), says "No match — try another name" when nothing matches, and marks the chosen option (symbol `chosen`, selected trait).
+- The catalog part of a new part (its code and van stock on the second line), the unit a new device is registered on, and the unit of a rebind.
+- `DesignSystemTests` and `ReportDraftTests` cover the matching and the catalog's options; the report UI test types a part code into the search and runs the accessibility audit on the list.
+
+## IR1044 The Technician UI test waits for a chosen device filter — 2026-12-08
+
+The nightly iOS UI tests of 8 December failed once in `testADeviceIsCheckedCalibratedUpdatedAndAnswered`: right after the tap on the Online filter, the test read its selected state before the tap had reached the accessibility tree on the busy runner ("the filter Online is chosen"). The same test passed on the pull requests before and after. The test now waits up to 10 seconds for the filter to be selected, as the other UI tests wait for a state that follows a tap.
+## IR1046 Search selects, step 5: the Customer screens — 2026-12-09
+
+The fifth step of IR1041 moves the selects over growing lists of the Customer app to `SearchSelect`; the short fixed choices (period, sort, severity, sensor, method, duration, month, type, operator, duration unit, role, origin, trigger settings) stay selects.
+
+- **Overview**: the Property and Unit of the scope bar.
+- **Energy**: the baseline ("No baseline" stays the last option) and the unit to add to a comparison (it stays empty after a choice, so the next unit can be added).
+- **Air quality**: the room.
+- **Alerts**: the unit filter, with the unit's place on its second line.
+- **Maintenance**: the AC of a new request, under its property ("Other" for an AC without one).
+- **Automations**: the target AC, with its place on the second line.
+- **Installations and Units & locations**: a request's property, space and model, and the model of a new aircon.
+- The demo screens of the overview, energy, air quality, maintenance and automations show the same search selects.
+- E2E: the test that chooses every filter of a screen (`e2e/fixtures/tabs.ts`) also chooses in search selects (by each option's id), so the Customer overview and energy and the Partner team, whose filters are all search selects now, are still covered; the filter-care spec reads the AC from the search select.
+
+## IR1045 Search selects, step 4: the Partner screens — 2026-12-08
+
+The fourth step of IR1041 moves the selects over growing lists of the Partner app to `SearchSelect`; the short fixed choices (sort, period, status, expiring window, role, template, recipient role, channel, topic, unavailability type) stay selects.
+
+- **Team**: the qualification filter and the technician of new unavailable days ("All technicians (public holiday)" stays the last option); on the Certifications tab the technician filter (current members under "Active", those whose access ended under "Inactive"), and a new certificate's technician and qualification.
+- **Jobs and history**: the technician of a proposed time, and the job switcher of a job's history.
+- **Payouts**: the statement line a question is about.
+- The demo screens of the schedule, job detail, history and team show the same search selects.
+- Unit tests read a search select's groups with `groupsOf` (`shared/lib/tests/choose.ts`).
+
+## IR1043 Search selects, step 3: the other Admin screens — 2026-12-08
+
+The third step of IR1041 moves the selects over growing lists on the remaining Admin screens to `SearchSelect`; the short fixed choices (status, report version, plan type, target kind, channel, comparison, fact, period, scope kind) stay selects.
+
+- **Overview**: the Customer and Property of the scope bar.
+- **Energy & cost**: Customer, Property and Unit of the scope, and the Customer and Baseline of the analysis.
+- **MRV and offsets**: the Customer and Unit filters, a new report's customer organization, baseline version and emission factor version, and the customer filter and new record's customer of the offsets.
+- **Billing and contracts**: Customer, Property and Contract of the invoices, the contract of a new invoice, the reminder's recipient, the contractor of the statements, and the Customer and Unit filters and a new contract's customer.
+- **Restrictions, automation, access and audit**: the contract filter and a new restriction's eligible contract; the Customer, Property and Unit of the automation scope (units under "customer › property"), a policy's time zone and a simulated fact's unit; a membership's user and organization; the audit's actor and device.
+- The demo screens of MRV, restrictions and access show the same search selects (`MockSearchSelect` takes an `initial` choice).
+- A search select's input and options carry `data-value` (the option's id): unit tests choose by id (`pick`) and read the chosen id (`chosen`, `shared/lib/tests/choose.ts`), and an E2E spec reads it with `toHaveAttribute("data-value", …)`.
+
+## IR1042 Search selects, step 2: the Admin units, jobs, devices and alerts screens — 2026-12-08
+
+The second step of IR1041 moves the selects over growing lists on these Admin screens to the shared `SearchSelect`; the short fixed choices (status, type, origin, sort, period, power, connection, coverage, kind, currency, metric, comparison, severity) stay selects.
+
+- **Scope bar** (Jobs, Plans, Alerts, Alert policies; `jobs-header.tsx`): Customer, Property and Unit. A property names its customer on its second line (`scopeLists`), and the units sit under "customer › property", so typing a customer or a place finds its units; the narrowing by the chosen customer and property stays.
+- **Units**: the customer filter of the warranty list, the customer of a CSV import, a unit's location and aircon model, a new unit's location, room and model, and a new location's property and parent (a space names its kind on its second line).
+- **Jobs**: the Delivery and Assignee filters (people under their organization), the technician of an assignment and of a reassignment, the contractor of an offer, the capacity held for a proposed time, the unit of a new job and of a new plan (under its customer, with its property on the second line: the jobs loader now gives each unit its place), the SLA contractor filter, a contractor profile's organization ("New company…" stays the last option) and the model of an installation request.
+- **Devices and alerts**: the IoT model of a device, the model and target version of a firmware campaign, a device's firmware target (its current version listed but not chosen), and the recipient a notification preview is shown as.
+- The demo screens show the same search selects (`MockSearchSelect`, which keeps its own choice).
+- Unit tests choose through the list (`choose` and `listed` in `shared/lib/tests/choose.ts`); the E2E specs of these screens use `choose` and `optionLabels` (`e2e/fixtures/select.ts`).
+
+## IR1041 Every dropdown over a list that grows is a search select — step 1, the shared component — 2026-12-08
+
+The user, 2026-12-08: the dropdowns that choose a unit, a customer and the like will grow with real use, and a plain list becomes unusable; every one of them needs a text search, and on HQ screens that span customers a unit or location list needs narrowing by customer. Decided with the user: the lists that grow with use (customers, properties and rooms, units, devices, people, contractors, contracts, models, baselines) become search selects, filters and form fields alike, in the four web apps; short fixed choices (status, period, sort, severity) stay native selects. A unit or location option shows its customer and place on a second line and the search matches them; where a screen spans customers, a searchable Customer dropdown before it narrows the list. The iOS pickers follow in a later round.
+
+This first step makes the shared `SearchSelect` (`shared/components/ui.tsx`) able to replace each such `Select`; the screens move to it app by app in the next steps.
+
+- An option has a second line (`detail`) and a group heading (`group`, as the `<optgroup>` of units by property), and may be disabled. The search matches the text, the details and the group, without regard to case or accents (`matchOptions`).
+- `id` (a field's error can focus it), `name` (a hidden input sends the value with a form) and `disabled`. Inside `Field` it is the labelled control, and the field's error marks it invalid, as for a `Select`.
+- A page that renders again with an equal list (a refresh of its data) keeps what the user is typing.
+- E2E: `choose` (`e2e/fixtures/select.ts`) types an option's text and clicks it in the list; `selectForURL` uses it for a search select.
+- `uiPrimitives.test.tsx` covers the search by details, groups and accents, the groups and details in the list, the All choice, a disabled option, the form value, the field's error and a render with an equal list during typing.
+
 ## IR1040 A web request waits for the session store while a deployment replaces it — 2026-12-08
 
 With the sessions kept (IR1038), the upgrade tests of #860 and #864 still failed on "people keep working during the upgrade, and stay signed in": 6 of 1386 and 7 of 996 answers, all within the 2.5 seconds between the old Valkey's stop and the new one's start (one round of the three apps sent to sign in, 307, or refused, 401). The sessions were all there afterwards. The client sends no command while its connection is down (no offline queue), so each read in that window failed at once and the session counted as absent.

@@ -316,6 +316,8 @@ type Registry struct {
 	WrapTx func(pgx.Tx) pgx.Tx
 	// Limit bounds the writes of one membership (nil: no limit, IR375).
 	Limit WriteLimiter
+	// ReadLimit bounds the reads of one membership (nil: no limit, IR1057).
+	ReadLimit WriteLimiter
 
 	queries map[string]query // internal queries (IR190)
 	// Remote sends queries of domains this process does not serve (nil: such queries are UNAVAILABLE).
@@ -341,6 +343,7 @@ func NewRegistry() *Registry {
 		BeforeDispatch: nil,
 		WrapTx:         nil,
 		Limit:          nil,
+		ReadLimit:      nil,
 		queries:        nil,
 		Remote:         nil,
 		Jobs:           nil,
@@ -535,9 +538,9 @@ func expectedVersion(spec Spec, body []byte, header string) (int, bool, error) {
 	return version, true, nil
 }
 
-// WriteLimiter bounds the writes of one caller (network architecture §6, IR375).
+// WriteLimiter bounds the writes (IR375), or the reads (IR1057), of one caller (network architecture §6).
 type WriteLimiter interface {
-	// Allow counts one write of key and returns the whole seconds to wait when key is over its limit (0: allowed).
+	// Allow counts one call of key and returns the whole seconds to wait when key is over its limit (0: allowed).
 	Allow(ctx context.Context, key string) (wait int, err error)
 }
 
@@ -809,8 +812,9 @@ func (r *Registry) authorize(
 	return nil, denied
 }
 
-// claim admits a write: it needs an Idempotency-Key, stays within its membership's write limit (IR375) and gets the
-// stored response when the same write completed before (D04). Reads pass.
+// claim admits a call. A read stays within its membership's read limit (IR1057). A write needs an Idempotency-Key,
+// stays within its membership's write limit (IR375) and gets the stored response when the same write completed before
+// (D04).
 func (r *Registry) claim(
 	ectx *echo.Context,
 	write bool,
@@ -819,7 +823,7 @@ func (r *Registry) claim(
 	body []byte,
 ) (json.RawMessage, error) {
 	if !write {
-		return nil, nil
+		return nil, admit(ectx, r.ReadLimit, principal, false)
 	}
 
 	// platform.idempotency_keys CHECK (length(key) BETWEEN 8 AND 128) counts characters, and a key that is not UTF-8
@@ -828,22 +832,12 @@ func (r *Registry) claim(
 		return nil, apperr.Fields(map[string]string{"Idempotency-Key": apperr.KeyRequired})
 	}
 
-	ctx := ectx.Request().Context()
-	// the writes of one membership per minute, counted across instances and services (IR375). A store that does not
-	// answer lets the write through: the edge limits still hold, and a sign-in session is never blocked by the cache.
-	if r.Limit != nil && principal != nil {
-		wait, err := r.Limit.Allow(
-			ctx,
-			principal.TenantID.String()+":"+principal.MembershipID.String(),
-		)
-		if err != nil {
-			slog.WarnContext(ctx, "ops: write limit not checked", "err", err)
-		} else if wait > 0 {
-			ectx.Response().Header().Set("Retry-After", strconv.Itoa(wait))
-
-			return nil, apperr.E(apperr.RateLimited, "error.rateLimited").RetryAfter(wait)
-		}
+	err := admit(ectx, r.Limit, principal, true)
+	if err != nil {
+		return nil, err
 	}
+
+	ctx := ectx.Request().Context()
 
 	if r.Idem == nil {
 		return nil, nil
@@ -854,6 +848,39 @@ func (r *Registry) claim(
 	stored, err := r.Idem.Begin(ctx, principal, name, key, hex.EncodeToString(sum[:]))
 
 	return stored, apperr.Wrap(err, "ops.Idempotency.Begin")
+}
+
+// admit counts one write, or one read, of the principal's membership against limit, across instances and services. A
+// membership over the limit is refused as RATE_LIMITED with the seconds to wait: error.rateLimited for a write,
+// error.tooManyRequests for a read. No limit or no principal admits the call. A store that does not answer lets it
+// through: the edge limits still hold, and a sign-in session is never blocked by the cache.
+func admit(ectx *echo.Context, limit WriteLimiter, principal *Principal, write bool) error {
+	if limit == nil || principal == nil {
+		return nil
+	}
+
+	ctx := ectx.Request().Context()
+
+	wait, err := limit.Allow(ctx, principal.TenantID.String()+":"+principal.MembershipID.String())
+
+	switch {
+	case err != nil && write:
+		// the load test fails a run that logged this line (deploy/load/run.sh)
+		slog.WarnContext(ctx, "ops: write limit not checked", "err", err)
+	case err != nil:
+		slog.WarnContext(ctx, "ops: read limit not checked", "err", err)
+	case wait > 0:
+		ectx.Response().Header().Set("Retry-After", strconv.Itoa(wait))
+
+		key := apperr.KeyTooManyRequests
+		if write {
+			key = apperr.KeyRateLimited
+		}
+
+		return apperr.E(apperr.RateLimited, key).RetryAfter(wait)
+	}
+
+	return nil
 }
 
 // abort releases the Idempotency-Key of a write that did not commit, so the same intent can be sent again (D04).

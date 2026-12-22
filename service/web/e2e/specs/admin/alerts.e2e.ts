@@ -2,6 +2,7 @@
 // live in the URL; the detail explains why the alert was raised and its activity, and offers Request maintenance (New
 // job for the unit, its symptom from the alert) and Open unit. The seed has two open alerts on Demo Customer A: the
 // warning "Possible open window" and the Info filter cleaning reminder. Nothing is acknowledged, resolved or created.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
 
@@ -12,7 +13,7 @@ test("the alerts tab filters in the URL and opens a job or the unit from an aler
   await expect(main.getByRole("button", { name: /Possible open window/ })).toBeVisible();
 
   // the customer scope and the severity filter are URL state
-  await main.getByRole("combobox", { name: "Customer" }).selectOption({ label: "Demo Customer A" });
+  await choose(main.getByRole("combobox", { name: "Customer" }), "Demo Customer A");
   await page.waitForURL(/customerId=/);
   await expect(main.getByRole("heading", { name: "Open alerts · Demo Customer A", exact: true })).toBeVisible();
   await main.getByRole("combobox", { name: "Severity" }).selectOption({ label: "Severity: Warning" });
@@ -37,7 +38,7 @@ test("the alerts tab filters in the URL and opens a job or the unit from an aler
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: /New maintenance job/ })).toBeVisible();
   await expect(dialog.locator("textarea")).toHaveValue(/^Alert [0-9a-f]{8}: Possible open window — /); // the symptom from the alert
-  expect(await dialog.locator("select").first().evaluate((s: HTMLSelectElement) => s.options[s.selectedIndex]?.text ?? "")).toContain("Bedroom AC");
+  await expect(dialog.getByRole("combobox", { name: /^Unit/ })).toHaveValue(/Bedroom AC/);
   await dialog.getByRole("button", { name: "Cancel" }).click(); // nothing is created
   await expect(dialog).toHaveCount(0);
   await page.waitForURL((u) => !u.searchParams.has("new"));

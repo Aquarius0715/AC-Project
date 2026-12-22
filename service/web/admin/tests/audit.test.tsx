@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
@@ -211,9 +212,9 @@ describe("the audit view in API mode", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ entryId: "e-2" });
   });
 
-  it("puts a new search in the URL from its newest entry, and resets every filter", () => {
+  it("puts a new search in the URL from its newest entry, and resets every filter", async () => {
     render(<AuditView live={liveView({ total: 60 })} />);
-    fireEvent.change(screen.getByLabelText("Actor"), { target: { value: "user-op" } });
+    await pick(screen.getByLabelText("Actor"), "user-op");
     expect(nav.patch).toHaveBeenLastCalledWith({ actorId: "user-op", limit: null, entryId: null, eventId: null });
     fireEvent.change(screen.getByLabelText("Target"), { target: { value: "command" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ targetKind: "command", targetId: "", limit: null, entryId: null, eventId: null });
@@ -294,7 +295,7 @@ describe("the audit view in API mode", () => {
     }
   });
 
-  it("shows a chosen device's events and puts the device and event choices in the URL", () => {
+  it("shows a chosen device's events and puts the device and event choices in the URL", async () => {
     const device: NonNullable<AuditLive["device"]> = {
       options: [{ id: "dev-b", label: "SN-B · Lobby AC" }], deviceId: "dev-b", missing: false, label: "SN-B · Lobby AC", total: 2, selected: "ev-2",
       events: [
@@ -312,7 +313,7 @@ describe("the audit view in API mode", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ from: "2026-09-01", to: "2026-09-25", limit: null, entryId: null, eventId: null });
     fireEvent.change(screen.getByLabelText(/^From/), { target: { value: "2026-09-02" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ from: "2026-09-02", to: "2026-09-25", limit: null, entryId: null, eventId: null });
-    fireEvent.change(screen.getByLabelText("Device"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Device"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ deviceId: null, eventId: null });
     fireEvent.click(screen.getByRole("tab", { name: /Audit log/ }));
     expect(nav.patch).toHaveBeenLastCalledWith({ tab: null });
@@ -333,10 +334,10 @@ describe("the audit view in API mode", () => {
 });
 
 describe("the audit view in the demo", () => {
-  it("filters its seed rows locally and opens the first match", () => {
+  it("filters its seed rows locally and opens the first match", async () => {
     render(<AuditView />);
     expect(screen.getByRole("tab", { name: /Audit log/ }).textContent).toBe("Audit log5");
-    fireEvent.change(screen.getByLabelText("Actor"), { target: { value: "tech-ali" } });
+    await pick(screen.getByLabelText("Actor"), "tech-ali");
     expect(screen.getAllByText("devices.calibrate").length).toBeGreaterThan(0);
     expect(screen.queryByText("access.grant")).toBeNull();
     fireEvent.click(button("Reset"));
@@ -344,7 +345,7 @@ describe("the audit view in the demo", () => {
     expect(nav.patch).not.toHaveBeenCalled();
   });
 
-  it("narrows its seed rows by result, correlation ID and target, without the URL", () => {
+  it("narrows its seed rows by result, correlation ID and target, without the URL", async () => {
     render(<AuditView />);
     fireEvent.click(button("Denied"));
     expect(screen.getAllByText("access.grant").length).toBeGreaterThan(0);
@@ -360,7 +361,7 @@ describe("the audit view in the demo", () => {
     expect(screen.getByRole("button", { name: "Clear the target ID" })).toBeDefined(); // the target ID chip
     fireEvent.change(screen.getByLabelText("Target"), { target: { value: "restriction" } });
     fireEvent.click(button(/Filter by target/));
-    fireEvent.change(screen.getByLabelText("Actor"), { target: { value: "tech-ali" } }); // no restriction entry by tech-ali
+    await pick(screen.getByLabelText("Actor"), "tech-ali"); // no restriction entry by tech-ali
     expect(screen.getByText("No audit entries match these filters")).toBeDefined();
     expect(nav.patch).not.toHaveBeenCalled();
   });
@@ -375,7 +376,7 @@ describe("the audit view in the demo", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Device events/ }));
     fireEvent.click(button(/Restored/));
     expect(screen.getByText("heartbeat — Connection restored")).toBeDefined();
-    fireEvent.change(screen.getByLabelText("Device"), { target: { value: "" } }); // the demo keeps its one device
+    await pick(screen.getByLabelText("Device"), ""); // the demo keeps its one device
     expect(screen.getByText("heartbeat — Connection restored")).toBeDefined();
     expect(nav.patch).not.toHaveBeenCalled();
   });

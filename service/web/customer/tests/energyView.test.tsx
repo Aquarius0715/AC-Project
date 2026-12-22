@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -120,19 +121,18 @@ describe("EnergyView", () => {
     expect(screen.getByText("Daily energy — Actual vs Baseline")).toBeDefined();
   });
 
-  it("the period tabs, the baseline and the units patch the URL; a unit is added up to four", () => {
+  it("the period tabs, the baseline and the units patch the URL; a unit is added up to four", async () => {
     render(<EnergyView live={live()} />);
     tab("30d");
     expect(patch).toHaveBeenLastCalledWith({ period: "30d", from: null, to: null });
     tab("7d");
     expect(patch).toHaveBeenCalledOnce(); // 7d is the period shown
-    fireEvent.change(screen.getByRole("combobox", { name: "Baseline" }), { target: { value: "none" } });
+    await pick(screen.getByRole("combobox", { name: "Baseline" }), "none");
     expect(patch).toHaveBeenLastCalledWith({ baselineId: "none" });
     const add = screen.getByRole("combobox", { name: "Compare unit" });
-    expect([...add.querySelectorAll("option")].map((o) => o.textContent)).toStrictEqual(["Add a unit to compare", "Kitchen AC", "Hall AC", "Study AC", "Porch AC"]);
-    fireEvent.change(add, { target: { value: "" } });
-    expect(patch).toHaveBeenCalledTimes(2); // the empty choice adds nothing
-    fireEvent.change(add, { target: { value: "u-2" } });
+    expect(await listed(add)).toStrictEqual(["Kitchen AC", "Hall AC", "Study AC", "Porch AC"]);
+    expect(patch).toHaveBeenCalledTimes(2); // opening the list adds nothing
+    await pick(add, "u-2");
     expect(patch).toHaveBeenLastCalledWith({ unitIds: "u-1,u-2", baselineId: null });
     expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
     expect(screen.getByText("up to 4 units")).toBeDefined();

@@ -19,17 +19,29 @@ export async function savePreferences(page: Page) {
   await expect(page.getByText(SAVED).last()).toBeVisible();
 }
 
+/** The time zone search select of Preferences (IR1048): the only search select on the page; its id is the zone. */
+export const zoneField = (page: Page) => page.locator("main input[data-value]").first();
+
+/** Chooses the display time zone `zone` (an IANA name, the start of its label) on Preferences. */
+export async function chooseZone(page: Page, zone: string) {
+  const input = zoneField(page);
+  await input.click();
+  await input.fill(zone);
+  await page.locator(`[role="option"][data-value="${zone}"]`).click();
+  await expect(input).toHaveAttribute("data-value", zone);
+}
+
 /** The saved display time zone. */
 export async function displayZone(page: Page): Promise<string> {
   await page.goto("/settings/preferences");
   await expect(page).toHaveURL(/\/settings\/preferences/); // another page's first list would be taken for the time zone
-  return page.locator("main select").first().inputValue();
+  return (await zoneField(page).getAttribute("data-value")) ?? "";
 }
 
 /** Saves a display language and time zone, whichever language the page shows; nothing when they are already set. */
 export async function setDisplay(page: Page, language: RegExp, zone: string) {
   await page.goto("/settings/preferences");
-  await page.locator("main select").first().selectOption(zone);
+  await chooseZone(page, zone);
   const choice = page.getByRole("button", { name: language });
   if ((await choice.getAttribute("aria-pressed")) !== "true") await choice.click();
   if (await page.getByRole("button", { name: SAVE }).isEnabled()) await savePreferences(page);

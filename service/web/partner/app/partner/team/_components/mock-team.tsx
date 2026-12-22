@@ -1,12 +1,13 @@
 "use client";
 const TECH_A = "tech-external-a";
+const TECH_A2 = "tech-external-a2";
 const Q_REFRIGERANT = "Split-unit refrigerant handling";
 const Q_ELECTRICAL = "Electrical basics";
 const Q_GENERAL = "General maintenance";
 
 import { useState } from "react";
 import Link from "next/link";
-import { Badge, Banner, Btn, Card, Check, DataTable, EmptyState, Field, Input, Modal, Page, Search, Select, Stat, Tabs, UtilizationBar, useToast, type Tone } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, DataTable, EmptyState, Field, Input, Modal, Page, Search, Select, Stat, Tabs, UtilizationBar, useToast, type Tone, MockSearchSelect } from "@ac/web/components/ui";
 import { useUrlTab } from "@ac/web/lib/useUrlTab";
 import { Icon } from "@ac/web/components/Icon";
 
@@ -15,7 +16,7 @@ import { Icon } from "@ac/web/components/Icon";
 const CERT_TONE = new Map<string, Tone>([["Valid", "ok"], ["Expired", "muted"]]); // anything else is expiring
 const techs = [
   { id: TECH_A, quals: [Q_REFRIGERANT, Q_ELECTRICAL], sub: "Refrigerant handling · Electrical basics · active since 2025-04", asg: "09:00–13:00 assigned", free: "13:00–17:00 free", used: 10, tot: 40, week: ["2 / 8 h", "4 / 8 h", "0 / 8 h", "4 / 8 h", "0 / 8 h", "—", "—"], active: true },
-  { id: "tech-external-a2", quals: [Q_GENERAL], sub: "General maintenance · active since 2026-02", asg: "13:00–17:00 assigned (job-p12)", free: "09:00–13:00 free", used: 8, tot: 40, week: ["0 / 8 h", "4 / 8 h", "4 / 8 h", "0 / 8 h", "0 / 8 h", "—", "—"], active: true },
+  { id: TECH_A2, quals: [Q_GENERAL], sub: "General maintenance · active since 2026-02", asg: "13:00–17:00 assigned (job-p12)", free: "09:00–13:00 free", used: 8, tot: 40, week: ["0 / 8 h", "4 / 8 h", "4 / 8 h", "0 / 8 h", "0 / 8 h", "—", "—"], active: true },
   { id: "tech-external-old", quals: [], sub: "Expired membership", asg: "—", free: "—", used: 0, tot: 0, week: [], active: false },
 ];
 const quals: [string, string][] = [[Q_REFRIGERANT, "tech-external-a · valid to 2027-03-31"], [Q_ELECTRICAL, "tech-external-a · expires 2026-10-15"], [Q_GENERAL, "tech-external-a2 · valid to 2027-01-31"], ["Gas leak detection", "not held"]];
@@ -59,7 +60,7 @@ export function MockTeam() {
       </div>
       </>}
       <Modal open={modal === "unavail"} onClose={() => { setModal(null); }} title="Add unavailable days" footer={<><Btn onClick={() => { setModal(null); }}>Cancel</Btn><Btn variant="primary" onClick={() => { setModal(null); toast("Unavailable days saved — available hours set to 0"); }}>Save</Btn></>}>
-        <Field label="Technician"><Select><option>tech-external-a</option><option>tech-external-a2</option></Select></Field>
+        <Field label="Technician"><MockSearchSelect label="Technician" options={[TECH_A, TECH_A2]} /></Field>
         <div className="grid-fluid" style={{ ["--min" as string]: "160px" }}><Field label="From"><Input type="date" defaultValue="2026-10-01" /></Field><Field label="To"><Input type="date" defaultValue="2026-10-01" /></Field></div>
         <Field label="Type"><Select><option>Training</option><option>Annual leave</option><option>Public holiday</option><option>Sick</option><option>Other</option></Select></Field>
         <Banner tone="warn">Conflicts with 1 confirmed assignment (job-c07 · 10-01 10:00–12:00). Reassign it or ask HQ to propose a new time to the client — the client must approve any time change.</Banner>
@@ -78,7 +79,7 @@ function Certs({ onUpload }: Readonly<{ onUpload: () => void }>) {
   const rows = [
     { t: TECH_A, c: Q_REFRIGERANT, until: "2027-03-31", st: "Valid" },
     { t: TECH_A, c: Q_ELECTRICAL, until: "2026-10-15", st: "Expiring · 14 d" },
-    { t: "tech-external-a2", c: Q_GENERAL, until: "2027-01-31", st: "Valid" },
+    { t: TECH_A2, c: Q_GENERAL, until: "2027-01-31", st: "Valid" },
     { t: "tech-external-b", c: "Refrigerant handling", until: "2026-09-01", st: "Expired" },
   ];
   return (

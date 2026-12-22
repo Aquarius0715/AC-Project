@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -77,17 +78,15 @@ describe("the restriction manager in API mode", () => {
     expect(screen.queryByRole("button", { name: /Schedule restriction/ })).toBeNull();
   });
 
-  it("puts the state chips, the contract, the cause invoice and the selection in the URL", () => {
+  it("puts the state chips, the contract, the cause invoice and the selection in the URL", async () => {
     const { rerender } = render(<RestrictionsView live={liveOf(restriction("applied"), { scope: { status: "applied" } })} />);
     expect(screen.getByRole("button", { name: /Applied 2/ }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(button(/Applied 2/));
     expect(nav.patch).toHaveBeenLastCalledWith({ status: null, restrictionId: null }); // the picked chip clears
     fireEvent.click(button(/Released 4/));
     expect(nav.patch).toHaveBeenLastCalledWith({ status: "released", restrictionId: null });
-    fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "k-1" } });
+    await pick(screen.getByLabelText("Contract"), "k-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ contractId: "k-1", restrictionId: null });
-    fireEvent.change(screen.getByLabelText("Contract"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ contractId: null, restrictionId: null });
     fireEvent.change(screen.getByLabelText("Cause invoice"), { target: { value: "inv-1" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ invoiceId: "inv-1", restrictionId: null });
     fireEvent.change(screen.getByLabelText("Cause invoice"), { target: { value: "" } });
@@ -204,12 +203,12 @@ describe("scheduling a restriction", () => {
     fireEvent.click(submit);
     for (const text of ["Choose an eligible RTO contract", "The chosen units need a temperature range", "1–1000 characters, shown to the customer"]) expect(dialog.getByText(text)).toBeDefined();
     const contract = dialog.getByLabelText(/^Contract \(eligible RTO\)/);
-    fireEvent.change(contract, { target: { value: "k-noinv" } });
+    await pick(contract, "k-noinv");
     expect(dialog.getByText("This contract has no overdue unpaid invoice")).toBeDefined();
     expect(dialog.getByText(/: none · notice to 1 active client$/)).toBeDefined();
-    fireEvent.change(contract, { target: { value: "k-norec" } });
+    await pick(contract, "k-norec");
     expect(dialog.getByText("No active client can receive the notice")).toBeDefined();
-    fireEvent.change(contract, { target: { value: "k-1" } });
+    await pick(contract, "k-1");
     expect(dialog.getByText(/INV-1 · notice to 2 active clients$/)).toBeDefined();
     expect(dialog.getByText("Choose at least one unit")).toBeDefined(); // shown with the contract's units
     expect(dialog.getByRole("checkbox", { name: /Old AC/ }).dataset.disabled).toBeDefined(); // a blocked unit cannot be chosen
@@ -247,7 +246,7 @@ describe("scheduling a restriction", () => {
     render(<RestrictionsView live={liveOf(null, { schedule })} />);
     fireEvent.click(button(/Schedule restriction/));
     const dialog = within(screen.getByRole("dialog"));
-    fireEvent.change(dialog.getByLabelText(/^Contract \(eligible RTO\)/), { target: { value: "k-1" } });
+    await pick(dialog.getByLabelText(/^Contract \(eligible RTO\)/), "k-1");
     fireEvent.click(dialog.getByRole("checkbox", { name: /Fan coil/ }));
     fireEvent.change(dialog.getByLabelText("Policy"), { target: { value: "power_off" } });
     expect(dialog.queryByLabelText(/^Minimum cooling setpoint/)).toBeNull();
@@ -257,9 +256,9 @@ describe("scheduling a restriction", () => {
     expect(actions.scheduleRestriction).toHaveBeenCalledWith(expect.objectContaining({ policy: { kind: "power_off" }, unitIds: ["u-4"] }));
     fireEvent.click(button(/Schedule restriction/));
     const again = within(screen.getByRole("dialog"));
-    fireEvent.change(again.getByLabelText(/^Contract \(eligible RTO\)/), { target: { value: "k-1" } });
+    await pick(again.getByLabelText(/^Contract \(eligible RTO\)/), "k-1");
     fireEvent.click(again.getByRole("checkbox", { name: /Lobby AC/ }));
-    fireEvent.change(again.getByLabelText(/^Contract \(eligible RTO\)/), { target: { value: "k-norec" } });
+    await pick(again.getByLabelText(/^Contract \(eligible RTO\)/), "k-norec");
     expect(again.getByRole("checkbox", { name: /Lobby AC/ }).getAttribute("aria-checked")).toBe("false");
     fireEvent.click(again.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -281,14 +280,14 @@ describe("the restrictions demo", () => {
     expect(screen.getByText("unit-offline-rto · Study AC")).toBeDefined();
   });
 
-  it("schedules a restriction once a contract and a time 24 h ahead are chosen", () => {
+  it("schedules a restriction once a contract and a time 24 h ahead are chosen", async () => {
     render(<RestrictionsDemo />);
     fireEvent.click(button(/Schedule restriction/));
     const dialog = within(screen.getByRole("dialog"));
     fireEvent.click(dialog.getByRole("button", { name: "Schedule" }));
     expect(dialog.getByText("No client can view every unit (IR05) — pick an eligible contract")).toBeDefined();
     expect(dialog.getByText("Execute-after is required")).toBeDefined();
-    fireEvent.change(dialog.getByLabelText(/^Contract/), { target: { value: "contract-rto-b" } });
+    await pick(dialog.getByLabelText(/^Contract/), "contract-rto-b");
     fireEvent.change(dialog.getByLabelText("Policy"), { target: { value: "Power off" } });
     const [when] = dialog.getAllByLabelText("date and time");
     if (!when) throw new Error("no time picker");

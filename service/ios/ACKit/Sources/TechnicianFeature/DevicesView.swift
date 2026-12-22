@@ -62,12 +62,12 @@ struct RegisterSheet: View {
         NavigationStack {
             Group {
                 Card(tr("Register device")) {
-                    Picker(selection: $model.unitId) {
-                        ForEach(model.candidates) { Text(verbatim: $0.label).tag($0.id) }
-                    } label: {
-                        Text(verbatim: tr("Unit"))
-                    }
-                    .pickerStyle(.menu)
+                    SearchPicker(
+                        tr("Unit"),
+                        selection: $model.unitId,
+                        options: model.candidates.map { SearchOption(id: $0.id, label: $0.label) },
+                        identifier: "register.unit"
+                    )
                     TextField(tr("Serial number"), text: $model.serial, axis: .vertical)
                         .growingField()
                         .textFieldStyle(.roundedBorder)
@@ -170,12 +170,12 @@ struct DeviceView: View {
                 .accessibilityIdentifier("device.update.\(version)")
             }
             if !model.rebindTargets.isEmpty {
-                Picker(selection: $model.bindUnitId) {
-                    ForEach(model.rebindTargets) { Text(verbatim: $0.title).tag($0.id) }
-                } label: {
-                    Text(verbatim: tr("Unit"))
-                }
-                .pickerStyle(.menu)
+                SearchPicker(
+                    tr("Unit"),
+                    selection: $model.bindUnitId,
+                    options: model.rebindTargets.map { SearchOption(id: $0.id, label: $0.title) },
+                    identifier: "device.bind.unit"
+                )
                 TextField(tr("Reason (required)"), text: $model.bindReason, axis: .vertical)
                     .growingField()
                     .textFieldStyle(.roundedBorder)

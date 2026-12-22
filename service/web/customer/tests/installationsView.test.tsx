@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, chosen, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -60,8 +61,8 @@ afterEach(() => { cleanup(); });
 describe("InstallationsView", () => {
   it("opens the new request at the property and room it was asked for (Units & locations, DEC-113)", () => {
     render(<InstallationsView live={live([], { propertyId: "p-2", spaceId: "s-2" })} />);
-    expect(field("Property")).toHaveProperty("value", "p-2");
-    expect(field("Space (optional)")).toHaveProperty("value", "s-2");
+    expect(chosen(field("Property"))).toBe("p-2");
+    expect(chosen(field("Space (optional)"))).toBe("s-2");
   });
 
   it("shows Page unavailable to a member (no data)", () => {
@@ -108,9 +109,9 @@ describe("InstallationsView", () => {
     render(<InstallationsView live={live()} />);
     fireEvent.click(screen.getByRole("button", { name: /New request/ }));
     const spaces = field("Space (optional)");
-    expect([...spaces.querySelectorAll("option")].map((o) => o.textContent)).toStrictEqual(["Any space of the property", "Bedroom"]);
-    fireEvent.change(spaces, { target: { value: "s-1" } });
-    fireEvent.change(field("Model"), { target: { value: "cap-1" } });
+    expect(await listed(spaces)).toStrictEqual(["Any space of the property", "Bedroom"]);
+    await pick(spaces, "s-1");
+    await pick(field("Model"), "cap-1");
     fireEvent.click(dialog().getByRole("checkbox"));
     fireEvent.change(field("Number of units (1–10)"), { target: { value: "3" } });
     fireEvent.change(field(/^Note \(optional\)/), { target: { value: " two rooms " } });
@@ -136,20 +137,20 @@ describe("InstallationsView", () => {
     expect(actions.createInstallationRequest.mock.calls[0]?.[0]).toMatchObject({ propertyId: "p-1", unitIds: ["u-2", "u-1"] });
   });
 
-  it("a room keeps only its own chosen aircons, and none chosen is refused before sending", () => {
+  it("a room keeps only its own chosen aircons, and none chosen is refused before sending", async () => {
     render(<InstallationsView live={live([], { propertyId: "p-1", spaceId: "", unitIds: ["u-1", "u-2"] })} />);
-    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
+    await pick(field("Space (optional)"), "s-1");
     expect(dialog().queryByText("Hall AC")).toBeNull();
     fireEvent.click(dialog().getByRole("checkbox", { name: "Bedroom AC" }));
     send();
     expect(dialog().getByText("Choose at least one air conditioner")).toBeDefined();
     expect(actions.createInstallationRequest).not.toHaveBeenCalled();
-    fireEvent.change(field("Property"), { target: { value: "p-2" } });
-    fireEvent.change(field("Space (optional)"), { target: { value: "s-2" } });
+    await pick(field("Property"), "p-2");
+    await pick(field("Space (optional)"), "s-2");
     expect(dialog().getByRole("checkbox", { name: "Lobby AC" }).getAttribute("aria-checked")).toBe("false");
-    fireEvent.change(field("Property"), { target: { value: "p-1" } });
-    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
-    fireEvent.change(field("Property"), { target: { value: "p-2" } });
+    await pick(field("Property"), "p-1");
+    await pick(field("Space (optional)"), "s-1");
+    await pick(field("Property"), "p-2");
     fireEvent.change(field("What to install"), { target: { value: "new" } });
     expect(field("Number of units (1–10)")).toBeDefined();
   });
@@ -173,14 +174,14 @@ describe("InstallationsView", () => {
     expect(dialog().getByRole("checkbox", { name: "AC 10" }).dataset.disabled).toBeUndefined();
   });
 
-  it("a new property lists its own spaces and drops the chosen space", () => {
+  it("a new property lists its own spaces and drops the chosen space", async () => {
     render(<InstallationsView live={live()} />);
     fireEvent.click(screen.getByRole("button", { name: /New request/ }));
-    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
-    fireEvent.change(field("Property"), { target: { value: "p-2" } });
+    await pick(field("Space (optional)"), "s-1");
+    await pick(field("Property"), "p-2");
     const spaces = field("Space (optional)");
-    expect(spaces instanceof HTMLSelectElement && spaces.value).toBe("");
-    expect([...spaces.querySelectorAll("option")].map((o) => o.textContent)).toStrictEqual(["Any space of the property", "Lobby"]);
+    expect(chosen(spaces)).toBe("");
+    expect(await listed(spaces)).toStrictEqual(["Any space of the property", "Lobby"]);
   });
 
   it("refuses a bad quantity and a long note before sending, focusing the first field to fix", async () => {
@@ -235,10 +236,10 @@ describe("InstallationsView", () => {
     actions.createInstallationRequest.mockResolvedValue({ ok: false, code: "VALIDATION", messageKey: "error.validation", fieldErrors: { spaceId: "not_found" } });
     render(<InstallationsView live={live()} />);
     fireEvent.click(screen.getByRole("button", { name: /New request/ }));
-    fireEvent.change(field("Space (optional)"), { target: { value: "s-1" } });
+    await pick(field("Space (optional)"), "s-1");
     send();
     await waitFor(() => { expect(screen.getByRole("dialog").textContent).toContain("not found"); });
-    fireEvent.change(field("Space (optional)"), { target: { value: "" } });
+    await pick(field("Space (optional)"), "");
     expect(screen.getByRole("dialog").textContent).not.toContain("not found");
   });
 

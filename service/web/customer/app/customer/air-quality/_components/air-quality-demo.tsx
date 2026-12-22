@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { keysOf } from "@ac/web/lib/keysOf";
-import { Badge, Banner, Btn, Card, DataTable, Field, LineChart, Modal, Page, Select, Tabs, Textarea, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, Field, LineChart, Modal, Page, Select, Tabs, Textarea, useToast, Plain, MockSearchSelect } from "@ac/web/components/ui";
 import { entryOf } from "@ac/web/lib/lookup";
 const WINDOW_WORD = new Map([["24h", "24 hours"], ["1h", "hour"]]); // the remaining window is 7 days
 const series = {
@@ -26,7 +26,7 @@ export function AirQualityDemo() {
   return (
     <Page>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-xs">
-        <div className="flex items-center gap-2"><span className="text-muted-foreground">Viewing</span><Select className="rounded-control border border-line px-2.5 py-1.5 font-semibold" aria-label="Unit"><option>Bedroom (Bedroom AC)</option><option>Living room AC</option></Select></div>
+        <div className="flex items-center gap-2"><span className="text-muted-foreground">Viewing</span><MockSearchSelect label="Unit" options={["Bedroom (Bedroom AC)", "Living room AC"]} /></div>
         <span className="text-muted-foreground">Updated 09:12:30 · <Plain className="underline" onClick={() => { setMissing((m) => !m); }}>{missing ? "show normal" : "show missing-data state"}</Plain></span>
       </div>
       <div className="grid-fluid" style={{ ["--min" as string]: "210px" }}>

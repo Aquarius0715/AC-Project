@@ -4,7 +4,7 @@ const CONTRACT_RTO_A = "contract-rto-a";
 
 /** Features confirmed from the Figma proposals on 2026-10-02 (FR-C14, C16, A18–A20, A23). */
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Check, Choice, DataTable, Field, Input, Kpi, ListRow, Modal, PowerBadge, Select, Steps, SummaryList,  UtilizationBar, cx, useToast, type Tone } from "./ui";
+import { Badge, Banner, Btn, Card, Check, Choice, DataTable, Field, Input, Kpi, ListRow, Modal, PowerBadge, Select, Steps, SummaryList, UtilizationBar, cx, useToast, type Tone, MockSearchSelect } from "./ui";
 import { Icon } from "./Icon";
 import { DateTimeSelect } from "./TimeSelect";
 import { Button } from "@ac/web/components/ui/button";
@@ -79,7 +79,7 @@ export function ImportCsvModal({ open, onClose }: Readonly<{ open: boolean; onCl
     <Modal wide open={open} onClose={close} title={`Import units from CSV · ${String(step + 1)} / 2`} footer={step === 0 ? <><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setStep(1); }}>Preview <Icon name="arrowRight" /></Btn></> : <><Btn onClick={() => { setStep(0); }}><Icon name="arrowLeft" /> Back</Btn><Btn variant="primary" onClick={() => { close(); toast("22 rows imported · 2 skipped · undo available for 30 min"); }}>Import 22 rows</Btn></>}>
       <Steps steps={["Upload & mapping", "Preview"]} current={step} />
       {step === 0 ? <>
-        <Field label="Customer" hint="Rows are created under this customer only. Properties / floors / rooms that do not exist are created."><Select><option>customer-a · Tan household</option><option>customer-b · Lim Trading Sdn Bhd</option></Select></Field>
+        <Field label="Customer" hint="Rows are created under this customer only. Properties / floors / rooms that do not exist are created."><MockSearchSelect label="Customer" options={["customer-a · Tan household", "customer-b · Lim Trading Sdn Bhd"]} /></Field>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-line p-3 text-[13px]"><span><Icon name="document" /> units-office-a.csv <span className="text-xs text-muted-foreground">· 24 rows · 9 columns · UTF-8 · 6 KB</span></span><Btn size="sm">Download template</Btn></div>
         <DataTable rowKey={(r) => r.c} rows={[{ c: "property", f: "Property name", req: true }, { c: "floor", f: "Floor", req: false }, { c: "room", f: "Room / space", req: true }, { c: "unit_name", f: "Unit name", req: true }, { c: "model", f: "Model", req: true }, { c: "installed_on", f: "Install date (warranty)", req: false }]} cols={[{ key: "c", label: "CSV column", render: (r) => <code>{r.c}</code> }, { key: "f", label: "Field", render: (r) => <Select className="w-auto"><option>{r.f}</option></Select> }, { key: "r", label: "", render: (r) => <Badge tone={r.req ? "primary" : "muted"}>{r.req ? "Required" : "Optional"}</Badge> }]} />
       </> : <>

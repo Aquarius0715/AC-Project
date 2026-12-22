@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Badge, Banner, Btn, Card, Check, Modal, Page, Select, SeverityBadge, SummaryList, Tabs, cx, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Check, Modal, Page, Select, SeverityBadge, SummaryList, Tabs, cx, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import type { InboxAlert } from "@ac/web/lib/alerts";
 import { policyRefusal } from "@ac/web/lib/customerPolicies";
@@ -85,9 +85,8 @@ export function AlertsLiveView({ live }: Readonly<{ live: AlertsLive }>) {
             <Select aria-label={t("Severity")} className="w-auto text-xs" value={live.severity ?? ""} onChange={(e) => { patch({ severity: e.target.value || null }); }}>
               <option value="">{t("Severity: All")}</option><option value="critical">{t("Severity: Critical")}</option><option value="warning">{t("Severity: Warning")}</option><option value="normal">{t("Severity: Info")}</option>
             </Select>
-            <Select aria-label={t("Unit")} className="w-auto text-xs" value={live.unitId ?? ""} onChange={(e) => { patch({ unitId: e.target.value || null }); }}>
-              <option value="">{t("Unit: All units")}</option>{live.units.map((u) => <option key={u.id} value={u.id}>{t("Unit: {name}", { name: `${u.name}${u.place ? ` · ${u.place}` : ""}` })}</option>)}
-            </Select>
+            <SearchSelect label={t("Unit")} className="w-56 text-xs" value={live.unitId ?? ""} onChange={(v) => { patch({ unitId: v || null }); }}
+              options={[{ id: "", label: t("Unit: All units") }, ...live.units.map((u) => ({ id: u.id, label: t("Unit: {name}", { name: u.name }), ...(u.place && { detail: u.place }) }))]} />
             <Check label={t("Unread only")} checked={live.unreadOnly} onChange={(v) => { patch({ unreadOnly: v ? "true" : null }); }} />
             <span className="ml-auto">{t(live.alertCount === 1 ? "{n} unresolved warning · Updated {time} · {unread} unread" : "{n} unresolved warnings · Updated {time} · {unread} unread", { n: live.alertCount, time: updated, unread: live.unread })}</span>
           </div>

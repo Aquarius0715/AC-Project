@@ -1,4 +1,5 @@
 "use client";
+const CONTRACTOR_A = "contractor-a";
 const TIME_PROPOSED = "time_proposed";
 const IN_PROGRESS = "in_progress";
 const CONTRACTORS = "contractors";
@@ -6,7 +7,7 @@ const CONTRACTOR = "contractor";
 const TEXT_10_00_12_00 = "10:00–12:00";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, Kpi, ListRow, Modal, Page, Select, SummaryList, Tabs, Textarea, Timeline, cx, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, Kpi, ListRow, Modal, Page, Select, SummaryList, Tabs, Textarea, Timeline, cx, useToast, Plain, MockSearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge, OriginBadge, PreferredSlotsInput, Rank, preferredError } from "@ac/web/components/JobBits";
 import { type Job, type JobStatus, type Slot, fitFor, fmt, jobActions, longDate, statusLabel, useJobs } from "@ac/web/lib/jobs";
 import { Icon } from "@ac/web/components/Icon";
@@ -225,15 +226,15 @@ function BookModal({ j, slot, onClose }: Readonly<{ j: Job; slot: Slot; onClose:
   const f = fitFor(slot);
   const [d, setD] = useState<"internal" | "contractor">(f.fits === "both" || f.fits === "internal" ? "internal" : CONTRACTOR);
   return (
-    <Modal open onClose={onClose} title={`Book ${j.id}`} footer={<><Btn onClick={onClose}><Icon name="arrowLeft" /> Back</Btn><Btn variant="primary" onClick={() => { jobActions.book(j.id, slot, d, d === "internal" ? "tech-internal-a" : "contractor-a"); toast(d === "internal" ? "Assigned — technician notified" : "Offer sent to contractor-a"); onClose(); }}>{d === "internal" ? "Assign" : "Send offer"}</Btn></>}>
+    <Modal open onClose={onClose} title={`Book ${j.id}`} footer={<><Btn onClick={onClose}><Icon name="arrowLeft" /> Back</Btn><Btn variant="primary" onClick={() => { jobActions.book(j.id, slot, d, d === "internal" ? "tech-internal-a" : CONTRACTOR_A); toast(d === "internal" ? "Assigned — technician notified" : "Offer sent to contractor-a"); onClose(); }}>{d === "internal" ? "Assign" : "Send offer"}</Btn></>}>
       <p className="text-xs text-muted-foreground">{j.type} · {j.unit} · {j.customer} · {j.origin === "plan" ? "Periodic plan" : "Client request"}</p>
       <Field label="Visit time · from the client" hint="Cannot be edited here. Need another time? Close and use “Propose another time…” — the client must accept it."><div className="rounded-control border border-line bg-surface2 px-3 py-2 text-[13px] font-semibold"><Icon name="locked" /> {longDate(slot)}</div></Field>
       <Field label="Who does the work" hint={f.fits === CONTRACTOR ? "No qualified HQ technician is free at this time — offer to a contractor." : undefined}><Choice value={d} onChange={setD} options={[...(f.fits === CONTRACTOR ? [] : [{ id: "internal" as const, label: "Assign internally" }]), { id: "contractor" as const, label: "Offer to contractor" }]} /></Field>
       {d === "internal" ? (
-        <Field label="Technician" hint="Only members with valid qualifications for the whole slot are listed"><Select><option>tech-internal-a · Available</option></Select></Field>
+        <Field label="Technician" hint="Only members with valid qualifications for the whole slot are listed"><MockSearchSelect label="Technician" options={["tech-internal-a · Available"]} /></Field>
       ) : (
         <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}>
-          <Field label="Contractor organization"><Select><option>contractor-a</option><option>contractor-b</option></Select></Field>
+          <Field label="Contractor organization"><MockSearchSelect label="Contractor organization" options={[CONTRACTOR_A, "contractor-b"]} /></Field>
           <Field label="Offer expires at"><Input defaultValue="2026-09-25 12:00" /></Field>
           <Field label="Access valid from"><Input defaultValue={`${slot.date} 00:00`} /></Field>
         </div>
@@ -278,7 +279,7 @@ function NewJobModal({ onClose, onDone }: Readonly<{ onClose: () => void; onDone
   const errorText = tried ? preferredError(slots) : undefined;
   return (
     <Modal open onClose={onClose} title="New maintenance job" footer={<><Btn onClick={onClose}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (sym.trim().length < 10 || preferredError(slots)) { return; } const id = jobActions.create({ unitId: "unit-online-rto", unit: "Bedroom AC", loc: "Home A › 1F › Bedroom", type: "Reactive", symptom: sym.trim(), preferred: slots }); toast(`${id} created as Requested`); onDone(id); }}>Create as requested</Btn></>}>
-      <Field label="Customer · unit"><Select><option>customer-a · Bedroom AC (unit-online-rto)</option></Select></Field>
+      <Field label="Customer · unit"><MockSearchSelect label="Customer · unit" options={["customer-a · Bedroom AC (unit-online-rto)"]} /></Field>
       <Field label="Symptom / scope (10+ characters)" error={tried && sym.trim().length < 10 ? "Enter at least 10 characters" : undefined}><Textarea value={sym} onChange={(e) => { setSym(e.target.value); }} placeholder="Customer called: unit leaks water at night." /></Field>
       <PreferredSlotsInput value={slots} onChange={setSlots} error={errorText} label="Customer’s preferred times (asked on the phone)" hint="Same rule as client requests: book one of these, or propose another time for the customer to accept." />
       <p className="text-[11px] text-muted-foreground">Periodic visits are created from Plans, not here.</p>
@@ -311,14 +312,14 @@ function ReasonModal({ what, j, onClose }: Readonly<{ what: "rework" | "hold" | 
   const done = known?.done ?? "Reassigned — tech-internal-b must accept";
   return (
     <Modal open onClose={onClose} title={title} footer={<><Btn onClick={onClose}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!r.trim()) { return; } if (what === "reassign" && j.scheduled) { jobActions.book(j.id, j.scheduled, "internal", "tech-internal-b"); } toast(done, "warn"); onClose(); }}>Confirm</Btn></>}>
-      {what === "reassign" && <Field label="New technician (same agreed time)"><Select><option>tech-internal-b · Available</option></Select></Field>}
+      {what === "reassign" && <Field label="New technician (same agreed time)"><MockSearchSelect label="New technician (same agreed time)" options={["tech-internal-b · Available"]} /></Field>}
       <Field label="Reason (required)" error={tried && !r.trim() ? "A reason is required" : undefined}><Textarea value={r} onChange={(e) => { setR(e.target.value); }} /></Field>
     </Modal>
   );
 }
 
 const contractors = nonEmpty([
-  { id: "contractor-a", area: "KL, Selangor · 2 technicians", st: "Active" },
+  { id: CONTRACTOR_A, area: "KL, Selangor · 2 technicians", st: "Active" },
   { id: "contractor-b", area: "Penang · 3 technicians", st: "Active" },
   { id: "contractor-c", area: "Johor · offers suspended 09-20", st: "Suspended" },
 ]);

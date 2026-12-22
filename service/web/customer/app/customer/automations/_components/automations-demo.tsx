@@ -2,7 +2,7 @@
 const BEDROOM_AC = "Bedroom AC";
 
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Input, Modal, OnOffBadge, Page, PageHead, Select, SummaryList, Toggle, cx, useToast } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Input, Modal, OnOffBadge, Page, PageHead, SummaryList, Toggle, cx, useToast, SearchSelect } from "@ac/web/components/ui";
 import { Icon, type IconName } from "@ac/web/components/Icon";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@ac/web/components/ui/dropdown-menu";
 import { Button } from "@ac/web/components/ui/button";
@@ -107,7 +107,7 @@ export function AutomationsDemo() {
             <Field label="Name" error={errorText.name}><Input value={f.name} onChange={(e) => { setF({ ...f, name: e.target.value }); }} placeholder="e.g. Weekday pre-cool" /></Field>
             <Field label="Trigger" error={errorText.kind}><Choice<string> value={f.kind} onChange={(v) => { setF({ ...f, kind: v }); }} options={["Schedule", "Location", "Presence", "Weather"].map((k) => ({ id: k, label: k }))} /></Field>
             <div className="grid-fluid" style={{ ["--min" as string]: "160px" }}>
-              <Field label="Air conditioner"><Select value={f.unit} onChange={(e) => { setF({ ...f, unit: e.target.value }); }}>{[BEDROOM_AC, "Bedroom AC #2", "Living room AC", "Kitchen AC", "Study AC"].map((u) => <option key={u}>{u}</option>)}</Select></Field>
+              <Field label="Air conditioner"><SearchSelect label="Air conditioner" value={f.unit} onChange={(v) => { setF({ ...f, unit: v }); }} options={[BEDROOM_AC, "Bedroom AC #2", "Living room AC", "Kitchen AC", "Study AC"].map((u) => ({ id: u, label: u }))} /></Field>
               {f.kind === "Schedule" && <Field label="Time"><TimeSelect value={f.time} onChange={(v) => { setF({ ...f, time: v }); }} /></Field>}
               <Field label="Set temperature (°C)" error={errorText.temp}><Input type="number" value={f.temp} onChange={(e) => { setF({ ...f, temp: e.target.value }); }} /></Field>
             </div>

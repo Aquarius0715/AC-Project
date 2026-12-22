@@ -36,6 +36,8 @@ var (
 	)
 	// errNotPositive refuses a count setting that is not a whole number above zero.
 	errNotPositive = errors.New("not a whole number above zero")
+	// errNotCount refuses a count setting that is not a whole number of zero or more.
+	errNotCount = errors.New("not a whole number of zero or more")
 	// errPartialIDP refuses an identity provider set up in part.
 	errPartialIDP = errors.New(
 		"IDP_TOKEN_URL, IDP_ADMIN_URL, IDP_ADMIN_CLIENT_ID and IDP_ADMIN_CLIENT_SECRET go together",
@@ -131,11 +133,14 @@ func serve(ctx context.Context, addr string, app *echo.Echo) error {
 }
 
 // writeLimitDefault is the writes per membership and minute when WRITE_LIMIT_PER_MINUTE does not set another
-// (network architecture §6).
-const writeLimitDefault = 60
+// (network architecture §6); readLimitDefault the reads, when READ_LIMIT_PER_MINUTE does not (IR1057).
+const (
+	writeLimitDefault = 60
+	readLimitDefault  = 1200
+)
 
-// withWriteLimit sets the write limit per membership (IR375) and the record of denied writes (IR603) on the shared
-// counter store at address.
+// withWriteLimit sets the write limit per membership (IR375), its read limit (IR1057) and the record of denied writes
+// (IR603) on the shared counter store at address.
 func withWriteLimit(cfg *Config, address string) error {
 	store, err := ratelimit.NewValkey(address)
 	if err != nil {
@@ -155,6 +160,24 @@ func withWriteLimit(cfg *Config, address string) error {
 		Limit:  limit,
 		Window: time.Minute,
 		Prefix: "ac:rl:write:", Now: nil,
+	}
+	// the reads of one membership a minute; 0 turns the limit off (the load test, whose virtual users share
+	// memberships)
+	reads := readLimitDefault
+	if v := os.Getenv("READ_LIMIT_PER_MINUTE"); v != "" {
+		reads, err = strconv.Atoi(v)
+		if err != nil || reads < 0 {
+			return fmt.Errorf("READ_LIMIT_PER_MINUTE: %q: %w", v, errNotCount)
+		}
+	}
+
+	if reads > 0 {
+		cfg.ReadLimit = &ratelimit.Window{
+			Store:  store,
+			Limit:  reads,
+			Window: time.Minute,
+			Prefix: "ac:rl:read:", Now: nil,
+		}
 	}
 	// denied writes recorded in the audit log: one per actor and operation a minute, across instances (IR603)
 	cfg.DenyLimit = &ratelimit.Window{
@@ -306,6 +329,7 @@ func ConfigFromEnv(logger *slog.Logger, domains []string) (Config, error) {
 		PrincipalTTL:        0,
 		DemoClock:           nil,
 		WriteLimit:          nil,
+		ReadLimit:           nil,
 		DenyLimit:           nil,
 		IdentityProvider:    nil,
 		AccountApps:         accountAppsFromEnv(),

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
@@ -109,7 +110,7 @@ describe("MaintenanceDemo", () => {
     expect(screen.queryByText(/Work finished — job-c02/)).toBeNull();
   });
 
-  it("dialogs close without changes, and bad times or a changed job are refused in the dialog", () => {
+  it("dialogs close without changes, and bad times or a changed job are refused in the dialog", async () => {
     act(() => { jobActions.propose("job-c07", { date: "2026-09-30", win: "14:00–16:00" }, "hq", "Again", "Sep 27"); });
     render(<MaintenanceDemo jobId="job-c07" />);
     const closeBy = (open: string | RegExp, close: string) => {
@@ -136,7 +137,7 @@ describe("MaintenanceDemo", () => {
     expect(within(dialog()).getByText("CONFLICT — notes are only possible on open jobs")).toBeDefined();
     fireEvent.click(within(dialog()).getByRole("button", { name: "Cancel" }));
     fireEvent.click(button("New maintenance request"));
-    fireEvent.change(within(dialog()).getByRole("combobox", { name: /Unit/ }), { target: { value: "unit-kitchen-a" } });
+    await pick(within(dialog()).getByRole("combobox", { name: /Unit/ }), "unit-kitchen-a");
     fireEvent.change(within(dialog()).getByRole("textbox", { name: /Symptoms/ }), { target: { value: "Kitchen AC drips water" } });
     fireEvent.click(within(dialog()).getByRole("button", { name: "Submit request" }));
     expect(screen.getByText("“Kitchen AC drips water”")).toBeDefined();

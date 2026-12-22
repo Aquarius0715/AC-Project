@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -76,12 +77,12 @@ describe("AirQualityView", () => {
     expect(screen.getByRole("link", { name: "Units & locations" }).getAttribute("href")).toBe("/customer/properties");
   });
 
-  it("picks a room by its first sensor, ignores a room without units, picks a sensor, links the control and refreshes", () => {
+  it("picks a room by its first sensor, ignores a room without units, picks a sensor, links the control and refreshes", async () => {
     render(<AirQualityView live={live()} />);
     const room = screen.getByRole("combobox", { name: "Room" });
-    fireEvent.change(room, { target: { value: "r-hall" } });
+    await pick(room, "r-hall");
     expect(patch).toHaveBeenLastCalledWith({ spaceId: "s-hall", unitId: "u-3" });
-    fireEvent.change(room, { target: { value: "r-empty" } });
+    await pick(room, "r-empty");
     expect(patch).toHaveBeenCalledOnce();
     const sensor = screen.getByRole("combobox", { name: "Sensor" });
     expect([...sensor.querySelectorAll("option")].map((o) => o.textContent)).toStrictEqual(["Sensor: Bedroom AC", "Sensor: Fan"]);

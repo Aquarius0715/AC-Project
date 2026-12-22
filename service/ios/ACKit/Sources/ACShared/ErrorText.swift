@@ -17,6 +17,13 @@ public enum ErrorText {
         if error.messageKey == "error.versionConflict" {
             return tr("Someone changed this in the meantime — the screen now shows the latest version")
         }
+        if error.code == .rateLimited, error.messageKey == "error.tooManyRequests" {
+            // the read limit per member (IR1057)
+            if let seconds = error.retryAfterSeconds, seconds > 0 {
+                return tr("Too many requests in a short time — try again in {s} s", ["s": String(Int(seconds))])
+            }
+            return tr("Too many requests in a short time — try again shortly")
+        }
         if error.code == .rateLimited {
             if let seconds = error.retryAfterSeconds, seconds > 0 {
                 return tr("Too many changes in a short time — try again in {s} s", ["s": String(Int(seconds))])

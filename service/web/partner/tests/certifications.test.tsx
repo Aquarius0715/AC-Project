@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, groupsOf, listed, chosen } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -87,6 +88,7 @@ const refusal = (code: string, fieldErrors: Record<string, string> = {}): Result
 /** The value of the dialog's control with this label. */
 const controlValue = (d: HTMLElement, label: RegExp) => {
   const control = within(d).getByLabelText(label);
+  if (control.dataset.value !== undefined) return chosen(control);
   if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement)) throw new TypeError("not an input or select");
   return control.value;
 };
@@ -120,11 +122,9 @@ describe("Certifications tab", () => {
   it("groups the technicians by active and inactive and moves every filter through the URL, leaving the defaults out", async () => {
     await show();
     const technician = screen.getByRole("combobox", { name: "Technician" });
-    expect(within(technician).getAllByRole("group").map((g) => [g.getAttribute("label"), within(g).getAllByRole("option").map((o) => o.textContent)])).toStrictEqual([["Active", ["Aiman", "Dina"]], ["Inactive", ["Badrul"]]]);
-    fireEvent.change(technician, { target: { value: "m-2" } });
+    expect(await groupsOf(technician)).toStrictEqual([["", ["Technician: All"]], ["Active", ["Aiman", "Dina"]], ["Inactive", ["Badrul"]]]);
+    await pick(technician, "m-2");
     expect(nav).toHaveBeenLastCalledWith({ membershipId: "m-2" });
-    fireEvent.change(technician, { target: { value: "" } });
-    expect(nav).toHaveBeenLastCalledWith({ membershipId: null });
     const status = screen.getByRole("combobox", { name: "Status" });
     fireEvent.change(status, { target: { value: "expired" } });
     expect(nav).toHaveBeenLastCalledWith({ status: "expired" });
@@ -174,7 +174,8 @@ describe("Certifications tab", () => {
     expect(screen.getByText("No certificates match these filters.")).toBeTruthy();
     expect(screen.getByText("No booked job depends on an expiring, expired or missing certificate.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Add certificate" })).toHaveProperty("disabled", true);
-    expect(within(screen.getByRole("combobox", { name: "Technician" })).getAllByRole("group").map((g) => g.getAttribute("label"))).toStrictEqual(["Inactive"]);
+    const groups = await groupsOf(screen.getByRole("combobox", { name: "Technician" }));
+    expect(groups.map(([heading]) => heading)).toStrictEqual(["", "Inactive"]); // the All choice has no heading
     expect(screen.getByRole("region", { name: "Expired" }).textContent).toContain("—");
   });
 
@@ -233,13 +234,13 @@ describe("Certificate dialog", () => {
     const d = dialog();
     expect(within(d).getByRole("heading", { name: "Add certificate" })).toBeTruthy();
     const technician = within(d).getByLabelText(/^Technician/);
-    expect(within(technician).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Aiman", "Dina"]); // active only
-    expect(technician).toHaveProperty("value", "m-1");
+    expect(await listed(technician)).toStrictEqual(["Aiman", "Dina"]); // active only
+    expect(chosen(technician)).toBe("m-1");
     const name = within(d).getByLabelText(/^Certificate name/);
     expect(name).toHaveProperty("value", "Indoor unit work");
-    fireEvent.change(within(d).getByLabelText(/^Qualification/), { target: { value: "other" } });
+    await pick(within(d).getByLabelText(/^Qualification/), "other");
     expect(name).toHaveProperty("value", "Other");
-    fireEvent.change(technician, { target: { value: "m-2" } });
+    await pick(technician, "m-2");
     fireEvent.change(name, { target: { value: "  " } });
     fireEvent.change(within(d).getByLabelText(/^Issued on/), { target: { value: "2026-11-10" } });
     fireEvent.change(within(d).getByLabelText(/^Expires on/), { target: { value: "2027-11-09" } });

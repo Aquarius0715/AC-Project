@@ -51,6 +51,7 @@ async function shared(sp: SP) {
     people: new Map(members.map((m) => [m.id, m.displayName])), orgs: new Map(orgs.map((o) => [o.id, o.name])),
   };
   const unitOrg = new Map(units.map((u) => [u.id, u.customerOrgId]));
+  const propertyName = new Map(properties.map((p) => [p.id, p.name]));
   const sq = { customerId: one(sp.customerId), propertyId: one(sp.propertyId), unitId: one(sp.unitId) };
   const scope = filtersOf(sq, hq?.id ?? null, false);
   const [jobsInScope, plansInScope] = await Promise.all([
@@ -62,7 +63,8 @@ async function shared(sp: SP) {
     head: {
       now: now.toISOString(), counts: { jobs: jobsInScope, plans: plansInScope, contractors: contractors.length },
       scope: scopeLists(customers, properties, units, sq),
-      units: units.map((u) => ({ id: u.id, name: u.displayName, planned: u.installState === "planned", customer: names.customers.get(u.customerOrgId) ?? i.t("customer") })).toSorted((a, b) => a.customer.localeCompare(b.customer) || a.name.localeCompare(b.name)),
+      // the place tells same-named units of a customer apart in the unit search select (IR1041)
+      units: units.map((u) => ({ id: u.id, name: u.displayName, planned: u.installState === "planned", customer: names.customers.get(u.customerOrgId) ?? i.t("customer"), place: propertyName.get(u.propertyId) ?? "" })).toSorted((a, b) => a.customer.localeCompare(b.customer) || a.name.localeCompare(b.name)),
     },
   };
 }

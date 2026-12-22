@@ -3,7 +3,7 @@ const ADD_CONTRACTOR = "Add contractor";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, EmptyState, Field, Input, Kpi, ListRow, Modal, Page, Select, SummaryList, Textarea, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, EmptyState, Field, Input, Kpi, ListRow, Modal, Page, Select, SummaryList, Textarea, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -147,7 +147,7 @@ function ProfileModal({ live, d, organizationId, onClose, onFail }: ModalProps &
   };
   return (
     <Modal open onClose={() => { onClose(); }} title={existing ? t("Edit {name}", { name: existing.name }) : t(ADD_CONTRACTOR)} footer={<><Btn onClick={() => { onClose(); }}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={save}>{t(existing ? "Save" : ADD_CONTRACTOR)}</Btn></>}>
-      <Field label={t("Contractor organization")} hint={t(existing ? "A profile’s organization cannot change." : "A company without a profile, or a new company.")}><Select value={org} disabled={!!existing} onChange={(e) => { setOrg(e.target.value); }}>{choices.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}{!existing && <option value={NEW_COMPANY}>{t("New company…")}</option>}</Select></Field>
+      <Field label={t("Contractor organization")} hint={t(existing ? "A profile’s organization cannot change." : "A company without a profile, or a new company.")}><SearchSelect label={t("Contractor organization")} value={org} disabled={!!existing} onChange={setOrg} options={[...choices.map((o) => ({ id: o.id, label: o.name })), ...(existing ? [] : [{ id: NEW_COMPANY, label: t("New company…") }])]} /></Field>
       {org === NEW_COMPANY && <Field label={t("Company name · required")} hint={t("The contractor company is created with this name, then its profile")} error={tried ? companyError : undefined}><Input value={company} maxLength={120} onChange={(e) => { setCompany(e.target.value); }} placeholder="Lim Aircon Services Sdn Bhd" /></Field>}
       <Field label={t("Registration number · required")} error={tried ? errors.registrationNo : undefined}><Input value={f.registrationNo} maxLength={64} onChange={(e) => { setF({ ...f, registrationNo: e.target.value }); }} placeholder="SSM 202301012345" /></Field>
       <Field label={t("Service areas · required")} hint={t("Comma-separated, 1–20")} error={tried ? errors.serviceAreas : undefined}><Input value={f.serviceAreas} onChange={(e) => { setF({ ...f, serviceAreas: e.target.value }); }} placeholder="Kuala Lumpur, Selangor" /></Field>

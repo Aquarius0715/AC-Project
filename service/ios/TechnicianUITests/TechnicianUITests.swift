@@ -174,7 +174,17 @@ final class TechnicianUITests: XCTestCase {
         let catalog = app.buttons["part.catalog"]
         XCTAssertTrue(catalog.waitForExistence(timeout: 20))
         catalog.tap()
-        app.buttons["Filter F-200 · F200 · 4 in van"].firstMatch.tap()
+        // the catalog grows with use: its list has a search that matches the code and the van stock too (IR1049)
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 20))
+        try app.audit()
+        search.tap()
+        search.typeText("F200")
+        let part = app.buttons["part.catalog.F200"].firstMatch
+        XCTAssertTrue(part.waitForExistence(timeout: 20))
+        part.tap()
+        XCTAssertTrue(catalog.waitForExistence(timeout: 20))
+        XCTAssertTrue(catalog.label.contains("Filter F-200"), "the chosen part: \(catalog.label)")
         app.buttons["part.save"].tap()
         XCTAssertTrue(app.staticTexts["Filter F-200 × 1 · Van stock"].waitForExistence(timeout: 20))
 
@@ -304,7 +314,9 @@ final class TechnicianUITests: XCTestCase {
         XCTAssertTrue(all.isSelected, "the filter All is chosen at first")
         XCTAssertFalse(online.isSelected)
         online.tap()
-        XCTAssertTrue(online.isSelected, "the filter Online is chosen")
+        // the tap's state reaches the accessibility tree a moment later on a busy runner: wait for it
+        let chosen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: online)
+        XCTAssertEqual(XCTWaiter().wait(for: [chosen], timeout: 10), .completed, "the filter Online is chosen")
         XCTAssertFalse(all.isSelected)
         all.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 20))

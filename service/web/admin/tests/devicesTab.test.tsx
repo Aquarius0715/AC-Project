@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import type { DeviceModels, DevicePlace } from "../app/admin/devices/_lib/placement";
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { iotModelRows, type ApiCalibration, type ApiDevice, type ApiDeviceDetail, type ApiDeviceOperation, type ApiIoTModel } from "@ac/web/lib/devices";
@@ -57,7 +59,8 @@ const event = (n: number): ApiDeviceEventFull => ({
   restoredAt: null, alertIds: [], recovery: null, responseNotes: n === 0 ? [{ actorId: "tech-1", message: "Router rebooted", at: "2026-09-13T11:00:00Z" }] : [],
 });
 // unread: the server sent no registry page and no rows
-interface Extra { unread?: boolean; ops?: ApiDeviceOperation[]; cals?: ApiCalibration[]; events?: ApiDeviceEventFull[]; unit?: DevicesLive["device"] extends infer D ? D extends { unit: infer U } ? U : never : never; active?: ApiDeviceOperation | null }
+interface Extra { unread?: boolean; ops?: ApiDeviceOperation[]; cals?: ApiCalibration[]; events?: ApiDeviceEventFull[]; place?: DevicePlace | null; models?: DeviceModels; active?: ApiDeviceOperation | null }
+const PLACE: DevicePlace = { customer: { id: "cust-a", name: "Demo A" }, property: { id: "p-1", name: "Home A" }, space: { id: "s-1", path: "1F" }, unit: { id: "u-1", name: "Lobby AC" }, planned: false };
 const names = new Map([["u-1", "Lobby AC"], ["u-9", "Hall AC"]]);
 /** The live data the page builds for the devices tab, from the same helpers. */
 function liveOf(list: ApiDevice[], open: ApiDevice | null, extra: Extra = {}, over: Partial<DevicesLive> = {}): DevicesLive {
@@ -71,7 +74,7 @@ function liveOf(list: ApiDevice[], open: ApiDevice | null, extra: Extra = {}, ov
     ...(!extra.unread && { page: { q: "", next: null, cursor: null }, rows }),
     ...(detail && row && { device: {
       row, detail, tiles: deviceTiles(detail, newerFirmware(detail.firmwareVersion, candidates), NOW, openFaults(events)), sensors: sensorRows(detail),
-      unit: extra.unit === undefined ? { name: "Lobby AC", place: "Home A › 1F", model: "AC-Co m1 v3" } : extra.unit,
+      place: extra.place === undefined ? PLACE : extra.place, models: extra.models ?? { iot: { id: "i-1", label: "IoT-Co n1 v1" }, ac: { id: "m-1", label: "AC-Co m1 v3" } },
       firmware: newerVersions(detail.firmwareVersion, candidates), firmwareCard: firmwareCard(detail, extra.ops ?? []), operations: operationRows(extra.ops ?? [], detail.firmwareVersion),
       calibrations: (extra.cals ?? []).map((c) => calibrationText(c)), events: eventRows(events, new Map(), NOW),
     } }),
@@ -156,9 +159,14 @@ describe("a bound device", () => {
     const cals: ApiCalibration[] = [{ id: "c-1", sensorId: "s-1", metric: "temperature", unit: "°C", referenceValue: 24, measuredValue: 24.4, calibratedAt: "2026-09-12T00:00:00Z", actorId: "tech-1" }];
     render(<DeviceTab live={liveOf([bound], bound, { ops, cals, events: Array.from({ length: 12 }, (_, n) => event(n)) })} />);
     expect(screen.getByText("Bound to unit")).toBeDefined();
-    // the bound unit opens under its customer (IR925)
-    expect(screen.getByText("Home A › 1F · model AC-Co m1 v3").previousElementSibling?.getAttribute("href")).toMatch(/^\/admin\/units\?unitId=/);
-    expect(screen.getByText("Home A › 1F · model AC-Co m1 v3")).toBeDefined();
+    // where it is installed, each part opening the units page there, and its two models labelled apart (IR1058; the unit under its customer, IR925)
+    const href = (name: string) => screen.getByRole("link", { name }).getAttribute("href");
+    expect(screen.getByText("Installed in")).toBeDefined();
+    expect([href("Demo A"), href("Home A"), href("1F"), href("Lobby AC")]).toStrictEqual([
+      "/admin/units?customerId=cust-a", "/admin/units?customerId=cust-a&propertyId=p-1", "/admin/units?customerId=cust-a&locationId=s-1", "/admin/units?customerId=cust-a&unitId=u-1",
+    ]);
+    expect([href("IoT-Co n1 v1"), href("AC-Co m1 v3")]).toStrictEqual(["/admin/devices?tab=iot&iotModelId=i-1", "/admin/devices?modelId=m-1"]);
+    for (const label of ["Customer", "Property", "Room", "AC unit", "IoT model", "Aircon model"]) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     expect(screen.getByText("node_1")).toBeDefined();
     expect(screen.getByText("Firmware update to 1.2.0 failed")).toBeDefined();
     expect(screen.getByText("Sensors (2) · from the IoT model")).toBeDefined();
@@ -183,10 +191,8 @@ describe("a bound device", () => {
     await flush();
     expect(actions.checkDevice).toHaveBeenCalledWith("d-1", 2);
     fireEvent.click(button(/^Update firmware/));
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Target version/).value).toBe("1.2.0"); // the newest by default
-    fireEvent.change(dialog().getByLabelText(/^Target version/), { target: { value: "" } });
-    expect(dialog().getByRole<HTMLButtonElement>("button", { name: "Queue update" }).disabled).toBe(true);
-    fireEvent.change(dialog().getByLabelText(/^Target version/), { target: { value: "1.2.0" } });
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Target version/).value).toBe("1.2.0"); // the newest by default
+    await choose(dialog().getByLabelText(/^Target version/), "1.2.0");
     fireEvent.click(dialog().getByRole("button", { name: "Queue update" }));
     await flush();
     expect(actions.updateFirmware).toHaveBeenCalledWith("d-1", 2, "1.2.0");
@@ -299,7 +305,7 @@ describe("a device not bound yet", () => {
   it("binds it to its unit with the default reason, and deletes it with a reason", async () => {
     actions.bindDevice.mockResolvedValue(ok); actions.deleteDevice.mockResolvedValue(ok);
     actions.deviceOnUnit.mockResolvedValue({ ok: false, messageKey: "error.forbidden" });
-    render(<DeviceTab live={liveOf([spare], spare, { unit: null })} />);
+    render(<DeviceTab live={liveOf([spare], spare, { place: null })} />);
     expect(screen.getByText("Not bound yet")).toBeDefined();
     expect(screen.getByText("Not bound yet — planned for Hall AC", { selector: "b" })).toBeDefined();
     expect(screen.getByText("Not set")).toBeDefined();
@@ -345,7 +351,7 @@ describe("registering a device", () => {
     for (const text of ["Serial is required", "Choose an IoT model"]) expect(dialog().getByText(text)).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: " AC-0009 " } });
     fireEvent.change(dialog().getByLabelText(/^MQTT node ID/), { target: { value: "bad id" } });
-    fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+    await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co n1");
     fireEvent.click(dialog().getByRole("checkbox", { name: "temperature (°C)" }));
     expect(dialog().getByText("No temperature sensor: temperature cannot be measured for this device.")).toBeDefined();
     fireEvent.click(dialog().getByRole("checkbox", { name: "temperature (°C)" }));
@@ -367,7 +373,7 @@ describe("registering a device", () => {
       fireEvent.click(button(/Register device/));
       fireEvent.change(dialog().getByLabelText(/^Device serial/), { target: { value: serial } });
       fireEvent.change(dialog().getByLabelText(/^MQTT node ID/), { target: { value: "node_4" } });
-      fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "i-1" } });
+      await choose(dialog().getByLabelText(/^IoT model/), "IoT-Co n1");
       fireEvent.click(dialog().getByRole("button", { name: "Pick AC unit" }));
       await flush();
       fireEvent.click(dialog().getByRole("button", { name: "Register" }));
@@ -377,7 +383,6 @@ describe("registering a device", () => {
     expect(actions.searchUnits).toHaveBeenCalledWith("hall", true); // only units without a device
     expect(nav.toasts).toStrictEqual(["Device registered and connected to the unit", "Device registered, but not connected to the unit — connect it from its page"]);
     fireEvent.click(button(/Register device/));
-    fireEvent.change(dialog().getByLabelText(/^IoT model/), { target: { value: "" } });
     fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -390,5 +395,23 @@ describe("registering a device", () => {
     await expect(allUnits("x")).rejects.toThrow("error.unavailable");
     expect(await freeDevices("AC")).toStrictEqual([{ id: "d-1", label: "AC-1" }]);
     expect(actions.searchDevices).toHaveBeenCalledWith("AC", false, true);
+  });
+});
+
+describe("a device's place and models (IR1058)", () => {
+  it("says a planned place, a customer it may not open, and no IoT model; the list rows say their IoT model", () => {
+    const spare = device("d-5", { unitId: null, targetUnitId: "u-9" });
+    const rows = techDeviceRows([spare], names, NOW).map((r) => ({ ...r, iotModel: null }));
+    render(<DeviceTab live={liveOf([spare], spare, {
+      place: { customer: { id: null, name: "Demo A" }, property: { id: "p-2", name: "Home B" }, space: null, unit: { id: "u-9", name: "Hall AC" }, planned: true },
+      models: { iot: null, ac: null },
+    }, { rows: rows.map((r) => ({ ...r, iotModel: "IoT-Co n1 v1" })) })} />);
+    expect(screen.getByText("Planned for")).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Demo A" })).toBeNull(); // the customers were not readable: no link
+    expect(screen.queryByText("Room")).toBeNull();
+    expect(screen.getByRole("link", { name: "Hall AC" }).getAttribute("href")).toBe("/admin/units?unitId=u-9"); // the unit finds its customer (IR320)
+    expect(screen.getAllByText("No IoT model").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Aircon model")).toBeNull();
+    expect(screen.getByText("IoT model: IoT-Co n1 v1")).toBeDefined();
   });
 });

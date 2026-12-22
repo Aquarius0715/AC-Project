@@ -14,16 +14,12 @@ struct PartSheet: View {
         NavigationStack {
             Group {
                 Card(tr("Part (catalog)")) {
-                    Picker(selection: $form.code) {
-                        Text(verbatim: tr("Not in the catalog…")).tag(String?.none)
-                        ForEach(model.parts, id: \.code) { part in
-                            Text(verbatim: PartForm.label(part)).tag(String?.some(part.code))
-                        }
-                    } label: {
-                        Text(verbatim: tr("Part (catalog)"))
-                    }
-                    .pickerStyle(.menu)
-                    .accessibilityIdentifier("part.catalog")
+                    SearchPicker(
+                        tr("Part (catalog)"),
+                        selection: Binding(get: { form.code ?? "" }, set: { form.code = $0.isEmpty ? nil : $0 }),
+                        options: PartForm.options(model.parts),
+                        identifier: "part.catalog"
+                    )
                     if form.code == nil {
                         TextField(tr("Part name"), text: $form.name, axis: .vertical)
                             .growingField()

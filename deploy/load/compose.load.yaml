@@ -34,26 +34,31 @@ services:
       DATABASE_URL: postgres://ac_identity_login:local@postgres:5432/ac_load?sslmode=disable
       DATABASE_READER_URL: postgres://ac_identity_login:local@postgres:5432/ac_load?sslmode=disable
       OIDC_APP_CLIENT_ID: ac-load
+      READ_LIMIT_PER_MINUTE: "0"   # no read limit: the virtual users share memberships (IR1057)
   equipment-api:
     environment:
       DATABASE_URL: postgres://ac_equipment_login:local@postgres:5432/ac_load?sslmode=disable
       DATABASE_READER_URL: postgres://ac_equipment_login:local@postgres:5432/ac_load?sslmode=disable
       OIDC_APP_CLIENT_ID: ac-load
+      READ_LIMIT_PER_MINUTE: "0"   # no read limit: the virtual users share memberships (IR1057)
   maintenance-api:
     environment:
       DATABASE_URL: postgres://ac_maintenance_login:local@postgres:5432/ac_load?sslmode=disable
       DATABASE_READER_URL: postgres://ac_maintenance_login:local@postgres:5432/ac_load?sslmode=disable
       OIDC_APP_CLIENT_ID: ac-load
+      READ_LIMIT_PER_MINUTE: "0"   # no read limit: the virtual users share memberships (IR1057)
   billing-api:
     environment:
       DATABASE_URL: postgres://ac_billing_login:local@postgres:5432/ac_load?sslmode=disable
       DATABASE_READER_URL: postgres://ac_billing_login:local@postgres:5432/ac_load?sslmode=disable
       OIDC_APP_CLIENT_ID: ac-load
+      READ_LIMIT_PER_MINUTE: "0"   # no read limit: the virtual users share memberships (IR1057)
   energy-api:
     environment:
       DATABASE_URL: postgres://ac_energy_login:local@postgres:5432/ac_load?sslmode=disable
       DATABASE_READER_URL: postgres://ac_energy_login:local@postgres:5432/ac_load?sslmode=disable
       OIDC_APP_CLIENT_ID: ac-load
+      READ_LIMIT_PER_MINUTE: "0"   # no read limit: the virtual users share memberships (IR1057)
 
   worker-outbox: { environment: { DATABASE_URL: "postgres://ac_app_login:local@postgres:5432/ac_load?sslmode=disable" } }
   worker-iot: { environment: { DATABASE_URL: "postgres://ac_app_login:local@postgres:5432/ac_load?sslmode=disable" } }

@@ -1,12 +1,12 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "52f179481f2b8f08d58bb2f52acb85cd7031d946911f85f416b7b61d0c7d328a",
+  "spec_baseline_id": "ff2d3504475ff0731048c2e2ef1f734dca5b7f575c5c9c9760db1e982885c1f0",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
     {
       "path": "00-prepare/PrepareDocument.md",
-      "sha256": "a812ed611a7ecf87efe610ba3767dc8aadfb28fd181dc50062f6c76f109128b7"
+      "sha256": "07bc03e20e6f7095e18bdff767b722941bdde5f95ebc493a34b1fe846b484377"
     },
     {
       "path": "00-prepare/company-requirement-map.csv",
@@ -98,11 +98,11 @@
     },
     {
       "path": "02-design/admin.md",
-      "sha256": "1713bfba2774b2efa725adde2751dd63a0bb3c543d71fd3055aaf23e2b7cf0c6"
+      "sha256": "6b98a7068b4b4c8742c5f8f1cf1d7ef47e9ba914ea9624b1fbe510c1f34df269"
     },
     {
       "path": "02-design/api/swagger.json",
-      "sha256": "6656b77b83aca2c8ddb4c0802eace91b2da2b2086a06718f0dc895afba150884"
+      "sha256": "fe52013b144f426445efcb533a1fb22da2a47783a09a30a6a9c90f46566b6a01"
     },
     {
       "path": "02-design/backend-architecture.md",
@@ -114,7 +114,7 @@
     },
     {
       "path": "02-design/client.md",
-      "sha256": "04871aa1e8a92785572f5b2a0cff3f0738d1d0c32a9474b3bcbc953934ced508"
+      "sha256": "158835cff49c43c8123941d0c2b976653a28d5f16ea8a88fa687dfa63a90abb6"
     },
     {
       "path": "02-design/common.md",
@@ -122,7 +122,7 @@
     },
     {
       "path": "02-design/container-design.md",
-      "sha256": "1d4fac60931b8a173e74e6272fe64b632ac4d8c04ce942cb1f033b9df22c98e8"
+      "sha256": "6c55845b34f032321839d6041e72c32cec446d0dde0aeedd577496046c0c34b2"
     },
     {
       "path": "02-design/contractor.md",
@@ -138,11 +138,11 @@
     },
     {
       "path": "02-design/device-firmware.ja.md",
-      "sha256": "c5ed04dfdebdd277d529f0f4ffd23e212bb915a0826748ed482bbb83f011803c"
+      "sha256": "ec574bfd2f562eaf625882b52df04dd2195f9c1e1a209d7b49572934de04ea86"
     },
     {
       "path": "02-design/device-firmware.md",
-      "sha256": "4df8b7169b50d716972560353c0dbbdef81c861ba6b517ce103d660d61541b5a"
+      "sha256": "752ed82a0489e1fbaec525e0c3b62f2ac73c38cfe2e90ace9c517645cf950af8"
     },
     {
       "path": "02-design/implementation-contracts.md",
@@ -158,11 +158,11 @@
     },
     {
       "path": "02-design/network-architecture.md",
-      "sha256": "aa3ff4cb7f6056a8d66fe97ba16ba6338349fbaafcfc0d0ccbca2ff834cd9599"
+      "sha256": "d87a489850a9cb3c0e64a8c18f95697e686dd0a1b422ab898ae856b543b1ae0c"
     },
     {
       "path": "02-design/operation-catalog.csv",
-      "sha256": "9c76fd5ee8c83b4f4d51a5f30520e7a43e1cdcbc46375db7673268086a99025a"
+      "sha256": "537b513e6185a4420adc375a1b49f1962adcb07b467f181dc9639a159443be76"
     },
     {
       "path": "02-design/operation-persistence-map.csv",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "8fb9f9a4d9cc7694728ee03cab9d10f35ef9b72eaec19a60394fc71327bf265e"
+      "sha256": "d18f1befa22f84a49c77a7c1a0ff0a01b70a7afe3c3f99d621b4a5d8fbce394a"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -194,7 +194,7 @@
     },
     {
       "path": "03-uiux/UIUXSpecification.md",
-      "sha256": "22d1b48dc8cdf163f0fc96cc52af6fe1fb65736d042604649813cf4e602d0812"
+      "sha256": "a017609e5e10e99d1c47c6cdc3a6f057ac0579296af2fcedab0756892c0c0763"
     },
     {
       "path": "03-uiux/component-contracts.csv",
@@ -202,7 +202,7 @@
     },
     {
       "path": "03-uiux/ios-design-system.md",
-      "sha256": "449e6d3816a8522b91054f981d6549e3ad836b98e452e483232a3b9cc88c1a9d"
+      "sha256": "8fac5bd4ce8f85c527e1740bf7eaa94bf004aedefed167476f1f73bb3cd24978"
     },
     {
       "path": "03-uiux/screen-catalog.csv",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "441f20de655a021434059bff99b58fbcfddda16df8cc59df42da06b5d0ded5a5"
+      "sha256": "fce67100d55e217bfd9721907bac84a183315b265a819f268c129934b6e65a90"
     },
     {
       "path": "tools/check_review_regressions.py",

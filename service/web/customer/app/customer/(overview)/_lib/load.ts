@@ -15,6 +15,7 @@ import { baselinesFor, dayRanges, periodRange } from "@ac/web/lib/clientEnergy";
 import { ruleCard, triggerOf, type ApiAutomation, type ApiConsent, type ApiOccurrence } from "@ac/web/lib/clientAutomations";
 import { metricCard, type ApiAirSeries } from "@ac/web/lib/air";
 import type { ApiAlert } from "@ac/web/lib/alerts";
+import { canExplain } from "@ac/web/lib/explain";
 import type { ApiPropertyRow, ApiSpaceRow } from "@ac/web/lib/assets";
 import type { ApiBaseline, ApiEnergySummary } from "@ac/web/lib/energy";
 import {
@@ -87,7 +88,7 @@ export async function loadOverview(sp: Record<string, string | string[] | undefi
   const scopeText = scopeTextOf();
   const roomOf = (u: OverviewUnit) => (u.spaceId ? spaces.find((s) => s.id === u.spaceId)?.name : null) ?? properties.find((p) => p.id === u.propertyId)?.name ?? t("Room");
   return {
-    pins: prefs?.pinnedUnitIds ?? [],
+    pins: prefs?.pinnedUnitIds ?? [], explains: canExplain() && n > 0, // the AI explanation is offered (IR1065)
     due: dueLines,
     now: now.toISOString(), period: kind, periodLabel: t(entryOf(periodLabel, kind)), note: periodNote(kind, period, i), asOf: summary.asOf, properties: properties.filter((p) => !p.archived).map((p) => ({ id: p.id, name: p.name })), propertyId: sel.propertyId, propertyName: sel.propertyName,
     units: sel.inProperty.map((u) => ({ id: u.id, name: u.displayName })), unitId: sel.unitId,

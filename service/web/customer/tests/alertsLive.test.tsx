@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -83,26 +84,30 @@ describe("AlertsLiveView", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("shows the first five reminders, then all of them on request, and sends a filter change to the URL", () => {
+  it("shows the first five reminders, then all of them on request, and sends a filter change to the URL", async () => {
     const info = Array.from({ length: 7 }, (_, i) => row(`i-${String(i)}`, { group: "info", severity: "normal" }));
     render(<AlertsLiveView live={live({ rows: info, total: 7 })} />);
     expect(screen.getAllByRole("button", { name: /^Open Alert i-/ })).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Show all 7" }));
     expect(screen.getAllByRole("button", { name: /^Open Alert i-/ })).toHaveLength(7);
-    fireEvent.change(screen.getByRole("combobox", { name: "Unit" }), { target: { value: "u-1" } });
+    await pick(screen.getByRole("combobox", { name: "Unit" }), "u-1");
     expect(patch).toHaveBeenLastCalledWith({ unitId: "u-1" });
     fireEvent.click(screen.getByRole("button", { name: "Show the first 5" }));
     expect(screen.getAllByRole("button", { name: /^Open Alert i-/ })).toHaveLength(5);
   });
 
-  it("sends the severity, unit, unread-only and tab changes to the URL, clearing a filter with null", () => {
+  it("sends the severity, unit, unread-only and tab changes to the URL, clearing a filter with null", async () => {
     render(<AlertsLiveView live={live({ severity: "critical", unitId: "u-1", unreadOnly: true })} />);
-    expect(screen.getByRole("option", { name: "Unit: Bedroom AC · Home" })).toBeTruthy();
+    const unit = screen.getByRole("combobox", { name: "Unit" });
+    expect(unit).toHaveProperty("value", "Unit: Bedroom AC");
+    fireEvent.keyDown(unit, { key: "ArrowDown" });
+    expect(await screen.findByRole("option", { name: /^Unit: Bedroom AC\s*Home$/ })).toBeTruthy(); // its place on the second line
+    fireEvent.keyDown(unit, { key: "Escape" });
     fireEvent.change(screen.getByRole("combobox", { name: "Severity" }), { target: { value: "warning" } });
     expect(patch).toHaveBeenLastCalledWith({ severity: "warning" });
     fireEvent.change(screen.getByRole("combobox", { name: "Severity" }), { target: { value: "" } });
     expect(patch).toHaveBeenLastCalledWith({ severity: null });
-    fireEvent.change(screen.getByRole("combobox", { name: "Unit" }), { target: { value: "" } });
+    await pick(screen.getByRole("combobox", { name: "Unit" }), "");
     expect(patch).toHaveBeenLastCalledWith({ unitId: null });
     fireEvent.click(screen.getByRole("checkbox", { name: "Unread only" }));
     expect(patch).toHaveBeenLastCalledWith({ unreadOnly: null });
@@ -110,7 +115,10 @@ describe("AlertsLiveView", () => {
     expect(patch).toHaveBeenLastCalledWith({ tab: "policies", policyId: null });
     cleanup();
     render(<AlertsLiveView live={live({ units: [{ id: "u-9", name: "Loose AC", place: "" }] })} />);
-    expect(screen.getByRole("option", { name: "Unit: Loose AC" })).toBeTruthy();
+    const loose = screen.getByRole("combobox", { name: "Unit" });
+    fireEvent.keyDown(loose, { key: "ArrowDown" });
+    expect(await screen.findByRole("option", { name: "Unit: Loose AC" })).toBeTruthy(); // no place, no second line
+    fireEvent.keyDown(loose, { key: "Escape" });
     fireEvent.click(screen.getByRole("checkbox", { name: "Unread only" }));
     expect(patch).toHaveBeenLastCalledWith({ unreadOnly: "true" });
     cleanup();

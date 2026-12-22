@@ -93,6 +93,7 @@ No toolbar buttons for actions in the content (the audit refused their contrast 
 | `SectionHeading` | `SectionHeadingView.swift` | A card's heading: headline, body colour, header trait |
 | `Fact`, `Facts` | `FactsView.swift` | A label and value (and note) stacked, one VoiceOver element; `isEmphasized` for the few facts a screen is about |
 | `DisclosureRow` | `DisclosureRowView.swift` | The label of a row that opens a screen: title, status line, details, chevron; inside a NavigationLink |
+| `SearchPicker` | `SearchPickerView.swift`, `SearchOptions.swift` | A choice from a list that grows with use (parts, units): a row with the chosen option that opens the list with a search over the words and the second line (IR1049); short fixed choices stay a `Picker` |
 | `StatusLabel` | `StatusView.swift` | A status line with its tone's symbol and colour; `StatusLabel.fieldError` under a field |
 | `.loadingOverlay(_:)` | `StatusView.swift` | The spinner of a first read; reloads keep the content (pull to refresh) |
 | `inlineTitle()`, `hideTabBar()` | `SectionHeadingView.swift` | Inline navigation title; a pushed detail without the tab bar |

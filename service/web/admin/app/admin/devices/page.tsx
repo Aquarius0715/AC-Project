@@ -14,11 +14,12 @@ import {
   calibrationText, deviceTiles, eventRows, firmwareCard, newerFirmware, newerVersions, openFaults, operationRows, sensorRows, techDeviceRows,
   type ApiAlertLite, type ApiDeviceEventFull,
 } from "@ac/web/lib/techDevices";
-import type { ApiUnitDetail } from "@ac/web/lib/units";
+import type { ApiCustomerRow } from "@ac/web/lib/assets";
 import { withAccess } from "@ac/web/lib/withAccess";
 import { DevicesDemo } from "./_components/devices-demo";
 import { DevicesView, type DevicesLive } from "./_components/devices-view";
 import { registryPage } from "./_lib/registry";
+import { deviceModels, devicePlace, iotModelLabel, type PlacedUnit } from "./_lib/placement";
 import { queryReader } from "@ac/web/lib/searchParams";
 
 // members the session may not read (no identity.read)
@@ -56,7 +57,7 @@ async function AdminDevicesPageContent({ searchParams }: Readonly<PageProps<"/ad
   const rows = deviceRows(devices.items, units.items, i.t);
   const live: DevicesLive = {
     tab, now: now.toISOString(), canAudit: perms.has("audit.read"), canWrite: perms.has("device.write"),
-    deviceTotal: registry?.total ?? all.length, campaignTotal,
+    deviceTotal: registry?.total ?? all.length, campaignTotal, chosenModel: one(tab === "iot" ? "iotModelId" : "modelId") ?? null,
     ...(registry && { page: { q: one("q")?.trim() ?? "", next: registry.next, cursor: one("cursor") ?? null } }),
     models: modelRows(caps.items, units.items, devices.items, i), iotModels: iotModelRows(iot.items, units.items, devices.items, i), devices: rows,
     units: units.items.filter((u) => !u.archived).map((u) => ({ id: u.id, label: u.displayName, modelId: u.modelId, iotModelId: u.iotModelId ?? null })),
@@ -66,7 +67,9 @@ async function AdminDevicesPageContent({ searchParams }: Readonly<PageProps<"/ad
     // state chips, tiles, the bound unit, the actions, sensors with Calibrate…, the operation and calibration
     // history and the events (IR319)
     const names = new Map(units.items.map((u) => [u.id, u.displayName]));
-    live.rows = techDeviceRows(devices.items, names, now.getTime(), i.t);
+    // each row says its IoT model (IR1058)
+    const byId = new Map(devices.items.map((d) => [d.id, d]));
+    live.rows = techDeviceRows(devices.items, names, now.getTime(), i.t).map((r) => ({ ...r, iotModel: iotModelLabel(iot.items, byId.get(r.id)?.iotModelId, byId.get(r.id)?.iotModelVersion) }));
     const row = live.rows.find((r) => r.id === one("deviceId")) ?? live.rows.at(0);
     if (row) {
       const { id } = row;
@@ -78,15 +81,18 @@ async function AdminDevicesPageContent({ searchParams }: Readonly<PageProps<"/ad
         coreOp<Page<ApiCalibration>>("devices.calibrations", { deviceId: id, query: { ...q, sort: { field: "createdAt", direction: "desc" } } }),
         coreOp<Page<ApiDeviceEventFull>>("devices.events", { id, query: { limit: 50 } }),
       ]);
-      const [unit, alerts] = await Promise.all([
-        d.unitId ? absent(coreOp<ApiUnitDetail>("units.get", { id: d.unitId })) : null,
+      // the unit it is on, or the one it is planned for, with its customer (IR1058)
+      const unitId = d.unitId ?? d.targetUnitId ?? null;
+      const [unit, alerts, customers] = await Promise.all([
+        unitId ? absent(coreOp<PlacedUnit>("units.get", { id: unitId })) : null,
         Promise.all([...new Set(events.items.flatMap((e) => e.alertIds))].map((a) => absent(coreOp<ApiAlertLite>("alerts.get", { id: a })))),
+        unitId ? optional(Promise.all((["active", "inactive"] as const).map((status) => coreAll<ApiCustomerRow>("customers.list", { filters: { status } }))).then((x) => x.flat()), null) : null,
       ]);
       const candidates = iot.items.find((k) => k.id === d.iotModelId)?.firmwareCandidates ?? [];
       live.device = {
         row, detail: d,
         tiles: deviceTiles(d, newerFirmware(d.firmwareVersion, candidates), now.getTime(), openFaults(events.items), i), sensors: sensorRows(d, i),
-        unit: unit ? { name: unit.displayName, place: unit.location.pathLabels.join(" › "), model: `${unit.capabilities.manufacturer} ${unit.capabilities.model} v${String(unit.capabilityVersion)}` } : null,
+        place: unit ? devicePlace(unit, customers, !d.unitId) : null, models: deviceModels(iot.items, d, unit),
         firmware: newerVersions(d.firmwareVersion, candidates), firmwareCard: firmwareCard(d, ops.items, i),
         operations: operationRows(ops.items, d.firmwareVersion, i), calibrations: cals.items.map((c) => calibrationText(c, i)),
         events: eventRows(events.items, new Map(alerts.filter((a): a is ApiAlertLite => !!a).map((a) => [a.id, a])), now.getTime(), i),

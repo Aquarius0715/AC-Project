@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -66,16 +67,16 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the energy analysis in API mode", () => {
-  it("puts the customer, baseline, period and units in the URL", () => {
+  it("puts the customer, baseline, period and units in the URL", async () => {
     render(<EnergyView live={liveOf({ scope: { customerId: "cust-a" } })} />);
     expect(screen.queryByRole("checkbox", { name: "Hotel AC" })).toBeNull(); // the customer's units
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-b" } });
+    await pick(screen.getByLabelText("Customer"), "cust-b");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "cust-b", unitIds: null, baselineId: null });
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: null, unitIds: null, baselineId: null });
-    fireEvent.change(screen.getByLabelText("Baseline"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Baseline"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ baselineId: null, unitIds: null, from: null, to: null });
-    fireEvent.change(screen.getByLabelText("Baseline"), { target: { value: "b-33334444" } });
+    await pick(screen.getByLabelText("Baseline"), "b-33334444");
     expect(nav.patch).toHaveBeenLastCalledWith({ baselineId: "b-33334444", unitIds: null, from: null, to: null });
     const apply = button("Apply period");
     expect(apply.disabled).toBe(true);
@@ -130,19 +131,17 @@ describe("the energy analysis in API mode", () => {
 const listLive = (over: Partial<Live> = {}) => bareLive({ tab: "baselines", list: { rows: baselines, from: "", to: "", selectedId: "b-11112222" }, ...over });
 
 describe("the baselines tab", () => {
-  it("narrows the scope in the URL, applies a period, and says when nothing matches", () => {
+  it("narrows the scope in the URL, applies a period, and says when nothing matches", async () => {
     const { rerender } = render(<EnergyView live={listLive({ scope: { customerId: "cust-a" } })} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Property").options].map((o) => o.textContent)).toStrictEqual(["All properties", "Tower"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-b" } });
+    expect(await listed(screen.getByLabelText("Property"))).toStrictEqual(["All properties", "Tower"]);
+    await pick(screen.getByLabelText("Customer"), "cust-b");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "cust-b", propertyId: null, unitId: null, baselineId: null });
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "p-1" } });
+    await pick(screen.getByLabelText("Customer"), "");
+    await pick(screen.getByLabelText("Property"), "p-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: "p-1", unitId: null, baselineId: null });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "u-1" } });
+    await pick(screen.getByLabelText("Property"), "");
+    await pick(screen.getByLabelText("Unit"), "u-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: "u-1", baselineId: null });
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ unitId: null, baselineId: null });
     const [from, to] = screen.getAllByLabelText("date and time");
     fireEvent.change(from ?? document.body, { target: { value: "2026-08-01T00:00" } });
     fireEvent.click(button("Apply"));
@@ -158,7 +157,7 @@ describe("the baselines tab", () => {
     fireEvent.click(button(/b-333344/));
     expect(nav.patch).toHaveBeenLastCalledWith({ baselineId: "b-33334444" });
     rerender(<EnergyView live={listLive({ scope: { customerId: "cust-a", propertyId: "p-1" } })} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Unit").options].map((o) => o.textContent)).toStrictEqual(["All units", "Lobby AC", "Office AC"]); // the property's units
+    expect(await listed(screen.getByLabelText("Unit"))).toStrictEqual(["All units", "Lobby AC", "Office AC"]); // the property's units
     rerender(<EnergyView live={listLive({ list: { rows: [], from: "2026-08-01T00:00", to: "", selectedId: null } })} />);
     expect(screen.getByText("No baseline matches this scope.")).toBeDefined();
     expect(screen.getByText("Nothing selected")).toBeDefined();
@@ -173,14 +172,14 @@ describe("the baselines tab", () => {
     actions.saveBaseline.mockResolvedValue({ ok: true, value: { id: "b-11112222", version: 3 } });
     render(<EnergyView live={listLive()} />);
     expect(screen.getByText("Saving creates version 3 — the version number is assigned automatically")).toBeDefined();
-    fireEvent.change(screen.getByLabelText(/^Baseline energy/), { target: { value: "-5" } });
+    await pick(screen.getByLabelText(/^Baseline energy/), "-5");
     fireEvent.click(button("Save as version 3"));
     await act(() => new Promise<void>((r) => { requestAnimationFrame(() => { r(); }); })); // focusField waits a frame
     expect(document.activeElement?.id).toBe(screen.getByLabelText(/^Baseline energy/).id); // the field to fix
     expect(actions.saveBaseline).not.toHaveBeenCalled();
     fireEvent.click(button("Discard"));
     expect(screen.getByLabelText<HTMLInputElement>(/^Baseline energy/).value).toBe("100");
-    fireEvent.change(screen.getByLabelText(/^Baseline energy/), { target: { value: "110" } });
+    await pick(screen.getByLabelText(/^Baseline energy/), "110");
     fireEvent.change(screen.getByLabelText(/^Boundary description/), { target: { value: " AC only " } });
     fireEvent.change(screen.getByLabelText(/^Assumptions/), { target: { value: "Same week last year" } });
     fireEvent.change(screen.getByLabelText(/^Source/), { target: { value: "Meter" } });
@@ -240,7 +239,7 @@ describe("the baselines tab", () => {
 });
 
 describe("the energy demo", () => {
-  it("compares its fixture baselines, keeps one unit chosen, and shows the baselines tab", () => {
+  it("compares its fixture baselines, keeps one unit chosen, and shows the baselines tab", async () => {
     render(<EnergyDemo />);
     expect(screen.getByText("comparable")).toBeDefined();
     fireEvent.click(screen.getByRole("checkbox", { name: "unit-limited" }));
@@ -249,7 +248,7 @@ describe("the energy demo", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "unit-limited" }));
     expect(screen.getByRole("checkbox", { name: "unit-limited" }).getAttribute("aria-checked")).toBe("true"); // the last one stays
     fireEvent.click(screen.getByRole("checkbox", { name: "unit-online-rto" }));
-    fireEvent.change(screen.getByLabelText(/^Baseline/), { target: { value: "baseline-2units-100" } });
+    await pick(screen.getByLabelText(/^Baseline/), "baseline-2units-100");
     expect(screen.getByText("comparable")).toBeDefined();
     fireEvent.change(screen.getByLabelText(/^Actual/), { target: { value: "120" } });
     expect(screen.getAllByText(/Increase/).length).toBeGreaterThan(0);

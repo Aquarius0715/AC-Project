@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Deploys the shared test environment (DEC-93, DEC-94). A tag test<major>.<minor>.<patch>r<n> runs the workflow
-# .github/workflows/deploy-test.yml on the lab server's self-hosted runner: it checks the tag out, waits until the
-# tag's commit is on main and its CI passed (deploy/test/ci_gate.py), and runs "deploy.sh deploy TAG" from that
-# checkout, so the build and deploy logs show on the Actions tab.
+# Deploys a shared environment (DEC-93, DEC-94): the test environment on the lab server, or staging on the VPS (DEC-114,
+# IR1050). AC_ENV names it (test by default, or staging); it is the compose project ac-AC_ENV, kept in ~/ac-AC_ENV, and
+# its tags are AC_ENV<major>.<minor>.<patch>r<n>. Such a tag runs the workflow .github/workflows/deploy-test.yml on that
+# server's self-hosted runner (label ac-AC_ENV): it checks the tag out, waits until the tag's commit is on main and its
+# CI passed (deploy/test/ci_gate.py), and runs "AC_ENV=… deploy.sh deploy TAG" from that checkout, so the build and
+# deploy logs show on the Actions tab. Below, ac-test stands for either.
 #
 # A deployment builds the tag's images one at a time, with the tag as the image tag (the images of the last KEEP
-# deployed tags stay; untagged images go and the build cache is trimmed to CACHE_LIMIT), and starts the compose
+# deployed tags stay; untagged images go and the build cache is trimmed to CACHE_LIMIT); staging pulls them instead,
+# built on GitHub by the workflow and pushed to GitHub Container Registry (IR1051). It then starts the compose
 # project ac-test: compose.yaml with deploy/test/compose.test.yaml and deploy/test/compose.live.yaml on top and the
 # server's environment file ~/ac-test/env (deploy/test/setup.sh writes it). The data are the fixture's accounts and
 # the real devices at customer-a, on the real clock (DEC-96). They stay from one deployment to the next: a new
@@ -29,19 +32,33 @@
 #   deploy.sh boot         after a reboot: the realm and the broker logins again, the stack, then the API services
 #                          once Keycloak answers, as they load its token keys at start (IR419); the unit ac-test-boot
 #                          runs it
-#   deploy.sh status       the deployed tag, the last failures and the containers
+#   deploy.sh status       the deployed tag, the last failures and the containers, and whether the broker reads this
+#                          environment's logins
 #   deploy.sh reset        the data again from the seed, on the deployed tag
+#   deploy.sh compose ARGS docker compose ARGS with this environment's files and settings, on the deployed tag: the way
+#                          to recreate or restart containers by hand (never a plain docker compose; IR1063), e.g.
+#                          deploy.sh compose up -d iot-bridge; it holds the deployment lock while it runs, so follow
+#                          logs with docker logs -f
+#   deploy.sh publish TAG  builds the tag's images and pushes them to the registry (staging's images, on GitHub; IR1051)
 #
 # The tree is AC_TEST_REPO (the workflow's checkout), else the one the last deployment used. Everything runs inside
 # main, which bash reads whole before it starts. The steps check their own results (|| return 1): bash ignores set -e
 # inside a function called as a condition.
 set -euo pipefail
 
-ROOT=${AC_TEST_ROOT:-$HOME/ac-test}
-SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment test's file (IR733); the boot unit and by hand: the server's
+ENVIRONMENT=${AC_ENV:-test}
+case $ENVIRONMENT in
+test | staging) ;;
+*)
+  echo "deploy.sh: AC_ENV is test or staging, not $ENVIRONMENT" >&2
+  exit 2
+  ;;
+esac
+ROOT=${AC_TEST_ROOT:-$HOME/ac-$ENVIRONMENT}
+SETTINGS=${AC_TEST_ENV:-$ROOT/env} # the workflow passes the Environment's file (IR733); the boot unit and by hand: the server's
 STATE=$ROOT/state
 REPO=${AC_TEST_REPO:-$(cat "$STATE/repo" 2>/dev/null || echo "$ROOT/repo")}
-PROJECT=ac-test
+PROJECT=ac-$ENVIRONMENT
 # Keycloak runs as this user, who alone reads the realm it writes (0600: it holds the secrets, IR945)
 KEYCLOAK_UID=$(id -u)
 KEEP=3
@@ -55,6 +72,9 @@ LEFT_OUT=mock-fleet                # the profile compose.live.yaml moves the moc
 MULTIHOST=deploy/test/compose.multihost.yaml # more than one address (IR651); a tag before it has none
 STRIPE=stripe                      # the profile of the Stripe CLI, which forwards test-mode webhooks to the gateway
 ROLLING_FILE=deploy/test/compose.rolling.yaml # replacing one container at a time (IR855); a tag before it has none
+HTTPS_FILE=deploy/test/compose.https.yaml # https host names behind Cloudflare (staging, IR1052)
+BROKER_LINK=deploy/test/compose.broker-link.yaml # the real broker through Cloudflare (staging, IR1052)
+DEVICE_BROKER=deploy/test/compose.device-broker.yaml # the real nodes' own broker on the VPS (staging, IR1060)
 EDGE=$ROOT/web-edge                # web-edge's nginx configuration, outside the checkout (its path changes with the runner)
 # the stack's broker logins (docker/mosquitto/passwd.sh), outside the checkout: the tree is a runner's workspace, and a
 # CI job checking it out again put the committed file back, which the broker read at its next start and then refused
@@ -71,6 +91,7 @@ BREAKING_MARKER='-- migrate:breaking' # a migration the code before it cannot ru
 PG_FROM=${PROJECT}_pgdata18 # the PostgreSQL 18 data, and the volume of 19 that scripts/pg-upgrade.sh fills (IR886)
 PG_TO=pgdata19
 PG_MOVED=0
+REGISTRY=ghcr.io/aquarius0715 # staging's images (IR1051): the workflow pushes them, the VPS pulls them
 
 log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
 
@@ -132,6 +153,18 @@ compose() {
   if [ -f "$REPO/$ROLLING_FILE" ]; then
     files+=(-f "$REPO/$ROLLING_FILE")
   fi
+  if [[ "$(setting KEYCLOAK_URL)" == https://* ]] && [ -f "$REPO/$HTTPS_FILE" ]; then
+    files+=(-f "$REPO/$HTTPS_FILE")
+  fi
+  # the nodes connect to staging's own broker (IR1060), with the certificates of device-certs.sh, which runs as this
+  # user to read them; else, with its service token only, the lab's broker through Cloudflare: setup.sh lets the token
+  # come later, and the bridge waits for its broker meanwhile
+  if [ -n "$(setting DEVICE_BROKER_HOST)" ] && [ -f "$REPO/$DEVICE_BROKER" ]; then
+    files+=(-f "$REPO/$DEVICE_BROKER")
+    env+=(DEVICE_BROKER_DIR="$ROOT/device-ca/broker" DEVICE_BROKER_USER="$(id -u):$(id -g)")
+  elif [ -n "$(setting REAL_MQTT_ACCESS_HOST)" ] && [ -n "$(setting REAL_MQTT_ACCESS_ID)" ] && [ -f "$REPO/$BROKER_LINK" ]; then
+    files+=(-f "$REPO/$BROKER_LINK")
+  fi
   env "${env[@]}" docker compose -p "$PROJECT" --progress plain --env-file "$SETTINGS" \
     "${files[@]}" "${profiles[@]}" "$@"
 }
@@ -167,14 +200,43 @@ portal_url() {
   printf '%s' "$url"
 }
 
+# the HTTP status of the address $1 people open, whose port on this server is $2. An https address is Cloudflare's
+# (staging, IR1052), behind Access, which would answer for the app: it is asked on its port here instead, with the host
+# and the scheme the tunnel passes on.
+probe() {
+  local url=$1 port=$2 rest host path=/ address
+  case $url in
+  https://*)
+    rest=${url#https://} host=${url#https://}
+    host=${host%%/*}
+    [[ "$rest" != */* ]] || path=/${rest#*/}
+    address=$(setting PUBLISH_ADDR)
+    [ -n "$address" ] && [ "$address" != 0.0.0.0 ] || address=127.0.0.1
+    curl -s -o /dev/null --max-time 10 -w '%{http_code}' -H "Host: $host" -H 'X-Forwarded-Proto: https' \
+      "http://$address:$port$path"
+    ;;
+  *) curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$url" ;;
+  esac
+}
+
+# a port of the environment file, or compose's default
+port_of() {
+  local value
+  value=$(setting "$1")
+  printf '%s' "${value:-$2}"
+}
+
 # the apps and the identity provider answer on the addresses people open, within $1 seconds
 ready() {
-  local deadline=$((SECONDS + $1)) url
-  for url in "$(setting KEYCLOAK_URL)/realms/ac/.well-known/openid-configuration" \
-    "$(setting CUSTOMER_WEB_URL)/login" "$(setting PARTNER_WEB_URL)/login" \
-    "$(setting TECHNICIAN_WEB_URL)/login" "$(setting ADMIN_WEB_URL)/login" "$(portal_url)"; do
+  local deadline=$((SECONDS + $1)) entry url port
+  for entry in "$(setting KEYCLOAK_URL)/realms/ac/.well-known/openid-configuration $(port_of KEYCLOAK_PORT 8081)" \
+    "$(setting CUSTOMER_WEB_URL)/login $(port_of CUSTOMER_WEB_PORT 3000)" \
+    "$(setting PARTNER_WEB_URL)/login $(port_of PARTNER_WEB_PORT 3001)" \
+    "$(setting TECHNICIAN_WEB_URL)/login $(port_of TECHNICIAN_WEB_PORT 3002)" \
+    "$(setting ADMIN_WEB_URL)/login $(port_of ADMIN_WEB_PORT 3003)" "$(portal_url) $(port_of PORTAL_WEB_PORT 3204)"; do
+    url=${entry% *} port=${entry##* }
     # /login of an app answers 307 to the identity provider (IR790): up is any answer below 400
-    until code=$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$url") && [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; do
+    until code=$(probe "$url" "$port") && [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; do
       if [ "$SECONDS" -ge "$deadline" ]; then
         log "not ready: $url"
         return 1
@@ -185,23 +247,117 @@ ready() {
   done
 }
 
-# the images of the tag, one at a time: the server serves other projects too, and the four Next.js builds at once need
-# several GB
-build() {
-  local tag=$1 services service total i=0
-  services=$(compose "$tag" config --format json | python3 -c '
+# the services of the tag $1 that build an image, one line "service image" per image
+built_images() {
+  compose "$1" config --format json | python3 -c '
 import json, sys
 seen = set()
 for name, service in sorted(json.load(sys.stdin)["services"].items()):
-    if "build" in service and service.get("image") not in seen:
-        seen.add(service.get("image"))
-        print(name)
-') || return 1
-  total=$(wc -w <<<"$services" | tr -d ' ')
-  for service in $services; do
+    image = service.get("image")
+    if "build" in service and image not in seen:
+        seen.add(image)
+        print(name, image)
+'
+}
+
+# where staging's images come from: GitHub Container Registry, unless the environment file names IMAGE_REGISTRY
+registry() {
+  local value
+  value=$(setting IMAGE_REGISTRY)
+  printf '%s' "${value:-$REGISTRY}"
+}
+
+# the images of the tag $1: staging pulls them (fetch), the test environment builds them (build_here)
+build() {
+  if [ "$ENVIRONMENT" = staging ]; then
+    fetch "$1"
+  else
+    build_here "$1"
+  fi
+}
+
+# builds the images of the tag $1 here, one at a time: the server serves other projects too, and the four Next.js builds
+# at once need several GB
+build_here() {
+  local tag=$1 list line lines total i=0
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  total=${#lines[@]}
+  for line in "${lines[@]}"; do
     i=$((i + 1))
-    step "building the images ($i/$total): $service"
-    compose "$tag" build "$service" || return 1
+    step "building the images ($i/$total): ${line%% *}"
+    compose "$tag" build "${line%% *}" || return 1
+  done
+}
+
+# pulls the images of the tag $1 from the registry (IR1051): the staging VPS is too small to build them (3 GB), so the
+# workflow builds them on GitHub with "deploy.sh publish" and pushes them there. Each keeps its local name only, as a
+# build here leaves it, so prune finds it; an image that is here already is not pulled again (a reset, a deployment of
+# the same tag again).
+fetch() {
+  local tag=$1 list line lines image remote total i=0
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  total=${#lines[@]}
+  for line in "${lines[@]}"; do
+    i=$((i + 1))
+    image=${line#* } remote="$(registry)/${line#* }"
+    step "pulling the images ($i/$total): ${line%% *}"
+    if docker image inspect "$image" >/dev/null 2>&1; then
+      log "$image is here already"
+      continue
+    fi
+    retry docker pull "$remote" || return 1
+    docker tag "$remote" "$image" || return 1
+    docker image rm "$remote" >/dev/null || return 1 # the name only: the local name keeps the image
+  done
+}
+
+# builds the images of the tag $1 and pushes them to the registry, for staging to pull (IR1051); the workflow runs it on
+# a GitHub-hosted runner, signed in to the registry, with an environment file that holds only what compose requires
+publish() {
+  local tag=$1 list line lines remote
+  checkout "$tag" || return 1
+  build_here "$tag" || return 1
+  list=$(built_images "$tag") || return 1
+  mapfile -t lines <<<"$list"
+  for line in "${lines[@]}"; do
+    remote="$(registry)/${line#* }"
+    step "pushing $remote"
+    docker tag "${line#* }" "$remote" || return 1
+    retry docker push "$remote" || return 1
+  done
+  end_step
+}
+
+# runs "$@" up to four times, 10, 20 and 30 seconds apart. GitHub Container Registry refuses the first push of an image
+# it has no package for yet ("denied"), once the layers are up and the package is made (IR1053), and staging's VPS
+# loses a TLS handshake to a registry now and then (IR1054); the same push or pull goes through a moment later.
+retry() {
+  local tries
+  for tries in 1 2 3 4; do
+    "$@" && return 0
+    [[ $tries == 4 ]] || sleep $((tries * 10))
+  done
+  return 1
+}
+
+# the directories outside the checkout that compose mounts (the broker logins, web-edge's configuration), written into
+# the server's environment file as well, so that a docker compose run by hand with that file mounts the same ones
+# instead of the tree's committed broker logins (IR1063). The file the workflow writes from a secret (IR733) is the
+# job's own and stays as it is.
+pin_settings() {
+  local key value
+  [ "$SETTINGS" = "$ROOT/env" ] || return 0
+  for key in MOSQUITTO_PASSWD_DIR WEB_EDGE_DIR; do
+    case $key in
+    MOSQUITTO_PASSWD_DIR) value=$BROKER_LOGINS ;;
+    *) value=$EDGE ;;
+    esac
+    [ "$(setting "$key")" != "$value" ] || continue
+    (umask 077 && { grep -v "^$key=" "$SETTINGS" || true; } >"$SETTINGS.new") || return 1
+    printf '%s=%s\n' "$key" "$value" >>"$SETTINGS.new" || return 1
+    mv -f "$SETTINGS.new" "$SETTINGS" || return 1
   done
 }
 
@@ -211,6 +367,7 @@ for name, service in sorted(json.load(sys.stdin)["services"].items()):
 LOGINS_CHANGED=0
 prepare() {
   local keys result=0 before
+  pin_settings || return 1
   python3 "$REPO/deploy/test/realm.py" "$REPO/docker/keycloak/realm-ac.json" "$ROOT/realm-ac.json" "$SETTINGS" ||
     return 1
   before=$(cat "$BROKER_LOGINS/passwd" 2>/dev/null || true)
@@ -266,6 +423,8 @@ deploy() {
   step "writing the realm and the broker logins"
   prepare || return 1
   build "$tag" || return 1
+  step "pulling the images that are not built here"
+  retry compose "$tag" pull --ignore-buildable --policy missing --quiet || return 1
   step "removing the services this environment leaves out"
   leave_out "$tag" || return 1
   if [ "$fresh" != 1 ] && pg_moves "$tag"; then
@@ -485,7 +644,7 @@ prune() {
   keep=$(tail -n "$KEEP" "$STATE/history")
   for image in $(docker image ls --format '{{.Repository}}:{{.Tag}}'); do
     case $image in
-    ac-*:test*) grep -qxF "${image##*:}" <<<"$keep" || docker image rm "$image" >/dev/null 2>&1 || true ;;
+    ac-*:"$ENVIRONMENT"[0-9]*) grep -qxF "${image##*:}" <<<"$keep" || docker image rm "$image" >/dev/null 2>&1 || true ;;
     esac
   done
   docker image prune -f >/dev/null 2>&1 || true
@@ -589,7 +748,45 @@ status() {
   fi
   if [ -n "$(state deployed)" ]; then
     compose "$(state deployed)" ps --format 'table {{.Service}}\t{{.Status}}'
+    broker_mount_checked || true
   fi
+}
+
+# the broker reads the logins of BROKER_LOGINS: a broker that docker compose started without this script reads the
+# committed file of the tree, which has none of this environment's keys, and refuses the IoT bridge, which then takes
+# no reading of the real devices either (IR1063)
+broker_mount_checked() {
+  local id source
+  id=$(docker ps -q --filter "label=com.docker.compose.project=$PROJECT" \
+    --filter label=com.docker.compose.service=mosquitto)
+  [ -n "$id" ] || return 0
+  source=$(docker inspect "$id" \
+    --format '{{range .Mounts}}{{if eq .Destination "/mosquitto/config/passwd"}}{{.Source}}{{end}}{{end}}')
+  if [ "$source" != "$BROKER_LOGINS/passwd" ]; then
+    echo "the broker reads ${source:-no password file}, not $BROKER_LOGINS/passwd: it was started without deploy.sh" \
+      "and refuses the IoT bridge; run deploy.sh boot" >&2
+    return 1
+  fi
+}
+
+# docker compose with this environment's files and settings, on the deployed tag (the tree may have been checked out
+# again since the deployment): the one way to start, stop or recreate its containers by hand. A plain docker compose
+# misses the settings deploy.sh adds (IMAGE_TAG, MOSQUITTO_PASSWD_DIR, …) and the files on top of compose.yaml.
+compose_by_hand() {
+  local deployed
+  deployed=$(state deployed)
+  if [ -z "$deployed" ]; then
+    echo "nothing is deployed yet" >&2
+    return 1
+  fi
+  # a CI job of the runner may be using the tree: it is checked out only when it is not on the tag already
+  if [ "$(git -C "$REPO" rev-parse HEAD)" != "$(git -C "$REPO" rev-parse "refs/tags/$deployed^{commit}")" ]; then
+    checkout "$deployed" || return 1
+  fi
+  prepare || return 1
+  edge_files "$deployed" || return 1
+  compose "$deployed" "$@" || return 1
+  broker_logins "$deployed"
 }
 
 main() {
@@ -608,8 +805,19 @@ main() {
     git -C "$REPO" fetch --quiet --force --tags origin 2>/dev/null || true # the workflow's checkout has them already
     release "$2"
     ;;
+  publish)
+    if [ -z "${2:-}" ]; then
+      echo "usage: deploy.sh publish TAG" >&2
+      return 2
+    fi
+    publish "$2"
+    ;;
   boot) boot ;;
   status) status ;;
+  compose)
+    shift
+    compose_by_hand "$@"
+    ;;
   reset)
     if [ -z "$(state deployed)" ]; then
       echo "nothing is deployed yet" >&2
@@ -619,7 +827,7 @@ main() {
     deploy "$(state deployed)" 1
     ;;
   *)
-    echo "usage: deploy.sh deploy TAG | boot | status | reset" >&2
+    echo "usage: deploy.sh deploy TAG | publish TAG | boot | status | reset | compose ARGS…" >&2
     return 2
     ;;
   esac

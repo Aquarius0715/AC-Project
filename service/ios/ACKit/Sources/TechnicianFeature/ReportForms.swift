@@ -16,10 +16,14 @@ public struct PartForm: Sendable, Equatable {
         // an empty form
     }
 
-    /// "Filter F-200 · F200 · 4 in van": a catalog part as the picker lists it.
-    static func label(_ part: PartCatalogItem) -> String {
-        let stock = part.vanStockQuantity.map { " · " + tr("{n} in van", ["n": String(Int($0))]) } ?? ""
-        return "\(part.name) · \(part.code)\(stock)"
+    /// The catalog as its search picker lists it (IR1049): "Not in the catalog…" first, then each part by its name,
+    /// its code and van stock on the second line.
+    static func options(_ catalog: [PartCatalogItem]) -> [SearchOption] {
+        [SearchOption(id: "", label: tr("Not in the catalog…"))]
+            + catalog.map { part in
+                let stock = part.vanStockQuantity.map { " · " + tr("{n} in van", ["n": String(Int($0))]) } ?? ""
+                return SearchOption(id: part.code, label: part.name, detail: part.code + stock)
+            }
     }
 
     func picked(_ catalog: [PartCatalogItem]) -> PartCatalogItem? {

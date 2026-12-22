@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
-import { Badge, Banner, BarChart, Btn, Card, ConnBadge, Kpi, LineChart, Page, PowerBadge, Select, SeverityBadge, Tabs, TextLink, cx } from "@ac/web/components/ui";
+import { Badge, Banner, BarChart, Btn, Card, ConnBadge, Kpi, LineChart, Page, PowerBadge, SeverityBadge, Tabs, TextLink, cx, SearchSelect } from "@ac/web/components/ui";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { byProperty, OVERVIEW_PERIODS, type OverviewPeriod } from "@ac/web/lib/customerOverview";
 import { byCount, showClock } from "@ac/web/lib/i18n";
 import { useT } from "@ac/web/components/I18n";
 import type { OverviewLive } from "../_lib/load";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 import { Icon } from "@ac/web/components/Icon";
 import { usePins } from "../../_lib/usePins";
 import { FindRoom } from "./find-room";
@@ -65,12 +66,10 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">{t("Viewing")}</span>
-          <Select aria-label={t("Property")} className="w-auto text-xs font-semibold" value={live.propertyId ?? ""} onChange={(e) => { patch({ propertyId: e.target.value || null, unitId: null }); }}>
-            <option value="">{t("Property: All properties")}</option>{live.properties.toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => <option key={p.id} value={p.id}>{t("Property: {name}", { name: p.name })}</option>)}
-          </Select>
-          <Select aria-label={t("Unit")} className="w-auto text-xs font-semibold" value={live.unitId ?? ""} onChange={(e) => { patch({ unitId: e.target.value || null }); }}>
-            <option value="">{t("Unit: All units ({n})", { n: live.units.length })}</option>{live.units.map((u) => <option key={u.id} value={u.id}>{t("Unit: {name}", { name: u.name })}</option>)}
-          </Select>
+          <SearchSelect label={t("Property")} className="w-56 text-xs font-semibold" value={live.propertyId ?? ""} onChange={(v) => { patch({ propertyId: v || null, unitId: null }); }}
+            options={[{ id: "", label: t("Property: All properties") }, ...live.properties.toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => ({ id: p.id, label: t("Property: {name}", { name: p.name }) }))]} />
+          <SearchSelect label={t("Unit")} className="w-56 text-xs font-semibold" value={live.unitId ?? ""} onChange={(v) => { patch({ unitId: v || null }); }}
+            options={[{ id: "", label: t("Unit: All units ({n})", { n: live.units.length }) }, ...live.units.map((u) => ({ id: u.id, label: t("Unit: {name}", { name: u.name }) }))]} />
           <Tabs value={live.period} onChange={(v: OverviewPeriod) => { patch({ period: v === "today" ? null : v }); }} tabs={OVERVIEW_PERIODS.map((p) => ({ ...p, label: t(p.label) }))} />
           <FindRoom />
         </div>
@@ -132,6 +131,11 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
           <TextLink href={live.air ? `/customer/air-quality?unitId=${live.air.id}` : "/customer/air-quality"} className="mt-1 inline-block">{t("Air quality details")} <Icon name="arrowRight" /></TextLink>
         </Card>
       </div>
+
+      {live.explains && (
+        <ExplainCard key={[live.period, live.propertyId, live.unitId].join("|")} hint={t("The figures of this page, the open alerts and the period before, in plain words.")}
+          request={{ kind: "home", period: live.period, propertyId: live.propertyId, unitId: live.unitId }} help={{ href: "/customer/maintenance", text: t("Request maintenance") }} />
+      )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
         <PinnedUnits rows={live.rows} initial={live.pins} />

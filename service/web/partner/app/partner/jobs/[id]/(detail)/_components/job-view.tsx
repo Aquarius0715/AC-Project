@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Field, Input, LinkButton, Modal, Page, Select, SummaryList, Textarea } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Field, Input, LinkButton, Modal, Page, SummaryList, Textarea, SearchSelect } from "@ac/web/components/ui";
 import { OriginBadge } from "@ac/web/components/JobBits";
 import { originOf } from "@ac/web/lib/origin";
 import { useT } from "@ac/web/components/I18n";
@@ -166,7 +166,7 @@ function ProposeModal({ j, x, technicians, onClose, onSend, pending }: Readonly<
         <Field label={t("From")}><TimeSelect value={from} onChange={(v) => { setFrom(v); }} /></Field>
         <Field label={t("To")} error={tried && !isOrder ? t("The end must be after the start") : undefined}><TimeSelect value={to} onChange={(v) => { setTo(v); }} /></Field>
       </div>
-      <Field label={t("Technician (own company, qualified)")}><Select value={tech} onChange={(e) => { setTech(e.target.value); }}>{technicians.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select></Field>
+      <Field label={t("Technician (own company, qualified)")}><SearchSelect label={t("Technician (own company, qualified)")} value={tech} onChange={setTech} options={technicians.map((m) => ({ id: m.id, label: m.name }))} /></Field>
       <Field label={t("Reason (sent to HQ and the client) · required, 1–1000 characters")} error={tried && !reason.trim() ? t("A reason is required") : undefined}><Textarea value={reason} maxLength={1000} onChange={(e) => { setReason(e.target.value); }} placeholder={t("Our qualified technician is on a certificate course that morning.")} /></Field>
       <Banner>{t("HQ forwards this to the client for approval. The offer stays reserved for you until the client answers; if they decline, HQ may keep the original time with another partner.")}</Banner>
     </Modal>

@@ -3,6 +3,7 @@
 // empty list says how many and "Show all time" lists them. The CI seed's 90 days hold its job, so there the list itself
 // is checked. The list's tabs, sort and period live in the URL; a job's timeline filters its events, and the
 // communication form refuses an empty message and clears a typed one (IR933). Nothing is written: no note is saved.
+import { choose } from "../../fixtures/select";
 import { test, expect } from "../../fixtures/test";
 import { appears } from "../../fixtures/appears";
 
@@ -45,7 +46,7 @@ test("the history's tabs, sort and period are URL state, and a job's timeline fi
     await expect(filter).toHaveAttribute("aria-pressed", "true");
   }
   const job = main.getByRole("combobox", { name: "Job", exact: true }).first(); // the card's job switcher
-  await job.selectOption({ index: 0 });
+  await choose(job, /./);
 
   // the form: the role, channel and template choose; an empty message is refused, a typed one is cleared, nothing saved
   const save = main.getByRole("button", { name: /^(Save note & create preview|Create preview)$/ });

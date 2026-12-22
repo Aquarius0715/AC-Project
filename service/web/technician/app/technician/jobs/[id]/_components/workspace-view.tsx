@@ -6,7 +6,7 @@ const LOCATION_QR = "location_qr";
 import { buttonVariants } from "@ac/web/components/ui/button";
 import Link from "next/link";
 import { useEffect, useRef, useState, useEffectEvent } from "react";
-import { Badge, Banner, Btn, Card, Choice, cx, DataTable, EmptyState, Field, Input, Modal, Page, Select, SummaryList, Tabs, Textarea, UtilizationBar, Plain, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, cx, DataTable, EmptyState, Field, Input, Modal, Page, Select, SummaryList, Tabs, Textarea, UtilizationBar, Plain, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { focusField } from "@ac/web/lib/focusField";
@@ -640,7 +640,7 @@ function PartModal({ open, parts, components, onClose, onAdd }: Readonly<{ open:
   };
   return (
     <Modal open={open} onClose={onClose} title={t("Add part")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" onClick={add}>{t("Add")}</Btn></>}>
-      <Field label={t("Part (catalog)")}><Select value={code} onChange={(e) => { setCode(e.target.value); }}><option value="">{t("Not in the catalog…")}</option>{parts.map((p) => <option key={p.code} value={p.code}>{p.name} · {p.code}{p.vanStockQuantity === null ? "" : ` · ${t("{n} in van", { n: p.vanStockQuantity })}`}</option>)}</Select></Field>
+      <Field label={t("Part (catalog)")}><SearchSelect label={t("Part (catalog)")} value={code} onChange={setCode} options={[{ id: "", label: t("Not in the catalog…") }, ...parts.map((p) => ({ id: p.code, label: p.name, detail: p.vanStockQuantity === null ? p.code : `${p.code} · ${t("{n} in van", { n: p.vanStockQuantity })}` }))]} /></Field>
       {!picked && <Field label={t("Part name")} error={errors.name}><Input id="part-name" value={name} maxLength={120} onChange={(e) => { setName(e.target.value); setErrors(without(errors, "name")); }} /></Field>}
       <div className="grid-fluid" style={{ ["--min" as string]: "130px" }}>
         <Field label={t("Qty")} error={errors.qty}><Input id="part-qty" inputMode="numeric" value={qty} onChange={(e) => { setQty(e.target.value); setErrors(without(errors, "qty")); }} /></Field>

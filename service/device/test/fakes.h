@@ -84,6 +84,12 @@ struct FakeWiFi {
 };
 inline FakeWiFi WiFi;
 struct WiFiClient {};
+struct WiFiClientSecure : WiFiClient { // staging's broker (IR1061), when a device_tls.h is in the tree
+  void setCACert(const char *) {}
+  void setCertificate(const char *) {}
+  void setPrivateKey(const char *) {}
+  void setHandshakeTimeout(unsigned long) {}
+};
 
 class PubSubClient {
  public:

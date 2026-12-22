@@ -174,7 +174,7 @@ func validProfile(profile string) bool {
 //	@Description	admin:offset.read:scope-candidate-read-only
 //	@Description	Validation: D01; input constraints in the corresponding DD; scope-bound snapshot
 //	@Description	Recovery: D04: retry only UNAVAILABLE, at most twice
-//	@Description	Design: DD-A02, DD-A07, DD-A15, DD-A05, DD-A18, DD-A06, DD-A01 · Query: filters \
+//	@Description	Design: DD-A02, DD-A07, DD-A15, DD-A05, DD-A18, DD-A06, DD-A01, DD-A04 · Query: filters \
 //	@Description	kind,status,organizationId · sort id,createdAt,updatedAt (default id asc)
 //	@Tags			customers
 //	@Accept			json

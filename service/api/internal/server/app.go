@@ -63,6 +63,7 @@ type Config struct {
 	// shared scenario clock of several services in one binary (tests); overrides DemoStart
 	DemoClock  ScenarioClock
 	WriteLimit ops.WriteLimiter // writes per membership and minute (IR375); nil = no limit
+	ReadLimit  ops.WriteLimiter // reads per membership and minute (IR1057); nil = no limit
 	// denied writes recorded per actor, operation and minute (IR603); nil = this process counts
 	DenyLimit ops.WriteLimiter
 	// ends sessions (IR386) and opens / turns off accounts (IR461) at the identity provider; nil = none
@@ -600,7 +601,7 @@ func newRegistry(cfg Config, txm *db.TxManager) *ops.Registry {
 	}, db.Idempotency{
 		M: txm,
 	}
-	reg.Limit = cfg.WriteLimit
+	reg.Limit, reg.ReadLimit = cfg.WriteLimit, cfg.ReadLimit
 
 	reg.DenyLimit = cfg.DenyLimit
 	if reg.DenyLimit == nil {

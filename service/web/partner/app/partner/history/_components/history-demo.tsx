@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Btn, Card, Choice, Field, Page, Select, Tabs, Textarea, Timeline, useToast } from "@ac/web/components/ui";
+import { Btn, Card, Choice, Field, Page, Select, Tabs, Textarea, Timeline, useToast, SearchSelect } from "@ac/web/components/ui";
 
 interface TimelineEvent { t: string; title: string; d: string; c: boolean }
 /** A demo event's tone: rework warns, an accepted report is ok, anything else is plain. */
@@ -36,7 +36,7 @@ export function HistoryDemo() {
   const shown = events.filter((e) => f === "all" || (f === "customer" ? e.c : !e.c));
   return (
     <Page>
-      <div className="flex flex-wrap items-center gap-2"><Select aria-label="Job" className="max-w-xs" value={job} onChange={(e) => { setJob(e.target.value); }}><option value="">Select a job…</option><option value="job-p03">job-p03 · Office AC</option><option value="job-p04">job-p04 · Meeting room AC</option></Select></div>
+      <div className="flex flex-wrap items-center gap-2"><SearchSelect label="Job" className="max-w-xs" value={job} onChange={setJob} options={[{ id: "", label: "Select a job…" }, { id: "job-p03", label: "job-p03 · Office AC" }, { id: "job-p04", label: "job-p04 · Meeting room AC" }]} /></div>
       {job === "" ? <Card title="Select a job" sub="Choose a job above to see its history." /> : (
         <>
           <Card><div className="grid-fluid text-[13px]" style={{ ["--min"as string]: "150px" }}>{[["UNIT", "Office AC · customer-a"], ["TECHNICIAN", "tech-external-a"], ["STATUS", "Completed"], ["DELEGATION", "ended 09-22 00:00"]].map(([a, b]) => <div key={a}><div className="text-[10px] font-bold tracking-wide text-muted-foreground">{a}</div><b>{b}</b></div>)}</div></Card>

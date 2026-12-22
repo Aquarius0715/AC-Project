@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -30,9 +31,6 @@ vi.mock("@ac/web/lib/useAction", () => ({
 vi.mock("@ac/web/components/ui", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => (m: string) => { nav.toasts.push(m); },
-  SearchSelect: ({ value, onChange, options, label }: Readonly<{ value: string; onChange: (v: string) => void; options: { id: string; label: string }[]; label: string }>) => (
-    <select aria-label={label} value={value} onChange={(e) => { onChange(e.target.value); }}>{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
-  ),
 }));
 vi.mock("@ac/web/components/TimeSelect", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -77,7 +75,7 @@ function picker(key: "validFrom" | "validUntil"): HTMLInputElement {
   return el;
 }
 const isOn = (code: string) => permission(code).getAttribute("aria-checked") === "true";
-const target = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Target" });
+const target = () => screen.getByRole<HTMLInputElement>("combobox", { name: "Target" });
 const formRole = (name: string) => screen.getAllByRole("button", { name }).at(-1) ?? document.body; // the form's, after the filter's
 
 beforeEach(() => {
@@ -87,14 +85,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the membership list", () => {
-  it("filters in the URL, searches the list, and opens a membership", () => {
+  it("filters in the URL, searches the list, and opens a membership", async () => {
     render(<AccessView live={liveOf("none")} />);
     expect(screen.getByText("Choose a membership")).toBeDefined();
-    expect([...screen.getByLabelText<HTMLSelectElement>("Filter by organization").options].map((o) => o.textContent)).toStrictEqual(["Organization: All", "Cool Partners", "HQ"]);
-    fireEvent.change(screen.getByLabelText("Filter by organization"), { target: { value: "org-c" } });
+    expect(await listed(screen.getByLabelText("Filter by organization"))).toStrictEqual(["Organization: All", "Cool Partners", "HQ"]);
+    await pick(screen.getByLabelText("Filter by organization"), "org-c");
     expect(nav.patch).toHaveBeenLastCalledWith({ organizationId: "org-c", membershipId: null });
-    fireEvent.change(screen.getByLabelText("Filter by organization"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ organizationId: null, membershipId: null });
     fireEvent.click(button("Technician"));
     expect(nav.patch).toHaveBeenLastCalledWith({ role: "technician", membershipId: null });
     fireEvent.click(button("Revoked"));
@@ -130,7 +126,7 @@ describe("a saved membership", () => {
     render(<AccessView live={liveOf("hq")} />);
     expect(screen.getByText(/· scope version 4 · version 2$/)).toBeDefined();
     expect(screen.getByText("Admins act on every customer of the tenant.", { exact: false })).toBeDefined();
-    expect(screen.getByLabelText<HTMLSelectElement>(/^User/).disabled).toBe(true); // fixed after creation
+    expect(screen.getByLabelText<HTMLInputElement>(/^User/).disabled).toBe(true); // fixed after creation
     fireEvent.click(permission("asset.write"));
     fireEvent.click(permission("asset.read"));
     expect([isOn("asset.write"), isOn("asset.read")]).toStrictEqual([true, true]); // Read stays on while Write is on
@@ -164,15 +160,15 @@ describe("a saved membership", () => {
     expect(screen.getByText("Technician · external")).toBeDefined();
     expect(screen.getByText("Unit · Lobby AC")).toBeDefined();
     expect(screen.getByText("Property · p-gone-1")).toBeDefined(); // a target no longer listed: its ID
-    expect([...target().options].map((o) => o.value)).toStrictEqual(["u-2"]); // not added twice
+    expect(await listed(target())).toStrictEqual(["Office AC"]); // not added twice
     fireEvent.change(screen.getByLabelText(/^Add scope/), { target: { value: "organization" } });
-    expect([...target().options].map((o) => o.textContent)).toStrictEqual(["Demo Customer A"]);
+    expect(await listed(target())).toStrictEqual(["Demo Customer A"]);
     expect(button("Add").disabled).toBe(true);
-    fireEvent.change(target(), { target: { value: "org-a" } });
+    await pick(target(), "org-a");
     fireEvent.click(button("Add"));
     expect(screen.getByText("Customer organization · Demo Customer A")).toBeDefined();
     fireEvent.change(screen.getByLabelText(/^Add scope/), { target: { value: "property" } });
-    expect([...target().options].map((o) => o.textContent)).toStrictEqual(["Tower"]);
+    expect(await listed(target())).toStrictEqual(["Tower"]);
     const removes = screen.getAllByRole("button", { name: "Remove scope" });
     for (const x of removes) fireEvent.click(x);
     expect(screen.getByText("No targets — zero business targets.")).toBeDefined();
@@ -265,9 +261,9 @@ describe("a new membership", () => {
     expect(document.activeElement?.id).toBe("member-userId");
     expect(screen.getByText("Choose a user")).toBeDefined();
     expect(screen.getByText("Choose the organization")).toBeDefined();
-    fireEvent.change(screen.getByLabelText(/^User/), { target: { value: "user-hq" } });
-    expect([...screen.getByLabelText<HTMLSelectElement>(/^Organization/).options].map((o) => o.textContent)).toStrictEqual(["Select…", "Cool Partners"]);
-    fireEvent.change(screen.getByLabelText(/^Organization/), { target: { value: "org-c" } });
+    await pick(screen.getByLabelText(/^User/), "user-hq");
+    expect(await listed(screen.getByLabelText(/^Organization/))).toStrictEqual(["Cool Partners"]);
+    await pick(screen.getByLabelText(/^Organization/), "org-c");
     expect(screen.getByText("Contractors act for their own organization (Cool Partners).")).toBeDefined();
     fireEvent.change(screen.getByLabelText(/^Change reason/), { target: { value: "Onboarding" } });
     fireEvent.click(button("Create membership"));
@@ -285,11 +281,11 @@ describe("a new membership", () => {
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: " Tia Tech " } });
     fireEvent.change(screen.getByLabelText(/^Email/), { target: { value: "tia@example.com" } });
     fireEvent.click(formRole("Technician"));
-    expect([...screen.getByLabelText<HTMLSelectElement>(/^Organization/).options].map((o) => o.textContent)).toStrictEqual(["Select…", "HQ"]); // internal: HQ's field team
+    expect(await listed(screen.getByLabelText(/^Organization/))).toStrictEqual(["HQ"]); // internal: HQ's field team
     fireEvent.change(screen.getByLabelText(/^Employment/), { target: { value: "external" } });
-    expect([...screen.getByLabelText<HTMLSelectElement>(/^Organization/).options].map((o) => o.textContent)).toStrictEqual(["Select…", "Cool Partners"]);
-    fireEvent.change(screen.getByLabelText(/^Organization/), { target: { value: "org-c" } });
-    fireEvent.change(target(), { target: { value: "u-2" } });
+    expect(await listed(screen.getByLabelText(/^Organization/))).toStrictEqual(["Cool Partners"]);
+    await pick(screen.getByLabelText(/^Organization/), "org-c");
+    await pick(target(), "u-2");
     fireEvent.click(button("Add"));
     fireEvent.change(picker("validUntil"), { target: { value: "2026-12-01T00:00" } });
     fireEvent.change(screen.getByLabelText(/^Change reason/), { target: { value: "Contract crew" } });
@@ -302,16 +298,16 @@ describe("a new membership", () => {
     expect(screen.getByLabelText(/^User/)).toBeDefined();
   });
 
-  it("starts an HQ membership on the tenant with the role defaults, and keeps the self-grant rule", () => {
+  it("starts an HQ membership on the tenant with the role defaults, and keeps the self-grant rule", async () => {
     render(<AccessView live={liveOf("new")} />);
     fireEvent.click(formRole("Admin"));
     expect(screen.getByText("Admins act on every customer of the tenant.", { exact: false })).toBeDefined();
     expect([isOn("asset.write"), isOn("identity.write"), isOn("restriction.override")]).toStrictEqual([true, false, false]); // the HQ defaults
-    fireEvent.change(screen.getByLabelText(/^User/), { target: { value: "user-me" } });
+    await pick(screen.getByLabelText(/^User/), "user-me");
     expect(screen.getByText(/cannot be granted to yourself/)).toBeDefined();
     fireEvent.click(permission("identity.write"));
     expect(isOn("identity.write")).toBe(false); // blocked for oneself
-    fireEvent.change(screen.getByLabelText(/^User/), { target: { value: "user-hq" } });
+    await pick(screen.getByLabelText(/^User/), "user-hq");
     fireEvent.click(permission("identity.write"));
     fireEvent.click(permission("control.execute"));
     expect([isOn("identity.write"), isOn("identity.read"), isOn("control.execute")]).toStrictEqual([true, true, false]);

@@ -1,15 +1,16 @@
 "use client";
 const TECH_EXTERNAL_A = "tech-external-a";
+const TECH_A2 = "tech-external-a2";
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Field, Input, Modal, Page, Select, SummaryList, Textarea, LinkButton, useToast, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Field, Input, Modal, Page, Select, SummaryList, Textarea, LinkButton, useToast, Plain, SearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge, OriginBadge, WINDOWS } from "@ac/web/components/JobBits";
 import { type Job, fmt, jobActions, longDate, useJobs } from "@ac/web/lib/jobs";
 import { Icon } from "@ac/web/components/Icon";
 import { type PJob, pjobs } from "@ac/web/lib/partner";
 
-const cap = [[TECH_EXTERNAL_A, "Refrigerant handling · valid to 2027-03-31", ["4 h", "4 h", "8 h", "—", "—"]], ["tech-external-a2", "No refrigerant qualification", ["—", "—", "—", "—", "—"]]] as const;
+const cap = [[TECH_EXTERNAL_A, "Refrigerant handling · valid to 2027-03-31", ["4 h", "4 h", "8 h", "—", "—"]], [TECH_A2, "No refrigerant qualification", ["—", "—", "—", "—", "—"]]] as const;
 
 /** The Phase 1A demo offer / job detail (DATA_SOURCE=mock): contractor-a's jobs in the shared job store, the seeded
 offer job-p09, a summary of the other fixed jobs of the list, and "not available" for any other id (another company's
@@ -70,7 +71,7 @@ function LiveOffer({ j }: Readonly<{ j: Job }>) {
         </Card>
         <div className="flex min-w-0 flex-col gap-4">
           <Card title={`Can your team take it? — ${fmt(j.scheduled)}`} action={<Link className="text-xs font-semibold text-primary" href="/partner/team">Team & capacity <Icon name="arrowRight" /></Link>}>
-            <SummaryList items={[[TECH_EXTERNAL_A, <Badge key="a" tone="ok" icon="check">Fits · refrigerant qualified</Badge>], ["tech-external-a2", <Badge key="b" tone="muted">Not qualified</Badge>]]} />
+            <SummaryList items={[[TECH_EXTERNAL_A, <Badge key="a" tone="ok" icon="check">Fits · refrigerant qualified</Badge>], [TECH_A2, <Badge key="b" tone="muted">Not qualified</Badge>]]} />
             <p className="mt-2 text-[11px] text-muted-foreground">Own-company technicians only. No customer data before acceptance.</p>
           </Card>
           <Card title="Job history"><ul className="flex flex-col gap-1.5 text-xs">{j.history.slice(-5).map((h, i) => <li key={i}><span className="text-muted-foreground">{h.at}</span> · {h.text}</li>)}</ul></Card>
@@ -92,7 +93,7 @@ function ProposeTimeModal({ j, onClose, onDone }: Readonly<{ j: Pick<Job, "id" |
     <Modal open onClose={onClose} title="Propose another time" footer={<><Btn onClick={onClose}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!reason.trim()) { return; } onDone({ date, win }, tech, reason.trim()); }}>Send to HQ</Btn></>}>
       <p className="text-xs text-muted-foreground">{j.id} · agreed with the client: {fmt(j.scheduled)}</p>
       <div className="grid-fluid" style={{ ["--min" as string]: "160px" }}><Field label="Date"><Input type="date" value={date} onChange={(e) => { setDate(e.target.value); }} /></Field><Field label="Window"><Select value={win} onChange={(e) => { setWin(e.target.value); }}>{WINDOWS.map((w) => <option key={w}>{w}</option>)}</Select></Field></div>
-      <Field label="Technician"><Select value={tech} onChange={(e) => { setTech(e.target.value); }}><option value="tech-external-a">tech-external-a · free 14:00–18:00 · refrigerant qualified</option><option value="tech-external-a2">tech-external-a2 · not qualified</option></Select></Field>
+      <Field label="Technician"><SearchSelect label="Technician" value={tech} onChange={setTech} options={[{ id: TECH_EXTERNAL_A, label: "tech-external-a · free 14:00–18:00 · refrigerant qualified" }, { id: TECH_A2, label: "tech-external-a2 · not qualified" }]} /></Field>
       <Field label="Reason (sent to HQ and the client) · required" error={tried && !reason.trim() ? "A reason is required" : undefined}><Textarea value={reason} onChange={(e) => { setReason(e.target.value); }} placeholder="tech-external-a has a certificate renewal course on 10-01 morning." /></Field>
       <Banner>HQ forwards this to the client for approval. The offer stays reserved for you until the client answers. If the client declines, HQ may keep the original time with another partner.</Banner>
     </Modal>

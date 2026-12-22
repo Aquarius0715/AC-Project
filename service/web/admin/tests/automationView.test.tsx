@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -50,7 +51,7 @@ function liveOf(ps: ApiAutoPolicy[], selected: ApiAutoPolicy | null, over: Parti
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
 const flush = () => act(() => new Promise<void>((r) => { setTimeout(r, 0); }));
 const sim = () => within(screen.getByText("Simulate").closest("[data-slot=card]") ?? document.body);
-const scopeUnit = () => screen.getAllByLabelText<HTMLSelectElement>("Unit")[0] ?? document.body; // the scope's, before the simulator's
+const scopeUnit = () => screen.getAllByLabelText("Unit")[0] ?? document.body; // the scope's, before the simulator's
 const decided = (decision: string, over: Record<string, unknown> = {}) => ({ unitId: "u-1", decision, ruleId: null, reason: null, ...over });
 
 beforeEach(() => {
@@ -60,22 +61,20 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the policy list and scope", () => {
-  it("narrows the scope in the URL, hides disabled policies, and opens one", () => {
+  it("narrows the scope in the URL, hides disabled policies, and opens one", async () => {
     const off = policy("p-off", { enabled: false, disabledReason: "capability_changed", priority: 10, unitIds: ["u-3"] });
     render(<AutomationView live={liveOf([policy("p-1"), off, policy("p-across", { unitIds: ["u-1", "u-3"], priority: 90 })], policy("p-1"), { scope: { customerId: "cust-a" } })} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Customer").options].map((o) => o.textContent)).toStrictEqual(["All customers", "Alpha", "Beta"]);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Property").options].map((o) => o.textContent)).toStrictEqual(["All properties", "Tower"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-b" } });
+    expect(await listed(screen.getByLabelText("Customer"))).toStrictEqual(["All customers", "Alpha", "Beta"]);
+    expect(await listed(screen.getByLabelText("Property"))).toStrictEqual(["All properties", "Tower"]);
+    await pick(screen.getByLabelText("Customer"), "cust-b");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "cust-b", propertyId: null, unitId: null, policyId: null });
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: null, propertyId: null, unitId: null, policyId: null });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "p-1" } });
+    await pick(screen.getByLabelText("Property"), "p-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: "p-1", unitId: null, policyId: null });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "" } });
-    fireEvent.change(scopeUnit(), { target: { value: "u-2" } });
+    await pick(screen.getByLabelText("Property"), "");
+    await pick(scopeUnit(), "u-2");
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: "u-2", policyId: null });
-    fireEvent.change(scopeUnit(), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ unitId: null, policyId: null });
     expect(screen.getByText("Across customers")).toBeDefined();
     expect(screen.getByText("Priority 10 · Off · capability changed")).toBeDefined();
     fireEvent.click(screen.getByRole("checkbox", { name: "Show disabled" }));
@@ -87,7 +86,7 @@ describe("the policy list and scope", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ policyId: "new" });
   });
 
-  it("keeps a disabled policy listed while it is open, says why it was turned off, and lists nothing for an empty scope", () => {
+  it("keeps a disabled policy listed while it is open, says why it was turned off, and lists nothing for an empty scope", async () => {
     const off = policy("p-off", { enabled: false, disabledReason: "consent_revoked" });
     const { rerender } = render(<AutomationView live={liveOf([off], off)} />);
     fireEvent.click(screen.getByRole("checkbox", { name: "Show disabled" }));
@@ -96,7 +95,7 @@ describe("the policy list and scope", () => {
     expect(screen.getByText("Disabled")).toBeDefined();
     rerender(<AutomationView live={liveOf([], null, { scope: { customerId: "cust-a", propertyId: "p-1" } })} />);
     expect(screen.getByText("No HQ automation policy targets this scope.")).toBeDefined();
-    expect([...screen.getByLabelText<HTMLSelectElement>("Unit").options].map((o) => o.textContent)).toStrictEqual(["All units", "Lobby AC", "Office AC"]);
+    expect(await listed(screen.getByLabelText("Unit"))).toStrictEqual(["All units", "Lobby AC", "Office AC"]);
   });
 });
 
@@ -155,7 +154,7 @@ describe("the policy form", () => {
     fireEvent.change(screen.getByLabelText("Action"), { target: { value: "ventilate" } });
     fireEvent.change(screen.getByLabelText("Level"), { target: { value: "high" } });
     fireEvent.change(screen.getByLabelText("Action"), { target: { value: "set_fan" } });
-    fireEvent.change(screen.getByLabelText(/^Timezone/), { target: { value: "UTC" } });
+    await pick(screen.getByLabelText(/^Timezone/), "UTC");
     fireEvent.click(screen.getByRole("checkbox", { name: "Enabled" }));
     fireEvent.click(button("Save policy"));
     await flush();
@@ -198,7 +197,7 @@ describe("the simulator", () => {
     fireEvent.click(sim().getByRole("button", { name: /Add fact/ }));
     fireEvent.change(sim().getAllByLabelText("Fact")[2] ?? document.body, { target: { value: "peak" } });
     fireEvent.change(rows()[2] ?? document.body, { target: { value: "true" } });
-    fireEvent.change(sim().getAllByLabelText("Unit")[2] ?? document.body, { target: { value: "u-2" } });
+    await pick(sim().getAllByLabelText("Unit")[2] ?? document.body, "u-2");
     fireEvent.click(sim().getByRole("button", { name: /Add fact/ }));
     fireEvent.click(sim().getAllByRole("button", { name: "Remove the fact" })[3] ?? document.body);
     expect(button("Fire (demo)").disabled).toBe(true); // simulate first

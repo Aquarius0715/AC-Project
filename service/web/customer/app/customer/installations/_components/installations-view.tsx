@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { Badge, Banner, Btn, Card, DataTable, Field, Input, LinkButton, Modal, Page, PageHead, Select, Textarea } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, Field, Input, LinkButton, Modal, Page, PageHead, Select, Textarea, SearchSelect } from "@ac/web/components/ui";
 import { Checkbox } from "@ac/web/components/ui/checkbox";
 import { Icon } from "@ac/web/components/Icon";
 import { useDisplay, useT } from "@ac/web/components/I18n";
@@ -121,8 +121,8 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
   };
   return (
     <Modal open wide onClose={onClose} title={t("New installation request")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={submit}>{t("Send request")}</Btn></>}>
-      <Field label={t("Property")} error={shown("property")}><Select id={ids.property} value={propertyId} onChange={(e) => { setPropertyId(e.target.value); setSpaceId(""); place(e.target.value, ""); edit("property"); }}>{live.properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
-      <Field label={t("Space (optional)")}><Select value={spaceId} onChange={(e) => { setSpaceId(e.target.value); place(propertyId, e.target.value); edit("property"); }}><option value="">{t("Any space of the property")}</option>{spaces.map((s) => <option key={s.id} value={s.id}>{spacePath(s.id, live.spaces)}</option>)}</Select></Field>
+      <Field label={t("Property")} error={shown("property")}><SearchSelect label={t("Property")} id={ids.property} value={propertyId} onChange={(v) => { setPropertyId(v); setSpaceId(""); place(v, ""); edit("property"); }} options={live.properties.map((p) => ({ id: p.id, label: p.name }))} /></Field>
+      <Field label={t("Space (optional)")}><SearchSelect label={t("Space (optional)")} value={spaceId} onChange={(v) => { setSpaceId(v); place(propertyId, v); edit("property"); }} options={[{ id: "", label: t("Any space of the property") }, ...spaces.map((s) => ({ id: s.id, label: spacePath(s.id, live.spaces) }))]} /></Field>
       <Field label={t("What to install")}><Select value={existing ? "existing" : "new"} onChange={(e) => { setExisting(e.target.value === "existing"); edit("units"); edit("quantity"); }}><option value="new">{t("New air conditioners")}</option><option value="existing">{t("An IoT device on existing air conditioners")}</option></Select></Field>
       {existing ? (
         <Field label={t("Air conditioners (up to 10)")} error={shown("units")}>
@@ -135,7 +135,7 @@ function NewRequest({ live, onClose }: Readonly<{ live: Live; onClose: () => voi
       ) : (
         <>
           <Field label={t("Number of units (1–10)")} error={shown("quantity")}><Input id={ids.quantity} inputMode="numeric" value={quantity} onChange={(e) => { setQuantity(e.target.value); edit("quantity"); }} /></Field>
-          <Field label={t("Model")}><Select value={modelId} onChange={(e) => { setModelId(e.target.value); }}><option value="">{t("Not decided")}</option>{live.models.map((m) => <option key={m.id} value={m.id}>{m.manufacturer} {m.model}</option>)}</Select></Field>
+          <Field label={t("Model")}><SearchSelect label={t("Model")} value={modelId} onChange={setModelId} options={[{ id: "", label: t("Not decided") }, ...live.models.map((m) => ({ id: m.id, label: `${m.manufacturer} ${m.model}` }))]} /></Field>
           <label className="flex items-center gap-2 text-[13px]"><Checkbox className="h-4 w-4 accent-[#005bea]" checked={withIot} onCheckedChange={(v) => { setWithIot(v); }} />{t("Install an IoT device with each unit")}</label>
         </>
       )}

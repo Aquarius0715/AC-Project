@@ -83,6 +83,7 @@ func run() error {
 			PrincipalTTL:      0,
 			DemoClock:         nil,
 			WriteLimit:        nil,
+			ReadLimit:         nil,
 			DenyLimit:         nil,
 			IdentityProvider:  nil,
 			AccountApps: identity.AccountApps{

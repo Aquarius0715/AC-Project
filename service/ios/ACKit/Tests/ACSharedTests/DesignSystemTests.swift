@@ -104,3 +104,28 @@ import Testing
         #expect(Font.factLabel == .subheadline.weight(.semibold))
     }
 }
+
+/// The search pickers' options (IR1049): the search matches the words and the second line, without regard to case or
+/// accents, and names the chosen option.
+@Suite struct SearchOptionTests {
+    private let options = [
+        SearchOption(id: "", label: "Not in the catalog…"),
+        SearchOption(id: "F200", label: "Filter F-200", detail: "F200 · 4 in van"),
+        SearchOption(id: "CAF", label: "Café unit"),
+    ]
+
+    @Test func anEmptySearchListsEveryOption() {
+        #expect(options.matching("  ") == options)
+    }
+
+    @Test func theSearchMatchesTheSecondLineAndIgnoresCaseAndAccents() {
+        #expect(options.matching("4 IN VAN").map(\.id) == ["F200"])
+        #expect(options.matching("cafe").map(\.id) == ["CAF"])
+        #expect(options.matching("nothing like it").isEmpty)
+    }
+
+    @Test func theChosenOptionIsNamedByItsWords() {
+        #expect(options.label(of: "F200") == "Filter F-200")
+        #expect(options.label(of: "gone") == nil)
+    }
+}

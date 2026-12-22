@@ -66,6 +66,9 @@ x-backend: &backend          # Core API business-domain services (service/api/cm
     WEATHER_API_BASE: http://weather-mock:8080          # WireMock GET /v1/current
     OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
     RATE_LIMIT_URL: redis://:${VALKEY_PASSWORD:-local-valkey-only}@valkey:6379                   # write limit per membership, 60 per minute (IR375)
+    # reads per membership a minute (IR1057; 1200 in the services and on staging, compose.https.yaml): a local or E2E run
+    # signs in as a few members and reads fast
+    READ_LIMIT_PER_MINUTE: ${READ_LIMIT_PER_MINUTE:-6000}
     ACCOUNTS_PER_ORG_PER_DAY: "500"                     # accounts added per organization in 24 h (IR464; 30 in production): local E2E runs add many
     INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-local-internal-token-change-me}   # service-to-service calls (identity principal, IR181)
     IDENTITY_INTERNAL_URL: http://identity-api:8080      # ignored by identity-api itself
@@ -131,6 +134,9 @@ services:
       OIDC_APP_CLIENT_ID: ac-customer-web
       OIDC_APP_CLIENT_SECRET: ${AC_WEB_CLIENT_SECRET:-local-ac-web-secret}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-demo}   # stripe: Pay opens Stripe Checkout and demo payment events are off (DEC-68)
+      # the AI explanation for customers (IR1065): the model of admin-web below, only where LLM_FOR_CUSTOMERS says so
+      LLM_BASE_URL: ${LLM_FOR_CUSTOMERS:+${LLM_BASE_URL:-}}
+      LLM_MODEL: ${LLM_FOR_CUSTOMERS:+${LLM_MODEL:-}}
     networks: [edge, app]
     profiles: [full]
     depends_on: { gateway: { condition: service_started }, keycloak: { condition: service_healthy }, valkey: { condition: service_started } }
@@ -206,6 +212,9 @@ services:
       GEOCODER: ${GEOCODER:-nominatim}
       AWS_LOCATION_REGION: ${AWS_LOCATION_REGION:-}
       AWS_LOCATION_API_KEY: ${AWS_LOCATION_API_KEY:-}
+      # the AI explanation of the monitoring data (IR1064): an OpenAI-compatible server the operator runs; empty: not offered
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
     networks: [edge, app]
     profiles: [full]
     depends_on: { gateway: { condition: service_started }, keycloak: { condition: service_healthy }, valkey: { condition: service_started } }
@@ -520,7 +529,7 @@ services:
 
   mailpit:             # Amazon SES stand-in for development: catches every e-mail (SMTP 1025) and shows it at
                        # http://localhost:8025; nothing leaves the machine (IR418)
-    image: axllent/mailpit:v1.34.1@sha256:1c0beb8db617aa61841cfcbb166529a6c246f606059038e3b0bf08d609fbfb3d   # pinned (IR373)
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721   # pinned (IR373)
     user: "1000:1000"              # not root (security loop, IR414)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -575,7 +584,7 @@ services:
     profiles: [infra, backend, full]
 
   stripe-mock:         # offline Stripe API for tests; use the Stripe CLI (profile stripe) for real test-mode webhooks
-    image: stripe/stripe-mock:v0.206.0@sha256:aeb96b83e87a893d2ac005e363ac01ffa6e59a5ad85b49c155dfc9129de02e78   # pinned (IR373)
+    image: stripe/stripe-mock:v0.207.0@sha256:aa542a16527a73c5f81a10d3654fa7a1dd5cb46b51606f8c0c05cf7e8b814484   # pinned (IR373)
     user: "1000:1000"              # not root (security loop, IR414)
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -583,7 +592,7 @@ services:
     profiles: [infra, backend, full]
 
   stripe-cli:
-    image: stripe/stripe-cli:v1.56.0@sha256:099112e9c983d83b493e3fae60aa344e3a52e711df0a5ee963d714f77a375a28   # pinned (IR373)
+    image: stripe/stripe-cli:v1.57.0@sha256:06cd14c5758daa6f7b5155b911a8d7b6c0499d069fdad5f3a05a6e4d11779585   # pinned (IR373)
     # through the gateway, as Stripe reaches it: the gateway passes /stripe to the billing service unchanged (IR827)
     # the events billing acts on (billing/stripe_events.go); this CLI version asks for them by name
     command: ["listen", "--forward-to", "http://gateway:8080/stripe", "--events", "checkout.session.completed,checkout.session.expired,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,payment_intent.succeeded,payment_intent.payment_failed", "--api-key", "${STRIPE_TEST_SECRET_KEY:-${STRIPE_SECRET_KEY:-}}"]
@@ -600,7 +609,7 @@ services:
     profiles: [infra, backend, full]
 
   otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
     volumes: [./docker/otel/collector.yaml:/etc/otelcol-contrib/config.yaml:ro]
     networks: [app]
     profiles: [obs]

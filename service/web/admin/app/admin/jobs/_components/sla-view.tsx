@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, EmptyState, Field, Input, Kpi, Modal, Page, Select, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, EmptyState, Field, Input, Kpi, Modal, Page, Select, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { useI18n } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -36,7 +36,7 @@ export function SlaView({ live }: Readonly<{ live: SlaLive }>) {
       {result && <Banner tone={result.tone}>{result.text}</Banner>}
       <div className="flex flex-wrap items-center gap-2 text-[13px]">
         <Select aria-label={t("Period")} className="w-auto" value={live.period.id} onChange={(e) => { patch({ period: e.target.value === "90" ? null : e.target.value }); }}>{live.periods.map((p) => <option key={p.id} value={p.id}>{t("Period: {label}", { label: p.label })}</option>)}</Select>
-        <Select aria-label={t("Contractor")} className="w-auto" value={live.contractorId} onChange={(e) => { patch({ contractorId: e.target.value || null }); }}><option value="">{t("Contractor: All")}</option>{live.contractors.map((c) => <option key={c.id} value={c.id}>{t("Contractor: {name}", { name: c.name })}</option>)}</Select>
+        <SearchSelect label={t("Contractor")} className="w-52" value={live.contractorId} onChange={(v) => { patch({ contractorId: v || null }); }} options={[{ id: "", label: t("Contractor: All") }, ...live.contractors.map((c) => ({ id: c.id, label: t("Contractor: {name}", { name: c.name }) }))]} />
         <Btn size="sm" className="ml-auto" onClick={() => { setModal("targets"); }}>{t("Edit SLA targets")}</Btn>
       </div>
       <div className="grid-fluid" style={{ ["--min" as string]: "180px" }}>{live.tiles.map((k) => <Kpi key={k.label} label={k.label} value={k.value} icon={k.icon} sub={k.sub} tone={k.tone} />)}</div>

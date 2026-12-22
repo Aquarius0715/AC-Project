@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -307,7 +308,7 @@ describe("AutomationsView editor", () => {
     expect(screen.getByText("No more condition types for this trigger")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Mon" }));
     fireEvent.click(screen.getByRole("button", { name: "Sun" }));
-    fireEvent.change(screen.getByRole("combobox", { name: "Room" }), { target: { value: "occupied" } });
+    await pick(screen.getByRole("combobox", { name: "Room" }), "occupied");
     fireEvent.click(screen.getByRole("button", { name: "Save automation" }));
     await vi.waitFor(() => { expect(actions.saveAutomation).toHaveBeenCalledOnce(); });
     expect(actions.saveAutomation.mock.calls[0]?.[0]).toMatchObject({
@@ -398,7 +399,7 @@ describe("AutomationsView editor", () => {
     const study = { id: "u-2", name: "Study AC", path: "Home", property: "Home" };
     actions.saveAutomation.mockResolvedValue(ok({ ...schedule, enabled: false }));
     const view = render(<AutomationsView live={live({ editing: "r-sched", acs: [ac, study], caps: { [UNIT]: caps, "u-2": caps } })} />);
-    fireEvent.change(screen.getByRole("combobox", { name: "Target AC" }), { target: { value: "u-2" } });
+    await pick(screen.getByRole("combobox", { name: "Target AC" }), "u-2");
     fireEvent.click(screen.getByRole("switch", { name: "Enabled on save" }));
     expect(screen.getByText("Off on save")).toBeTruthy();
     expect(screen.getByText("Only after you turn it on — it is saved off")).toBeTruthy();

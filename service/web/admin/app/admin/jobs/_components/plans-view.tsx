@@ -1,9 +1,10 @@
 "use client";
 
+import { unitOptions } from "../_lib/unitOptions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Banner, Btn, Card, EmptyState, Field, Input, ListRow, Modal, Page, Select, ScrollX, Textarea } from "@ac/web/components/ui";
+import { Banner, Btn, Card, EmptyState, Field, Input, ListRow, Modal, Page, Select, ScrollX, Textarea, SearchSelect } from "@ac/web/components/ui";
 import { JobStatusBadge } from "@ac/web/components/JobBits";
 import { useI18n, useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
@@ -161,13 +162,12 @@ function NewPlanModal({ live, onClose, onCreated, href }: Readonly<{ live: Plans
     if (!nextIso || Object.keys(errors).length > 0) return;
     run(() => savePlan({ id: null, version: null, intervalMonths: every, nextDueAt: nextIso, unitId }), t("Plan created"), (v) => { onCreated(v.id); router.push(href(v.id)); }, (f) => { setRefusal(planRefusal(f, t)); });
   };
-  const groups = [...new Set(live.units.map((u) => u.customer))];
   const anchor = nextIso ? new Date(nextIso).getUTCDate() : null;
   return (
     <Modal open onClose={onClose} title={t("New maintenance plan")} footer={<><Btn onClick={onClose}>{t("Cancel")}</Btn><Btn variant="primary" disabled={pending} onClick={save}>{t("Create plan")}</Btn></>}>
       {refusal && <Banner tone="crit">{refusal}</Banner>}
       <Field label={t("Unit · required")} error={tried ? errors.unitId : undefined} hint={existing.length > 0 ? byCount(existing.length, { one: t("This unit already has 1 plan ({plans}).", { plans: existing.map((r) => r.line.toLowerCase()).join("; ") }), many: t("This unit already has {n} plans ({plans}).", { n: existing.length, plans: existing.map((r) => r.line.toLowerCase()).join("; ") }) }) : undefined}>
-        <Select value={unitId} onChange={(e) => { setUnitId(e.target.value); }}>{groups.map((g) => <optgroup key={g} label={g}>{live.units.filter((u) => u.customer === g).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</optgroup>)}</Select>
+        <SearchSelect label={t("Unit · required")} value={unitId} onChange={setUnitId} options={unitOptions(live.units)} />
       </Field>
       <div className="grid-fluid" style={{ ["--min" as string]: "200px" }}>
         <Field label={t("Every")} hint={t("Monthly recurrence, 1–12 months")} error={tried ? errors.every : undefined}><Select value={String(every)} onChange={(e) => { setEvery(Number(e.target.value)); }}>{MONTHS.map((m) => <option key={m} value={m}>{t(m === 1 ? "1 month" : "{n} months", { n: m })}</option>)}</Select></Field>

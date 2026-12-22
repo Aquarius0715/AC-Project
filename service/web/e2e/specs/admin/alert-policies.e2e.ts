@@ -9,7 +9,7 @@ import type { Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { test, expect } from "../../fixtures/test";
 import { expectAccessible } from "../../fixtures/a11y";
-import { selectForURL } from "../../fixtures/select";
+import { choose, selectForURL } from "../../fixtures/select";
 import { must } from "../../fixtures/must";
 
 let created: string | null = null;
@@ -143,7 +143,7 @@ test("the Policies tab's scope, Show disabled and a scoped new policy with activ
   await expect(list.getByRole("button", { name: new RegExp(name) })).toBeVisible();
 
   // a unit scope: the policies attached to it — the new policy is not attached, the default policy is on every unit
-  await main.getByRole("combobox", { name: "Unit" }).selectOption({ label: "Bedroom AC" });
+  await choose(main.getByRole("combobox", { name: "Unit" }), "Bedroom AC");
   await page.waitForURL(/unitId=/);
   await expect(main).toContainText("Showing the policies attached to Bedroom AC: Default policy.");
   await expect(list.getByRole("button", { name: new RegExp(name) })).toHaveCount(0);

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -117,8 +118,12 @@ describe("the jobs list", () => {
     const tile = screen.getAllByRole("button", { pressed: false }).find((b) => /^\D+\d+$/.test(b.textContent)); // a stage tile: its name and count
     fireEvent.click(tile ?? document.body);
     expect(nav.patch).toHaveBeenLastCalledWith(expect.objectContaining({ jobId: null }));
-    for (const [label, value, key] of [["Type", "periodic", "type"], ["Origin", "periodic_plan", "origin"], ["Delivery", "org-c", "delivery"], ["Assignee", "m-int", "assignee"], ["Sort", "dueAt", "sort"]] as const) {
+    for (const [label, value, key] of [["Type", "periodic", "type"], ["Origin", "periodic_plan", "origin"], ["Sort", "dueAt", "sort"]] as const) {
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
+      expect(nav.patch).toHaveBeenLastCalledWith({ [key]: value });
+    }
+    for (const [label, option, value, key] of [["Delivery", "Delivery: Cool Partners", "org-c", "delivery"], ["Assignee", "Assignee: Ali", "m-int", "assignee"]] as const) {
+      await choose(screen.getByLabelText(label), option);
       expect(nav.patch).toHaveBeenLastCalledWith({ [key]: value });
     }
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "" } });
@@ -184,7 +189,7 @@ describe("a job's header and reasons", () => {
     const assignment = { technicianMembershipId: "m-int", scheduledStart: first.startAt, scheduledEnd: first.endAt, status: "active", acknowledgement: "cant_make", cantMakeReason: "Sick", alternativeSlot: null };
     render(<JobsView live={await liveOf({}, { job: job({ status: "assigned", scheduledSlot: first, assignment }) })} />);
     fireEvent.click(button("Reassign…"));
-    expect([...dialog().getByLabelText<HTMLSelectElement>(/^New technician/).options].map((o) => o.textContent)).toStrictEqual(["Badrul"]); // not the one who can't make it
+    expect(await listed(dialog().getByLabelText(/^New technician/))).toStrictEqual(["Badrul"]); // not the one who can't make it
     fireEvent.change(dialog().getByLabelText(/^Reason/), { target: { value: "Sick leave" } });
     fireEvent.click(dialog().getByRole("button", { name: "Confirm" }));
     await flush();
@@ -208,7 +213,7 @@ describe("booking a requested job", () => {
     expect(screen.getAllByRole("button", { name: "Use this time" })[0]?.closest("table")?.className).toMatch(/min-w-\[560px\]/);
     fireEvent.click(screen.getAllByRole("button", { name: "Use this time" })[0] ?? document.body);
     expect(screen.getByText("Book job-1234")).toBeDefined();
-    fireEvent.change(dialog().getByLabelText(/^Technician/), { target: { value: "m-int2" } });
+    await choose(dialog().getByLabelText(/^Technician/), "Badrul");
     fireEvent.click(dialog().getByRole("button", { name: "Assign" }));
     await flush();
     expect(actions.assignInternal).toHaveBeenCalledWith("job-12345678", 4, "m-int2", first);
@@ -243,7 +248,7 @@ describe("booking a requested job", () => {
     expect(dialog().getByText("A message is required")).toBeDefined();
     fireEvent.change(dialog().getByLabelText(/^Date/), { target: { value: "2026-09-25" } });
     fireEvent.change(to ?? document.body, { target: { value: "12:00" } });
-    fireEvent.change(dialog().getByLabelText(/^Capacity held/), { target: { value: "c:org-c" } });
+    await choose(dialog().getByLabelText(/^Capacity held/), "Cool Partners (offer)");
     fireEvent.change(dialog().getByLabelText(/^Message to the client/), { target: { value: "Thursday?" } });
     fireEvent.change(dialog().getByLabelText(/^Reply by/), { target: { value: "24" } });
     fireEvent.click(dialog().getByRole("button", { name: "Send proposal" }));
@@ -273,7 +278,7 @@ describe("New job", () => {
     actions.createJob.mockResolvedValue({ ok: true, value: { id: "job-new" } });
     render(<JobsView live={await liveOf()} />);
     fireEvent.click(button(/New job/));
-    fireEvent.change(dialog().getByLabelText(/^Unit/), { target: { value: "u-1" } }); // the list starts with the planned Annex AC
+    await choose(dialog().getByLabelText(/^Unit/), "Lobby AC"); // the list starts with the planned Annex AC
     fireEvent.click(dialog().getByRole("button", { name: "Save as requested" }));
     expect(actions.createJob).not.toHaveBeenCalled();
     fireEvent.change(dialog().getByLabelText(/^Symptom/), { target: { value: "The unit drips water onto the floor." } });

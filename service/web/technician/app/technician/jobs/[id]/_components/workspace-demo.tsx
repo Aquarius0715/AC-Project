@@ -7,7 +7,7 @@ const NOT_INSPECTED = "not_inspected";
 import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, Modal, Page, Select, SummaryList, Tabs, Textarea, UtilizationBar, cx, useToast, Plain, type Tone } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, DataTable, Field, Input, Modal, Page, Select, SummaryList, Tabs, Textarea, UtilizationBar, cx, useToast, Plain, type Tone, MockSearchSelect } from "@ac/web/components/ui";
 import { OriginBadge } from "@ac/web/components/JobBits";
 import { type Job, fmt, jobActions, longDate, useJobs } from "@ac/web/lib/jobs";
 import { Icon } from "@ac/web/components/Icon";
@@ -167,7 +167,7 @@ function Workspace({ id }: Readonly<{ id: string }>) {
       </div>
       <Modal open={confirm} onClose={() => { setConfirm(false); }} title="Submit report v2?" footer={<><Btn onClick={() => { setConfirm(false); }}>Cancel</Btn><Btn variant="primary" onClick={() => { setStatus("Submitted"); setConfirm(false); toast("Report v2 submitted"); }}>Submit</Btn></>}><p className="text-[13px]">Submitted versions become read-only. HQ/contractor quality review follows.</p>{!signed && <Banner tone="warn">No customer sign-off yet — the report can still be submitted; HQ sees “not signed”.</Banner>}</Modal>
       <Modal open={partModal} onClose={() => { setPartModal(false); }} title="Add part" footer={<><Btn onClick={() => { setPartModal(false); }}>Cancel</Btn><Btn variant="primary" onClick={() => { setParts((p) => [...p, { id: Math.max(0, ...p.map((x) => x.id)) + 1, p: "Capacitor 35 µF", c: "CAP-35", src: "Van stock", q: 1, lot: "lot 2608C" }]); setPartModal(false); toast("Part added — van stock is deducted when the report is accepted"); }}>Add</Btn></>}>
-        <Field label="Part (van stock)"><Select><option>Capacitor 35 µF · CAP-35 · 3 in van</option><option>Air filter (standard) · AF-STD-2.5 · 1 in van</option></Select></Field>
+        <Field label="Part (van stock)"><MockSearchSelect label="Part (van stock)" options={["Capacitor 35 µF · CAP-35 · 3 in van", "Air filter (standard) · AF-STD-2.5 · 1 in van"]} /></Field>
         <div className="grid-fluid" style={{ ["--min" as string]: "140px" }}><Field label="Qty"><Input type="number" defaultValue={1} /></Field><Field label="Lot / serial"><Input defaultValue="lot 2608C" /></Field></div>
         <Field label="Replaces checklist item (optional)"><Select><option>—</option><option>Filter (Attention)</option></Select></Field>
       </Modal>

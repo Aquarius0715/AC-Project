@@ -3,7 +3,7 @@ const HQ_OPERATOR = "hq-operator";
 
 import { useState } from "react";
 import { FirmwareCampaigns } from "@ac/web/components/Features";
-import { Badge, Btn, Card, Check, ConnBadge, Field, Input, ListRow, Modal, Page, Search, Select, Tabs, Textarea, Timeline, useToast } from "@ac/web/components/ui";
+import { Badge, Btn, Card, Check, ConnBadge, Field, Input, ListRow, Modal, Page, Search, Tabs, Textarea, Timeline, useToast, MockSearchSelect } from "@ac/web/components/ui";
 import { useUrlTab } from "@ac/web/lib/useUrlTab";
 import { Icon } from "@ac/web/components/Icon";
 import { nonEmpty } from "@ac/web/lib/lists";
@@ -76,12 +76,19 @@ export function DevicesDemo() {
           <div className="flex min-w-0 flex-col gap-4">
             <Card title={d.serial} sub={d.id} action={<div className="flex flex-wrap gap-2"><Btn size="sm" onClick={() => { setModal("calibrate"); }}>Calibrate sensor</Btn><Btn size="sm" onClick={() => { setModal("rebind"); }}>Rebind</Btn></div>}>
               <div className="grid-fluid" style={{ ["--min"as string]: "130px" }}><div className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">Connection</div><ConnBadge s={d.conn} /></div><div className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">Tamper</div><b className={d.tamper ? "text-crit" : ""}>{d.tamper ? "Detected" : "Clear"}</b></div><div className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">Firmware</div><b>{d.fw}</b></div><div className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">Bound unit</div><b className="text-xs">{d.unit}</b></div></div>
+              {/* where it is installed and its two models, labelled apart (IR1058) */}
+              <div className="mt-3 grid-fluid text-[13px]" style={{ ["--min"as string]: "240px" }}>
+                <div className="rounded-xl border border-line p-3"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Installed in</div>
+                  {[["Customer", "Demo Customer A"], ["Property", "Home A"], ["Room", "1F › Living room"], ["AC unit", d.unit]].map(([k, v]) => <div key={k} className="flex gap-2"><span className="w-24 shrink-0 text-xs text-muted-foreground">{k}</span><b>{v}</b></div>)}</div>
+                <div className="rounded-xl border border-line p-3"><div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Models</div>
+                  {[["IoT model", "DemoIoT ESP32-S3 v2"], ["Aircon model", "DemoAir SPL-100 v1"]].map(([k, v]) => <div key={k} className="flex gap-2"><span className="w-24 shrink-0 text-xs text-muted-foreground">{k}</span><b>{v}</b></div>)}</div>
+              </div>
             </Card>
             {d.tamper && <Card title="Tamper + device events" tone="crit"><Timeline items={[{ time: "09-22 08:41", title: "Cover opened while powered · tamper_signal", detail: "open · unacknowledged", tone: "crit" }, { time: "09-22 08:33", title: "Dedicated demo power signal lost", tone: "warn" }, { time: "09-22 08:12", title: "Missed 3 heartbeats", tone: "warn" }]} /></Card>}
           </div>
         </div>
       )}
-      <Modal open={modal === "register"} onClose={closeModal} title="Register device" footer={<><Btn onClick={closeModal}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!mf.serial.trim()) { return; } toast("Device registered"); setModal(null); setTried(false); }}>Register</Btn></>}><Field label="Serial" error={tried && !mf.serial.trim() ? "Serial is required" : undefined}><Input value={mf.serial} onChange={(e) => { setMf({ ...mf, serial: e.target.value }); }} /></Field><Field label="Model"><Select>{models.map((x) => <option key={x.id}>{x.name}</option>)}</Select></Field><Field label="Bind to unit"><Input placeholder="unit-…" /></Field></Modal>
+      <Modal open={modal === "register"} onClose={closeModal} title="Register device" footer={<><Btn onClick={closeModal}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!mf.serial.trim()) { return; } toast("Device registered"); setModal(null); setTried(false); }}>Register</Btn></>}><Field label="Serial" error={tried && !mf.serial.trim() ? "Serial is required" : undefined}><Input value={mf.serial} onChange={(e) => { setMf({ ...mf, serial: e.target.value }); }} /></Field><Field label="Model"><MockSearchSelect label="Model" options={models.map((x) => x.name)} /></Field><Field label="Bind to unit"><Input placeholder="unit-…" /></Field></Modal>
       <Modal open={modal === "calibrate"} onClose={() => { setModal(null); }} title="Calibrate sensor" footer={<><Btn onClick={() => { setModal(null); }}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Calibration recorded"); setModal(null); }}>Record</Btn></>}><div className="grid-fluid" style={{ ["--min"as string]: "140px" }}><Field label="Reference"><Input defaultValue="25.0" /></Field><Field label="Measured"><Input defaultValue="25.3" /></Field></div></Modal>
       <Modal open={modal === "rebind"} onClose={() => { setModal(null); }} title="Rebind device" footer={<><Btn onClick={() => { setModal(null); }}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Device rebound"); setModal(null); }}>Rebind</Btn></>}><Field label="New unit"><Input placeholder="unit-…" /></Field><Field label="Reason"><Textarea /></Field></Modal>
       <Modal open={modal === "history"} onClose={() => { setModal(null); }} title="Version history" footer={<Btn onClick={() => { setModal(null); }}>Close</Btn>}><Timeline items={[{ time: "2026-09-01", title: "v3 — ventilation levels added", detail: HQ_OPERATOR }, { time: "2026-07-12", title: "v2 — firmware candidate v2", detail: HQ_OPERATOR }, { time: "2026-05-02", title: "v1 — created", detail: HQ_OPERATOR }]} /></Modal>

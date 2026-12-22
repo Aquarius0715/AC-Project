@@ -1,0 +1,18 @@
+# The real broker through Cloudflare (staging, IR1052): deploy.sh adds this file when the environment file names
+# REAL_MQTT_ACCESS_HOST. The lab's tunnel publishes the lab's broker as that host name, behind an Access application
+# that lets in one service token; broker-link signs in with that token and forwards tcp://broker-link:1883 to it, so the
+# IoT bridge (REAL_MQTT_URL=tcp://broker-link:1883) reaches the real nodes without a port opened in the lab or on the
+# VPS. Its listener is on the data network only.
+services:
+  broker-link:
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254   # pinned by digest (IR373)
+    command: ["access", "tcp", "--hostname", "${REAL_MQTT_ACCESS_HOST:?REAL_MQTT_ACCESS_HOST is the broker's host name}", "--url", "0.0.0.0:1883"]
+    environment:
+      TUNNEL_SERVICE_TOKEN_ID: ${REAL_MQTT_ACCESS_ID:?REAL_MQTT_ACCESS_ID is the Access service token's Client ID}
+      TUNNEL_SERVICE_TOKEN_SECRET: ${REAL_MQTT_ACCESS_SECRET:?REAL_MQTT_ACCESS_SECRET is the Access service token's Client Secret}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [data]
+    profiles: [iot]

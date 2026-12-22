@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -33,26 +34,26 @@ describe("Admin demo forms", () => {
     expect(screen.queryByText(/a remove command was sent/)).toBeNull();
   });
 
-  it("refuses an Execute-after under 24 h on the first Schedule, and numbers each scheduled row", () => {
+  it("refuses an Execute-after under 24 h on the first Schedule, and numbers each scheduled row", async () => {
     render(<RestrictionsDemo />);
-    const schedule = (date: string) => {
+    const schedule = async (date: string) => {
       fireEvent.click(screen.getByRole("button", { name: /Schedule restriction/ }));
       const dialog = screen.getByRole("dialog");
       const [contract] = within(dialog).getAllByRole("combobox");
       if (!contract) throw new Error("no contract select");
-      fireEvent.change(contract, { target: { value: "contract-rto-a" } });
+      await pick(contract, "contract-rto-a");
       fireEvent.change(within(dialog).getByLabelText("Date"), { target: { value: date } });
       fireEvent.click(within(dialog).getByRole("button", { name: "Schedule" }));
     };
-    schedule("2020-01-01");
+    await schedule("2020-01-01");
     expect(screen.getByText("Execute-after must be at least 24 h after the notice")).toBeTruthy();
     expect(screen.queryByText("restriction-new-1")).toBeNull();
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
     fireEvent.click(screen.getByRole("button", { name: /Schedule restriction/ }));
     expect(screen.queryByText("Execute-after must be at least 24 h after the notice")).toBeNull(); // Cancel cleared the try
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
-    schedule("2099-01-01");
-    schedule("2099-01-02");
+    await schedule("2099-01-01");
+    await schedule("2099-01-02");
     expect(screen.getByText("restriction-new-1")).toBeTruthy();
     expect(screen.getByText("restriction-new-2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Schedule restriction/ }));

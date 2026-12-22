@@ -109,6 +109,29 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.791.0 (2026-12-04): IR985: a write whose answer was lost is made once when it is sent again.
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
+0.868.0 (2026-12-10): IR1061: the ESP32 firmware connects to staging's broker with its own certificate (a git-ignored device_tls.h), and its Wi-Fi and broker logins leave the repository (git-ignored secrets.h).
+0.872.0 (2026-12-17): IR1065: the customer app offers the AI explanation on the home page and on each AC, with rules and data of its own, only where LLM_FOR_CUSTOMERS is set.
+0.871.0 (2026-12-17): IR1064: HQ's Overview and unit pages offer an AI explanation of their data in the four display languages, written by a language model the operator runs (LLM_BASE_URL, LLM_MODEL); not offered without one.
+0.870.0 (2026-12-15): IR1063: the test environment's containers are recreated by hand only through `deploy.sh compose`; each deployment writes the broker-logins and web-edge directories into its environment file, and `deploy.sh status` reports a broker reading another password file.
+0.867.0 (2026-12-10): IR1060: staging's own broker for the real ESP32 nodes on port 8883, with mutual TLS (device CA, one certificate and topic set per node); deploy/test/device-certs.sh.
+0.865.0 (2026-12-09): IR1058: an HQ IoT device says its IoT model, its aircon model and where it is installed (customer, property, room, unit), each linked.
+0.863.0 (2026-12-09): IR1056: a search starts empty: a press empties a search select (the choice stays its placeholder) and selects a search box's words.
+0.864.0 (2026-12-09): IR1057: reads are limited per member (1200 a minute) and the Core API for the iOS apps per address (20 a second).
+0.862.0 (2026-12-09): IR1055: search selects: the Admin energy demo's baseline, the last growing list on a native select.
+0.855.0 (2026-12-09): IR1048: search selects, step 6: the Technician devices and parts, and the Preferences time zone.
+0.854.0 (2026-12-09): IR1047: Escape on a search select with its list closed keeps the choice and closes the dialog.
+0.861.0 (2026-12-09): IR1054: the images from other registries are pulled in a step of their own before the stack starts, and every pull and push is tried again when it fails.
+0.860.0 (2026-12-09): IR1053: staging's job `publish` tries the push of an image again when the registry refuses the first push of a new image.
+0.859.0 (2026-12-09): IR1052 (DEC-115): staging on its own domain: https host names through a Cloudflare Tunnel behind Cloudflare Access (an e-mail list), and the lab's broker through a second tunnel with an Access service token (broker-link).
+0.858.0 (2026-12-09): IR1051: staging's images are built on GitHub and pulled from GitHub Container Registry, as its VPS (3 GB) cannot build them.
+0.857.0 (2026-12-09): IR1050 (DEC-114): a staging environment on a VPS beside the lab's test environment, deployed by staging tags and reached only through Cloudflare Zero Trust (WARP to a private address through a tunnel, an e-mail list); its IoT bridge reaches the lab's broker through a second tunnel.
+0.856.0 (2026-12-09): IR1049: search pickers in the iOS apps (the Technician app's parts catalog and device units).
+0.851.0 (2026-12-08): IR1044: the Technician UI test waits for a chosen device filter instead of reading it at once.
+0.853.0 (2026-12-09): IR1046: search selects, step 5: the Customer screens (overview, energy, air quality, alerts, maintenance, automations, installations).
+0.852.0 (2026-12-08): IR1045: search selects, step 4: the Partner screens (team, certifications, jobs, history, payouts).
+0.850.0 (2026-12-08): IR1043: search selects, step 3: the other Admin screens (overview, energy, MRV, offsets, billing, contracts, restrictions, automation, access, audit).
+0.849.0 (2026-12-08): IR1042: search selects, step 2: the Admin units, jobs, devices and alerts screens.
+0.848.0 (2026-12-08): IR1041: every dropdown over a list that grows becomes a search select; step 1, the shared search select (groups, details, accents, forms).
 0.847.0 (2026-12-08): IR1040: a web request waits up to 5 seconds for the session store to come back while a deployment replaces it.
 0.846.0 (2026-12-08): IR1039: the web group update of 8 December (sonarjs' test-file rule for test files, charts measured by their layout size).
 0.845.0 (2026-12-08): IR1038: the session store keeps the sessions when a deployment replaces it (Valkey's volume).

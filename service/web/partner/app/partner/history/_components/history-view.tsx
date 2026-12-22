@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Page, Select, Tabs, Textarea, cx, Plain, ScrollX } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Choice, EmptyState, Field, Page, Select, Tabs, Textarea, cx, Plain, ScrollX, SearchSelect } from "@ac/web/components/ui";
 import { OriginBadge } from "@ac/web/components/JobBits";
 import { originOf } from "@ac/web/lib/origin";
 import { useT } from "@ac/web/components/I18n";
@@ -92,7 +92,7 @@ function Detail({ live, detail }: Readonly<{ live: HistoryLive; detail: DetailRo
       <Crumb live={live} text={r.short} />
       {r.ended && <Banner>{t("Delegation ended — only your company’s own decisions remain visible; unit data, notes and reports are not shown any more.")}</Banner>}
       <div className="split">
-        <Card title={t("Job history — {id}", { id: r.short })} action={<Select aria-label={t("Job")} className="w-auto" value={r.id} onChange={(e) => { patch({ jobId: e.target.value }); }}>{live.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</Select>}>
+        <Card title={t("Job history — {id}", { id: r.short })} action={<SearchSelect label={t("Job")} className="w-64" value={r.id} onChange={(v) => { patch({ jobId: v }); }} options={live.options} />}>
           <div className="grid-fluid rounded-xl border border-line bg-surface2/60 p-3 text-[13px]" style={{ ["--min" as string]: "150px" }}>
             {([["unit", t("Unit"), r.unit ?? (r.ended ? t("not shown after the delegation") : "—")], ["tech", t("Technician"), r.tech.name], ["status", t("Status"), r.badge.text], ["delegation", t("Delegation"), r.delegation]] as const).map(([k, label, v]) => <div key={k}><div className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{label}</div><b className={cx(k === "status" && r.badge.tone === "ok" && "text-ok", k === "status" && r.badge.tone === "crit" && "text-crit")}>{v}</b></div>)}
           </div>

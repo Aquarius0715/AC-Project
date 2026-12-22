@@ -19,7 +19,7 @@ codes stay codes (IR295). */
 export function IoTModelsTab({ live }: Readonly<{ live: DevicesLive }>) {
   const i = useI18n(), { t } = i;
   const [pending, run] = useAction();
-  const [selId, setSelId] = useState<string>(live.iotModels[0]?.id ?? "new");
+  const [selId, setSelId] = useState<string>(live.iotModels.find((m) => m.id === live.chosenModel)?.id ?? live.iotModels[0]?.id ?? "new"); // a device's link names its model (IR1058)
   const sel = selId === "new" ? null : live.iotModels.find((m) => m.id === selId) ?? live.iotModels[0] ?? null;
   const key = sel ? `${sel.id}:${String(sel.version)}` : "new";
   const [source, setSource] = useState(key);
@@ -39,7 +39,7 @@ export function IoTModelsTab({ live }: Readonly<{ live: DevicesLive }>) {
   const units = sel ? live.units.filter((u) => u.iotModelId === sel.id) : [];
   const changes = sel ? iotModelChanges(d, iotModelDraft(sel.model), t) : [];
   const isDirty = changes.length > 0;
-  const runningOn = (v: string) => live.devices.filter((x) => sel !== null && x.iotModelId === sel.id && x.fw === v).length;
+  const runningOn = (v: string) => (sel === null ? 0 : live.devices.filter((x) => x.iotModelId === sel.id && x.fw === v).length);
   const problemOnAdd = adding === null ? null : firmwareProblem(adding, d.firmware, t);
   const addVersion = () => {
     if (adding === null || problemOnAdd) return;

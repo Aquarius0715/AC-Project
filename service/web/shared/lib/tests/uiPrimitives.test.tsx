@@ -2,7 +2,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import {
-  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, SearchSelect, SeverityBadge, Stat, Steps,
+  AsyncSearchSelect, Badge, Banner, Card, Choice, ConnBadge, DataTable, EmptyState, ErrorState, Field, Kpi, ListRow, OnOffBadge, PageHead, ScrollX, Search, SearchSelect, SeverityBadge, Stat, Steps,
+  matchOptions,
   SummaryList, Tabs, Timeline, type Col,
 } from "@ac/web/components/ui";
 import type { PickerOption } from "@ac/web/lib/pickerOption";
@@ -153,9 +154,89 @@ describe("the search selects", () => {
     await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Unit 20", "Unit 21", "Unit 22", "Unit 23", "Unit 24"]); });
     fireEvent.click(screen.getByRole("option", { name: "Unit 21" }));
     expect(onChange).toHaveBeenCalledExactlyOnceWith("u-21");
-    fireEvent.change(input, { target: { value: "zzz" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "zzz" } });
     expect(await screen.findByText("No match — try another name")).toBeDefined();
+  });
+
+  // IR1056: a list's search box selects its words when pressed, so typing replaces them; a second press places the caret
+  it("selects a search box's words when it takes the focus, and keeps them", () => {
+    const onChange = vi.fn();
+    render(<Search placeholder="Search…" value="Bedroom" onChange={onChange} />);
+    const box = screen.getByRole("searchbox");
+    if (!(box instanceof HTMLInputElement)) throw new TypeError("no search box");
+    fireEvent.mouseDown(box);
+    box.focus();
+    expect([box.selectionStart, box.selectionEnd]).toStrictEqual([0, 7]);
+    expect(fireEvent.mouseUp(box)).toBe(false); // the press that focused it keeps the selection
+    fireEvent.mouseDown(box);
+    expect(fireEvent.mouseUp(box)).toBe(true); // a later press places the caret
+    expect(box.value).toBe("Bedroom");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // IR1056: a search starts empty, without deleting the chosen option's words first
+  it("empties its input when pressed, keeps the choice as the placeholder, and shows it again when closed without a new one", async () => {
+    const onChange = vi.fn();
+    render(<SearchSelect value="u-1" onChange={onChange} options={options} label="Unit" limit={5} />);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    expect(input).toHaveProperty("value", "Unit 01");
+    fireEvent.keyDown(input, { key: "ArrowDown" }); // as a press does (jsdom has no pointer events for Base UI's press)
+    await screen.findByRole("listbox", { name: "Unit" });
+    expect(input).toHaveProperty("value", "");
+    expect(input.getAttribute("placeholder")).toBe("Unit 01");
+    fireEvent.change(input, { target: { value: "unit 2" } });
+    expect(input).toHaveProperty("value", "unit 2"); // what is typed stays
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => { expect(input).toHaveProperty("value", "Unit 01"); });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // IR1041: every list that grows with use is a search select
+  const units = [
+    { id: "", label: "Unit: All" },
+    { id: "u-a", label: "Living AC", detail: "Tan Family · Home", group: "Home" },
+    { id: "u-b", label: "Bedroom AC", detail: "Tan Family · Home", group: "Home" },
+    { id: "u-c", label: "Meeting room AC", detail: "Café Señor · Office", group: "Office", disabled: true },
+  ];
+
+  it("finds an option by its details or its group, without regard to case or accents", () => {
+    expect(matchOptions(units, "tan").map((o) => o.id)).toStrictEqual(["u-a", "u-b"]);
+    expect(matchOptions(units, "CAFE SENOR").map((o) => o.id)).toStrictEqual(["u-c"]);
+    expect(matchOptions(units, "office").map((o) => o.id)).toStrictEqual(["u-c"]);
+    expect(matchOptions(units, "  ").map((o) => o.id)).toStrictEqual(["", "u-a", "u-b", "u-c"]);
+  });
+
+  it("lists the options under their groups with their details, keeps the All choice and a disabled option, and sends the value with a form", async () => {
+    const onChange = vi.fn();
+    const { container } = render(<form><SearchSelect id="unit" name="unitId" value="" onChange={onChange} options={units} label="Unit" /></form>);
+    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Unit" });
+    expect([input.id, input.value]).toStrictEqual(["unit", "Unit: All"]);
+    expect(container.querySelector<HTMLInputElement>('input[type="hidden"][name="unitId"]')?.value).toBe("");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    const list = await screen.findByRole("listbox", { name: "Unit" });
+    expect(within(list).getAllByRole("group").map((g) => g.textContent)).toStrictEqual(["Unit: All", "HomeLiving ACTan Family · HomeBedroom ACTan Family · Home", "OfficeMeeting room ACCafé Señor · Office"]);
+    expect(screen.getByRole("option", { name: /Meeting room AC/ }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.change(input, { target: { value: "bed" } });
+    await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Bedroom ACTan Family · Home"]); });
+    fireEvent.click(screen.getByRole("option", { name: /Bedroom AC/ }));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("u-b");
+  });
+
+  it("keeps what one types when the page renders again with an equal list", async () => {
+    const { rerender } = render(<SearchSelect value="u-a" onChange={vi.fn()} options={units.map((o) => ({ ...o }))} label="Unit" />);
+    const input = screen.getByRole<HTMLInputElement>("combobox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.change(input, { target: { value: "bed" } });
+    rerender(<SearchSelect value="u-a" onChange={vi.fn()} options={units.map((o) => ({ ...o }))} label="Unit" />);
+    await waitFor(() => { expect(within(screen.getByRole("listbox", { name: "Unit" })).getAllByRole("option").map((o) => o.textContent)).toStrictEqual(["Bedroom ACTan Family · Home"]); });
+    expect(input.value).toBe("bed");
+  });
+
+  it("is the labelled control of a field, which marks it invalid with its error", () => {
+    render(<Field label="Unit" error="Choose a unit"><SearchSelect value="" onChange={vi.fn()} options={units.slice(1)} label="Unit" /></Field>);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    expect([input.getAttribute("aria-invalid"), input.closest("label") !== null]).toStrictEqual(["true", true]);
   });
 
   it("asks the server after a pause, shows each option's details or why it cannot be chosen, and says when the search failed", async () => {
@@ -179,6 +260,23 @@ describe("the search selects", () => {
     await waitFor(() => { expect(search).toHaveBeenLastCalledWith("fail"); });
     fireEvent.keyDown(again, { key: "ArrowDown" });
     expect(await screen.findByText("The search failed — try again")).toBeDefined();
+  });
+
+  it("lets Escape on a closed list reach the dialog around it and keeps the choice; an open list closes first", async () => {
+    const onKey = vi.fn();
+    const onChange = vi.fn();
+    render(<div role="presentation" onKeyDown={(e) => { onKey(e.key); }}><SearchSelect label="Unit" value="u-1" onChange={onChange} options={[{ id: "u-1", label: "Bedroom AC" }, { id: "u-2", label: "Hall AC" }]} /></div>);
+    const input = screen.getByRole("combobox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(onKey).toHaveBeenCalledWith("Escape"); // the dialog would close
+    expect(input).toHaveProperty("value", "Bedroom AC");
+    expect(onChange).not.toHaveBeenCalled();
+    onKey.mockClear();
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    await screen.findByRole("listbox", { name: "Unit" });
+    fireEvent.keyDown(input, { key: "Escape" });
+    await waitFor(() => { expect(screen.queryByRole("listbox", { name: "Unit" })).toBeNull(); });
+    expect(onKey).not.toHaveBeenCalledWith("Escape"); // the open list took it
   });
 
   it("searches for everything while the input shows the chosen option", async () => {

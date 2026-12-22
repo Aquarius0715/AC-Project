@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { locationTree, selection, unitRows, unitsAt, type ApiPropertyRow, type ApiSpaceRow, type ApiUnitRow, type CustomerRow } from "@ac/web/lib/assets";
@@ -212,10 +213,10 @@ describe("the location tree and cards", () => {
     expect(actions.saveSpace).toHaveBeenLastCalledWith({ propertyId: "p-home", kind: "floor", parentSpaceId: null, name: "2F" });
     expect(nav.patch).toHaveBeenLastCalledWith({ locationId: "s-new", unitId: null });
     fireEvent.click(treeCard().getAllByRole("button", { name: /Add room$/ })[0] ?? document.body); // under the floor
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Parent/).value).toBe("s-floor");
-    fireEvent.change(dialog().getByLabelText(/^Property/), { target: { value: "p-office" } });
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Parent/).value).toBe(""); // the parent goes with the property
-    fireEvent.change(dialog().getByLabelText(/^Parent/), { target: { value: "s-area" } });
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Parent/).value).toBe("floor s-floor");
+    await choose(dialog().getByLabelText(/^Property/), "Office p-office");
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Parent/).value).toBe("Office p-office (top level)"); // the parent goes with the property
+    await choose(dialog().getByLabelText(/^Parent/), "area s-area");
     fireEvent.change(dialog().getByLabelText(/^Kind/), { target: { value: "space" } });
     fireEvent.change(dialog().getByLabelText(/^Name/), { target: { value: "Server room" } });
     fireEvent.click(dialog().getByRole("button", { name: "Add space" }));
@@ -299,7 +300,7 @@ describe("the location actions", () => {
     fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     rerender(<UnitsView live={liveOf(customerOf("s-floor"))} />);
     fireEvent.click(within(screen.getByText(/^Floor · .*· 1 unit$/).closest("[data-slot=card]") ?? document.body).getByRole("button", { name: /Add room$/ }));
-    expect([dialog().getByLabelText<HTMLSelectElement>(/^Kind/).value, dialog().getByLabelText<HTMLSelectElement>(/^Parent/).value]).toStrictEqual(["room", "s-floor"]);
+    expect([dialog().getByLabelText<HTMLSelectElement>(/^Kind/).value, dialog().getByLabelText<HTMLInputElement>(/^Parent/).value]).toStrictEqual(["room", "floor s-floor"]);
   });
 
   it("deletes an empty property, and keeps one connection filter chosen", async () => {
@@ -402,7 +403,7 @@ describe("a new unit", () => {
     actions.saveUnit.mockResolvedValue(ok("u-new"));
     render(<UnitsView live={liveOf(customerOf("s-room"))} />);
     fireEvent.click(button(/New unit in room s-room/));
-    expect(dialog().getByLabelText<HTMLSelectElement>(/^Room \/ space/).value).toBe("s-room");
+    expect(dialog().getByLabelText<HTMLInputElement>(/^Room \/ space/).value).toBe("room s-room");
     fireEvent.click(dialog().getByRole("checkbox", { name: "indoor" }));
     fireEvent.click(dialog().getByRole("checkbox", { name: "outdoor" })); // indoor and outdoor are the default
     fireEvent.click(dialog().getByRole("button", { name: "Register unit" }));
@@ -425,8 +426,8 @@ describe("a new unit", () => {
     render(<UnitsView live={liveOf(customerOf(undefined))} />);
     for (const name of ["Office AC", "Spare AC"]) {
       fireEvent.click(button(/New unit/));
-      fireEvent.change(dialog().getByLabelText(/^Location/), { target: { value: "p-office" } });
-      fireEvent.change(dialog().getByLabelText(/^Room \/ space/), { target: { value: "s-area" } });
+      await choose(dialog().getByLabelText(/^Location/), "Office p-office");
+      await choose(dialog().getByLabelText(/^Room \/ space/), "area s-area");
       fireEvent.click(dialog().getByRole("button", { name: "Installation planned" }));
       expect(dialog().getByLabelText<HTMLInputElement>(/^Installed at/).disabled).toBe(true);
       fireEvent.change(dialog().getByLabelText(/^Display name/), { target: { value: name } });
@@ -447,7 +448,7 @@ describe("a new unit", () => {
     render(<UnitsView live={liveOf(customerOf("unassigned:p-home", { models: [], canRegisterDevice: false }))} />);
     fireEvent.click(button(/^New unit$/));
     expect(dialog().getByText("Models need “View devices & models”")).toBeDefined();
-    expect(dialog().getByRole("option", { name: "no model available" })).toBeDefined();
+    expect(dialog().getByPlaceholderText("no model available")).toBeDefined();
     expect(dialog().queryByRole("button", { name: "Use device d-1" })).toBeNull();
     fireEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();

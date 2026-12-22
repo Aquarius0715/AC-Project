@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { coverageKpis, registerKpis, type ApiImportPreview, type ApiUnitImport, type ClaimCandidate, type CoverageRow, type CustomerRow } from "@ac/web/lib/assets";
@@ -158,7 +159,7 @@ describe("warranty & coverage", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ tab: null });
   });
 
-  it("filters the units by customer, coverage and end, exports them, and links each to its contract or an offer", () => {
+  it("filters the units by customer, coverage and end, exports them, and links each to its contract or an offer", async () => {
     render(<UnitsView live={warrantyLive()} />);
     expect(screen.queryByRole("button", { name: /Import CSV/ })).toBeNull(); // the register's
     expect(screen.getByRole("link", { name: "Open contract" }).getAttribute("href")).toBe("/admin/billing/contracts?contractId=k-1");
@@ -166,7 +167,7 @@ describe("warranty & coverage", () => {
     fireEvent.click(button("Offer maintenance"));
     expect(screen.getByText("1 of 3")).toBeDefined();
     fireEvent.click(button("Clear filter"));
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "a" } });
+    await choose(screen.getByLabelText("Customer"), "Customer a");
     expect(screen.getByText("2 of 3")).toBeDefined();
     fireEvent.change(screen.getByLabelText("Coverage"), { target: { value: "expiring" } });
     fireEvent.change(screen.getByLabelText("Ends within"), { target: { value: "30" } });
@@ -175,7 +176,7 @@ describe("warranty & coverage", () => {
     expect(nav.downloads).toStrictEqual(["warranty-coverage.csv"]);
     fireEvent.change(screen.getByLabelText("Coverage"), { target: { value: "contract" } });
     fireEvent.change(screen.getByLabelText("Ends within"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "b" } });
+    await choose(screen.getByLabelText("Customer"), "Customer b");
     expect(button("Export CSV").disabled).toBe(true);
   });
 
@@ -279,7 +280,7 @@ describe("the CSV import", () => {
     actions.importUndo.mockResolvedValue({ ok: true, value: imported({ state: "undone" }) });
     render(<UnitsView live={liveOf()} />);
     fireEvent.click(button(/Import CSV/));
-    fireEvent.change(dialog().getByLabelText(/^Customer/), { target: { value: "b" } });
+    await choose(dialog().getByLabelText(/^Customer/), "Customer b");
     await chooseFile();
     fireEvent.click(dialog().getByRole("button", { name: /Validate/ }));
     await flush();

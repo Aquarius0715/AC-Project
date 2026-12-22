@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { choose } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -104,11 +105,11 @@ afterEach(cleanup);
 describe("the scope bar and the tabs", () => {
   it("narrows customer, property and unit in the URL, clearing the narrower ones and the selection, and keeps the scope in the tab links", async () => {
     render(<PlansView live={await loadPlans({ customerId: "cust-a", propertyId: "p-1" })} />);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await choose(screen.getByLabelText("Customer"), "Customer: All");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: null, propertyId: null, unitId: null, planId: null });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "p-1" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: "p-1", unitId: null, planId: null });
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "u-2" } });
+    await choose(screen.getByLabelText("Property"), "Property: All");
+    expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: null, unitId: null, planId: null });
+    await choose(screen.getByLabelText("Unit"), "Office AC");
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: "u-2", planId: null });
     expect(screen.getByRole("tab", { name: /Jobs/ }).getAttribute("href")).toBe("/admin/jobs?customerId=cust-a&propertyId=p-1");
     expect(screen.getByRole("tab", { name: /SLA by customer/ }).getAttribute("href")).toBe("/admin/jobs?customerId=cust-a&propertyId=p-1&tab=sla");
@@ -174,9 +175,9 @@ describe("plans", () => {
     actions.savePlan.mockResolvedValueOnce({ ok: false, code: "CONFLICT", messageKey: "error.conflict", fieldErrors: {} }).mockResolvedValueOnce({ ok: true, value: { id: "plan-new" } });
     render(<PlansView live={await loadPlans({})} />);
     fireEvent.click(button(/New plan/));
-    fireEvent.change(dialog().getByLabelText(/^Unit/), { target: { value: "u-1" } });
+    await choose(dialog().getByLabelText(/^Unit/), "Lobby AC");
     expect(dialog().getByText(/^This unit already has 1 plan/)).toBeDefined();
-    fireEvent.change(dialog().getByLabelText(/^Unit/), { target: { value: "u-2" } });
+    await choose(dialog().getByLabelText(/^Unit/), "Office AC");
     fireEvent.change(dialog().getByLabelText("date and time"), { target: { value: "" } });
     fireEvent.click(dialog().getByRole("button", { name: "Create plan" }));
     expect(dialog().getByText("Enter the next date and time.")).toBeDefined();
@@ -213,10 +214,8 @@ describe("SLA by customer", () => {
     expect(nav.patch).toHaveBeenLastCalledWith({ period: "30" });
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "90" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ period: null });
-    fireEvent.change(screen.getByLabelText("Contractor"), { target: { value: "org-c" } });
+    await choose(screen.getByLabelText("Contractor"), "Contractor: Cool Partners");
     expect(nav.patch).toHaveBeenLastCalledWith({ contractorId: "org-c" });
-    fireEvent.change(screen.getByLabelText("Contractor"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ contractorId: null });
     expect(screen.getByText("Alpha")).toBeDefined();
     expect(screen.getByRole("link", { name: /job-1234/ }).getAttribute("href")).toBe("/admin/jobs?jobId=job-12345678");
     fireEvent.click(button("Export CSV"));

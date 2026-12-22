@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { chosen } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -87,7 +88,7 @@ describe("Filter care", () => {
   it("Request cleaning opens New request for that AC as a preventive request with the run-time line", async () => {
     render(<MaintenanceView live={live()} />);
     fireEvent.click(within(screen.getByText("Bedroom AC").closest("tr") ?? missing()).getByRole("button", { name: "Request cleaning" }));
-    expect(within(dialog()).getByRole<HTMLSelectElement>("combobox", { name: /Unit/ }).value).toBe("u-bed");
+    expect(chosen(within(dialog()).getByRole("combobox", { name: /Unit/ }))).toBe("u-bed");
     expect(within(dialog()).getByRole("button", { name: "Preventive" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(dialog()).getByRole<HTMLTextAreaElement>("textbox", { name: /Symptoms/ }).value).toBe("Filter cleaning: 300 h of running since the last cleaning (reminder at 250 h).");
     fireEvent.click(within(dialog()).getByRole("button", { name: "Submit request" }));

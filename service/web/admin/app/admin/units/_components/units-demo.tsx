@@ -5,11 +5,12 @@ import { setSearchParameter, useSearchParameter } from "@ac/web/lib/urlState";
 import { ImportCsvModal, WarrantyTab } from "@ac/web/components/Features";
 import { type ClientRole, type ClientUser, clientUserActions, emailError, useClientUsers } from "@ac/web/lib/clientUsers";
 import { nameError } from "@ac/web/lib/partnerUsers";
-import { Badge, Banner, Btn, Card, DataTable, Field, Input, Kpi, ListRow, Modal, Page, PowerBadge, ConnBadge, Search, Select, SummaryList, Tabs, useToast, ActionMenu, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, DataTable, Field, Input, Kpi, ListRow, Modal, Page, PowerBadge, ConnBadge, Search, Select, SummaryList, Tabs, useToast, ActionMenu, Plain, MockSearchSelect } from "@ac/web/components/ui";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { Icon } from "@ac/web/components/Icon";
 
 interface Cust { id: string; name: string; status: "active" | "inactive"; props: number; units: number; op: string; alerts: number | string; contract: string }
+const SPLIT_MODEL = "cap-split-std v1";
 const customers: Cust[] = [
   { id: "customer-a", name: "Tan household", status: "active", props: 1, units: 3, op: "50.0%", alerts: 1, contract: "contract-rto-a" },
   { id: "customer-b", name: "Lim Trading Sdn Bhd", status: "active", props: 1, units: 2, op: "50.0%", alerts: 0, contract: "contract-rto-b" },
@@ -18,8 +19,8 @@ const customers: Cust[] = [
 const locations = [{ id: "home-a", name: "Home A", kids: ["1F", "2F"] }, { id: "bedroom", name: "Bedroom", kids: [] }];
 const unitRows = [
   { id: "unit-online-rto", name: "Bedroom AC", loc: "Home A › 1F › Bedroom", model: "ventilation-demo v3", power: "running" as const, conn: "online" as const },
-  { id: "unit-bedroom-2", name: "Bedroom AC #2", loc: "Home A › 1F › Bedroom", model: "cap-split-std v1", power: "stopped" as const, conn: "online" as const },
-  { id: "unit-non-rto", name: "Living room AC", loc: "Home A › 1F › Living room", model: "cap-split-std v1", power: "running" as const, conn: "online" as const },
+  { id: "unit-bedroom-2", name: "Bedroom AC #2", loc: "Home A › 1F › Bedroom", model: SPLIT_MODEL, power: "stopped" as const, conn: "online" as const },
+  { id: "unit-non-rto", name: "Living room AC", loc: "Home A › 1F › Living room", model: SPLIT_MODEL, power: "running" as const, conn: "online" as const },
 ];
 
 /** The Phase 1A demo of /admin/units (fixtures; DATA_SOURCE≠API). */
@@ -96,9 +97,9 @@ export function UnitsDemo() {
       <Modal open={modal === "location" || modal === "rename"} onClose={close} title={modal === "rename" ? "Rename location" : "Add location"} footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!name.trim()) { return; } toast("Location saved"); close(); }}>Save</Btn></>}><Field label="Name" error={nameProblem}><Input value={name} onChange={(e) => { setName(e.target.value); }} /></Field></Modal>
       <Modal open={modal === "delete"} onClose={close} title="Delete location" footer={<Btn onClick={close}>Close</Btn>}><Banner tone="crit">CONFLICT — this location still has units. Move or delete them first.</Banner></Modal>
       <Modal open={modal === "deleteUnit"} onClose={close} title="Delete unit" footer={<Btn onClick={close}>Close</Btn>}><Banner tone="crit">CONFLICT — unit is in use (contract scope / open jobs). It cannot be deleted.</Banner></Modal>
-      <Modal open={modal === "unit"} onClose={close} title="New unit in Bedroom" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!name.trim()) { return; } toast("Unit created"); close(); }}>Create</Btn></>}><Field label="Unit name" error={nameProblem}><Input value={name} onChange={(e) => { setName(e.target.value); }} /></Field><Field label="Model"><Select><option>ventilation-demo v3</option><option>cap-split-std v1</option></Select></Field></Modal>
-      <Modal open={modal === "move"} onClose={close} title="Change location" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!reason.trim()) { return; } toast("Location changed"); close(); }}>Save</Btn></>}><Field label="New location"><Select><option>Home A › 1F › Kitchen</option><option>Home A › 2F › Study</option></Select></Field><Field label="Reason" error={tried && !reason.trim() ? "A reason is required" : undefined}><Input value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field></Modal>
-      <Modal open={modal === "attach"} onClose={close} title="Attach policies to Bedroom AC" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Policy attached"); close(); }}>Attach</Btn></>}><Field label="customer-a policies only"><Select><option>Bedroom too hot</option><option>Stuffy office</option><option>Night humidity</option></Select></Field></Modal>
+      <Modal open={modal === "unit"} onClose={close} title="New unit in Bedroom" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!name.trim()) { return; } toast("Unit created"); close(); }}>Create</Btn></>}><Field label="Unit name" error={nameProblem}><Input value={name} onChange={(e) => { setName(e.target.value); }} /></Field><Field label="Model"><MockSearchSelect label="Model" options={["ventilation-demo v3", SPLIT_MODEL]} /></Field></Modal>
+      <Modal open={modal === "move"} onClose={close} title="Change location" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { setTried(true); if (!reason.trim()) { return; } toast("Location changed"); close(); }}>Save</Btn></>}><Field label="New location"><MockSearchSelect label="New location" options={["Home A › 1F › Kitchen", "Home A › 2F › Study"]} /></Field><Field label="Reason" error={tried && !reason.trim() ? "A reason is required" : undefined}><Input value={reason} onChange={(e) => { setReason(e.target.value); }} /></Field></Modal>
+      <Modal open={modal === "attach"} onClose={close} title="Attach policies to Bedroom AC" footer={<><Btn onClick={close}>Cancel</Btn><Btn variant="primary" onClick={() => { toast("Policy attached"); close(); }}>Attach</Btn></>}><Field label="customer-a policies only"><MockSearchSelect label="customer-a policies only" options={["Bedroom too hot", "Stuffy office", "Night humidity"]} /></Field></Modal>
     </Page>
   );
 }

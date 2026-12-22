@@ -4,17 +4,19 @@ const OPEN_UNITS = "Open units";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Banner, Btn, Card, Kpi, Page, Select, TextLink, cx } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, Kpi, Page, Select, TextLink, cx, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { axisRows, billingView, forecastView, jobRows, kpisFrom, overviewLinks, type AdminSummary, type AxisRow } from "@ac/web/lib/adminSummary";
 import { Icon } from "@ac/web/components/Icon";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 
 interface Live {
   period: { kind: string; from: string; to: string; error: string | null; label: string }; custom: { from: string; to: string };
   customers: { id: string; name: string }[] | null; customerId: string | null; properties: { id: string; name: string }[] | null; propertyId: string | null;
   summary: AdminSummary | null; asOf: string | null;
+  explains: boolean; // the deployment has a model for the AI explanation (IR1064)
   waiting: number | null; // requests waiting for HQ, any requested time (IR611); null without job.read
 }
 const PERIODS = [{ id: "today", label: "Today" }, { id: "7d", label: "Last 7 days" }, { id: "30d", label: "Last 30 days" }, { id: "custom", label: "Custom" }];
@@ -47,14 +49,12 @@ export function AdminOverviewView({ live }: Readonly<{ live: Live }>) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {live.customers && (
-            <Select aria-label={t("Customer")} className="w-auto text-xs font-semibold" value={live.customerId ?? ""} onChange={(e) => { patch({ customerId: e.target.value || null, propertyId: null }); }}>
-              <option value="">{t("Customer: All")}</option>{live.customers.toSorted((x, y) => x.name.localeCompare(y.name)).map((c) => <option key={c.id} value={c.id}>{t("Customer: {name}", { name: c.name })}</option>)}
-            </Select>
+            <SearchSelect label={t("Customer")} className="w-56 text-xs font-semibold" value={live.customerId ?? ""} onChange={(v) => { patch({ customerId: v || null, propertyId: null }); }}
+              options={[{ id: "", label: t("Customer: All") }, ...live.customers.toSorted((x, y) => x.name.localeCompare(y.name)).map((c) => ({ id: c.id, label: t("Customer: {name}", { name: c.name }) }))]} />
           )}
           {live.customers && (
-            <Select aria-label={t("Property")} className="w-auto text-xs font-semibold" disabled={!live.properties} value={live.propertyId ?? ""} onChange={(e) => { patch({ propertyId: e.target.value || null }); }}>
-              <option value="">{t("Property: All")}</option>{(live.properties ?? []).toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => <option key={p.id} value={p.id}>{t("Property: {name}", { name: p.name })}</option>)}
-            </Select>
+            <SearchSelect label={t("Property")} className="w-56 text-xs font-semibold" disabled={!live.properties} value={live.propertyId ?? ""} onChange={(v) => { patch({ propertyId: v || null }); }}
+              options={[{ id: "", label: t("Property: All") }, ...(live.properties ?? []).toSorted((x, y) => x.name.localeCompare(y.name)).map((p) => ({ id: p.id, label: t("Property: {name}", { name: p.name }) }))]} />
           )}
           <Select aria-label={t("Period")} className="w-auto text-xs font-semibold" value={live.period.kind} onChange={(e) => { patch({ period: e.target.value === "today" ? null : e.target.value, ...(e.target.value !== "custom" && { from: null, to: null }) }); }}>
             {PERIODS.map((p) => <option key={p.id} value={p.id}>{t("Period: {period}", { period: t(p.label) })}</option>)}
@@ -66,6 +66,10 @@ export function AdminOverviewView({ live }: Readonly<{ live: Live }>) {
         <div className="flex items-center gap-2 text-xs text-muted-foreground">{live.asOf && <span>{live.asOf}</span>}<Btn size="sm" onClick={() => { router.refresh(); }}><Icon name="refresh" />{t("Refresh")}</Btn></div>
       </div>
       {live.period.error && <Banner tone="warn">{t("{error} — choose another period.", { error: live.period.error })}</Banner>}
+      {s && live.explains && (
+        <ExplainCard key={[live.period.kind, live.custom.from, live.custom.to, live.customerId, live.propertyId].join("|")} hint={t("The figures of this page, the open alerts and the period before, in plain words.")}
+          request={{ kind: "overview", from: live.period.from, to: live.period.to, customerId: live.customerId, propertyId: live.propertyId }} />
+      )}
       {s && <Sections s={s} links={links} waiting={live.waiting} />}
     </Page>
   );

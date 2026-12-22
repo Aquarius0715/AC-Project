@@ -1,0 +1,7 @@
+# The topics of each node on staging's device broker (IR1060): its login is its certificate's name (%u), and it reads
+# and writes the topics of that node only (docs/02-design/device-firmware.md §2). A message elsewhere reaches nobody.
+pattern write smarthome/ac/%u/sensors
+pattern write smarthome/ac/%u/state
+pattern write smarthome/ac/%u/status
+pattern write smarthome/ac/%u/command/result
+pattern read smarthome/ac/%u/command

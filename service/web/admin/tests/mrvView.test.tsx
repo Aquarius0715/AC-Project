@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, chosen, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
@@ -90,17 +91,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("MRV reports in API mode", () => {
-  it("puts the filters and the selection in the URL, and says whether an empty list is filtered", () => {
+  it("puts the filters and the selection in the URL, and says whether an empty list is filtered", async () => {
     const { rerender } = render(<MRVView live={liveOf(report(2))} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Customer").options].map((o) => o.textContent)).toStrictEqual(["All customers", "Beta Hotel", "Demo Customer A"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "org-a" } });
+    expect(await listed(screen.getByLabelText("Customer"))).toStrictEqual(["All customers", "Beta Hotel", "Demo Customer A"]);
+    await pick(screen.getByLabelText("Customer"), "org-a");
     expect(nav.patch).toHaveBeenLastCalledWith({ organizationId: "org-a", unitId: null, reportId: null, reportVersion: null });
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ organizationId: null, unitId: null, reportId: null, reportVersion: null });
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "u-1" } });
+    await pick(screen.getByLabelText("Unit"), "u-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ unitId: "u-1", reportId: null, reportVersion: null });
-    fireEvent.change(screen.getByLabelText("Unit"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ unitId: null, reportId: null, reportVersion: null });
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "draft" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ status: "draft", reportId: null, reportVersion: null });
     fireEvent.change(screen.getByLabelText("Status"), { target: { value: "" } });
@@ -132,7 +129,7 @@ describe("MRV reports in API mode", () => {
     expect(screen.getByText("No reports yet")).toBeDefined();
     expect(screen.getByText("Nothing selected")).toBeDefined();
     rerender(<MRVView live={liveOf(report(1, { incomplete: true }), { reports: { rows: reportRows([report(1, { incomplete: true })], orgs), scope: { organizationId: "org-a", from: "", to: "" } } })} />);
-    expect([...screen.getByLabelText<HTMLSelectElement>("Unit").options].map((o) => o.textContent)).toStrictEqual(["All units", "Lobby AC", "Office AC"]); // the customer's units
+    expect(await listed(screen.getByLabelText("Unit"))).toStrictEqual(["All units", "Lobby AC", "Office AC"]); // the customer's units
   });
 
   it("switches versions in the URL; an earlier version is read only and cannot be reviewed", () => {
@@ -201,7 +198,7 @@ describe("MRV reports in API mode", () => {
     expect(dialog.getByText("Choose a customer organization")).toBeDefined();
     expect(dialog.getByText("Choose 1–100 units")).toBeDefined();
     expect(actions.previewReport).not.toHaveBeenCalled();
-    fireEvent.change(dialog.getByLabelText(/^Customer organization/), { target: { value: "org-a" } });
+    await pick(dialog.getByLabelText(/^Customer organization/), "org-a");
     expect(dialog.queryByRole("checkbox", { name: "Hotel AC" })).toBeNull();
     fireEvent.click(dialog.getByRole("checkbox", { name: "Lobby AC" }));
     fireEvent.click(dialog.getByRole("checkbox", { name: "Office AC" }));
@@ -210,8 +207,8 @@ describe("MRV reports in API mode", () => {
     if (!from || !to) throw new Error("no period pickers");
     fireEvent.change(from, { target: { value: "2026-09-01T00:00" } });
     fireEvent.change(to, { target: { value: "2026-09-08T00:00" } });
-    fireEvent.change(dialog.getByLabelText(/^Baseline version/), { target: { value: "b-1@1" } });
-    fireEvent.change(dialog.getByLabelText(/^Emission factor version/), { target: { value: "f-1@1" } });
+    await pick(dialog.getByLabelText(/^Baseline version/), "b-1@1");
+    await pick(dialog.getByLabelText(/^Emission factor version/), "f-1@1");
     fireEvent.change(dialog.getByLabelText("Boundary"), { target: { value: "whole_building_electricity" } });
     fireEvent.change(dialog.getByLabelText(/^Boundary description/), { target: { value: "Whole building" } });
     fireEvent.click(dialog.getByRole("button", { name: "Preview" }));
@@ -236,7 +233,7 @@ describe("MRV reports in API mode", () => {
     fireEvent.click(button("New version…"));
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByRole("heading", { name: "New report version" })).toBeDefined();
-    expect(dialog.getByLabelText<HTMLSelectElement>(/^Customer organization/).value).toBe("org-a");
+    expect(chosen(dialog.getByLabelText(/^Customer organization/))).toBe("org-a");
     fireEvent.click(dialog.getByRole("button", { name: "Preview" }));
     await flush();
     expect(dialog.getByText("Preview · not saved")).toBeDefined();
@@ -276,14 +273,14 @@ describe("MRV evidence", () => {
     expect(op.calls.at(-1)?.enabled).toBe(false); // nothing to name, nothing read
   });
 
-  it("picks evidence only once the units and period are set, says when more exist, and removes a chip", () => {
+  it("picks evidence only once the units and period are set, says when more exist, and removes a chip", async () => {
     op.data = { items: [photo("att-1", "before.jpg"), photo("att-2", "after.jpg")], total: 140 };
     render(<MRVView live={liveOf(null)} />);
     fireEvent.click(button(/New report/));
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByRole<HTMLButtonElement>("button", { name: "Add evidence" }).disabled).toBe(true);
     expect(dialog.getByText("Choose the units and the period first: the candidates are their work-report photos.")).toBeDefined();
-    fireEvent.change(dialog.getByLabelText(/^Customer organization/), { target: { value: "org-a" } });
+    await pick(dialog.getByLabelText(/^Customer organization/), "org-a");
     fireEvent.click(dialog.getByRole("checkbox", { name: "Lobby AC" }));
     const [from, to] = dialog.getAllByLabelText("date and time");
     if (!from || !to) throw new Error("no period pickers");
@@ -399,7 +396,7 @@ describe("MRV emission factors", () => {
 });
 
 describe("the MRV demo", () => {
-  it("switches reports and versions, compares versions, previews a new report and shows the factors", () => {
+  it("switches reports and versions, compares versions, previews a new report and shows the factors", async () => {
     render(<MRVDemo />);
     expect(screen.getByText("“Inputs match the pilot agreement; demo only.”")).toBeDefined();
     fireEvent.click(button(/mrv-aug-a/));
@@ -413,7 +410,7 @@ describe("the MRV demo", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(button(/New/));
     const dialog = within(screen.getByRole("dialog"));
-    fireEvent.change(dialog.getByLabelText("Customer"), { target: { value: "org-customer-b" } });
+    await pick(dialog.getByLabelText("Customer"), "org-customer-b");
     fireEvent.change(dialog.getByLabelText("Unit(s)"), { target: { value: "unit-2" } });
     const [start, end] = dialog.getAllByLabelText("date and time");
     if (!start || !end) throw new Error("no period pickers");

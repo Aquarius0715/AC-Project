@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Badge, Banner, Btn, Card, ConnBadge, cx, DataTable, EmptyState, Field, LineChart, LinkButton, Modal, Page, Select, SummaryList, Tabs, TextLink, Plain } from "@ac/web/components/ui";
+import { Badge, Banner, Btn, Card, ConnBadge, cx, DataTable, EmptyState, Field, LineChart, LinkButton, Modal, Page, Select, SummaryList, Tabs, TextLink, Plain, SearchSelect } from "@ac/web/components/ui";
 import { useT } from "@ac/web/components/I18n";
 import { useAction } from "@ac/web/lib/useAction";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
@@ -79,9 +79,7 @@ export function AirQualityView({ live }: Readonly<{ live: AirLive | null }>) {
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground">{t("Viewing")}</span>
-          <Select aria-label={t("Room")} className="w-auto py-1.5 font-semibold" value={live.roomKey} onChange={(e) => { pickRoom(e.target.value); }}>
-            {live.rooms.map((r) => <option key={r.key} value={r.key}>{t("Room: {room}", { room: r.label })}</option>)}
-          </Select>
+          <SearchSelect label={t("Room")} className="w-56 py-1.5 font-semibold" value={live.roomKey} onChange={pickRoom} options={live.rooms.map((r) => ({ id: r.key, label: t("Room: {room}", { room: r.label }) }))} />
           <Select aria-label={t("Sensor")} className="w-auto py-1.5 font-semibold" value={live.unitId} onChange={(e) => { patch({ unitId: e.target.value }); }}>
             {(room?.units ?? []).map((u) => <option key={u.id} value={u.id}>{t("Sensor: {name}", { name: u.name })}</option>)}
           </Select>

@@ -1,8 +1,9 @@
 "use client";
 const TEXT_40_0_KGCO_E = "40.0 kgCO₂e";
+const CUSTOMER_A = "org-customer-a";
 
 import { useState } from "react";
-import { Banner, Btn, Card, DataTable, Field, Input, ListRow, Modal, Page, Select, SummaryList, Tabs, useToast, cx } from "@ac/web/components/ui";
+import { Banner, Btn, Card, DataTable, Field, Input, ListRow, Modal, Page, Select, SummaryList, Tabs, useToast, cx, SearchSelect } from "@ac/web/components/ui";
 import { useUrlTab } from "@ac/web/lib/useUrlTab";
 import { Icon } from "@ac/web/components/Icon";
 import { nonEmpty } from "@ac/web/lib/lists";
@@ -22,7 +23,7 @@ export function MRVDemo() {
   const [cmp, setCmp] = useState(false);
   const review = "Inputs match the pilot agreement; demo only."; // the fixture report is already demo reviewed
   const [nw, setNw] = useState(false);
-  const [f, setF] = useState({ cust: "org-customer-a", start: "2026-09-14T08:00", end: "2026-09-14T09:00", unit: "unit-online-rto" });
+  const [f, setF] = useState({ cust: CUSTOMER_A, start: "2026-09-14T08:00", end: "2026-09-14T09:00", unit: "unit-online-rto" });
   const [prev, setPrev] = useState(false);
   return (
     <Page>
@@ -36,7 +37,7 @@ export function MRVDemo() {
                 <div className="grid-fluid" style={{ ["--min"as string]: "170px" }}>{[["Electricity used", "80.0 kWh", "coverage 100%"], ["Scope 2 emissions", TEXT_40_0_KGCO_E, "80.0 kWh × 0.5 kgCO₂e/kWh"], ["Energy vs baseline", "Reduction 20.0 kWh", "Reduction 20.0% · not adjusted"], ["Emissions vs baseline", "Reduction 10.0 kgCO₂e", "shown separately from energy"]].map(([a, b, c]) => <div key={a} className="rounded-xl bg-surface2 p-3"><div className="text-[11px] text-muted-foreground">{a}</div><b>{b}</b><div className="text-[10px] text-muted-foreground">{c}</div></div>)}</div>
               ) : <Banner tone="warn">Calculation incomplete (draft) — missing readings block the totals. Nothing is shown as zero.</Banner>}
             </Card>
-            <Card title="Calculation conditions (snapshot)"><SummaryList items={[["Customer", "org-customer-a"], ["Sites / units", "Home A · unit-online-rto"], ["Period", "2026-09-14 08:00–09:00 (Asia/Kuala_Lumpur)"], ["Boundary", "ac_input_electricity — AC input electricity only"], ["Baseline", "baseline-energy-100 v1 · demo_fixed · 100.0 kWh"], ["Emission factor", "factor-demo-2026 v1 · Demo region (fictional) · 2026 · 0.5 kgCO₂e/kWh"], ["Factor source", "1A demo fixed; not a real regional factor"]]} /><p className="mt-2 text-[11px] text-muted-foreground">Snapshots are stored with the report. Later changes to the baseline or factor do not change this version.</p></Card>
+            <Card title="Calculation conditions (snapshot)"><SummaryList items={[["Customer", CUSTOMER_A], ["Sites / units", "Home A · unit-online-rto"], ["Period", "2026-09-14 08:00–09:00 (Asia/Kuala_Lumpur)"], ["Boundary", "ac_input_electricity — AC input electricity only"], ["Baseline", "baseline-energy-100 v1 · demo_fixed · 100.0 kWh"], ["Emission factor", "factor-demo-2026 v1 · Demo region (fictional) · 2026 · 0.5 kgCO₂e/kWh"], ["Factor source", "1A demo fixed; not a real regional factor"]]} /><p className="mt-2 text-[11px] text-muted-foreground">Snapshots are stored with the report. Later changes to the baseline or factor do not change this version.</p></Card>
             <Card title="Evidence"><ul className="list-disc pl-5 text-[13px]"><li>m-online-kwh-0800-0900 · measured</li><li>baseline-energy-100 v1 snapshot</li><li>factor-demo-2026 v1 snapshot</li></ul></Card>
             <Card title="Demo review"><p className="text-[13px]">“{review}”</p><p className="text-[11px] text-muted-foreground">hq-operator · version {versionNumber} · 2026-09-14 10:05</p><p className="mt-1 text-xs text-muted-foreground">This version already has a demo review; sending the same review again returns the existing result. Only the latest version can be reviewed, and old versions are read-only.</p></Card>
           </div>
@@ -46,7 +47,7 @@ export function MRVDemo() {
       )}
       <Modal open={cmp} onClose={() => { setCmp(false); }} title="Compare conditions · v1 (demo reviewed) and v2 (draft)" footer={<Btn onClick={() => { setCmp(false); }}>Close</Btn>}><DataTable rows={[{ k: "Electricity used", a: "80.0 kWh", b: "80.0 kWh" }, { k: "Scope 2 emissions", a: TEXT_40_0_KGCO_E, b: TEXT_40_0_KGCO_E }, { k: "Baseline", a: "baseline-energy-100 v1", b: "baseline-energy-100 v1" }, { k: "Factor", a: "factor-demo-2026 v1", b: "factor-demo-2026 v2" }]} rowKey={(r) => r.k} cols={[{ key: "k", label: "Field", render: (r) => r.k }, { key: "a", label: "v1", render: (r) => r.a }, { key: "b", label: "v2", render: (r) => <span className={r.a === r.b ? "" : "font-bold text-warn"}>{r.b}</span> }]} /></Modal>
       <Modal open={nw} onClose={() => { setNw(false); setPrev(false); }} title="New Scope 2 report" wide footer={<><Btn onClick={() => { setNw(false); }}>Cancel</Btn>{prev ? <Btn variant="primary" onClick={() => { toast("Report created (demo — unverified)"); setNw(false); setPrev(false); }}>Create report</Btn> : <Btn variant="primary" onClick={() => { setPrev(true); }}>Preview</Btn>}</>}>
-        <div className="grid-fluid" style={{ ["--min"as string]: "200px" }}><Field label="Customer"><Select value={f.cust} onChange={(e) => { setF({ ...f, cust: e.target.value }); }}><option>org-customer-a</option><option>org-customer-b</option></Select></Field><Field label="Unit(s)"><Input value={f.unit} onChange={(e) => { setF({ ...f, unit: e.target.value }); }} /></Field><Field label="Start"><DateTimeSelect value={f.start} onChange={(v) => { setF({ ...f, start: v }); }} /></Field><Field label="End"><DateTimeSelect value={f.end} onChange={(v) => { setF({ ...f, end: v }); }} /></Field></div>
+        <div className="grid-fluid" style={{ ["--min"as string]: "200px" }}><Field label="Customer"><SearchSelect label="Customer" value={f.cust} onChange={(v) => { setF({ ...f, cust: v }); }} options={[CUSTOMER_A, "org-customer-b"].map((o) => ({ id: o, label: o }))} /></Field><Field label="Unit(s)"><Input value={f.unit} onChange={(e) => { setF({ ...f, unit: e.target.value }); }} /></Field><Field label="Start"><DateTimeSelect value={f.start} onChange={(v) => { setF({ ...f, start: v }); }} /></Field><Field label="End"><DateTimeSelect value={f.end} onChange={(v) => { setF({ ...f, end: v }); }} /></Field></div>
         {prev && <Banner tone="ok">Preview: 80.0 kWh × 0.5 kgCO₂e/kWh = 40.0 kgCO₂e · coverage 100% · baseline-energy-100 v1 · factor-demo-2026 v1</Banner>}
       </Modal>
     </Page>

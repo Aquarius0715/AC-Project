@@ -69,10 +69,10 @@ describe("the device screen's tabs", () => {
     const { rerender } = render(<DevicesView live={liveOf([cap("m-used")], [iot("i-used")])} />);
     expect(screen.getByRole("tab", { name: /Firmware campaigns/ }).textContent).toContain("2");
     fireEvent.click(screen.getByRole("tab", { name: /IoT devices/ }));
-    expect(nav.patch).toHaveBeenLastCalledWith({ tab: "devices", deviceId: null, campaignId: null, q: null, cursor: null });
+    expect(nav.patch).toHaveBeenLastCalledWith({ tab: "devices", deviceId: null, campaignId: null, modelId: null, iotModelId: null, q: null, cursor: null });
     rerender(<DevicesView live={liveOf([cap("m-used")], [iot("i-used")], { tab: "iot" })} />);
     fireEvent.click(screen.getByRole("tab", { name: /Aircon models/ }));
-    expect(nav.patch).toHaveBeenLastCalledWith({ tab: null, deviceId: null, campaignId: null, q: null, cursor: null });
+    expect(nav.patch).toHaveBeenLastCalledWith({ tab: null, deviceId: null, campaignId: null, modelId: null, iotModelId: null, q: null, cursor: null });
     rerender(<DevicesView live={liveOf([], [], { campaignTotal: null })} />);
     expect(screen.getByRole("tab", { name: /Firmware campaigns/ }).textContent).toBe("Firmware campaigns"); // not read: no count
     rerender(<DevicesView live={liveOf([], [], { tab: "devices" })} />);
@@ -80,6 +80,15 @@ describe("the device screen's tabs", () => {
     rerender(<DevicesView live={liveOf([], [], { tab: "firmware", campaigns: [], campaignTotal: null })} />);
     expect(screen.getByText("firmware tab")).toBeDefined();
     expect(screen.getByRole("tab", { name: /Firmware campaigns/ }).textContent).toContain("0"); // the list read on that tab
+  });
+
+  // IR1058: a device's model links open that model, not the first one
+  it("opens the model a link names on its tab", () => {
+    render(<DevicesView live={liveOf([cap("m-one"), cap("m-used")], [], { chosenModel: "m-used" })} />);
+    expect(screen.getByRole("heading", { name: /m-used/ })).toBeDefined();
+    cleanup();
+    iotTab([iot("i-long"), iot("i-used")], { chosenModel: "i-used" });
+    expect(screen.getByRole("heading", { name: /i-used/ })).toBeDefined();
   });
 });
 

@@ -2,6 +2,7 @@
 // browser context, the Cause invoice filter offers the invoices that restrictions cite and keeps the choice in the URL
 // (invoiceId); each unit of the selected restriction links its unit screen (Details). The last test schedules a
 // restriction and cancels it before it runs (FR-A10). Nothing is executed or released.
+import { choose } from "../../fixtures/select";
 import type { BrowserContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/test";
 import { signIn } from "../../fixtures/auth";
@@ -56,7 +57,7 @@ test("a restriction is scheduled with a day's notice and cancelled before it run
   const schedule = dialog.getByRole("button", { name: "Schedule", exact: true });
   await schedule.click();
   for (const text of ["Choose an eligible RTO contract", "1–1000 characters, shown to the customer"]) await expect(dialog).toContainText(text);
-  await dialog.getByRole("combobox", { name: /^Contract \(eligible RTO\)/ }).selectOption({ index: 1 });
+  await choose(dialog.getByRole("combobox", { name: /^Contract \(eligible RTO\)/ }), /./);
   await dialog.getByRole("checkbox", { disabled: false }).first().check();
   await dialog.getByRole("textbox", { name: /^Reason shown to the customer/ }).fill("E2E: invoice overdue");
   await schedule.click();

@@ -78,6 +78,9 @@ describe("actionMessage (one toast line per failed Server Action)", () => {
     // IR375: the write limit says how long to wait
     expect(actionMessage(failure({ code: RATE_LIMITED_2, messageKey: ERROR_RATELIMITED, retryAfterSeconds: 40 }))).toBe("Too many changes in a short time — try again in 40 s");
     expect(actionMessage(failure({ code: RATE_LIMITED_2, messageKey: ERROR_RATELIMITED }))).toBe("Too many changes in a short time — try again shortly");
+    // IR1057: the read limit says requests, not changes
+    expect(actionMessage(failure({ code: RATE_LIMITED_2, messageKey: "error.tooManyRequests", retryAfterSeconds: 12 }))).toBe("Too many requests in a short time — try again in 12 s");
+    expect(actionMessage(failure({ code: RATE_LIMITED_2, messageKey: "error.tooManyRequests" }), translator("ja"))).toBe("短時間にリクエストが多すぎます — しばらくしてからもう一度お試しください");
     expect(actionMessage(failure({ code: RATE_LIMITED_2, messageKey: "errors.invite_recently_sent", retryAfterSeconds: 241 }))).toBe("The set-up e-mail was sent a moment ago — send it again in 5 min");
     // IR469: an invoice period overlapping an invoiced one says what to do
     expect(actionMessage(failure({ code: "CONFLICT", messageKey: "errors.invoice_period_exists" }))).toBe("This contract already has an invoice for part of this period — choose a period after it");

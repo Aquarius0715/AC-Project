@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ActionFailure } from "@ac/web/lib/actionMessage";
@@ -108,9 +109,9 @@ describe("AddUnitModal", () => {
     render(<AddUnitModal place={hall} models={models} onClose={onClose} />);
     press("Add aircon");
     expect(dialog().getByText("1–120 characters")).toBeDefined();
-    expect(dialog().getAllByText("Choose a model").length).toBeGreaterThan(1);
+    expect(dialog().getByText("Choose a model")).toBeDefined(); // the error; the empty field says it as its placeholder
     type("Name", "Hall AC");
-    fireEvent.change(label("Model"), { target: { value: "cap-1" } });
+    await pick(label("Model"), "cap-1");
     press("Add aircon");
     await waitFor(() => { expect(onClose).toHaveBeenCalled(); });
     expect(actions.addUnit).toHaveBeenCalledWith({ propertyId: "p-home", spaceId: "s-hall", displayName: "Hall AC", modelId: "cap-1" });
@@ -121,7 +122,7 @@ describe("AddUnitModal", () => {
       .mockResolvedValueOnce(refused("error.duplicateSiblingName"));
     render(<AddUnitModal place={home} models={models} onClose={vi.fn()} />);
     type("Name", "Hall AC");
-    fireEvent.change(label("Model"), { target: { value: "cap-1" } });
+    await pick(label("Model"), "cap-1");
     press("Add aircon");
     await waitFor(() => { expect(dialog().getByText("This model is no longer in the register — choose another.")).toBeDefined(); });
     press("Add aircon");

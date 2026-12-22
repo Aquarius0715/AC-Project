@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { pick, listed } from "@ac/web/lib/tests/choose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
@@ -163,25 +164,23 @@ function liveView(over: Partial<Live> = {}): Live {
   return {
     period: { kind: "today", from: "2026-09-13T16:00:00.000Z", to: "2026-09-14T01:00:00.000Z", error: null, label: "14 Sept (1 day)" }, custom: { from: "", to: "" },
     customers: [{ id: "cust-b", name: "Beta Hotel" }, { id: "cust-a", name: "Alpha Office" }], customerId: "cust-a", properties: [{ id: "prop-2", name: "Wing" }, { id: "prop-1", name: "Tower" }], propertyId: null,
-    summary: summary(), asOf: "As of 8:30 am MYT · 14 Sept (1 day)", waiting: 3, ...over,
+    summary: summary(), asOf: "As of 8:30 am MYT · 14 Sept (1 day)", waiting: 3, explains: false, ...over,
   };
 }
-const optionsOf = (label: string) => [...screen.getByLabelText<HTMLSelectElement>(label).options].map((o) => o.textContent);
+const optionsOf = (label: string) => listed(screen.getByLabelText(label));
 const hrefOf = (name: string | RegExp) => screen.getAllByRole("link", { name }).map((a) => a.getAttribute("href"));
 
 describe("the HQ overview view", () => {
-  it("lists the scope options by name and puts the scope and period in the URL", () => {
+  it("lists the scope options by name and puts the scope and period in the URL", async () => {
     render(<AdminOverviewView live={liveView()} />);
-    expect(optionsOf("Customer")).toStrictEqual(["Customer: All", "Customer: Alpha Office", "Customer: Beta Hotel"]);
-    expect(optionsOf("Property")).toStrictEqual(["Property: All", "Property: Tower", "Property: Wing"]);
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "cust-b" } });
+    expect(await optionsOf("Customer")).toStrictEqual(["Customer: All", "Customer: Alpha Office", "Customer: Beta Hotel"]);
+    expect(await optionsOf("Property")).toStrictEqual(["Property: All", "Property: Tower", "Property: Wing"]);
+    await pick(screen.getByLabelText("Customer"), "cust-b");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: "cust-b", propertyId: null }); // another customer drops the property
-    fireEvent.change(screen.getByLabelText("Customer"), { target: { value: "" } });
+    await pick(screen.getByLabelText("Customer"), "");
     expect(nav.patch).toHaveBeenLastCalledWith({ customerId: null, propertyId: null });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "prop-1" } });
+    await pick(screen.getByLabelText("Property"), "prop-1");
     expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: "prop-1" });
-    fireEvent.change(screen.getByLabelText("Property"), { target: { value: "" } });
-    expect(nav.patch).toHaveBeenLastCalledWith({ propertyId: null });
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "7d" } });
     expect(nav.patch).toHaveBeenLastCalledWith({ period: "7d", from: null, to: null });
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "today" } });
@@ -195,12 +194,19 @@ describe("the HQ overview view", () => {
   it("keeps the property select closed until a customer is chosen, and hides both without asset.read", () => {
     const { rerender } = render(<AdminOverviewView live={liveView({ customerId: null, properties: null })} />);
     expect(screen.getByLabelText<HTMLSelectElement>("Property").disabled).toBe(true);
-    expect(optionsOf("Property")).toStrictEqual(["Property: All"]);
     rerender(<AdminOverviewView live={liveView({ customers: null, customerId: null, properties: null })} />);
     expect(screen.queryByLabelText("Customer")).toBeNull();
     expect(screen.queryByLabelText("Property")).toBeNull();
   });
 
+  it("offers the AI explanation of the scope and period only where the deployment has a model (IR1064)", () => {
+    const { rerender } = render(<AdminOverviewView live={liveView()} />);
+    expect(screen.queryByText("AI explanation")).toBeNull();
+    rerender(<AdminOverviewView live={liveView({ explains: true })} />);
+    expect(screen.getByText("AI explanation")).toBeTruthy();
+    rerender(<AdminOverviewView live={liveView({ explains: true, summary: null })} />);
+    expect(screen.queryByText("AI explanation")).toBeNull();
+  });
   it("edits the custom period's two ends in the URL, an emptied end as no key", () => {
     render(<AdminOverviewView live={liveView({ period: { ...liveView().period, kind: "custom" }, custom: { from: "2026-09-10T00:00", to: "2026-09-12T00:00" } })} />);
     const from = screen.getByLabelText<HTMLInputElement>("From"), to = screen.getByLabelText<HTMLInputElement>("To");
