@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readSession } from "@ac/web/lib/session";
 import { coreRequest } from "@ac/web/lib/rest";
+import { readCapped } from "@ac/web/bff/readCapped";
 import { sameOriginRequest } from "@ac/web/lib/securityHeaders";
 import { coreApiUrl } from "@ac/web/lib/serviceUrl";
 
@@ -14,27 +15,6 @@ function domainError(status: number, code: string, messageKey: string, fieldErro
 // send files through Server Actions, which have their own bodySizeLimit. The proxy, which would cap a body, does not run
 // on /bff, so without this cap a body of any size was read into memory before anything else was checked (IR370).
 const MAX_INPUT_BYTES = 1 << 20;
-
-/** The request body as text, or null when it is larger than max: by its Content-Length, or as soon as reading it passes
-max (a chunked body says no length). */
-async function readCapped(req: NextRequest, max: number): Promise<string | null> {
-  if (Number(req.headers.get("content-length") ?? 0) > max) return null;
-  if (!req.body) return "";
-  const reader = req.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
 
 // POST /bff/ops/<operation>: relays one operation call of the browser (its JSON input) to the operation's REST route
 // of the Core API (IR222) with the session token and the selected tenant / membership (backend architecture §5,

@@ -110,6 +110,9 @@ The 0.16.0 decision records are retained in [runs/DOC-0.16.0](04-agentic-sdlc/ru
 0.792.0 (2026-12-04): IR986: the first minute after midnight counts in today's period.
 0.793.0 (2026-12-04): IR987: a test opens the screens in every display language at three widths.
 0.868.0 (2026-12-10): IR1061: the ESP32 firmware connects to staging's broker with its own certificate (a git-ignored device_tls.h), and its Wi-Fi and broker logins leave the repository (git-ignored secrets.h).
+0.872.0 (2026-12-17): IR1065: the customer app offers the AI explanation on the home page and on each AC, with rules and data of its own, only where LLM_FOR_CUSTOMERS is set.
+0.871.0 (2026-12-17): IR1064: HQ's Overview and unit pages offer an AI explanation of their data in the four display languages, written by a language model the operator runs (LLM_BASE_URL, LLM_MODEL); not offered without one.
+0.870.0 (2026-12-15): IR1063: the test environment's containers are recreated by hand only through `deploy.sh compose`; each deployment writes the broker-logins and web-edge directories into its environment file, and `deploy.sh status` reports a broker reading another password file.
 0.867.0 (2026-12-10): IR1060: staging's own broker for the real ESP32 nodes on port 8883, with mutual TLS (device CA, one certificate and topic set per node); deploy/test/device-certs.sh.
 0.865.0 (2026-12-09): IR1058: an HQ IoT device says its IoT model, its aircon model and where it is installed (customer, property, room, unit), each linked.
 0.863.0 (2026-12-09): IR1056: a search starts empty: a press empties a search select (the choice stays its placeholder) and selects a search box's words.

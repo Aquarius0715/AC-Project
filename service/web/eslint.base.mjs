@@ -392,7 +392,7 @@ export function webConfig(tsconfigRootDir) {
       // requests the first answer makes needless. Everywhere else the rule stays on.
       files: [
         "**/lib/dal.ts",
-        "**/bff/ops/*/route.ts",
+        "**/bff/readCapped.ts",
         "**/lib/unitCommands.ts",
         "**/lib/writeLimit.ts",
         "**/screens/shell/demo/actions.ts",

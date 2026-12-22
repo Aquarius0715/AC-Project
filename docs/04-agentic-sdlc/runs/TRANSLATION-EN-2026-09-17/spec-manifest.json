@@ -1,6 +1,6 @@
 {
   "version": "0.210.0",
-  "spec_baseline_id": "559ae276083ed4436d9d403cd4d704378992b3b501bc1809d3f37d81a3eec180",
+  "spec_baseline_id": "ff2d3504475ff0731048c2e2ef1f734dca5b7f575c5c9c9760db1e982885c1f0",
   "hash_algorithm": "sha256",
   "canonicalization": "UTF-8 JSON(spec_files), ensure_ascii=False, sort_keys=True, separators=(comma,colon)",
   "spec_files": [
@@ -98,7 +98,7 @@
     },
     {
       "path": "02-design/admin.md",
-      "sha256": "4cfc5c0a7f19247e6c2096415b5a012a4758ed1f039d5fd25499b1196bb1da87"
+      "sha256": "6b98a7068b4b4c8742c5f8f1cf1d7ef47e9ba914ea9624b1fbe510c1f34df269"
     },
     {
       "path": "02-design/api/swagger.json",
@@ -114,7 +114,7 @@
     },
     {
       "path": "02-design/client.md",
-      "sha256": "04871aa1e8a92785572f5b2a0cff3f0738d1d0c32a9474b3bcbc953934ced508"
+      "sha256": "158835cff49c43c8123941d0c2b976653a28d5f16ea8a88fa687dfa63a90abb6"
     },
     {
       "path": "02-design/common.md",
@@ -122,7 +122,7 @@
     },
     {
       "path": "02-design/container-design.md",
-      "sha256": "cd959abacf582c9b5efe2f81d510c7b1d0223ca3e49bda5f371ad1966ac8239d"
+      "sha256": "6c55845b34f032321839d6041e72c32cec446d0dde0aeedd577496046c0c34b2"
     },
     {
       "path": "02-design/contractor.md",
@@ -174,7 +174,7 @@
     },
     {
       "path": "02-design/review-resolution-contracts.md",
-      "sha256": "81bb41b027b775f2ca0bb8450e3e4fd8fd4ed330e01195eaeb90f7a37ea93828"
+      "sha256": "d18f1befa22f84a49c77a7c1a0ff0a01b70a7afe3c3f99d621b4a5d8fbce394a"
     },
     {
       "path": "02-design/service-contracts.ts",
@@ -442,7 +442,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0d0fc082b11e8ce5ea80f8b703e171fa9737aa448af7ce49262dc2a27587406c"
+      "sha256": "fce67100d55e217bfd9721907bac84a183315b265a819f268c129934b6e65a90"
     },
     {
       "path": "tools/check_review_regressions.py",
