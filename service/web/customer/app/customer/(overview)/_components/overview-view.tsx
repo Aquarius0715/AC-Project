@@ -9,6 +9,7 @@ import { byProperty, OVERVIEW_PERIODS, type OverviewPeriod } from "@ac/web/lib/c
 import { byCount, showClock } from "@ac/web/lib/i18n";
 import { useT } from "@ac/web/components/I18n";
 import type { OverviewLive } from "../_lib/load";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 import { Icon } from "@ac/web/components/Icon";
 import { usePins } from "../../_lib/usePins";
 import { FindRoom } from "./find-room";
@@ -130,6 +131,11 @@ export function OverviewView({ live }: Readonly<{ live: OverviewLive }>) {
           <TextLink href={live.air ? `/customer/air-quality?unitId=${live.air.id}` : "/customer/air-quality"} className="mt-1 inline-block">{t("Air quality details")} <Icon name="arrowRight" /></TextLink>
         </Card>
       </div>
+
+      {live.explains && (
+        <ExplainCard key={[live.period, live.propertyId, live.unitId].join("|")} hint={t("The figures of this page, the open alerts and the period before, in plain words.")}
+          request={{ kind: "home", period: live.period, propertyId: live.propertyId, unitId: live.unitId }} help={{ href: "/customer/maintenance", text: t("Request maintenance") }} />
+      )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
         <PinnedUnits rows={live.rows} initial={live.pins} />

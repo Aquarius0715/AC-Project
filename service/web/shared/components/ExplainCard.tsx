@@ -1,27 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Banner, Btn, Card } from "@ac/web/components/ui";
+import { Banner, Btn, Card, TextLink } from "@ac/web/components/ui";
 import { useI18n } from "@ac/web/components/I18n";
 import { actionMessage, type ActionFailure } from "@ac/web/lib/actionMessage";
 import { domainError } from "@ac/web/lib/domainError";
-import { explainedSchema, type Explained, type ExplainRequest } from "@ac/web/lib/explanation";
+import { explainedSchema, type CustomerExplain, type Explained, type HqExplain } from "@ac/web/lib/explanation";
 import { showTime } from "@ac/web/lib/i18n";
 import { orNull } from "@ac/web/lib/promises";
 
 type State = { step: "idle" | "reading" } | { step: "done"; answer: Explained } | { step: "failed"; failure: ActionFailure };
 
-async function read(request: ExplainRequest, signal: AbortSignal): Promise<State> {
+type Request = HqExplain | CustomerExplain;
+
+async function read(request: Request, signal: AbortSignal): Promise<State> {
   const res = await orNull(fetch("/bff/explain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal }));
   const body: unknown = res && await orNull<unknown>(res.json());
   const answer = explainedSchema.safeParse(body);
   return res?.ok && answer.success ? { step: "done", answer: answer.data } : { step: "failed", failure: domainError(res?.ok ? null : body) };
 }
 
-/** The AI explanation of a unit or of the Overview (IR1064), written when asked for: each one takes the model some
+/** The AI explanation of a unit or of a home page (IR1064, IR1065), written when asked for: each one takes the model some
 seconds. The page gives the card a `key` of what it explains, so another unit or period starts without the last one's
-text; leaving ends the request. */
-export function ExplainCard({ request, hint }: Readonly<{ request: ExplainRequest; hint: string }>) {
+text; leaving ends the request. `help` is where the reader asks for a check, beside something to check. */
+export function ExplainCard({ request, hint, help }: Readonly<{ request: Request; hint: string; help?: { href: string; text: string } }>) {
   const { t, display } = useI18n();
   const [state, setState] = useState<State>({ step: "idle" });
   const running = useRef<AbortController | null>(null);
@@ -40,13 +42,13 @@ export function ExplainCard({ request, hint }: Readonly<{ request: ExplainReques
       <div aria-live="polite" aria-busy={isReading}>
         {isReading && <p className="text-[13px] text-muted-foreground">{t("The AI is reading the data. This can take up to a minute.")}</p>}
         {state.step === "failed" && <Banner tone="warn">{actionMessage(state.failure, t)}</Banner>}
-        {state.step === "done" && <Answer x={state.answer} asOf={showTime(state.answer.asOf, display)} />}
+        {state.step === "done" && <Answer x={state.answer} asOf={showTime(state.answer.asOf, display)} help={help} />}
       </div>
     </Card>
   );
 }
 
-function Answer({ x, asOf }: Readonly<{ x: Explained; asOf: string }>) {
+function Answer({ x, asOf, help }: Readonly<{ x: Explained; asOf: string; help: { href: string; text: string } | undefined }>) {
   const { t } = useI18n();
   const e = x.explanation;
   return (
@@ -55,7 +57,7 @@ function Answer({ x, asOf }: Readonly<{ x: Explained; asOf: string }>) {
       <div className="grid gap-x-6 gap-y-3 md:grid-cols-2">
         <Part title={t("State now")}><p>{e.now}</p></Part>
         <Part title={t("What changed")}><p>{e.changes}</p></Part>
-        <Part title={t("To check")}>{e.attention.length > 0 ? <Lines items={e.attention} /> : <p>{t("Nothing in the data needs attention.")}</p>}</Part>
+        <Part title={t("To check")}>{e.attention.length > 0 ? <><Lines items={e.attention} />{help && <TextLink href={help.href} className="mt-1 inline-block">{help.text}</TextLink>}</> : <p>{t("Nothing in the data needs attention.")}</p>}</Part>
         {e.limits.length > 0 && <Part title={t("What the data cannot tell")}><Lines items={e.limits} /></Part>}
       </div>
       {x.unverified.length > 0 && <Banner tone="warn">{t("Not in the data, check before use: {figures}", { figures: x.unverified.join(" · ") })}</Banner>}

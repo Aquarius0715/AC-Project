@@ -4,12 +4,21 @@ import { z } from "@ac/web/lib/zod";
 
 const instant = z.iso.datetime({ offset: true });
 
-/** What to explain: one unit, or the Overview of a period and scope. */
-export const explainRequestSchema = z.discriminatedUnion("kind", [
-  z.strictObject({ kind: z.literal("unit"), unitId: z.uuid() }),
+const unit = z.strictObject({ kind: z.literal("unit"), unitId: z.uuid() });
+
+/** What HQ asks for: one unit, or the Overview of a period and scope. */
+export const hqExplainSchema = z.discriminatedUnion("kind", [
+  unit,
   z.strictObject({ kind: z.literal("overview"), from: instant, to: instant, customerId: z.uuid().nullable(), propertyId: z.uuid().nullable() }),
 ]);
-export type ExplainRequest = z.infer<typeof explainRequestSchema>;
+export type HqExplain = z.infer<typeof hqExplainSchema>;
+
+/** What a customer asks for (IR1065): one of their units, or their home page's period and selection. */
+export const customerExplainSchema = z.discriminatedUnion("kind", [
+  unit,
+  z.strictObject({ kind: z.literal("home"), period: z.enum(["today", "7d", "30d"]), propertyId: z.uuid().nullable(), unitId: z.uuid().nullable() }),
+]);
+export type CustomerExplain = z.infer<typeof customerExplainSchema>;
 
 /** What the model writes. The same shape is sent to it as the JSON schema of its answer (explain.ts). */
 export const explanationSchema = z.object({
