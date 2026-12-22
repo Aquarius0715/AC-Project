@@ -11933,6 +11933,15 @@ A client owner can ask HQ to fit IoT devices on existing aircons (DEC-113, IR931
 
 `installationsActions.test.ts` checks that a submitted request marks its aircon and a cancelled one does not; `installationsView.test.tsx` checks that a marked aircon cannot be chosen.
 
+## IR1066 The December dependency updates, with vite's advisory fixed and Base UI held at 1.9.0 — 2026-12-22
+
+The user approved merging Dependabot's open pull requests (#889–#894, #859, #900).
+
+1. **vite 8.4.5.** It fixes GHSA-p4f5-76q4-ffq7 (critical), which reached only the development and test tools, not a served app. No Dependabot alert is open after the batch.
+2. **Playwright 1.66.1.** The E2E, upgrade and DAST workflows run in `mcr.microsoft.com/playwright:v1.66.1-noble`, as the package and its browsers must have the same version.
+3. **Base UI held at 1.9.0.** With `@base-ui/react` 1.10, `installationsView.test.tsx` could not choose a property in the installation form after a refused send: the choice no longer reached the form. The cause was not found, so `shared/package.json` pins 1.9.0, until a later update is tried in the real page.
+4. **The rest.** Echo 5.5.0 and the Go group, node 26.15.0 for the web images, and new images of valkey, the Stripe CLI and mock, the OpenTelemetry collector and Mailpit, with no change of their own.
+
 ## IR1065 The customer app offers the AI explanation on the home page and on each AC — 2026-12-17
 
 The user asked for IR1064's explanation in the customer app too.
