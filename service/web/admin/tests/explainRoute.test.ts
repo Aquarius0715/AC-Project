@@ -26,8 +26,9 @@ const dal = vi.hoisted(() => {
     coreOp: vi.fn<(op: string, input: unknown) => Promise<unknown>>(), coreAll: vi.fn<(op: string, query: unknown) => Promise<unknown>>(),
   };
 });
-const model = vi.hoisted(() => ({ canExplain: vi.fn(() => true), explain: vi.fn<(data: string, locale: string, signal: AbortSignal) => Promise<unknown>>() }));
-const session = vi.hoisted(() => ({ readSession: vi.fn<() => Promise<{ role: string } | null>>() }));
+const model = vi.hoisted(() => ({ canExplain: vi.fn(() => true), explain: vi.fn<(question: { data: string; locale: string; audience: string }, who: string, signal: AbortSignal) => Promise<unknown>>() }));
+const session = vi.hoisted(() => ({ readSession: vi.fn<() => Promise<{ role: string; membershipId: string } | null>>() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@ac/web/lib/dal", () => dal);
 vi.mock("@ac/web/lib/explain", () => model);
 vi.mock("@ac/web/lib/session", () => session);
@@ -43,15 +44,15 @@ const ask = async (body: unknown, headers: Record<string, string> = {}) => {
   const answer: unknown = await res.json();
   return { status: res.status, answer };
 };
-const sentData = () => model.explain.mock.calls[0]?.[0] ?? "";
-const alert = (severity: string) => ({ severity, unitId: UNIT, type: "sensor", evidenceText: `${severity} evidence`, detectedAt: "2026-12-17T02:00:00Z" });
+const sentData = () => model.explain.mock.calls[0]?.[0].data ?? "";
+const alert = (severity: string) => ({ severity, unitId: UNIT, type: "sensor", causeCode: "unknown", evidenceText: `${severity} evidence`, detectedAt: "2026-12-17T02:00:00Z" });
 const summary = { customerCount: 1, total: 1, online: 1, offline: 0, unknown: 0, powerOn: 1, powerOff: 0, powerUnknown: 0, operatingRate: 100, alertCount: 1, jobCounts: {}, overdueInvoiceCount: 0, amountsByCurrency: [], billingVisibility: "allowed", energySummary: null };
 
 /** The Core API of one test: each operation answers, or is refused where the role may not read it. */
 function core(refused: string[] = []) {
   const answer = (value: (input: unknown) => unknown) => (op: string, input: unknown) => (refused.includes(op) ? Promise.reject(new dal.CoreError("FORBIDDEN", { status: 403 })) : Promise.resolve(value({ op, input })));
   dal.coreOp.mockImplementation((op, input) => answer(() => {
-    if (op === "units.get") return { id: UNIT, displayName: "Lobby AC", connection: "online", effectivePowerState: "on", lastSeenAt: null, observedState: { power: true, celsius: null, mode: null, fanLevel: null, observedAt: null }, latestMeasurements: [{ metric: "power", unit: "kW" }, { metric: "power", unit: "kW" }, { metric: "co2", unit: "ppm" }] };
+    if (op === "units.get") return { id: UNIT, displayName: "Lobby AC", connection: "online", effectivePowerState: "on", lastSeenAt: null, effectiveControlPolicy: { state: "unrestricted" }, observedState: { power: true, celsius: null, mode: null, fanLevel: null, observedAt: null }, latestMeasurements: [{ metric: "power", unit: "kW" }, { metric: "power", unit: "kW" }, { metric: "co2", unit: "ppm" }] };
     if (op === "telemetry.series") return { buckets: JSON.stringify(input).includes("power") ? [{ start: "2026-12-17T04:00:00.000Z", value: 0.9, count: 60 }] : null };
     return op === "jobs.list" ? { total: 4 } : summary;
   })(op, input));
@@ -65,7 +66,7 @@ beforeEach(() => {
   vi.stubEnv("DATA_SOURCE", "api");
   model.canExplain.mockReturnValue(true);
   model.explain.mockResolvedValue({ ok: true, explanation });
-  session.readSession.mockResolvedValue({ role: "admin" });
+  session.readSession.mockResolvedValue({ role: "admin", membershipId: "m-1" });
   core();
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.clearAllMocks(); });
@@ -83,7 +84,7 @@ describe("who may ask", () => {
   it("refuses a visitor, another role, the demo data and a deployment without a model", async () => {
     session.readSession.mockResolvedValueOnce(null);
     expect(await ask(overview)).toMatchObject({ status: 401, answer: { code: "UNAUTHENTICATED" } });
-    session.readSession.mockResolvedValueOnce({ role: "client" });
+    session.readSession.mockResolvedValueOnce({ role: "client", membershipId: "m-2" });
     expect(await ask(overview)).toMatchObject({ status: 403, answer: { code: "FORBIDDEN" } });
     model.canExplain.mockReturnValueOnce(false);
     expect(await ask(overview)).toMatchObject({ status: 503 });
@@ -105,7 +106,7 @@ describe("a unit", () => {
     expect(await ask({ kind: "unit", unitId: UNIT })).toStrictEqual({ status: 200, answer: { explanation, asOf: "2026-12-17T05:00:00.000Z", unverified: ["77"] } });
     const series = dal.coreOp.mock.calls.filter(([op]) => op === "telemetry.series").map(([, input]) => input);
     expect(series).toMatchObject([{ unitIds: [UNIT], metric: "power", bucketMinutes: 60, from: "2026-12-09T05:00:00.000Z", to: "2026-12-17T05:00:00.000Z" }, { metric: "co2" }]);
-    expect(model.explain.mock.calls[0]?.[1]).toBe("ja");
+    expect(model.explain.mock.calls[0]).toMatchObject([{ locale: "ja", audience: "hq" }, "m-1", expect.any(AbortSignal)]);
     expect(sentData()).toContain("Open alerts (3):\n- critical");
     expect(sentData()).toContain("average 0.90");
   });

@@ -134,6 +134,9 @@ services:
       OIDC_APP_CLIENT_ID: ac-customer-web
       OIDC_APP_CLIENT_SECRET: ${AC_WEB_CLIENT_SECRET:-local-ac-web-secret}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-demo}   # stripe: Pay opens Stripe Checkout and demo payment events are off (DEC-68)
+      # the AI explanation for customers (IR1065): the model of admin-web below, only where LLM_FOR_CUSTOMERS says so
+      LLM_BASE_URL: ${LLM_FOR_CUSTOMERS:+${LLM_BASE_URL:-}}
+      LLM_MODEL: ${LLM_FOR_CUSTOMERS:+${LLM_MODEL:-}}
     networks: [edge, app]
     profiles: [full]
     depends_on: { gateway: { condition: service_started }, keycloak: { condition: service_healthy }, valkey: { condition: service_started } }

@@ -6,10 +6,12 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { apiMode, coreAll, coreDisplay, coreNow, coreOp, corePrincipal, CoreError } from "@ac/web/lib/dal";
 import { restrictionFor } from "@ac/web/lib/restrictionLookup";
+import { canExplain } from "@ac/web/lib/explain";
 import { i18nOf, textOf } from "@ac/web/lib/i18n";
 import { conditionText, defaultRuleRows, type ApiAlertPolicy, type ApiDefaultPolicy } from "@ac/web/lib/customerPolicies";
 import { unitRowFromApi, type ApiUnit } from "@ac/web/lib/client";
 import type { ApiCommand, ApiUnitDetail } from "@ac/web/lib/units";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 import { UnitView, type PolicyOption } from "./_components/unit-view";
 import { orNull } from "@ac/web/lib/promises";
 
@@ -57,5 +59,10 @@ export default async function CustomerUnitPage({ params }: Readonly<PageProps<"/
   // the default policy's rules on for this customer, as the owner switched them (IR623)
   const defaultPolicy = defaultPolicies.at(0);
   const defaults = defaultPolicy ? { on: defaultRuleRows(defaultPolicy, me.customerId, me.membershipId, i).on, n: defaultPolicy.rules.length } : null;
-  return <UnitView id={id} detail={detail} room={room.items.map((item) => unitRowFromApi(item))} policies={options} defaults={defaults} history={history.items} restrictionHref={restriction} nowMs={now.getTime()} me={me.membershipId} pins={prefs?.pinnedUnitIds ?? []} />;
+  // the AI explanation, where the deployment has a model for it (IR1065)
+  const explanation = canExplain() ? (
+    <ExplainCard key={id} request={{ kind: "unit", unitId: id }} hint={t("The last 24 hours beside the 7 days before, and the open alerts, in plain words.")}
+      help={{ href: `/customer/maintenance?new=${id}`, text: t("Request maintenance") }} />
+  ) : null;
+  return <UnitView id={id} detail={detail} room={room.items.map((item) => unitRowFromApi(item))} policies={options} defaults={defaults} history={history.items} restrictionHref={restriction} nowMs={now.getTime()} me={me.membershipId} pins={prefs?.pinnedUnitIds ?? []} explanation={explanation} />;
 }

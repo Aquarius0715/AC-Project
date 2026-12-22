@@ -2,8 +2,8 @@
 // The AI explanation's card (IR1064): asked for with a press, shown as text, and its doubts beside it.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { sentCall } from "@ac/web/lib/tests/http";
-import { ExplainCard } from "../app/admin/_components/explain-card";
+import { sentCall } from "./http";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 
 const request = { kind: "unit", unitId: "00000000-0000-4000-8000-000000000001" } as const;
 const answer = { explanation: { summary: "The room is warm.", now: "Now text", changes: "Change text", attention: ["Look at <b>the filter</b>"], limits: ["No power meter"] }, asOf: "2026-12-17T05:00:00.000Z", unverified: ["77"] };
@@ -28,6 +28,13 @@ describe("ExplainCard", () => {
     expect(screen.getByText("Not in the data, check before use: 77")).toBeTruthy();
     expect(screen.getByText(/Written by AI from the data at 17 Dec 2026/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Explain again" })).toBeTruthy();
+  });
+  it("leads to a request for a check beside what to check, where the page gives one", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json(answer))));
+    render(<ExplainCard request={request} hint="Hint" help={{ href: "/customer/maintenance?new=u-1", text: "Request maintenance" }} />);
+    press();
+    const link = await screen.findByRole("link", { name: "Request maintenance" });
+    expect(link.getAttribute("href")).toBe("/customer/maintenance?new=u-1");
   });
   it("says so when nothing needs attention, and leaves out what is empty", async () => {
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json({ ...answer, unverified: [], explanation: { ...answer.explanation, attention: [], limits: [] } }))));

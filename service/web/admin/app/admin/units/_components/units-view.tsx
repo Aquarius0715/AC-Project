@@ -14,7 +14,7 @@ import { useAction } from "@ac/web/lib/useAction";
 import { oneOf } from "@ac/web/lib/oneOf";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { UnitHitList } from "./unit-hits";
-import { ExplainCard } from "../../_components/explain-card";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 import { showTime, type T, textOf } from "@ac/web/lib/i18n";
 import {
   autoMapping, changedFields, connections, contractFilters, contractMatch, coverageCsv, coverageMatch, csvShape, customerDraft, customerErrors, customerMatch, errorReportCsv, flatten,
