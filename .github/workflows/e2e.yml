@@ -54,7 +54,7 @@ jobs:
       BROWSER: ${{ inputs.browser || 'chromium' }}
       TESTS: ${{ inputs.tests }}
       MAX_FAILURES: ${{ (inputs.browser || 'chromium') == 'chromium' && 10 || 40 }}
-      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false } # no later step pushes or fetches with the job's token
@@ -145,7 +145,7 @@ jobs:
       - name: Microsoft Edge on top of Playwright's image, which has no Edge
         if: inputs.browser == 'msedge'
         run: |
-          printf 'FROM %s\nRUN npx --yes playwright@1.65.1 install msedge\n' "$PLAYWRIGHT_IMAGE" | docker build -t ac-e2e-edge -
+          printf 'FROM %s\nRUN npx --yes playwright@1.66.1 install msedge\n' "$PLAYWRIGHT_IMAGE" | docker build -t ac-e2e-edge -
           echo "PLAYWRIGHT_IMAGE=ac-e2e-edge" >>"$GITHUB_ENV"
       - name: the pictures of the newest run on main, to compare the screens with (IR982)
         if: env.BROWSER == 'chromium'

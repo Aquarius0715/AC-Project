@@ -4,7 +4,7 @@
   "private": true,
   "description": "Shared code of the AC Project web apps: UI components, lib (DAL, session, BFF helpers), shared screens and BFF route handlers",
   "dependencies": {
-    "@base-ui/react": "1.10.0",
+    "@base-ui/react": "1.9.0",
     "@redis/client": "6.4.0",
     "@tanstack/react-table": "9.3.1",
     "class-variance-authority": "0.7.1",

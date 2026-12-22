@@ -123,7 +123,7 @@ jobs:
             -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
             -e E2E_CUSTOMER_URL=https://localhost:4300 -e E2E_PARTNER_URL=https://localhost:4301 \
             -e E2E_TECHNICIAN_URL=https://localhost:4302 -e E2E_ADMIN_URL=https://localhost:4303 -e E2E_SELF_SIGNED_TLS=1 \
-            -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
+            -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.66.1-noble \
             bash -c 'npm ci && npx playwright test -c e2e/playwright.config.ts --project customer-setup --project partner-setup --project technician-setup --project admin-setup'
       - name: the scan plans
         run: |
@@ -147,7 +147,7 @@ jobs:
                 -v "$HOME/.cache/ac-e2e-npm:/tmp/home/.npm" \
                 -e E2E_CUSTOMER_URL=https://localhost:4300 -e E2E_PARTNER_URL=https://localhost:4301 \
                 -e E2E_TECHNICIAN_URL=https://localhost:4302 -e E2E_ADMIN_URL=https://localhost:4303 -e E2E_SELF_SIGNED_TLS=1 \
-                -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.65.1-noble \
+                -v "$GITHUB_WORKSPACE:/work" -w /work/service/web mcr.microsoft.com/playwright:v1.66.1-noble \
                 npx playwright test -c e2e/playwright.config.ts --project "$name-setup"
               python3 deploy/dast/plan.py "$RUNNER_TEMP/zap" service/web/e2e/.auth > /dev/null
             esac
