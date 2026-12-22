@@ -39,7 +39,7 @@ export function IoTModelsTab({ live }: Readonly<{ live: DevicesLive }>) {
   const units = sel ? live.units.filter((u) => u.iotModelId === sel.id) : [];
   const changes = sel ? iotModelChanges(d, iotModelDraft(sel.model), t) : [];
   const isDirty = changes.length > 0;
-  const runningOn = (v: string) => live.devices.filter((x) => sel !== null && x.iotModelId === sel.id && x.fw === v).length;
+  const runningOn = (v: string) => (sel === null ? 0 : live.devices.filter((x) => x.iotModelId === sel.id && x.fw === v).length);
   const problemOnAdd = adding === null ? null : firmwareProblem(adding, d.firmware, t);
   const addVersion = () => {
     if (adding === null || problemOnAdd) return;

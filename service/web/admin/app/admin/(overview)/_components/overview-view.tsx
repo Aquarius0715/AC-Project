@@ -10,7 +10,7 @@ import { DateTimeSelect } from "@ac/web/components/TimeSelect";
 import { useUrlPatch } from "@ac/web/lib/useUrlPatch";
 import { axisRows, billingView, forecastView, jobRows, kpisFrom, overviewLinks, type AdminSummary, type AxisRow } from "@ac/web/lib/adminSummary";
 import { Icon } from "@ac/web/components/Icon";
-import { ExplainCard } from "../../_components/explain-card";
+import { ExplainCard } from "@ac/web/components/ExplainCard";
 
 interface Live {
   period: { kind: string; from: string; to: string; error: string | null; label: string }; custom: { from: string; to: string };

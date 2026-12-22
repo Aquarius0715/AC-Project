@@ -249,7 +249,7 @@ function backTo(from: string | null, room: string, t: (key: string, values?: Rec
   return { href: isFromAlerts ? "/customer/alerts" : "/customer/properties", text: t("Back to {place}", { place: isFromAlerts ? t("Alerts") : room }) };
 }
 
-export function UnitView({ id, detail, room: roomRows, policies, defaults = null, history = NO_COMMANDS, restrictionHref = null, nowMs = 0, me, pins = NO_PINS }: Readonly<{ id: string; detail?: ApiUnitDetail; room?: UnitRow[]; policies?: PolicyOption[]; defaults?: { on: number; n: number } | null; history?: ApiCommand[]; restrictionHref?: string | null; nowMs?: number; me?: string; pins?: string[] }>) {
+export function UnitView({ id, detail, room: roomRows, policies, defaults = null, history = NO_COMMANDS, restrictionHref = null, nowMs = 0, me, pins = NO_PINS, explanation }: Readonly<{ id: string; detail?: ApiUnitDetail; room?: UnitRow[]; policies?: PolicyOption[]; defaults?: { on: number; n: number } | null; history?: ApiCommand[]; restrictionHref?: string | null; nowMs?: number; me?: string; pins?: string[]; explanation?: React.ReactNode }>) {
   const t = useT();
   const display = useDisplay();
   const toast = useToast();
@@ -461,6 +461,7 @@ export function UnitView({ id, detail, room: roomRows, policies, defaults = null
             <TelemetryCard d={d} pow={pow} room={room} hum={hum} />
             <DeviceInfoCard d={d} temperatureRange={temperatureRange} />
           </div>
+          {explanation}
           <AlertPoliciesCard defaults={defaults} policies={customerPolicies} attached={attached} onDetach={(policyId) => { savePolicies(attached.filter((y) => y !== policyId), t("Detached from this AC only"), "warn"); }} onAttach={() => { setAttachOpen(true); }} />
           <CommandHistoryCard hist={hist} />
         </div>

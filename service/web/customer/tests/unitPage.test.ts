@@ -134,6 +134,14 @@ describe("customer unit page", () => {
     expect(props).toMatchObject({ defaults: null, pins: [], policies: [{ id: "p-x", rule: "No heartbeat for 10 min → Critical" }] });
   });
 
+  it("offers the AI explanation only where the deployment has a model (IR1065)", async () => {
+    expect(viewProps(await open()).explanation).toBeNull();
+    vi.stubEnv("LLM_BASE_URL", "http://llm.example:8000/v1");
+    vi.stubEnv("LLM_MODEL", "model-a");
+    expect(viewProps(await open()).explanation).toMatchObject({ props: { request: { kind: "unit", unitId: "u-1" }, help: { href: "/customer/maintenance?new=u-1" } } });
+    vi.unstubAllEnvs();
+  });
+
   it("a restricted unit links to its restriction on the invoice; a failed or empty lookup leaves no link", async () => {
     detail = { ...detail, effectiveControlPolicy: { state: "restricted" } };
     expect(viewProps(await open()).restrictionHref).toBe("/customer/payments/inv-1?tab=restriction&restrictionId=r-1");
