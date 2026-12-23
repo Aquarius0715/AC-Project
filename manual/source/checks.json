@@ -1,0 +1,74 @@
+[
+  {
+    "id": "common-portal",
+    "result": "現行ポータルで4ロールのカードと、ロール用サインインへのリンクを確認。API・開発者向けのリンクは対象外。"
+  },
+  {
+    "id": "common-sign-in",
+    "result": "現行Keycloakの認証フォームを撮影。4ロールのログインと概要への遷移を確認。組み合わせごとの完了確認には開発環境の再読み込みによる中断あり。"
+  },
+  {
+    "id": "common-otp",
+    "result": "本部のワンタイムコード入力画面と有効なコードによるサインインを確認。"
+  },
+  {
+    "id": "common-reset",
+    "result": "ローカルのKeycloakで4言語のサインインから再設定フォームを開き、架空利用者の再設定を依頼。"
+  },
+  {
+    "id": "admin-book-internal",
+    "result": "顧客の架空依頼を開き、合意済みの枠で有資格の本部技術者に割り当てを確定し、承諾待ちを確認。技術者の受領と本部の審査は今回未再実行。"
+  },
+  {
+    "id": "admin-book-contractor",
+    "result": "現行のオファー入力ダイアログで候補日時、協力会社、条件の版、有効期限、アクセス期間を確認。依頼から受諾・割り当てまでの状態は同一実装の既存Playwright検証に基づく。"
+  },
+  {
+    "id": "admin-manual-payment",
+    "result": "現行Core APIのローカル架空請求で、全額・参照・理由を入力して記録を実行。外部の入金は発生していない。"
+  },
+  {
+    "id": "admin-payment-result",
+    "result": "現行Core APIの記録完了後に請求書の支払済み表示と入金明細を確認。外部決済・実機の利用制限解除は未操作。"
+  },
+  {
+    "id": "common-reset-sent",
+    "result": "送信後、サインイン画面に登録アドレスへの案内が出ることを4言語で撮影。"
+  },
+  {
+    "id": "common-reset-email",
+    "result": "ローカルMailpitで再設定メールを4言語で受信。本文のリンクを開いて更新フォームへ移動。"
+  },
+  {
+    "id": "common-reset-change",
+    "result": "ローカルの架空利用者のパスワードを更新。入力前の画面を4言語で撮影。"
+  },
+  {
+    "id": "common-reset-done",
+    "result": "更新完了を4言語で撮影。新しいパスワードで再認証し、アプリへの認可コード返却まで確認。各ロールのダッシュボード表示は今回未再実行。"
+  },
+  {
+    "id": "customer-unit-confirm",
+    "result": "ローカルWebデモの確認ダイアログで対象、変更前後、運転モードと風量を確認。実機へは送信していない。"
+  },
+  {
+    "id": "customer-unit-history",
+    "result": "ローカルWebデモで設定温度の模擬確認後、履歴の先頭に記録が出ることを確認。"
+  },
+  {
+    "id": "customer-unit-attach",
+    "result": "ローカルWebデモでポリシーを選択して確定ボタンが有効になることを確認。"
+  },
+  {
+    "id": "contractor-first-assignment",
+    "result": "ローカルWebデモで初回割り当てフォームを撮影。実運用の訪問枠は本文を参照。"
+  },
+  {
+    "id": "contractor-first-assignment-result",
+    "result": "ローカルWebデモで割り当て確定後、技術者の承諾待ちを表示。"
+  },
+  {
+    "id": "contractor-return-report",
+    "result": "ローカルWebデモで差し戻し理由を入力して操作後の表示を確認。実運用の項目選択と技術者の再提出は未撮影。"
+  }
+]
